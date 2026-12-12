@@ -8,10 +8,10 @@
    "name": "外滩",
    "title": "外滩",
    "imgW": 640,
-   "glow": 0.78,
+   "glow": 0.55,
    "dist": 724,
-   "shown": 23,
-   "waitMs": 3,
+   "shown": 32,
+   "waitMs": 2,
    "vis": true
   },
   {
@@ -20,10 +20,10 @@
    "name": "豫园·城隍庙",
    "title": "豫园·城隍庙",
    "imgW": 640,
-   "glow": 0.98,
-   "dist": 197,
-   "shown": 32,
-   "waitMs": 10,
+   "glow": 0.55,
+   "dist": 146,
+   "shown": 28,
+   "waitMs": 6,
    "vis": true
   },
   {
@@ -33,8 +33,8 @@
    "title": "东方明珠·陆家嘴",
    "imgW": 640,
    "glow": 0.34,
-   "dist": 197,
-   "shown": 32,
+   "dist": 146,
+   "shown": 28,
    "waitMs": 1,
    "vis": true
   },
@@ -44,10 +44,10 @@
    "name": "上海中心大厦观光厅",
    "title": "上海中心大厦观光厅",
    "imgW": 640,
-   "glow": 0.89,
-   "dist": 168,
-   "shown": 27,
-   "waitMs": 3,
+   "glow": 0.72,
+   "dist": 129,
+   "shown": 25,
+   "waitMs": 1,
    "vis": true
   },
   {
@@ -56,10 +56,10 @@
    "name": "田子坊",
    "title": "田子坊",
    "imgW": 640,
-   "glow": 0.62,
-   "dist": 146,
-   "shown": 27,
-   "waitMs": 372,
+   "glow": 0.94,
+   "dist": 117,
+   "shown": 23,
+   "waitMs": 384,
    "vis": true
   },
   {
@@ -68,10 +68,10 @@
    "name": "武康路·安福路",
    "title": "武康路·安福路",
    "imgW": 640,
-   "glow": 0.6,
-   "dist": 129,
-   "shown": 25,
-   "waitMs": 324,
+   "glow": 0.99,
+   "dist": 107,
+   "shown": 19,
+   "waitMs": 176,
    "vis": true
   },
   {
@@ -80,10 +80,10 @@
    "name": "上海迪士尼乐园",
    "title": "上海迪士尼乐园",
    "imgW": 640,
-   "glow": 0.96,
-   "dist": 117,
-   "shown": 21,
-   "waitMs": 434,
+   "glow": 0.82,
+   "dist": 99,
+   "shown": 18,
+   "waitMs": 145,
    "vis": true
   },
   {
@@ -92,10 +92,10 @@
    "name": "顾村公园",
    "title": "顾村公园",
    "imgW": 640,
-   "glow": 0.95,
-   "dist": 107,
-   "shown": 19,
-   "waitMs": 2,
+   "glow": 0.59,
+   "dist": 93,
+   "shown": 15,
+   "waitMs": 1,
    "vis": true
   },
   {
@@ -105,9 +105,9 @@
    "title": "佘山国家森林公园",
    "imgW": 640,
    "glow": 0.2,
-   "dist": 107,
-   "shown": 19,
-   "waitMs": 2,
+   "dist": 93,
+   "shown": 15,
+   "waitMs": 1,
    "vis": true
   },
   {
@@ -116,10 +116,10 @@
    "name": "辰山植物园",
    "title": "辰山植物园",
    "imgW": 640,
-   "glow": 0.2,
-   "dist": 80,
-   "shown": 17,
-   "waitMs": 3,
+   "glow": 0.56,
+   "dist": 71,
+   "shown": 15,
+   "waitMs": 1,
    "vis": true
   },
   {
@@ -128,10 +128,10 @@
    "name": "金山嘴观景平台",
    "title": "金山嘴观景平台",
    "imgW": 640,
-   "glow": 0.98,
-   "dist": 70,
-   "shown": 13,
-   "waitMs": 2091,
+   "glow": 0.9,
+   "dist": 66,
+   "shown": 12,
+   "waitMs": 1542,
    "vis": true
   },
   {
@@ -140,10 +140,10 @@
    "name": "同里古镇",
    "title": "同里古镇",
    "imgW": 640,
-   "glow": 0.76,
-   "dist": 73,
-   "shown": 14,
-   "waitMs": 257,
+   "glow": 0.69,
+   "dist": 69,
+   "shown": 13,
+   "waitMs": 181,
    "vis": true
   },
   {
@@ -152,10 +152,10 @@
    "name": "上海天文馆",
    "title": "上海天文馆",
    "imgW": 640,
-   "glow": 0.63,
-   "dist": 70,
-   "shown": 14,
-   "waitMs": 763,
+   "glow": 0.59,
+   "dist": 67,
+   "shown": 13,
+   "waitMs": 430,
    "vis": true
   },
   {
@@ -164,10 +164,10 @@
    "name": "滴水湖·南汇嘴",
    "title": "滴水湖·南汇嘴",
    "imgW": 640,
-   "glow": 0.9,
-   "dist": 69,
+   "glow": 0.75,
+   "dist": 67,
    "shown": 13,
-   "waitMs": 214,
+   "waitMs": 117,
    "vis": true
   },
   {
@@ -176,8 +176,8 @@
    "name": "上海海昌海洋公园",
    "title": "上海海昌海洋公园",
    "imgW": 640,
-   "glow": 0.99,
-   "dist": 68,
+   "glow": 0.94,
+   "dist": 66,
    "shown": 13,
    "waitMs": 1,
    "vis": true
@@ -188,10 +188,10 @@
    "name": "苏州拙政园",
    "title": "苏州拙政园",
    "imgW": 640,
-   "glow": 0.88,
-   "dist": 78,
+   "glow": 0.56,
+   "dist": 77,
    "shown": 20,
-   "waitMs": 1876,
+   "waitMs": 1245,
    "vis": true
   },
   {
@@ -200,10 +200,10 @@
    "name": "苏州平江历史街区",
    "title": "苏州平江历史街区",
    "imgW": 640,
-   "glow": 1,
-   "dist": 80,
+   "glow": 0.58,
+   "dist": 79,
    "shown": 20,
-   "waitMs": 2,
+   "waitMs": 0,
    "vis": true
   },
   {
@@ -213,9 +213,9 @@
    "title": "苏州金鸡湖·苏州中心",
    "imgW": 640,
    "glow": 0.34,
-   "dist": 80,
+   "dist": 79,
    "shown": 20,
-   "waitMs": 2,
+   "waitMs": 1,
    "vis": true
   },
   {
@@ -224,8 +224,8 @@
    "name": "苏州虎丘",
    "title": "苏州虎丘",
    "imgW": 640,
-   "glow": 0.8,
-   "dist": 81,
+   "glow": 0.75,
+   "dist": 80,
    "shown": 20,
    "waitMs": 1,
    "vis": true
@@ -236,10 +236,10 @@
    "name": "甪直古镇",
    "title": "甪直古镇",
    "imgW": 640,
-   "glow": 0.2,
-   "dist": 81,
+   "glow": 0.92,
+   "dist": 82,
    "shown": 20,
-   "waitMs": 1,
+   "waitMs": 0,
    "vis": true
   },
   {
@@ -248,10 +248,10 @@
    "name": "沙家浜·横泾",
    "title": "沙家浜·横泾",
    "imgW": 640,
-   "glow": 0.57,
+   "glow": 1,
    "dist": 83,
    "shown": 19,
-   "waitMs": 2,
+   "waitMs": 1,
    "vis": true
   },
   {
@@ -261,9 +261,9 @@
    "title": "嘉兴南湖",
    "imgW": 640,
    "glow": 0.59,
-   "dist": 90,
-   "shown": 22,
-   "waitMs": 2295,
+   "dist": 91,
+   "shown": 24,
+   "waitMs": 1686,
    "vis": true
   },
   {
@@ -272,10 +272,10 @@
    "name": "周庄古镇",
    "title": "周庄古镇",
    "imgW": 640,
-   "glow": 0.34,
-   "dist": 90,
-   "shown": 22,
-   "waitMs": 2,
+   "glow": 0.76,
+   "dist": 91,
+   "shown": 23,
+   "waitMs": 1,
    "vis": true
   },
   {
@@ -284,10 +284,10 @@
    "name": "无锡惠山古镇",
    "title": "无锡惠山古镇",
    "imgW": 640,
-   "glow": 0.84,
+   "glow": 0.72,
    "dist": 91,
    "shown": 17,
-   "waitMs": 1470,
+   "waitMs": 1239,
    "vis": true
   },
   {
@@ -296,10 +296,10 @@
    "name": "崇明东平国家森林公园",
    "title": "崇明东平国家森林公园",
    "imgW": 640,
-   "glow": 0.59,
+   "glow": 0.57,
    "dist": 86,
-   "shown": 16,
-   "waitMs": 2,
+   "shown": 17,
+   "waitMs": 1,
    "vis": true
   },
   {
@@ -310,7 +310,7 @@
    "imgW": 640,
    "glow": 0.34,
    "dist": 86,
-   "shown": 16,
+   "shown": 17,
    "waitMs": 1,
    "vis": true
   },
@@ -320,10 +320,10 @@
    "name": "南通狼山",
    "title": "南通狼山",
    "imgW": 640,
-   "glow": 0.81,
+   "glow": 0.73,
    "dist": 88,
-   "shown": 12,
-   "waitMs": 652,
+   "shown": 13,
+   "waitMs": 369,
    "vis": true
   },
   {
@@ -332,10 +332,10 @@
    "name": "南浔古镇",
    "title": "南浔古镇",
    "imgW": 640,
-   "glow": 0.64,
+   "glow": 0.92,
    "dist": 89,
    "shown": 17,
-   "waitMs": 1154,
+   "waitMs": 804,
    "vis": true
   },
   {
@@ -344,10 +344,10 @@
    "name": "无锡灵山胜境",
    "title": "无锡灵山胜境",
    "imgW": 640,
-   "glow": 0.34,
-   "dist": 89,
-   "shown": 17,
-   "waitMs": 2,
+   "glow": 0.73,
+   "dist": 90,
+   "shown": 14,
+   "waitMs": 1,
    "vis": true
   },
   {
@@ -356,10 +356,10 @@
    "name": "无锡拈花湾",
    "title": "无锡拈花湾",
    "imgW": 640,
-   "glow": 0.2,
+   "glow": 0.58,
    "dist": 90,
    "shown": 14,
-   "waitMs": 2,
+   "waitMs": 1,
    "vis": true
   },
   {
@@ -368,10 +368,10 @@
    "name": "西塘古镇",
    "title": "西塘古镇",
    "imgW": 640,
-   "glow": 0.92,
-   "dist": 90,
-   "shown": 18,
-   "waitMs": 1203,
+   "glow": 0.9,
+   "dist": 91,
+   "shown": 17,
+   "waitMs": 1052,
    "vis": true
   },
   {
@@ -380,10 +380,10 @@
    "name": "常州天宁寺",
    "title": "常州天宁寺",
    "imgW": 640,
-   "glow": 0.98,
+   "glow": 0.55,
    "dist": 91,
-   "shown": 12,
-   "waitMs": 1629,
+   "shown": 13,
+   "waitMs": 1240,
    "vis": true
   },
   {
@@ -392,10 +392,10 @@
    "name": "乌镇（西栅）",
    "title": "乌镇（西栅）",
    "imgW": 640,
-   "glow": 0.94,
+   "glow": 0.65,
    "dist": 92,
    "shown": 16,
-   "waitMs": 2623,
+   "waitMs": 1879,
    "vis": true
   },
   {
@@ -404,10 +404,10 @@
    "name": "常州中华恐龙园",
    "title": "常州中华恐龙园",
    "imgW": 640,
-   "glow": 0.72,
+   "glow": 0.88,
    "dist": 92,
-   "shown": 9,
-   "waitMs": 2543,
+   "shown": 10,
+   "waitMs": 1742,
    "vis": true
   },
   {
@@ -416,10 +416,10 @@
    "name": "良渚古城遗址",
    "title": "良渚古城遗址",
    "imgW": 640,
-   "glow": 0.81,
+   "glow": 0.59,
    "dist": 92,
-   "shown": 15,
-   "waitMs": 4387,
+   "shown": 16,
+   "waitMs": 3184,
    "vis": true
   },
   {
@@ -428,10 +428,10 @@
    "name": "宜兴善卷洞",
    "title": "宜兴善卷洞",
    "imgW": 640,
-   "glow": 1,
+   "glow": 0.89,
    "dist": 92,
    "shown": 13,
-   "waitMs": 1593,
+   "waitMs": 1192,
    "vis": true
   },
   {
@@ -440,10 +440,10 @@
    "name": "杭州宋城",
    "title": "杭州宋城",
    "imgW": 640,
-   "glow": 0.64,
+   "glow": 0.81,
    "dist": 92,
-   "shown": 15,
-   "waitMs": 3066,
+   "shown": 16,
+   "waitMs": 2290,
    "vis": true
   },
   {
@@ -452,10 +452,10 @@
    "name": "杭州西湖",
    "title": "杭州西湖",
    "imgW": 640,
-   "glow": 0.34,
+   "glow": 0.75,
    "dist": 92,
-   "shown": 13,
-   "waitMs": 2,
+   "shown": 14,
+   "waitMs": 13,
    "vis": true
   },
   {
@@ -464,10 +464,10 @@
    "name": "西溪湿地",
    "title": "西溪湿地",
    "imgW": 640,
-   "glow": 0.56,
+   "glow": 0.58,
    "dist": 92,
-   "shown": 13,
-   "waitMs": 12,
+   "shown": 14,
+   "waitMs": 1,
    "vis": true
   },
   {
@@ -478,7 +478,7 @@
    "imgW": 640,
    "glow": 0.2,
    "dist": 92,
-   "shown": 13,
+   "shown": 14,
    "waitMs": 3,
    "vis": true
   },
@@ -488,10 +488,10 @@
    "name": "镇江茅山",
    "title": "镇江茅山",
    "imgW": 640,
-   "glow": 0.89,
+   "glow": 0.72,
    "dist": 118,
-   "shown": 12,
-   "waitMs": 3671,
+   "shown": 14,
+   "waitMs": 2814,
    "vis": true
   },
   {
@@ -500,10 +500,10 @@
    "name": "绍兴鲁迅故里",
    "title": "绍兴鲁迅故里",
    "imgW": 640,
-   "glow": 0.96,
+   "glow": 0.82,
    "dist": 126,
-   "shown": 27,
-   "waitMs": 4398,
+   "shown": 28,
+   "waitMs": 3361,
    "vis": true
   },
   {
@@ -512,10 +512,10 @@
    "name": "绍兴东湖",
    "title": "绍兴东湖",
    "imgW": 640,
-   "glow": 0.71,
+   "glow": 0.61,
    "dist": 126,
-   "shown": 25,
-   "waitMs": 2,
+   "shown": 26,
+   "waitMs": 0,
    "vis": true
   },
   {
@@ -524,10 +524,10 @@
    "name": "镇江金山寺",
    "title": "镇江金山寺",
    "imgW": 640,
-   "glow": 0.93,
+   "glow": 0.64,
    "dist": 127,
-   "shown": 12,
-   "waitMs": 3711,
+   "shown": 15,
+   "waitMs": 2987,
    "vis": true
   },
   {
@@ -536,10 +536,10 @@
    "name": "绍兴柯岩",
    "title": "绍兴柯岩",
    "imgW": 640,
-   "glow": 0.71,
+   "glow": 0.99,
    "dist": 128,
-   "shown": 28,
-   "waitMs": 4161,
+   "shown": 29,
+   "waitMs": 2931,
    "vis": true
   },
   {
@@ -548,10 +548,10 @@
    "name": "泰州溱湖",
    "title": "泰州溱湖",
    "imgW": 640,
-   "glow": 0.94,
+   "glow": 1,
    "dist": 128,
-   "shown": 13,
-   "waitMs": 3149,
+   "shown": 14,
+   "waitMs": 2248,
    "vis": true
   },
   {
@@ -560,10 +560,10 @@
    "name": "莫干山",
    "title": "莫干山",
    "imgW": 640,
-   "glow": 0.55,
+   "glow": 0.98,
    "dist": 128,
-   "shown": 19,
-   "waitMs": 3086,
+   "shown": 21,
+   "waitMs": 2318,
    "vis": true
   },
   {
@@ -572,10 +572,10 @@
    "name": "天目山（西天目）",
    "title": "天目山（西天目）",
    "imgW": 640,
-   "glow": 0.91,
+   "glow": 0.55,
    "dist": 128,
    "shown": 23,
-   "waitMs": 1259,
+   "waitMs": 843,
    "vis": true
   },
   {
@@ -584,10 +584,10 @@
    "name": "安吉余村·天荒坪",
    "title": "安吉余村·天荒坪",
    "imgW": 640,
-   "glow": 0.2,
+   "glow": 0.65,
    "dist": 128,
-   "shown": 23,
-   "waitMs": 3,
+   "shown": 22,
+   "waitMs": 1,
    "vis": true
   },
   {
@@ -596,10 +596,10 @@
    "name": "扬州瘦西湖",
    "title": "扬州瘦西湖",
    "imgW": 640,
-   "glow": 0.59,
+   "glow": 0.74,
    "dist": 128,
-   "shown": 13,
-   "waitMs": 2942,
+   "shown": 16,
+   "waitMs": 2448,
    "vis": true
   },
   {
@@ -608,10 +608,10 @@
    "name": "扬州个园·东关街",
    "title": "扬州个园·东关街",
    "imgW": 640,
-   "glow": 0.2,
+   "glow": 0.93,
    "dist": 128,
-   "shown": 13,
-   "waitMs": 4,
+   "shown": 15,
+   "waitMs": 1,
    "vis": true
   },
   {
@@ -622,8 +622,8 @@
    "imgW": 640,
    "glow": 0.34,
    "dist": 128,
-   "shown": 13,
-   "waitMs": 3,
+   "shown": 15,
+   "waitMs": 1,
    "vis": true
   },
   {
@@ -634,8 +634,8 @@
    "imgW": 640,
    "glow": 1,
    "dist": 128,
-   "shown": 11,
-   "waitMs": 4,
+   "shown": 15,
+   "waitMs": 1,
    "vis": true
   },
   {
@@ -644,10 +644,10 @@
    "name": "南京总统府",
    "title": "南京总统府",
    "imgW": 640,
-   "glow": 0.2,
+   "glow": 1,
    "dist": 128,
-   "shown": 12,
-   "waitMs": 36,
+   "shown": 15,
+   "waitMs": 1,
    "vis": true
   },
   {
@@ -656,10 +656,10 @@
    "name": "兴化垛田花海",
    "title": "兴化垛田花海",
    "imgW": 640,
-   "glow": 0.85,
+   "glow": 0.91,
    "dist": 128,
-   "shown": 12,
-   "waitMs": 130,
+   "shown": 15,
+   "waitMs": 177,
    "vis": true
   },
   {
@@ -668,10 +668,10 @@
    "name": "千岛湖（中心湖区）",
    "title": "千岛湖（中心湖区）",
    "imgW": 640,
-   "glow": 0.67,
+   "glow": 0.99,
    "dist": 128,
-   "shown": 18,
-   "waitMs": 5611,
+   "shown": 20,
+   "waitMs": 4366,
    "vis": true
   },
   {
@@ -680,10 +680,10 @@
    "name": "宁波天一阁",
    "title": "宁波天一阁",
    "imgW": 640,
-   "glow": 0.98,
+   "glow": 0.92,
    "dist": 128,
    "shown": 14,
-   "waitMs": 2795,
+   "waitMs": 2324,
    "vis": true
   },
   {
@@ -692,10 +692,10 @@
    "name": "宁波老外滩",
    "title": "宁波老外滩",
    "imgW": 640,
-   "glow": 0.93,
+   "glow": 0.69,
    "dist": 128,
    "shown": 14,
-   "waitMs": 4,
+   "waitMs": 1,
    "vis": true
   },
   {
@@ -707,7 +707,7 @@
    "glow": 0.2,
    "dist": 128,
    "shown": 14,
-   "waitMs": 3,
+   "waitMs": 1,
    "vis": true
   },
   {
@@ -716,10 +716,10 @@
    "name": "滁州琅琊山",
    "title": "滁州琅琊山",
    "imgW": 640,
-   "glow": 0.98,
+   "glow": 0.72,
    "dist": 157,
-   "shown": 14,
-   "waitMs": 4087,
+   "shown": 16,
+   "waitMs": 3134,
    "vis": true
   },
   {
@@ -728,10 +728,10 @@
    "name": "芜湖方特",
    "title": "芜湖方特",
    "imgW": 640,
-   "glow": 0.92,
+   "glow": 0.91,
    "dist": 158,
-   "shown": 13,
-   "waitMs": 2,
+   "shown": 15,
+   "waitMs": 1,
    "vis": true
   },
   {
@@ -740,10 +740,10 @@
    "name": "象山影视城",
    "title": "象山影视城",
    "imgW": 640,
-   "glow": 0.59,
+   "glow": 0.61,
    "dist": 133,
-   "shown": 8,
-   "waitMs": 5855,
+   "shown": 9,
+   "waitMs": 4097,
    "vis": true
   },
   {
@@ -752,10 +752,10 @@
    "name": "盐城大丰荷兰花海",
    "title": "盐城大丰荷兰花海",
    "imgW": 640,
-   "glow": 0.62,
+   "glow": 0.99,
    "dist": 159,
    "shown": 4,
-   "waitMs": 4646,
+   "waitMs": 3188,
    "vis": true
   },
   {
@@ -764,10 +764,10 @@
    "name": "宣城龙川·查济",
    "title": "宣城龙川·查济",
    "imgW": 640,
-   "glow": 0.98,
+   "glow": 0.99,
    "dist": 165,
-   "shown": 20,
-   "waitMs": 3177,
+   "shown": 23,
+   "waitMs": 2192,
    "vis": true
   },
   {
@@ -776,10 +776,10 @@
    "name": "衢州灵山江",
    "title": "衢州灵山江",
    "imgW": 640,
-   "glow": 0.83,
+   "glow": 0.57,
    "dist": 167,
-   "shown": 20,
-   "waitMs": 4866,
+   "shown": 21,
+   "waitMs": 3415,
    "vis": true
   },
   {
@@ -788,10 +788,10 @@
    "name": "三河古镇（合肥）",
    "title": "三河古镇（合肥）",
    "imgW": 640,
-   "glow": 0.74,
+   "glow": 0.77,
    "dist": 168,
-   "shown": 10,
-   "waitMs": 3422,
+   "shown": 12,
+   "waitMs": 2615,
    "vis": true
   },
   {
@@ -800,10 +800,10 @@
    "name": "舟山朱家尖",
    "title": "舟山朱家尖",
    "imgW": 640,
-   "glow": 0.58,
+   "glow": 0.92,
    "dist": 168,
-   "shown": 21,
-   "waitMs": 4161,
+   "shown": 22,
+   "waitMs": 3115,
    "vis": true
   },
   {
@@ -812,10 +812,10 @@
    "name": "临海台州府城·紫阳街",
    "title": "临海台州府城·紫阳街",
    "imgW": 640,
-   "glow": 0.6,
+   "glow": 0.93,
    "dist": 168,
-   "shown": 11,
-   "waitMs": 2202,
+   "shown": 12,
+   "waitMs": 1554,
    "vis": true
   },
   {
@@ -824,9 +824,9 @@
    "name": "天台山国清寺",
    "title": "天台山国清寺",
    "imgW": 640,
-   "glow": 0.34,
+   "glow": 0.99,
    "dist": 168,
-   "shown": 11,
+   "shown": 12,
    "waitMs": 1,
    "vis": true
   },
@@ -838,8 +838,8 @@
    "imgW": 640,
    "glow": 0.34,
    "dist": 168,
-   "shown": 11,
-   "waitMs": 3,
+   "shown": 12,
+   "waitMs": 1,
    "vis": true
   },
   {
@@ -848,10 +848,10 @@
    "name": "齐云山",
    "title": "齐云山",
    "imgW": 640,
-   "glow": 0.73,
+   "glow": 0.96,
    "dist": 168,
-   "shown": 32,
-   "waitMs": 3350,
+   "shown": 34,
+   "waitMs": 2233,
    "vis": true
   },
   {
@@ -860,10 +860,10 @@
    "name": "连云港花果山",
    "title": "连云港花果山",
    "imgW": 640,
-   "glow": 0.71,
+   "glow": 0.81,
    "dist": 168,
-   "shown": 1,
-   "waitMs": 5587,
+   "shown": 2,
+   "waitMs": 3856,
    "vis": true
   },
   {
@@ -872,10 +872,10 @@
    "name": "黄山风景区",
    "title": "黄山风景区",
    "imgW": 640,
-   "glow": 0.89,
+   "glow": 0.58,
    "dist": 168,
-   "shown": 12,
-   "waitMs": 5672,
+   "shown": 14,
+   "waitMs": 4109,
    "vis": true
   },
   {
@@ -884,10 +884,10 @@
    "name": "宏村",
    "title": "宏村",
    "imgW": 640,
-   "glow": 0.57,
+   "glow": 0.95,
    "dist": 168,
-   "shown": 15,
-   "waitMs": 718,
+   "shown": 19,
+   "waitMs": 491,
    "vis": true
   },
   {
@@ -896,10 +896,10 @@
    "name": "西递",
    "title": "西递",
    "imgW": 640,
-   "glow": 0.34,
+   "glow": 0.99,
    "dist": 168,
-   "shown": 15,
-   "waitMs": 4,
+   "shown": 20,
+   "waitMs": 1,
    "vis": true
   },
   {
@@ -910,8 +910,8 @@
    "imgW": 640,
    "glow": 0.34,
    "dist": 168,
-   "shown": 16,
-   "waitMs": 13,
+   "shown": 20,
+   "waitMs": 1,
    "vis": true
   }
  ],
@@ -919,31 +919,31 @@
  "extra": {
   "initialSample": {
    "mean": 34.24,
-   "std": 44.71,
+   "std": 44.7,
    "uniq": 66
   },
   "cameraWait": {
-   "p50": 372,
-   "p90": 4387,
-   "max": 5855
+   "p50": 181,
+   "p90": 3184,
+   "max": 4366
   },
   "autoplay": {
    "idxA": 75,
    "idxB": 0
   },
   "collapsedSample": {
-   "mean": 105.32,
-   "std": 26.47,
-   "uniq": 214
+   "mean": 105.17,
+   "std": 26.41,
+   "uniq": 215
   },
   "flickerStableFrames": 3,
   "flicker": {
-   "maxDiff": 113,
-   "maxChangedRatio": 0.0008,
-   "meanChangedRatio": 0.0004,
-   "labelDriftPx": 0,
-   "driftLabel": ""
+   "maxDiff": 117,
+   "maxChangedRatio": 0.0011,
+   "meanChangedRatio": 0.0005,
+   "labelDriftPx": 1,
+   "driftLabel": "label#6"
   },
-  "fps": 3
+  "fps": 4
  }
 }

@@ -4,3 +4,13 @@ initial sample {"mean":34.24,"std":44.7,"uniq":66}
 stations: 76
   ...0/76 外滩 wait=2ms
   ...10/76 金山嘴观景平台 wait=1542ms
+  ...20/76 沙家浜·横泾 wait=1ms
+  ...30/76 西塘古镇 wait=1052ms
+  ...40/76 镇江茅山 wait=2814ms
+  ...50/76 扬州个园·东关街 wait=1ms
+  ...60/76 芜湖方特 wait=1ms
+  ...70/76 齐云山 wait=2233ms
+flicker pre-stable frames = 3
+flicker {"maxDiff":117,"maxChangedRatio":0.0011,"meanChangedRatio":0.0005,"labelDriftPx":1,"driftLabel":"label#6"}
+fps ~ 4
+stations checked: 76 | fails: 0 | pageErrors: 0 | consoleErrors: 0
