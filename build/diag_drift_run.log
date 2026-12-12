@@ -1,0 +1,4 @@
+A A-settle-loose settleD=0.0014347 labels=84 on=23 maxDrift=1.423 firstMovingFrame=1 camD0=0.0014347 camDlast=0.0000817
+B B-camera-frozen settleD=0 labels=84 on=23 maxDrift=0 firstMovingFrame=null camD0=0 camDlast=0
+C C-layers-off-frozen settleD=- labels=84 on=23 maxDrift=0 firstMovingFrame=null camD0=0 camDlast=0
+written G:\SH_tripmap\build\diag_drift.log

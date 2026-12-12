@@ -1,0 +1,4 @@
+size 5632x5888
+strict: atlas=1007051 noroads=19502 残存=1.9%
+loose: atlas=1440650 noroads=67384 残存=4.7%
+改动像素(>24)=17.39%

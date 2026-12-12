@@ -1,0 +1,50 @@
+[basemap] z=10 tiles 841-862 x 405-427 total=22x23 todo=506
+[basemap] z=10 25/506
+[basemap] z=10 50/506
+[basemap] z=10 75/506
+[basemap] z=10 100/506
+[basemap] z=10 125/506
+[basemap] z=10 150/506
+[basemap] z=10 175/506
+[basemap] z=10 200/506
+[basemap] z=10 225/506
+[basemap] z=10 250/506
+[basemap] z=10 275/506
+[basemap] z=10 300/506
+[basemap] z=10 325/506
+[basemap] z=10 350/506
+[basemap] z=10 375/506
+[basemap] z=10 400/506
+[basemap] z=10 425/506
+[basemap] z=10 450/506
+[basemap] z=10 475/506
+[basemap] z=10 500/506
+[basemap] z=10 done, failed=0
+[elev] z=10 tiles 841-862 x 405-427 total=22x23 todo=506
+[elev] z=10 25/506
+[elev] z=10 50/506
+[elev] z=10 75/506
+[elev] z=10 100/506
+[elev] z=10 125/506
+[elev] z=10 150/506
+[elev] z=10 175/506
+[elev] z=10 200/506
+[elev] z=10 225/506
+[elev] z=10 250/506
+[elev] z=10 275/506
+[elev] z=10 300/506
+[elev] z=10 325/506
+[elev] z=10 350/506
+[elev] z=10 375/506
+[elev] z=10 400/506
+[elev] z=10 425/506
+[elev] z=10 450/506
+[elev] z=10 475/506
+[elev] z=10 500/506
+[elev] z=10 done, failed=0
+[atlas] z=10 mosaic 22x23 = 5632x5888
+[atlas] missing tiles: 0
+[atlas] saved G:\SH_tripmap\build\assets\atlas.jpg (3600, 3763) 2.90 MB
+[elev] mosaic 5632x5888 from z=10
+[elev] saved G:\SH_tripmap\build\assets\elev.json grid=420x373 0.21 MB
+DONE

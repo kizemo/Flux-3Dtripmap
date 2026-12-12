@@ -1,0 +1,10 @@
+[noroads] roads segments=108736 classes=['secondary', 'primary', 'trunk', 'motorway']
+[noroads] 几何掩膜覆盖率=24.64%
+[noroads] 门控后待填像素=7398114（占全图 22.31%）
+[noroads] sigma=2.0 剩余未填=1494038
+[noroads] sigma=4.0 剩余未填=130188
+[noroads] sigma=8.0 剩余未填=1498
+[noroads] sigma=16.0 剩余未填=0
+[noroads] saved G:\SH_tripmap\build\assets\atlas_noroads.jpg 5.40 MB
+[noroads] 掩膜内公路色像素 1007050 -> 15812（应显著下降）
+DONE

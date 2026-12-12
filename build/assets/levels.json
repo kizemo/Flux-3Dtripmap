@@ -1,0 +1,465 @@
+{
+  "meta": {
+    "source": "文化和旅游部 / 各省文旅厅 A 级旅游景区名录",
+    "count": 76,
+    "generated": "2026-12-12"
+  },
+  "levels": {
+    "bund": {
+      "level": null,
+      "area": "未评级（外滩为城市公共滨水地标，未列入上海市 5A/4A/3A 名录）",
+      "source": "https://whlyj.sh.gov.cn/4ajjq/20191008/0022-28627.html",
+      "confidence": "high"
+    },
+    "yuyuan": {
+      "level": "4A",
+      "area": "上海豫园",
+      "source": "https://whlyj.sh.gov.cn/4ajjq/20191008/0022-28627.html",
+      "confidence": "high"
+    },
+    "pearl": {
+      "level": "5A",
+      "area": "东方明珠广播电视塔",
+      "source": "https://whlyj.sh.gov.cn/5ajjq/20191008/0022-29706.html",
+      "confidence": "high"
+    },
+    "shcenter": {
+      "level": "4A",
+      "area": "上海之巅观光厅景区",
+      "source": "https://whlyj.sh.gov.cn/4ajjq/20191008/0022-28627.html",
+      "confidence": "high"
+    },
+    "tianzifang": {
+      "level": "3A",
+      "area": "上海黄浦区田子坊景区",
+      "source": "https://whlyj.sh.gov.cn/3ajjq/20191008/0022-29707.html",
+      "confidence": "high"
+    },
+    "wukang": {
+      "level": null,
+      "area": "未评级（武康路·安福路为历史风貌街区，未列入上海市 A 级景区名录）",
+      "source": "https://whlyj.sh.gov.cn/4ajjq/20191008/0022-28627.html",
+      "confidence": "high"
+    },
+    "disney": {
+      "level": null,
+      "area": "未评级（上海迪士尼乐园未申报 A 级旅游景区评定，亦不在上海市 A 级名录内）",
+      "source": "https://www.shobserver.com/ydzx/html/197029.html",
+      "confidence": "high"
+    },
+    "sheshan": {
+      "level": "4A",
+      "area": "上海佘山国家森林公园",
+      "source": "https://whlyj.sh.gov.cn/4ajjq/20191008/0022-28627.html",
+      "confidence": "high"
+    },
+    "chen山": {
+      "level": "4A",
+      "area": "上海辰山植物园",
+      "source": "https://whlyj.sh.gov.cn/4ajjq/20191008/0022-28627.html",
+      "confidence": "high"
+    },
+    "jinshanzui": {
+      "level": "4A",
+      "area": "上海金山嘴渔村（金山嘴观景平台位于该村滨海带，范围口径存疑）",
+      "source": "https://whlyj.sh.gov.cn/4ajjq/20191008/0022-28627.html",
+      "confidence": "low"
+    },
+    "dongping": {
+      "level": "4A",
+      "area": "东平国家森林公园",
+      "source": "https://whlyj.sh.gov.cn/4ajjq/20191008/0022-28627.html",
+      "confidence": "high"
+    },
+    "astronomy": {
+      "level": null,
+      "area": "未评级（上海天文馆未列入上海市 5A/4A/3A 名录）",
+      "source": "https://whlyj.sh.gov.cn/4ajjq/20191008/0022-28627.html",
+      "confidence": "high"
+    },
+    "dishui": {
+      "level": null,
+      "area": "未评级（滴水湖·南汇嘴未列入上海市 A 级景区名录）",
+      "source": "https://whlyj.sh.gov.cn/4ajjq/20191008/0022-28627.html",
+      "confidence": "high"
+    },
+    "haichang": {
+      "level": "4A",
+      "area": "上海海昌海洋公园",
+      "source": "https://whlyj.sh.gov.cn/4ajjq/20191008/0022-28627.html",
+      "confidence": "high"
+    },
+    "gucun": {
+      "level": "4A",
+      "area": "上海顾村公园景区",
+      "source": "https://whlyj.sh.gov.cn/4ajjq/20191008/0022-28627.html",
+      "confidence": "high"
+    },
+    "zhuozheng": {
+      "level": "5A",
+      "area": "苏州园林景区（拙政园）",
+      "source": "https://wglj.suzhou.gov.cn/Ajqq/201906/99dec2b1272140f28cd24b351b494fb7.shtml",
+      "confidence": "high"
+    },
+    "pingjiang": {
+      "level": "4A",
+      "area": "苏州市平江历史街区",
+      "source": "https://wglj.suzhou.gov.cn/Ajqq/201906/99dec2b1272140f28cd24b351b494fb7.shtml",
+      "confidence": "medium"
+    },
+    "huqiu": {
+      "level": "5A",
+      "area": "苏州园林景区（虎丘山风景名胜区）",
+      "source": "https://wglj.suzhou.gov.cn/Ajqq/201906/99dec2b1272140f28cd24b351b494fb7.shtml",
+      "confidence": "high"
+    },
+    "tongli": {
+      "level": "5A",
+      "area": "同里古镇景区",
+      "source": "https://wglj.suzhou.gov.cn/Ajqq/201906/99dec2b1272140f28cd24b351b494fb7.shtml",
+      "confidence": "high"
+    },
+    "luzhi": {
+      "level": "4A",
+      "area": "甪直古镇",
+      "source": "https://baike.baidu.com/item/%E7%94%AA%E7%9B%B4",
+      "confidence": "medium"
+    },
+    "zhouzhuang": {
+      "level": "5A",
+      "area": "周庄古镇景区",
+      "source": "https://wglj.suzhou.gov.cn/Ajqq/201906/99dec2b1272140f28cd24b351b494fb7.shtml",
+      "confidence": "high"
+    },
+    "jinji": {
+      "level": "5A",
+      "area": "苏州市金鸡湖景区",
+      "source": "https://wglj.suzhou.gov.cn/Ajqq/201906/99dec2b1272140f28cd24b351b494fb7.shtml",
+      "confidence": "high"
+    },
+    "yuantouzhu": {
+      "level": "5A",
+      "area": "无锡市鼋头渚风景区",
+      "source": "https://crtt.wuxi.gov.cn/doc/2026/12/04/4866926.shtml",
+      "confidence": "high"
+    },
+    "lingshan": {
+      "level": "5A",
+      "area": "无锡市灵山景区",
+      "source": "https://crtt.wuxi.gov.cn/doc/2026/12/04/4866926.shtml",
+      "confidence": "high"
+    },
+    "huishan": {
+      "level": "5A",
+      "area": "无锡市惠山古镇景区",
+      "source": "https://crtt.wuxi.gov.cn/doc/2026/12/04/4866926.shtml",
+      "confidence": "high"
+    },
+    "nianhuawan": {
+      "level": "4A",
+      "area": "无锡拈花湾小镇景区",
+      "source": "https://so.html5.qq.com/page/real/search_news?docid=70000021_2626b162fee32352",
+      "confidence": "low"
+    },
+    "nanxun": {
+      "level": "5A",
+      "area": "湖州市南浔古镇景区",
+      "source": "https://zjrb.zjol.com.cn/html/2022-07/26/content_3573699.htm?div=-1",
+      "confidence": "high"
+    },
+    "wuzhen": {
+      "level": "5A",
+      "area": "嘉兴市乌镇景区",
+      "source": "https://zjrb.zjol.com.cn/html/2022-07/26/content_3573699.htm?div=-1",
+      "confidence": "high"
+    },
+    "xitang": {
+      "level": "5A",
+      "area": "嘉兴市西塘古镇旅游景区",
+      "source": "https://zjrb.zjol.com.cn/html/2022-07/26/content_3573699.htm?div=-1",
+      "confidence": "high"
+    },
+    "nanhu": {
+      "level": "5A",
+      "area": "嘉兴市南湖旅游区",
+      "source": "https://zjrb.zjol.com.cn/html/2022-07/26/content_3573699.htm?div=-1",
+      "confidence": "high"
+    },
+    "langshan": {
+      "level": "4A",
+      "area": "南通市狼山名胜风景区",
+      "source": "https://wglj.nantong.gov.cn/ntswgxj/ggxxcx/content/119f1730-bf42-43e3-a61f-3a2e399b454d.html",
+      "confidence": "high"
+    },
+    "kylongcheng": {
+      "level": "5A",
+      "area": "环球恐龙城休闲旅游区（中华恐龙园）",
+      "source": "https://wglj.changzhou.gov.cn/content/suitable/letter_show?id=1982",
+      "confidence": "high"
+    },
+    "tianning": {
+      "level": "4A",
+      "area": "天宁禅寺",
+      "source": "https://wglj.changzhou.gov.cn/content/suitable/letter_show?id=1982",
+      "confidence": "high"
+    },
+    "shanjiaxiang": {
+      "level": "5A",
+      "area": "苏州沙家浜·虞山尚湖旅游区（沙家浜风景区）",
+      "source": "https://wglj.suzhou.gov.cn/Ajqq/201906/99dec2b1272140f28cd24b351b494fb7.shtml",
+      "confidence": "medium"
+    },
+    "shanjuan": {
+      "level": "4A",
+      "area": "无锡宜兴市善卷风景区",
+      "source": "https://crtt.wuxi.gov.cn/doc/2026/12/04/4866926.shtml",
+      "confidence": "high"
+    },
+    "xihu": {
+      "level": "5A",
+      "area": "杭州西湖风景名胜区",
+      "source": "https://zjrb.zjol.com.cn/html/2022-07/26/content_3573699.htm?div=-1",
+      "confidence": "high"
+    },
+    "lingyin": {
+      "level": "4A",
+      "area": "杭州灵隐飞来峰景区（位于西湖风景名胜区 5A 范围内，自身另评 4A，口径存疑）",
+      "source": "https://www.wasaitrip.com/gonglue/1259.html",
+      "confidence": "low"
+    },
+    "xixi": {
+      "level": "5A",
+      "area": "杭州西溪湿地旅游区",
+      "source": "https://zjrb.zjol.com.cn/html/2022-07/26/content_3573699.htm?div=-1",
+      "confidence": "high"
+    },
+    "songcheng": {
+      "level": "4A",
+      "area": "杭州宋城景区",
+      "source": "https://www.wasaitrip.com/gonglue/1259.html",
+      "confidence": "medium"
+    },
+    "liangzhu": {
+      "level": "4A",
+      "area": "良渚古城遗址公园",
+      "source": "https://www.wasaitrip.com/gonglue/1259.html",
+      "confidence": "medium"
+    },
+    "qiandao": {
+      "level": "5A",
+      "area": "杭州市千岛湖风景名胜区",
+      "source": "https://zjrb.zjol.com.cn/html/2022-07/26/content_3573699.htm?div=-1",
+      "confidence": "high"
+    },
+    "luxun": {
+      "level": "5A",
+      "area": "绍兴鲁迅故里·沈园景区",
+      "source": "https://sxwg.sx.gov.cn/art/2025/3/14/art_1647997_59017193.html",
+      "confidence": "high"
+    },
+    "keyan": {
+      "level": "4A",
+      "area": "柯岩风景区",
+      "source": "https://www.peopleapp.com/rmharticle/30009723271",
+      "confidence": "medium"
+    },
+    "donghu": {
+      "level": "4A",
+      "area": "绍兴东湖景区",
+      "source": "https://sxwg.sx.gov.cn/art/2025/3/14/art_1647997_59017193.html",
+      "confidence": "high"
+    },
+    "tianmu": {
+      "level": "4A",
+      "area": "天目山景区（西天目）",
+      "source": "https://baike.sogou.com/v99507.htm",
+      "confidence": "low"
+    },
+    "anji": {
+      "level": "4A",
+      "area": "余村“两山”景区",
+      "source": "https://wap.cztv.com/news/952116.html",
+      "confidence": "medium"
+    },
+    "mogan": {
+      "level": "4A",
+      "area": "莫干山风景名胜区",
+      "source": "https://wap.cztv.com/news/952116.html",
+      "confidence": "medium"
+    },
+    "zhongshanling": {
+      "level": "5A",
+      "area": "钟山风景名胜区-中山陵园风景区",
+      "source": "https://wlj.nanjing.gov.cn/zwfw/bszlxz/202601/t20260121_5773976.html",
+      "confidence": "high"
+    },
+    "fuzimiao": {
+      "level": "5A",
+      "area": "夫子庙—秦淮风光带景区",
+      "source": "https://wlj.nanjing.gov.cn/zwfw/bszlxz/202601/t20260121_5773976.html",
+      "confidence": "high"
+    },
+    "presidential": {
+      "level": "4A",
+      "area": "南京中国近代史遗址博物馆（总统府景区）",
+      "source": "https://wlj.nanjing.gov.cn/zwfw/bszlxz/202601/t20260121_5773976.html",
+      "confidence": "high"
+    },
+    "shouxihu": {
+      "level": "5A",
+      "area": "扬州市瘦西湖风景区",
+      "source": "https://tjj.yangzhou.gov.cn/cms_files/webapps/yztjj/nj2020/p12-11.htm",
+      "confidence": "high"
+    },
+    "geyuan": {
+      "level": "4A",
+      "area": "扬州市个园",
+      "source": "https://tjj.yangzhou.gov.cn/cms_files/webapps/yztjj/nj2020/p12-11.htm",
+      "confidence": "high"
+    },
+    "jinshan": {
+      "level": "5A",
+      "area": "镇江“三山”景区（金山·焦山·北固山）",
+      "source": "https://m.toutiao.com/article/7409700439010198043",
+      "confidence": "medium"
+    },
+    "maoshan": {
+      "level": "5A",
+      "area": "镇江市茅山景区",
+      "source": "https://www.maoshanchina.com.cn/about.html",
+      "confidence": "high"
+    },
+    "qinhu": {
+      "level": "5A",
+      "area": "姜堰溱湖旅游景区",
+      "source": "https://wgl.taizhou.gov.cn/xwzx/whlyggsj/art/2026/art_1c8e71f3f8e440bcae9e2ecea9cb3915.html",
+      "confidence": "high"
+    },
+    "xinghua": {
+      "level": null,
+      "area": "未评级（泰州市 2026-07 官方 A 级名录 5A/4A 均无“兴化千垛/垛田”条目）",
+      "source": "https://wgl.taizhou.gov.cn/xwzx/whlyggsj/art/2026/art_1c8e71f3f8e440bcae9e2ecea9cb3915.html",
+      "confidence": "medium"
+    },
+    "tianyige": {
+      "level": "5A",
+      "area": "天一阁·月湖景区",
+      "source": "https://wglyj.ningbo.gov.cn/art/2024/12/16/art_1229057649_4579166.html",
+      "confidence": "high"
+    },
+    "laowaitan": {
+      "level": "4A",
+      "area": "宁波老外滩",
+      "source": "https://wglyj.ningbo.gov.cn/art/2024/12/16/art_1229057649_4579166.html",
+      "confidence": "high"
+    },
+    "dongqianhu": {
+      "level": "4A",
+      "area": "东钱湖马山休闲旅游区（东钱湖全域未单列 A 级景区）",
+      "source": "https://wglyj.ningbo.gov.cn/art/2024/12/16/art_1229057649_4579166.html",
+      "confidence": "low"
+    },
+    "xiangshan": {
+      "level": "4A",
+      "area": "象山影视城",
+      "source": "https://wglyj.ningbo.gov.cn/art/2024/12/16/art_1229057649_4579166.html",
+      "confidence": "high"
+    },
+    "putuo": {
+      "level": "5A",
+      "area": "舟山市普陀山风景名胜区",
+      "source": "https://zjrb.zjol.com.cn/html/2022-07/26/content_3573699.htm?div=-1",
+      "confidence": "high"
+    },
+    "zhujiajian": {
+      "level": "4A",
+      "area": "朱家尖景区（十里金沙·大青山国家公园等）",
+      "source": "https://zswglt.zhoushan.gov.cn/col/col1676428/index.html",
+      "confidence": "medium"
+    },
+    "linhai": {
+      "level": "5A",
+      "area": "台州市台州府城文化旅游区",
+      "source": "https://zjrb.zjol.com.cn/html/2022-07/26/content_3573699.htm?div=-1",
+      "confidence": "high"
+    },
+    "guoqing": {
+      "level": "5A",
+      "area": "台州市天台山景区（含国清寺）",
+      "source": "https://zjrb.zjol.com.cn/html/2022-07/26/content_3573699.htm?div=-1",
+      "confidence": "medium"
+    },
+    "huangshan": {
+      "level": "5A",
+      "area": "黄山风景区",
+      "source": "https://www.huangshan.gov.cn/zwgk/public/6615714/11916286.html",
+      "confidence": "high"
+    },
+    "hongcun": {
+      "level": "5A",
+      "area": "皖南古村落（西递·宏村）宏村",
+      "source": "https://www.huangshan.gov.cn/zwgk/public/6615714/11916286.html",
+      "confidence": "high"
+    },
+    "xidi": {
+      "level": "5A",
+      "area": "皖南古村落（西递·宏村）西递",
+      "source": "https://www.huangshan.gov.cn/zwgk/public/6615714/11916286.html",
+      "confidence": "high"
+    },
+    "qiyunshan": {
+      "level": "4A",
+      "area": "齐云山风景区",
+      "source": "https://www.huangshan.gov.cn/zwgk/public/6615714/11916286.html",
+      "confidence": "high"
+    },
+    "jiuhuashan": {
+      "level": "5A",
+      "area": "九华山风景区",
+      "source": "https://www.ah.gov.cn/zwyw/jryw/553940521.html",
+      "confidence": "high"
+    },
+    "longchuan": {
+      "level": "5A",
+      "area": "安徽省宣城市绩溪县龙川景区",
+      "source": "https://wlj.xuancheng.gov.cn/Content/show/1141579.html",
+      "confidence": "high"
+    },
+    "lingjiang": {
+      "level": null,
+      "area": "未评级（衢州古城文化旅游区 4A 范围为孔氏南宗家庙、水亭门街区、信安湖、严家淤岛，不含灵山江）",
+      "source": "https://www.qz.gov.cn/col/col1229567715/art/2026/art_c11bb99f9a9748d692f77b8b8035f19a.html",
+      "confidence": "low"
+    },
+    "langya": {
+      "level": "5A",
+      "area": "琅琊山景区",
+      "source": "https://www.cnr.cn/ah/gstjah/20240901/t20240901_526881673.shtml",
+      "confidence": "high"
+    },
+    "wuhufangte": {
+      "level": "5A",
+      "area": "方特旅游区（芜湖）",
+      "source": "https://www.ah.gov.cn/zwyw/jryw/553940521.html",
+      "confidence": "high"
+    },
+    "sanhe": {
+      "level": "5A",
+      "area": "三河古镇景区",
+      "source": "https://www.ah.gov.cn/zwyw/jryw/553940521.html",
+      "confidence": "high"
+    },
+    "huaguoshan": {
+      "level": "5A",
+      "area": "花果山景区",
+      "source": "https://www.peopleapp.com/rmharticle/30018859168",
+      "confidence": "high"
+    },
+    "holland": {
+      "level": "4A",
+      "area": "荷兰花海",
+      "source": "https://www.dafeng.gov.cn/art/2026/1/5/art_11800_4073141.html",
+      "confidence": "high"
+    }
+  }
+}

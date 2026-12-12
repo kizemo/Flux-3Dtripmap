@@ -1,0 +1,17 @@
+build/cache/
+build/__pycache__/
+__pycache__/
+build/_bak_*/
+node_modules/
+*.pyc
+
+# 调试/探针/一次性补丁脚本与日志（保留 verify_* 作为验收证据）
+build/dbg_*
+build/diag_*
+build/probe*
+build/patch_*
+build/_apply_round2.py
+build/fix_assets.py
+build/fix_spots.py
+build/summarize_report.py
+build/dbg_elev_py.py
