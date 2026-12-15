@@ -27,14 +27,32 @@ def main():
     places_p = os.path.join(A, "places.json")
     roads = json.load(open(roads_p, encoding="utf-8")) if os.path.exists(roads_p) else None
     places = json.load(open(places_p, encoding="utf-8")) if os.path.exists(places_p) else None
+    rlab_p = os.path.join(A, "road_labels.json")
+    road_labels = json.load(open(rlab_p, encoding="utf-8")) if os.path.exists(rlab_p) else None
     atlas_path = os.path.join(A, "atlas.jpg")
+    clean_path = os.path.join(A, "atlas_clean.jpg")
     sat_path = os.path.join(A, "atlas_sat.jpg")
-    noroad_path = os.path.join(A, "atlas_noroads.jpg")
     extra = ""
+    sea_p = os.path.join(A, "sea.png")
+    sea_js = ""
+    if os.path.exists(sea_p):
+        # 海域渐变场（make_sea.py）：R = 海域标记，G = 浅蓝程度
+        sea_js = "window.__SEA='data:image/png;base64," + b64_file(sea_p) + "';\n"
+    else:
+        print("!! 缺 sea.png：海域浅蓝渐变不可用（先跑 python build\\make_sea.py）")
+    if os.path.exists(clean_path):
+        # 干净底图（无路无字，矢量渲染）是地图模式唯一底图；__ATLAS 仍指向它，
+        # 供 verify_iso 的水体 / 朝向探针读取当前底图。
+        clean_b64 = b64_file(clean_path)
+        extra += "window.__ATLAS_CLEAN='data:image/jpeg;base64," + clean_b64 + "';\n"
+        atlas_b64 = clean_b64
+    else:
+        print("!! 缺 atlas_clean.jpg：地图模式退回带路带字的 OSM 栅格底图（先跑 python build\\make_cleanbase.py）")
+        atlas_b64 = b64_file(atlas_path)
     if os.path.exists(sat_path):
         extra += "window.__ATLAS_SAT='data:image/jpeg;base64," + b64_file(sat_path) + "';\n"
-    if os.path.exists(noroad_path):
-        extra += "window.__ATLAS_NOROAD='data:image/jpeg;base64," + b64_file(noroad_path) + "';\n"
+    else:
+        print("!! 缺 atlas_sat.jpg：卫星模式不可用")
 
     ph = {}
     missing = []
@@ -57,12 +75,13 @@ def main():
         "window.__SPOTS=" + json.dumps(spots["spots"], ensure_ascii=False, separators=(",", ":")) + ";\n"
         "window.__TIERS=" + json.dumps(spots["tiers"], ensure_ascii=False, separators=(",", ":")) + ";\n"
         "window.__PHOTOS=" + json.dumps(ph, ensure_ascii=False, separators=(",", ":")) + ";\n"
-        "window.__ATLAS='data:image/jpeg;base64," + b64_file(atlas_path) + "';\n"
+        "window.__ATLAS='data:image/jpeg;base64," + atlas_b64 + "';\n"
         "window.__ELEV=" + json.dumps(elev, ensure_ascii=False, separators=(",", ":")) + ";\n"
         "window.__REGION=" + json.dumps(region, ensure_ascii=False, separators=(",", ":")) + ";\n"
         "window.__ROADS=" + json.dumps(roads, ensure_ascii=False, separators=(",", ":")) + ";\n"
         "window.__PLACES=" + json.dumps(places, ensure_ascii=False, separators=(",", ":")) + ";\n"
-        + extra
+        "window.__ROADLABELS=" + json.dumps(road_labels, ensure_ascii=False, separators=(",", ":")) + ";\n"
+        + sea_js + extra
     )
 
     out = tpl.replace("/*CSS*/", css).replace("/*DATA*/", data_js).replace("/*THREE*/", three).replace("/*APP*/", app)
@@ -71,7 +90,7 @@ def main():
         f.write(out)
     print("written:", dst, round(os.path.getsize(dst) / 1e6, 2), "MB",
           "| spots", len(spots["spots"]), "| photos", len(ph),
-          "| atlas", round(os.path.getsize(atlas_path) / 1e6, 2), "MB",
+          "| base", round(os.path.getsize(clean_path if os.path.exists(clean_path) else atlas_path) / 1e6, 2), "MB",
           "| elev", round(os.path.getsize(os.path.join(A, "elev.json")) / 1e6, 2), "MB")
 
 

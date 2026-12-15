@@ -1,0 +1,17 @@
+[overview] ink=99836 (0.06568) worstGap=13.769562752926657px@trunk
+   secondary  seg= 76871 hit=0.9942 missPx=505 avgLen=1.05 maxLen=17.8 longestGap=11.7px
+   motorway   seg= 43834 hit=0.9941 missPx=439 avgLen=0.97 maxLen=13.5 longestGap=11.6px
+   primary    seg= 60915 hit=0.9925 missPx=607 avgLen=1.15 maxLen=32.5 longestGap=8.2px
+   trunk      seg= 40147 hit=0.9914 missPx=400 avgLen=0.99 maxLen=14.4 longestGap=13.8px
+[mid] ink=107708 (0.07086) worstGap=88.57082720070348px@primary
+   secondary  seg= 27210 hit=0.9588 missPx=6377 avgLen=4.24 maxLen=55 longestGap=42.2px
+   motorway   seg= 17820 hit=0.9608 missPx=4966 avgLen=3.13 maxLen=48.9 longestGap=53.1px
+   primary    seg= 24037 hit=0.9437 missPx=9430 avgLen=4.26 maxLen=101.1 longestGap=88.6px
+   trunk      seg= 16668 hit=0.9603 missPx=4501 avgLen=3.32 maxLen=48.5 longestGap=49.9px
+[close] ink=80962 (0.05326) worstGap=248.55378129722743px@primary
+   secondary  seg=  7731 hit=0.9106 missPx=9899 avgLen=10.4 maxLen=121.5 longestGap=143.8px
+   motorway   seg=  6108 hit=0.9411 missPx=5587 avgLen=7.05 maxLen=129.2 longestGap=137.6px
+   primary    seg=  7469 hit=0.8912 missPx=12329 avgLen=10.04 maxLen=156.8 longestGap=120.2px
+   trunk      seg=  5199 hit=0.93 missPx=5245 avgLen=7.32 maxLen=124 longestGap=122.2px
+errs=[] cerrs=[]
+PROBE_DONE

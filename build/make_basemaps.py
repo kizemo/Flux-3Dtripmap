@@ -127,18 +127,23 @@ def decode_roads():
     return r, segs
 
 
-def build_noroads(m):
-    z = m["z"]
-    x0, y0 = m["x_min"], m["y_min"]
-    W, H = m["width"], m["height"]
-    r, segs = decode_roads()
-    log(f"[noroads] roads segments={len(segs)} classes={r['meta'].get('classes')}")
+def make_px(m):
+    """返回 px(lon, lat) -> 图集像素坐标（Web Mercator，原点 = 图集左上角）。"""
+    z, x0, y0 = m["z"], m["x_min"], m["y_min"]
 
     def px(lon, lat):
         x = (lon + 180.0) / 360.0 * (2 ** z) * 256 - x0 * 256
         la = math.radians(lat)
         y = (1.0 - math.log(math.tan(la) + 1 / math.cos(la)) / math.pi) / 2.0 * (2 ** z) * 256 - y0 * 256
         return x, y
+    return px
+
+
+def build_noroads(m):
+    W, H = m["width"], m["height"]
+    r, segs = decode_roads()
+    log(f"[noroads] roads segments={len(segs)} classes={r['meta'].get('classes')}")
+    px = make_px(m)
 
     mask = np.zeros((H, W), np.uint8)
     ci_name = {i: c for i, c in enumerate(r["meta"].get("classes") or [])}
@@ -199,6 +204,89 @@ def build_noroads(m):
     log(f"[noroads] 掩膜内公路色像素 {before} -> {after}（应显著下降）")
 
 
+# ---------------------------------------------------------------- 卫星无路底图
+# 卫星影像版「去掉四级公路」。与 noroads 的关键差别：
+#   1. 影像里没有 OSM 那种公路色，**不做任何颜色门控**（门控会把整片地形毁掉）；
+#   2. z10（≈130 m/px）公路是亚像素细线，掩膜必须窄 —— 宁可多留一点自然纹理；
+#   3. 填充用小半径归一化卷积 + 邻域颗粒补偿，避免出现「平涂色带」；
+#   4. **不做任何色调/清晰度/配色处理**：那部分统一放在运行时着色器里，对 sat 与 satnoroads 一视同仁，
+#      这样用户开关公路网时画面不会跳色。
+SAT_MASK_W = {"motorway": 5, "trunk": 4, "primary": 3, "secondary": 2}   # 矢量线宽（px）
+SAT_MASK_DILATE = 1            # 再膨胀 1 px，吃掉路肩与几何简化（tol 0.0006°≈0.5 px）带来的偏移
+SAT_FILL_SIGMAS = (2.0, 3.0, 4.5, 6.0, 8.0)   # 归一化卷积由细到粗逐级填充（半径都在 ~10 px 内）
+SAT_FILL_MIN_SUPPORT = 0.30    # 已知像素权重和低于该值的空洞先不填，留给更粗的一级
+SAT_GRAIN_SIGMA = 1.2          # 颗粒估计：先取这个尺度的高通残差
+SAT_GRAIN_REACH = 4.0          # 颗粒强度：取邻域（这个 sigma 内）已知像素的高频能量
+SAT_GRAIN_GAIN = 1.0           # 补进去的噪声强度系数（1.0 = 与邻域实测颗粒等强）
+SAT_NOROADS_JPEG_Q = 76        # 与 atlas_sat.jpg 的保存参数一致，避免两张图集压缩观感不同
+
+
+def build_sat_noroads(m):
+    W, H = m["width"], m["height"]
+    r, segs = decode_roads()
+    px = make_px(m)
+    ci_name = {i: c for i, c in enumerate(r["meta"].get("classes") or [])}
+    log(f"[satnoroads] roads segments={len(segs)} classes={r['meta'].get('classes')}")
+
+    mask = np.zeros((H, W), np.uint8)
+    for ci, pts in segs:
+        w = SAT_MASK_W.get(ci_name.get(ci, "secondary"), 2)
+        arr = np.array([px(lon, lat) for lon, lat in pts], np.float32)
+        cv2.polylines(mask, [np.round(arr).astype(np.int32)], False, 255, w, cv2.LINE_8)
+    if SAT_MASK_DILATE:
+        mask = cv2.dilate(mask, np.ones((3, 3), np.uint8), iterations=SAT_MASK_DILATE)
+    hole = mask > 0
+    log(f"[satnoroads] 走廊掩膜覆盖率={hole.mean()*100:.2f}% 像素={int(hole.sum())}")
+
+    img = cv2.imread(os.path.join(A, "atlas_sat.jpg"), cv2.IMREAD_COLOR)   # BGR
+    if img is None or img.shape[0] != H or img.shape[1] != W:
+        log(f"[satnoroads] !! atlas_sat.jpg 尺寸 {None if img is None else img.shape} 与 atlas.json {W}x{H} 不一致")
+        raise SystemExit("atlas_sat 尺寸不一致")
+
+    filled = img.astype(np.float32)
+    unknown = hole.copy()
+    for sigma in SAT_FILL_SIGMAS:
+        if not unknown.any():
+            break
+        wgt = (~unknown).astype(np.float32)
+        num = cv2.GaussianBlur(filled * wgt[..., None], (0, 0), sigma)
+        den = cv2.GaussianBlur(wgt, (0, 0), sigma)
+        ok = unknown & (den > SAT_FILL_MIN_SUPPORT)
+        filled[ok] = num[ok] / den[ok][:, None]
+        unknown &= ~ok
+        log(f"[satnoroads] sigma={sigma} 剩余未填={int(unknown.sum())}")
+    if unknown.any():
+        # 兜底：理论上窄走廊不会走到这里；真出现也只用 16 px 半径补最后几个像素
+        wgt = (~unknown).astype(np.float32)
+        num = cv2.GaussianBlur(filled * wgt[..., None], (0, 0), 16.0)
+        den = cv2.GaussianBlur(wgt, (0, 0), 16.0)
+        ok = unknown & (den > 0.01)
+        filled[ok] = num[ok] / den[ok][:, None]
+        log(f"[satnoroads] 兜底 sigma=16 填了 {int(ok.sum())}，仍未填 {int((unknown & ~ok).sum())}")
+
+    # 颗粒补偿：归一化卷积出来的填充是平滑的，直接用会和周围纹理形成「平涂色带」。
+    # 用邻域已知像素的高频能量估计当地颗粒强度，往填充像素里补等强的亮度噪声。
+    known = (~hole).astype(np.float32)
+    hf = filled - cv2.GaussianBlur(filled, (0, 0), SAT_GRAIN_SIGMA)
+    num = cv2.GaussianBlur((hf * hf).sum(axis=2) * known, (0, 0), SAT_GRAIN_REACH)
+    den = cv2.GaussianBlur(known, (0, 0), SAT_GRAIN_REACH)
+    sigma_loc = np.sqrt(num / np.maximum(den, 1e-3))
+    rng = np.random.default_rng(20261213)
+    noise = rng.standard_normal((H, W)).astype(np.float32) * sigma_loc * SAT_GRAIN_GAIN
+    filled[hole] += noise[hole][:, None]
+    log(f"[satnoroads] 颗粒补偿：走廊内噪声 sigma 中位数={float(np.median(sigma_loc[hole])):.2f} "
+        f"p95={float(np.percentile(sigma_loc[hole], 95)):.2f}")
+
+    out = os.path.join(A, "atlas_sat_noroads.jpg")
+    Image.fromarray(cv2.cvtColor(np.clip(filled, 0, 255).astype(np.uint8), cv2.COLOR_BGR2RGB)).save(
+        out, "JPEG", quality=SAT_NOROADS_JPEG_Q, optimize=True, progressive=True)
+    log(f"[satnoroads] saved {out} {os.path.getsize(out)/1e6:.2f} MB")
+    log("[satnoroads] 事实边界：z10 卫星影像里四级公路是亚像素细线，实测走廊与环带的亮度差只有 1~6 个灰阶，"
+        "桥梁在影像上也不构成可测亮线；本图集只做「按矢量几何去路 + 局部纹理修复」，"
+        "不做颜色门控/线检测（卫星影像没有 OSM 公路色，乱门控会毁地形），也不做色调处理。")
+
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "all"
     m = meta()
@@ -206,4 +294,6 @@ if __name__ == "__main__":
         build_sat(m)
     if cmd in ("all", "noroads"):
         build_noroads(m)
+    if cmd in ("all", "satnoroads"):
+        build_sat_noroads(m)
     log("DONE")

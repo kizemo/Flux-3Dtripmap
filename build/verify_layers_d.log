@@ -1,0 +1,39 @@
+PASS  no page errors  pageErrors=0
+PASS  no console errors  consoleErrors=0
+PASS  roads layer present  segments=108736 points=412139 tol=0.0006
+PASS  roads default ON  on=true
+PASS  roads 4 class meshes, all visible  secondary:209112tri motorway:122542tri primary:165828tri trunk:109324tri
+PASS  roads triangle count = (points - segments) * 2  tris=606806 expect=606806
+PASS  road legend has 4 class checkboxes  cls=[motorway,trunk,primary,secondary] btn=true text="高速25242 段国道/快速路23719 段省道/主干道28069 段县道31706 段"
+PASS  legend controls are topmost and reachable  {"cx":361,"cy":161,"inView":true,"topTag":"INPUT","isLegend":true,"overlapTourbar":false,"overlapSidebar":false}
+PASS  legend overlaps neither sidebar nor tour bar  tourbar=false sidebar=false
+INFO  frame ms  roadsON=630  roadsOFF=494  settle={"d":0,"ms":0}
+PASS  frame time stays usable with roads on (software GL)  on=630ms off=494ms
+PASS  motorway pixels present when ON  cand=73/261 best={"lon":120.5828,"lat":31.0504,"x":1209,"y":765,"hit":98}
+PASS  motorway pixels absent when OFF (坏侧)  cand=73 best={"lon":118.2298,"lat":32.6169,"x":182,"y":130,"hit":0}
+PASS  primary pixels present (等级配色可区分)  cand=114 best={"lon":121.3206,"lat":31.3607,"x":1557,"y":587,"hit":141}
+PASS  roadBtn click hides layer  {"on":false,"cls":false}
+PASS  roadBtn click shows layer again  {"on":true,"cls":true}
+PASS  uncheck motorway hides only that class  visible=false cand=73 best={"lon":118.2298,"lat":32.6169,"x":182,"y":130,"hit":0}
+PASS  other classes stay visible after unchecking motorway  cand=114 best={"lon":121.3206,"lat":31.3607,"x":1557,"y":587,"hit":140}
+PASS  re-check motorway restores it  visible=true
+PASS  places layer present, 4183 items  total=4183 counts={"1":9,"2":45,"3":330,"4":3799}
+PASS  places split 省9 / 市45 / 县330 / 镇3799  {"1":9,"2":45,"3":330,"4":3799}
+PASS  places default level = 市(2)  lv=2 seg=0,1,2*,3,4
+PASS  dataset has places outside 5h range (判据非空)  maskedOut=1685
+PASS  lv=0 draws nothing  drawn=0 ink=0
+PASS  lv=1 only provinces  drawn=1 byLv={"1":1,"2":0,"3":0,"4":0}
+PASS  lv=2 provinces+cities only  drawn=18 byLv={"1":1,"2":17,"3":0,"4":0}
+PASS  lv=3 adds counties, still no towns  drawn=61 byLv={"1":1,"2":17,"3":43,"4":0}
+PASS  lv=4 adds towns  drawn=174 byLv={"1":1,"2":17,"3":43,"4":113}
+PASS  drawn count strictly increases with level  lv0=0 lv1=1 lv2=18 lv3=61 lv4=174
+PASS  geo canvas ink increases with level  lv0=0 lv1=969 lv2=12701 lv3=36080 lv4=84846
+PASS  no place name drawn outside 5h range  drawn=174 outside=0 maskedOutTotal=1685
+PASS  place labels never overlap each other (lv=4)  boxes=174/174 pairs=15051 overlap=0
+PASS  placeSeg button sets level 4  {"lv":4,"on":true}
+PASS  placeSeg button turns names off  {"lv":0,"drawn":0}
+PASS  base imagery default ON  on=true
+PASS  uncheck base imagery -> pure hypsometric tint (more saturated)  sat_on=0.3442(n=140800) sat_off=0.4745(n=140800)
+PASS  re-check base imagery restores it  on=true
+
+==== verify_layers: 36/36 PASS ====

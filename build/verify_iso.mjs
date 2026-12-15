@@ -127,11 +127,23 @@ const orient = await page.evaluate(async ({ probes, ext }) => {
   const out = probes.map(p => {
     const u = ((p.lon + 180) / 360 - U0) / (U1 - U0);
     const v = (0.5 - mercY(p.lat) / (2 * Math.PI) - V0) / (V1 - V0);
-    const px = Math.round(u * W), py = Math.round(v * H);
-    if (px < 0 || py < 0 || px >= W || py >= H) return { name: p.name, want: p.want, oob: true };
-    const i = (py * W + px) * 4;
-    const r = d[i], g2 = d[i + 1], b = d[i + 2];
-    return { name: p.name, want: p.want, rgb: [r, g2, b], blue: b > r + 8 && b > g2 + 2 && b > 90 };
+    // 2026-12-13g：round → floor（苏州单像素会落到正南 227 m 的一条真实河道）。
+    // 2026-12-13h：图幅南扩（lat_bot 28.304 → 27.372）后 v 归一化与 H 都变了，单像素又落回水道。
+    //   ⇒ 改为 7×7 邻域多数表决：判的是「这一带是陆地还是水体」（约 1 km 尺度），
+    //   不再赌单个像素不在某条河里。8 个探针里 7 个在此前已稳定一致。
+    const cx = Math.floor(u * W), cy = Math.floor(v * H);
+    if (cx < 3 || cy < 3 || cx >= W - 3 || cy >= H - 3) return { name: p.name, want: p.want, oob: true };
+    let blueN = 0, n = 0, sr = 0, sg = 0, sb = 0;
+    for (let yy = cy - 3; yy <= cy + 3; yy++) {
+      for (let xx = cx - 3; xx <= cx + 3; xx++) {
+        const i = (yy * W + xx) * 4;
+        const r = d[i], g2 = d[i + 1], b = d[i + 2];
+        if (b > r + 8 && b > g2 + 2 && b > 90) blueN++;
+        sr += r; sg += g2; sb += b; n++;
+      }
+    }
+    return { name: p.name, want: p.want, rgb: [Math.round(sr / n), Math.round(sg / n), Math.round(sb / n)],
+             blue: blueN * 2 > n, blueFrac: +(blueN / n).toFixed(2) };
   });
   return out;
 }, { probes: [
@@ -179,29 +191,98 @@ const grid = await page.evaluate(async ({ pts, ext }) => {
     const u = ((p.lon + 180) / 360 - U0) / (U1 - U0);
     const v = (0.5 - mercY(p.lat) / (2 * Math.PI) - V0) / (V1 - V0);
     const px = Math.round(u * W), py = Math.round(v * H);
+    // 2026-12-15：陆/水判定改用 7×7 邻域多数表决（同「atlas orientation / water probes」的口径）。
+    // 单像素判定会把近岸海面误判成陆地 ⇒「圈外透明」判据把海水像素当陆地来查 ⇒ 假失败。
     let blue = false;
-    if (px >= 0 && py >= 0 && px < W && py < H) {
-      const i = (py * W + px) * 4, r = d[i], g2 = d[i + 1], b = d[i + 2];
-      blue = b > r + 8 && b > g2 + 2 && b > 90;
+    if (px >= 3 && py >= 3 && px < W - 3 && py < H - 3) {
+      let blueN = 0, n = 0;
+      for (let yy = py - 3; yy <= py + 3; yy++) {
+        for (let xx = px - 3; xx <= px + 3; xx++) {
+          const i = (yy * W + xx) * 4, r = d[i], g2 = d[i + 1], b = d[i + 2];
+          if (b > r + 8 && b > g2 + 2 && b > 90) blueN++;
+          n++;
+        }
+      }
+      blue = blueN * 2 > n;
     }
     return { mask: window.__app.maskAtGeo(p.lon, p.lat), blue };
   });
 }, { pts: samples, ext: { lon0: LON0, lon1: LON1, latTop: LAT_TOP, latBot: LAT_BOT } });
 
-let vInsideMasked = 0, vOutsideNotMasked = 0, vNear = 0;
+/* ---------- 5b. 界内飞地基准（纯几何，不依赖页面遮罩） ---------- */
+// 2026-12-13c 起遮罩 = 并集 ∪ 界内飞地：马鞍山市等「被有景点的市完全包围」的市，
+// 以及相邻市多边形之间的缝隙，都算范围内。「飞地」= 并集外、且从图幅四边泛洪到不了的格子；
+// 与图幅边缘连通的并集外区域才是真正外部 —— 那里若被放行，就是遮罩泄漏。
+const RINGS_BB = RINGS.map(poly => {
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const p of poly) {
+    if (p[0] < x0) x0 = p[0];
+    if (p[0] > x1) x1 = p[0];
+    if (p[1] < y0) y0 = p[1];
+    if (p[1] > y1) y1 = p[1];
+  }
+  return { poly, x0, x1, y0, y1 };
+});
+const inRegionFast = (lon, lat) => {          // 带包围盒预筛，33 万格才跑得动
+  for (const r of RINGS_BB) {
+    if (lon < r.x0 || lon > r.x1 || lat < r.y0 || lat > r.y1) continue;
+    if (inPoly(lon, lat, r.poly)) return true;
+  }
+  return false;
+};
+const FX = 660, FY = 510;
+const fine = new Uint8Array(FX * FY);
+for (let iy = 0; iy < FY; iy++) {
+  const lat = latFromMercY((0.5 - (V0s + (V1s - V0s) * ((iy + 0.5) / FY))) * 2 * Math.PI);
+  for (let ix = 0; ix < FX; ix++) {
+    fine[iy * FX + ix] = inRegionFast(LON0 + (LON1 - LON0) * ((ix + 0.5) / FX), lat) ? 1 : 0;
+  }
+}
+const reach = new Uint8Array(FX * FY);
+const flood = [];
+for (let ix = 0; ix < FX; ix++) { flood.push(ix); flood.push((FY - 1) * FX + ix); }
+for (let iy = 0; iy < FY; iy++) { flood.push(iy * FX); flood.push(iy * FX + FX - 1); }
+while (flood.length) {
+  const i = flood.pop();
+  if (reach[i] || fine[i]) continue;
+  reach[i] = 1;
+  const x = i % FX, y = (i - x) / FX;
+  if (x > 0) flood.push(i - 1);
+  if (x < FX - 1) flood.push(i + 1);
+  if (y > 0) flood.push(i - FX);
+  if (y < FY - 1) flood.push(i + FX);
+}
+let encCells = 0;
+for (let i = 0; i < fine.length; i++) if (!fine[i] && !reach[i]) encCells++;
+const enclosedFrac = encCells / (FX * FY);
+const cellOf = (lon, lat) => {
+  const u = (lon - LON0) / (LON1 - LON0);
+  const v = (0.5 - mercY(lat) / (2 * Math.PI) - V0s) / (V1s - V0s);
+  const ix = Math.min(FX - 1, Math.max(0, Math.floor(u * FX)));
+  const iy = Math.min(FY - 1, Math.max(0, Math.floor(v * FY)));
+  return iy * FX + ix;
+};
+
+let vInsideMasked = 0, vOutsideNotMasked = 0, vNear = 0, vLeak = 0;
 samples.forEach((p, i) => {
   if (nearBoundary(p.lon, p.lat)) { vNear++; return; }
   const ins = inRegion(p.lon, p.lat);
   const masked = grid[i].mask > 0.5;
   if (ins && masked) vInsideMasked++;
-  if (!ins && !masked) vOutsideNotMasked++;
+  if (!ins && !masked) {
+    vOutsideNotMasked++;
+    const c = cellOf(p.lon, p.lat);
+    if (!fine[c] && reach[c]) vLeak++;        // 与图幅边缘连通却被放行 = 遮罩泄漏
+  }
 });
-add('mask == admin-boundary union (non-edge samples)', vInsideMasked + vOutsideNotMasked === 0,
-    `samples=${samples.length} edgeSkipped=${vNear} insideMasked=${vInsideMasked} outsideNotMasked=${vOutsideNotMasked}`);
+add('mask == 并集 ∪ 界内飞地（无泄漏）', vInsideMasked === 0 && vLeak === 0,
+    `samples=${samples.length} edgeSkipped=${vNear} insideMasked=${vInsideMasked} outsideNotMasked=${vOutsideNotMasked} leak=${vLeak} enclosedFrac=${(enclosedFrac * 100).toFixed(3)}%`);
 
 /* ---------- 6. 渲染颜色：范围内正常着色 / 范围外深蓝（自动选点） ---------- */
 const landIn = samples.filter((p, i) => inRegion(p.lon, p.lat) && !grid[i].blue);
-const landOut = samples.filter(p => !inRegion(p.lon, p.lat));
+// 2026-12-15：圈外**海域**按需求3 有意保留 alpha 淡出（浅蓝溶进深蓝），
+// 所以「圈外透明」判据只取陆地样本（grid[i].blue = 水域像素）。
+const landOut = samples.filter((p, i) => !inRegion(p.lon, p.lat) && !grid[i].blue);
 const stepIn = Math.max(1, Math.floor(landIn.length / 12)), stepOut = Math.max(1, Math.floor(landOut.length / 12));
 const inPts = landIn.filter((_, i) => i % stepIn === 0).slice(0, 12);
 const outPts = landOut.filter((_, i) => i % stepOut === 0).slice(0, 12);
@@ -231,14 +312,15 @@ const lum = await page.evaluate(({ ins, outs }) => {
     // 5x5 中位数亮度 + 5x5 均值 RGB（单像素会落在标签抗锯齿边缘上，不代表该处地表）
     const d = g.getImageData(x - 2, y - 2, 5, 5).data;
     const v = [];
-    let sr = 0, sg = 0, sb = 0;
+    let sr = 0, sg = 0, sb = 0, sa = 0;
     for (let i = 0; i < 25; i++) {
       v.push((d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2]) / 3);
-      sr += d[i * 4]; sg += d[i * 4 + 1]; sb += d[i * 4 + 2];
+      sr += d[i * 4]; sg += d[i * 4 + 1]; sb += d[i * 4 + 2]; sa += d[i * 4 + 3];
     }
     v.sort((a, b) => a - b);
     r.lum = Math.round(v[12]);
     r.rgb = [Math.round(sr / 25), Math.round(sg / 25), Math.round(sb / 25)];
+    r.alpha = Math.round(sa / 25);   // 2026-12-13h：遮罩区改为透明，需要读到 alpha
     return r;
   };
   return { inside: ins.map(pick), outside: outs.map(pick) };
@@ -249,10 +331,13 @@ const insideLum = insideVis.length ? Math.min(...insideVis.map(p => p.lum)) : -1
 add('inside region is not dark (lum>=40)', insideLum >= 40,
     `cand=${inPts.length} n=${insideVis.length} minLum=${insideLum}`);
 
-const outVis = lum.outside.filter(p => p.vis && p.rgb && p.mask > 0.5);
-const deepBlue = outVis.length > 0 && outVis.every(p => p.rgb[2] > p.rgb[0] + 12 && p.rgb[2] > p.rgb[1] + 4 && p.rgb[2] <= 120);
-add('outside region renders deep blue', deepBlue,
-    `cand=${outPts.length} n=${outVis.length} rgb=[${outVis.slice(0, 5).map(p => p.rgb.join('/')).join(' ')}]`);
+// 2026-12-13h：范围外不再涂深蓝，改为片元 alpha=0、透出页面背景（与画布同色、无边界）。
+// 旧判据「范围外是深蓝」随之作废，换成「范围外片元完全透明」。
+// 2026-12-15：范围外的海域按需求3 保留 alpha 淡出，故本判据只取陆地样本。
+const outVis = lum.outside.filter(p => p.vis && p.alpha !== undefined && p.mask > 0.92);
+const transparent = outVis.length > 0 && outVis.every(p => p.alpha <= 2);
+add('outside region renders transparent (alpha=0, 透出画布背景)', transparent,
+    `cand=${outPts.length} n=${outVis.length} alpha=[${outVis.slice(0, 5).map(p => p.alpha).join(' ')}]`);
 
 /* ---------- 7. 海拔差异（3D 体现） ---------- */
 const terrain = await page.evaluate(() => {
@@ -417,6 +502,16 @@ async function dragTest(kind) {
   const snap = () => page.evaluate(() => Object.assign({}, window.__app.state.cam));
   const before = await snap();
   const btn = kind === 'right' ? 'right' : 'left';
+  // 2026-12-15：诊断 —— 记录画布实际收到的 pointerdown 修饰键 / 按键，
+  // 用来区分「浏览器没把 Ctrl 修饰键送进事件」与「应用分支没走到」。判据阈值不变。
+  await page.evaluate(() => {
+    window.__pd = [];
+    const c = document.getElementById('gl');
+    if (!window.__pdHooked) {
+      window.__pdHooked = true;
+      c.addEventListener('pointerdown', e => window.__pd.push({ ctrl: e.ctrlKey, button: e.button, type: e.pointerType }), true);
+    }
+  });
   if (kind === 'ctrl') await page.keyboard.down('Control');
   await page.mouse.move(cx, cy);
   await page.mouse.down({ button: btn });
@@ -424,14 +519,15 @@ async function dragTest(kind) {
   await page.mouse.up({ button: btn });
   if (kind === 'ctrl') await page.keyboard.up('Control');
   const after = await snap();
-  return { dLon: after.lon - before.lon, dLat: after.lat - before.lat, dBearing: after.bearing - before.bearing };
+  const pdLog = await page.evaluate(() => window.__pd || []);
+  return { dLon: after.lon - before.lon, dLat: after.lat - before.lat, dBearing: after.bearing - before.bearing, pd: pdLog };
 }
 const dLeft = await dragTest('left');
 add('left-drag pans (bearing unchanged)', Math.abs(dLeft.dLon) + Math.abs(dLeft.dLat) > 0.05 && Math.abs(dLeft.dBearing) < 1e-6,
     `dLon=${dLeft.dLon.toFixed(3)} dLat=${dLeft.dLat.toFixed(3)} dBearing=${dLeft.dBearing.toFixed(4)}`);
 const dCtrl = await dragTest('ctrl');
 add('ctrl+left-drag rotates heading', Math.abs(dCtrl.dBearing) > 0.05 && Math.abs(dCtrl.dLon) < 1e-6,
-    `dBearing=${dCtrl.dBearing.toFixed(4)} dLon=${dCtrl.dLon.toFixed(4)}`);
+    `dBearing=${dCtrl.dBearing.toFixed(4)} dLon=${dCtrl.dLon.toFixed(4)} dLat=${dCtrl.dLat.toFixed(4)} pd=${JSON.stringify(dCtrl.pd)}`);
 const dRight = await dragTest('right');
 add('right-drag rotates heading', Math.abs(dRight.dBearing) > 0.05 && Math.abs(dRight.dLon) < 1e-6,
     `dBearing=${dRight.dBearing.toFixed(4)} dLon=${dRight.dLon.toFixed(4)}`);

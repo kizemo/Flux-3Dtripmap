@@ -16,6 +16,17 @@ const browser = await chromium.launch({
          '--enable-unsafe-swiftshader', '--hide-scrollbars', '--force-device-scale-factor=1']
 });
 const page = await browser.newPage({ viewport: { width: 1600, height: 950 } });
+// 截图只是取证产物、不参与任何判据。G: 盘偶发 open 失败（errno -4094 UNKNOWN，非磁盘空间问题），
+// 这里重试 3 次；仍失败只打印 WARN，不让环境 I/O 抖动盖掉判据结果。
+const shot = async path => {
+  for (let i = 0; i < 3; i++) {
+    try { await page.screenshot({ path }); return true; }
+    catch (e) {
+      if (i === 2) { console.log(`WARN  截图写入失败（环境 I/O 抖动，非判据）：${path}  ${String(e.message).slice(0, 120)}`); return false; }
+      await page.waitForTimeout(1000);
+    }
+  }
+};
 page.on('pageerror', e => report.errors.push(String(e).slice(0, 300)));
 page.on('console', m => { if (m.type() === 'error') report.consoleErrors.push(m.text().slice(0, 400)); });
 
@@ -27,12 +38,12 @@ try {
 } catch (e) {
   console.log('NOT READY. pageErrors=', JSON.stringify(report.errors.slice(0, 8)));
   console.log('consoleErrors=', JSON.stringify(report.consoleErrors.slice(0, 8)));
-  await page.screenshot({ path: OUT + '\\err_notready.png' });
+  await shot(OUT + '\\err_notready.png');
   throw e;
 }
 console.log('ready in', ((Date.now() - t0) / 1000).toFixed(1), 's');
 await page.waitForTimeout(2500);
-await page.screenshot({ path: OUT + '\\00_overview.png' });
+await shot(OUT + '\\00_overview.png');
 
 // ---------- 通用工具 ----------
 const sample = () => page.evaluate(() => {
@@ -77,18 +88,29 @@ const order = await page.evaluate(() => window.__tour.order);
 console.log('stations:', order.length);
 const shotIdx = new Set([0, 8, 20, 36, 52, 70]);
 const waits = [];
+// 等待「当前站图钉进入视野 + 发光」：按渲染帧计预算，不按墙钟。
+// 相机缓动是每帧 k=0.14 的指数衰减（app.js:1463）；fly-to 跳得最远的三站
+// （#72 黄山 592 / #61 象山 469 / #55 千岛湖 437 世界单位）实测要 12–13 帧
+// 才能把图钉推进 app.js:1496 的 vis 判据范围。
+// 软件 GL（SwiftShader）下本项目只有 ~1.8 fps，原先 120×50ms ≈ 6–7.7 s 只够跑 11–14 帧，
+// 恰好卡在边界上 ⇒ 帧率一抖就是假失败（#55 千岛湖 已复现两次；相机收敛后图钉就在屏幕中心）。
+// 改为页面内按 rAF 轮询：上限 60 帧（最坏站所需帧数的 ~4.6 倍）+ 120 s 墙钟兜底；
+// 真有取景缺陷时照样会在上限后判失败，判据本身不变。
+const waitPinInView = () => page.evaluate(() => new Promise(res => {
+  const a = window.__app, t = performance.now();
+  let n = 0;
+  const chk = () => {
+    const p = a.pinScreen(a.state.active);
+    const ok = !!(p && p.vis) && a.glow(a.state.active) > 0.15;
+    if (ok || ++n >= 60 || performance.now() - t > 120000) res(ok);
+    else requestAnimationFrame(chk);
+  };
+  chk();
+}));
 for (let i = 0; i < order.length; i++) {
   await page.evaluate(i => window.__tour.goto(i), i);
   const tw = Date.now();
-  let vis = false;
-  for (let k = 0; k < 120; k++) {
-    vis = await page.evaluate(() => {
-      const a = window.__app, p = a.pinScreen(a.state.active);
-      return !!(p && p.vis) && a.glow(a.state.active) > 0.15;
-    });
-    if (vis) break;
-    await page.waitForTimeout(50);
-  }
+  const vis = await waitPinInView();
   const waitMs = Date.now() - tw;
   waits.push(waitMs);
   await page.waitForTimeout(200);
@@ -116,7 +138,7 @@ for (let i = 0; i < order.length; i++) {
   if (!st.cap || st.cap.indexOf('来源') < 0) fail(`#${i} ${name} 缺少图片来源标注`);
   if (!(st.glow > 0.15)) fail(`#${i} ${name} 图钉未发光 glow=${st.glow}`);
   if (!st.pin || !st.pin.vis) fail(`#${i} ${name} 图钉不在视野内 (wait ${waitMs}ms)`);
-  if (shotIdx.has(i)) await page.screenshot({ path: `${OUT}\\station_${String(i).padStart(2, '0')}_${name}.png` });
+  if (shotIdx.has(i)) await shot(`${OUT}\\station_${String(i).padStart(2, '0')}_${name}.png`);
   if (i % 10 === 0) console.log(`  ...${i}/${order.length} ${name} wait=${waitMs}ms`);
 }
 waits.sort((a, b) => a - b);
@@ -163,7 +185,7 @@ await settle();
 const s1 = await sample();
 report.extra.collapsedSample = s1;
 if (s1.std < 5) fail('侧栏收起后画面空白');
-await page.screenshot({ path: OUT + '\\01_sidebar_collapsed.png' });
+await shot(OUT + '\\01_sidebar_collapsed.png');
 await page.click('#sideToggle');
 await page.waitForTimeout(600);
 

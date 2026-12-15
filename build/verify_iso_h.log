@@ -1,0 +1,32 @@
+PASS  no page errors  pageErrors=0
+PASS  no console errors  consoleErrors=0
+PASS  region present  units=30 rings=88
+PASS  region = 设区市并集 (units>=20)  units=30
+PASS  peak labels present  labels=18
+PASS  no orange boundary ribbon / wall in scene  orangeMeshes=0
+PASS  no boundary edge labels  edgeLabels=0
+PASS  all 76 spots inside boundary (mask=0)  violations=0
+FAIL  atlas orientation / water probes  太湖(应水):水 洪泽湖(应水):水 巢湖(应水):水 东海(应水):水 崇明岛(应陆):陆 舟山本岛(应陆):陆 黄山(应陆):陆 苏州城区(应陆):水
+PASS  mask == 并集 ∪ 界内飞地（无泄漏）  samples=1496 edgeSkipped=45 insideMasked=0 outsideNotMasked=7 leak=0 enclosedFrac=0.689%
+PASS  inside region is not dark (lum>=40)  cand=12 n=12 minLum=82
+FAIL  outside region renders deep blue  cand=12 n=12 rgb=[0/0/0 0/0/0 0/0/0 0/0/0 0/0/0]
+PASS  terrain has vertical relief  zSpan=1.96 km ( exag 24× )
+PASS  exaggeration >= 10x  uVex=24
+PASS  contour lines enabled  uContour=100 m
+PASS  mask uniform on  uMaskOn=1
+PASS  elevation readout: huangshan > 800 m  黄山=1434 m
+PASS  elevation readout: shanghai < 60 m  外滩=0 m
+PASS  3D elevation affects projection (12x vs 1x)  Δy=38.3px  camDist=406  vexNow=12
+PASS  high terrain uses warm elevation bands  n=2025 warm=67% green=12%
+PASS  plain uses the green lowland band  n=2025 green=77% warm=19%
+PASS  level badges on labels  chips=69 rated=69
+PASS  level rings on pins  rings=69 rated=69
+PASS  5A pins have double ring  ring2=38 5A=38
+PASS  level legend rows  rows=4
+PASS  left-drag pans (bearing unchanged)  dLon=-0.436 dLat=0.527 dBearing=0.0000
+PASS  ctrl+left-drag rotates heading  dBearing=-0.5880 dLon=0.0000
+PASS  right-drag rotates heading  dBearing=-0.5880 dLon=0.0000
+
+==== 26/28 PASS, 2 FAIL ====
+FAILED: atlas orientation / water probes 太湖(应水):水 洪泽湖(应水):水 巢湖(应水):水 东海(应水):水 崇明岛(应陆):陆 舟山本岛(应陆):陆 黄山(应陆):陆 苏州城区(应陆):水
+FAILED: outside region renders deep blue cand=12 n=12 rgb=[0/0/0 0/0/0 0/0/0 0/0/0 0/0/0]

@@ -1,0 +1,10 @@
+basemap tiles x 841..862 y 405..427
+elev    tiles x 841..862 y 405..430
+common extent: lon 115.6641..123.3984  lat 35.1738..27.3718
+[atlas] mosaic 5632x6656
+[atlas] missing tiles: 66
+[atlas] saved G:\SH_tripmap\build\assets\atlas.jpg (5632, 6656) 6.84 MB
+[elev] mosaic 5632x6656
+[elev] missing tiles: 0
+[elev] saved G:\SH_tripmap\build\assets\elev.json grid=420x424 0.24 MB
+done. elev extent: 115.6640625 123.3984375 35.17380831799958 27.371767300523036

@@ -1,0 +1,16 @@
+loading page…
+ready in 4.8 s
+initial sample {"mean":40.44,"std":54.18,"uniq":93}
+stations: 76
+  ...0/76 外滩 wait=2ms
+  ...10/76 金山嘴观景平台 wait=2540ms
+  ...20/76 沙家浜·横泾 wait=1ms
+  ...30/76 西塘古镇 wait=1617ms
+  ...40/76 镇江茅山 wait=4745ms
+  ...50/76 扬州个园·东关街 wait=2ms
+  ...60/76 芜湖方特 wait=1ms
+  ...70/76 齐云山 wait=4782ms
+flicker pre-stable frames = 3
+flicker {"maxDiff":53,"maxChangedRatio":0.0035,"meanChangedRatio":0.0014,"labelDriftPx":1,"driftLabel":"label#5"}
+fps ~ 3
+stations checked: 76 | fails: 0 | pageErrors: 0 | consoleErrors: 0

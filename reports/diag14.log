@@ -1,0 +1,102 @@
+PATCH9 OK
+atlas 5632x6656  water frac 0.3857
+components 7587  sea-touching 58  sea frac 0.3710
+region inside frac (1/4 res) 0.3990
+km per px (FULL res): lon 0.52265  lat 0.52195  | dist-grid step = 4 full px
+grid w,h = 1408 x 1664 ; lon 115.664..123.398 lat 27.372..35.174
+d_coast(km) in sea: p50=173.3 p90=695.8 p99=1092.0 max=1253.3
+d_outside(km) outside-sea: p50=275.8 p90=745.9 max=1239.4
+col-diag (full-res x): sea_px  d_outside[min,max]  d_coast[min,max]
+  x=   0 sea= 138 d_outside   374.. 1082 d_coast     2..    6
+  x=  64 sea= 142 d_outside   341.. 1048 d_coast     2..    8
+  x= 128 sea= 192 d_outside   307.. 1017 d_coast     2..   11
+  x= 192 sea= 184 d_outside   274..  973 d_coast     2..   15
+  x= 256 sea= 245 d_outside   243..  953 d_coast     2..   19
+  x= 320 sea= 280 d_outside   207..  934 d_coast     2..   23
+  x= 384 sea= 310 d_outside   174..  928 d_coast     2..   39
+  x= 448 sea= 272 d_outside   148..  884 d_coast     2..   34
+  x= 512 sea= 287 d_outside   127..  819 d_coast     2..   31
+  x= 576 sea= 260 d_outside    93..  787 d_coast     2..   25
+  x= 640 sea= 161 d_outside    82..  816 d_coast     2..   19
+  x= 704 sea= 163 d_outside    50..  755 d_coast     2..   17
+  x= 768 sea= 171 d_outside     0..  738 d_coast     2..   13
+  x= 832 sea= 173 d_outside     0..  729 d_coast     2..   24
+  x= 896 sea= 178 d_outside     0..  694 d_coast     2..    9
+  x= 960 sea= 106 d_outside     0..  669 d_coast     2..    9
+  x=1024 sea= 133 d_outside     0..  632 d_coast     2..    6
+  x=1088 sea= 193 d_outside     0..  548 d_coast     2..   21
+  x=1152 sea= 161 d_outside     0..  568 d_coast     2..   21
+  x=1216 sea= 137 d_outside     0..  523 d_coast     2..   19
+  x=1280 sea= 150 d_outside     0..  528 d_coast     2..   13
+  x=1344 sea= 141 d_outside     0..  405 d_coast     2..   29
+  x=1408 sea= 125 d_outside     0..  372 d_coast     2..   30
+  x=1472 sea= 120 d_outside     0..  441 d_coast     2..   30
+  x=1536 sea=  96 d_outside     0..  414 d_coast     2..   10
+  x=1600 sea= 118 d_outside     0..  383 d_coast     2..    5
+  x=1664 sea=  93 d_outside     0..  306 d_coast     2..    5
+  x=1728 sea=  97 d_outside     0..  286 d_coast     2..    9
+  x=1792 sea= 151 d_outside     0..  258 d_coast     2..   13
+  x=1856 sea= 199 d_outside     0..  230 d_coast     2..   23
+  x=1920 sea= 127 d_outside     0..  208 d_coast     2..   13
+  x=1984 sea= 197 d_outside     0..  188 d_coast     2..   18
+  x=2048 sea= 205 d_outside     0..  159 d_coast     2..   24
+  x=2112 sea= 196 d_outside     0..  136 d_coast     2..   23
+  x=2176 sea= 194 d_outside     0..  105 d_coast     2..   24
+  x=2240 sea= 193 d_outside     0..  101 d_coast     2..   37
+  x=2304 sea= 186 d_outside     0..   77 d_coast     2..   19
+  x=2368 sea= 185 d_outside     0..   73 d_coast     2..   23
+  x=2432 sea= 138 d_outside     0..   40 d_coast     2..   10
+  x=2496 sea= 115 d_outside     0..   15 d_coast     2..    8
+  x=2560 sea= 146 d_outside     0..   21 d_coast     2..   21
+  x=2624 sea= 190 d_outside     0..   25 d_coast     2..   29
+  x=2688 sea= 195 d_outside     0..   58 d_coast     2..   62
+  x=2752 sea= 197 d_outside     0..   69 d_coast     2..   75
+  x=2816 sea= 230 d_outside     0..   98 d_coast     2..   86
+  x=2880 sea= 218 d_outside     0..  130 d_coast     2..  106
+  x=2944 sea= 269 d_outside     0..  162 d_coast     2..  131
+  x=3008 sea= 303 d_outside     0..  195 d_coast     2..  159
+  x=3072 sea= 299 d_outside     0..  228 d_coast     2..  189
+  x=3136 sea= 341 d_outside     0..  260 d_coast     2..  220
+  x=3200 sea= 362 d_outside     0..  288 d_coast     2..  253
+  x=3264 sea= 426 d_outside     0..  313 d_coast     2..  286
+  x=3328 sea= 374 d_outside     0..  339 d_coast     2..  319
+  x=3392 sea= 412 d_outside     0..  358 d_coast     2..  353
+  x=3456 sea= 438 d_outside     0..  372 d_coast     2..  386
+  x=3520 sea= 426 d_outside     0..  387 d_coast     2..  399
+  x=3584 sea= 488 d_outside     0..  403 d_coast     2..  413
+  x=3648 sea= 570 d_outside     0..  418 d_coast     2..  424
+  x=3712 sea= 631 d_outside     0..  434 d_coast     2..  437
+  x=3776 sea= 722 d_outside     0..  450 d_coast     2..  453
+  x=3840 sea= 816 d_outside     0..  466 d_coast     2..  470
+  x=3904 sea= 867 d_outside     0..  484 d_coast     2..  489
+  x=3968 sea= 863 d_outside     0..  504 d_coast     2..  509
+  x=4032 sea= 897 d_outside     0..  525 d_coast     2..  531
+  x=4096 sea= 944 d_outside     0..  547 d_coast     2..  554
+  x=4160 sea= 943 d_outside     0..  570 d_coast     2..  578
+  x=4224 sea=1076 d_outside     0..  595 d_coast     2..  603
+  x=4288 sea=1139 d_outside     0..  620 d_coast     2..  629
+  x=4352 sea=1235 d_outside     0..  645 d_coast     2..  655
+  x=4416 sea=1317 d_outside     0..  672 d_coast     2..  682
+  x=4480 sea=1347 d_outside     0..  699 d_coast     2..  709
+  x=4544 sea=1385 d_outside     0..  727 d_coast     2..  737
+  x=4608 sea=1565 d_outside     0..  755 d_coast     2..  766
+  x=4672 sea=1583 d_outside     0..  783 d_coast     2..  795
+  x=4736 sea=1597 d_outside     0..  812 d_coast     2..  824
+  x=4800 sea=1615 d_outside     0..  842 d_coast     2..  853
+  x=4864 sea=1645 d_outside     0..  871 d_coast     2..  883
+  x=4928 sea=1661 d_outside     0..  901 d_coast     2..  913
+  x=4992 sea=1661 d_outside     0..  931 d_coast     2..  944
+  x=5056 sea=1664 d_outside     8..  961 d_coast     6..  974
+  x=5120 sea=1664 d_outside     0..  992 d_coast     4.. 1005
+  x=5184 sea=1663 d_outside     0.. 1023 d_coast     2.. 1036
+  x=5248 sea=1664 d_outside    15.. 1053 d_coast    17.. 1067
+  x=5312 sea=1664 d_outside    48.. 1084 d_coast    50.. 1098
+  x=5376 sea=1664 d_outside    82.. 1116 d_coast    84.. 1129
+  x=5440 sea=1664 d_outside   115.. 1147 d_coast   117.. 1160
+  x=5504 sea=1664 d_outside   148.. 1178 d_coast   151.. 1192
+  x=5568 sea=1664 d_outside   182.. 1210 d_coast   184.. 1224
+L in sea∩region: mean 0.958  p10 0.887  p50 0.984  p90 0.994  frac>0.5 1.000
+d_coast km in sea∩region: p50 2.1 p90 14.0 max 64.9 | d_out km: p50 59.2 p90 135.6 max 288.2
+sea outside region: frac 0.3206 | d_outside km p50 275.8 p90 745.9 max 1239.4 | vis p50 0.000 p90 0.505
+vis in sea∩region: p10 0.336 p50 0.675 | openw in sea∩region p10 0.000 p50 1.000
+{"built": "make_sea.py", "size": [1408, 1664], "down": 4, "dCoastKm": 120.0, "dOpenKm": 2.5, "dFadeKm": 60.0, "dOpenNearKm": 4.0, "dOpenFarKm": 12.0, "openFrac": 0.32, "kmPerPx": [0.5227, 0.5219], "seaFrac": 0.3678, "seaInsideRegionFrac": 0.0472, "fieldMeanInSea": 0.3311, "fieldMeanSeaInRegion": 0.9577, "bytes": 1198261}

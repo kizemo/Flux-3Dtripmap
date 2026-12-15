@@ -1,11 +1,13 @@
 PASS  页面无 pageError / console.error  pageErrors=0 consoleErrors=0 
 PASS  默认底图模式 = 地图（map），纹理 = map  {"mode":"map","kind":"map","sat":0,"roadOn":true}
 PASS  点击「卫星」后 mode=sat / 纹理=sat / uSat=1  {"mode":"sat","kind":"sat","sat":1,"roadOn":true}
-PASS  卫星模式画面与地图模式明显不同（亮度差 > 0.05）  map lum=0.292 sat=0.2268 | map sat=0.5278 sat=0.5833
-PASS  卫星模式关公路网：矢量层已关、底图仍为 sat，且公路色像素不增加  on=5582 off=1604 cand=164 {"mode":"sat","kind":"sat","sat":1,"roadOn":false}
+PASS  卫星模式画面与地图模式明显不同（亮度差 > 0.05）  map lum=0.3065 sat=0.2388 | map sat=0.5324 sat=0.5827
+PASS  卫星模式关公路网：底图换成 satnoroads（矢量层已关、资产已内联）  开=sat 关=satnoroads {"mode":"sat","kind":"satnoroads","sat":1,"roadOn":false} satnoroad=true
+PASS  卫星模式开/关公路网：公路抽样窗口内画面大面积改变（底图内容真的换了，> 8%）  窗口差分 26228/145824 = 0.1799 cand=186 | 全画面大幅改动占比=0.0857
+PASS  卫星模式开/关公路网：不跳色（全画面平均亮度差 < 0.02，且逐像素中位差 <= 12）  lum 0.3272 -> 0.3264（差 0.0008） 逐像素中位差=0
 PASS  地图模式 + 公路网关闭 ⇒ 底图自动换成 noroads  kind=noroads
 PASS  公路网开：底图 = map（含栅格公路）  kind=map
-PASS  公路网关：底图 = noroads，且公路抽样窗口内画面确实大面积改变（> 8%）  窗口差分 24835/128576 = 0.1932 cand=164 | 宽口径公路色 on=7357 off=4891 | 全画面 on=56649 off=52364
+PASS  公路网关：底图 = noroads，且公路抽样窗口内画面确实大面积改变（> 8%）  窗口差分 52051/130144 = 0.3999 cand=166 | 宽口径公路色 on=21223 off=4891 | 全画面 on=81764 off=52416
 PASS  恢复：公路网开 + 地图模式 ⇒ 底图回到 map  kind=map
 PASS  存在山区景区名标签（⛰ 开头）且不含海拔数字  mountains=10 named=10 alt=8 例：⛰ 南通狼山 / ⛰ 天目山 / ⛰ 莫干山 / ⛰ 镇江金山寺 / ⛰ 镇江茅山 / ⛰ 舟山普陀山 / ⛰ 黄山 / ⛰ 齐云山
 PASS  山区景区附近不再出现海拔标签（海拔标签数 < 景区名标签数）  alt=8 named=10 例：▲ 1568 m / ▲ 1536 m / ▲ 1504 m / ▲ 1472 m / ▲ 1424 m
@@ -13,4 +15,4 @@ PASS  主要山区景区都有名字标签  缺：无
 PASS  全景视角下山区景区名标签可见  可见=9
 PASS  收尾：仍无 pageError / console.error  pageErrors=0 consoleErrors=0
 
-14/14 PASS
+16/16 PASS

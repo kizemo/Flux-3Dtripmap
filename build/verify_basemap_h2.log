@@ -1,0 +1,22 @@
+PASS  页面无 pageError / console.error  pageErrors=0 consoleErrors=0 
+PASS  默认底图模式 = 地图（map），纹理 = clean，uSat = 0，干净底图已内联  {"mode":"map","kind":"clean","sat":0,"roadOn":true,"clean":true,"satAsset":true}
+PASS  资产：干净底图尺寸 = 5632×6656（与高程 / 范围同网格）  5632×6656
+PASS  资产级：底图不含任何深色像素（文字与道路描边都是深色）  最暗像素亮度=178.7 深色像素(<150)=0 水体占比=0.3661
+PASS  资产级：底图不含 OSM 栅格公路色像素（占比 < 0.05%）  公路色像素=1036 占比=0.0028%
+PASS  点击「卫星」后 mode=sat / 纹理=sat / uSat=1  {"mode":"sat","kind":"sat","sat":1,"roadOn":true,"clean":true,"satAsset":true}
+PASS  卫星模式画面与地图模式明显不同（亮度差 > 0.05）  map lum=0.2875 sat=0.2092 | map sat=0.2321 sat=0.2835
+PASS  卫星模式关公路网：底图仍为 sat（不再有抹除版），矢量层隐藏时画面几乎不变（窗口改动 < 2%）  开=sat 关=sat 窗口差分 0/159936 = 0 cand=204 | 全画面大幅改动=0
+PASS  卫星模式开/关公路网（矢量层可见）：公路抽样窗口内画面大面积改变（> 8%，路来自矢量层）  窗口差分 89668/159936 = 0.56065 cand=204
+PASS  切回地图模式：底图 = clean（无路无字）  kind=clean
+PASS  地图模式关公路网：底图不换（仍为 clean），矢量层隐藏时画面几乎不变（窗口改动 < 2%）  kind=clean 窗口差分 0/159936 = 0 cand=204 | 全画面大幅改动=0
+PASS  地图模式开/关公路网（矢量层可见）：公路抽样窗口内画面大面积改变（> 8%，路只来自矢量层）  窗口差分 89590/159936 = 0.56016 cand=204
+PASS  地名文本图层默认画出 > 0 条  drawn=22
+PASS  「地名」切到「关」：drawn 归零，且 WebGL 画面不变（文本不在图片里）、底图纹理不变  drawn=0 全画面大幅改动=0 kind=clean
+PASS  「地名」切回「市」后恢复（drawn > 0）  drawn=22
+PASS  存在山区景区名标签（⛰ 开头）且不含海拔数字  mountains=10 named=10 alt=8 例：⛰ 南通狼山 / ⛰ 天目山 / ⛰ 莫干山 / ⛰ 镇江金山寺 / ⛰ 镇江茅山 / ⛰ 舟山普陀山 / ⛰ 黄山 / ⛰ 齐云山
+PASS  山区景区附近不再出现海拔标签（海拔标签数 < 景区名标签数）  alt=8 named=10 例：▲ 1744 m / ▲ 1712 m / ▲ 1648 m / ▲ 1600 m / ▲ 1536 m
+PASS  主要山区景区都有名字标签  缺：无
+PASS  全景视角下山区景区名标签可见  可见=9
+PASS  收尾：仍无 pageError / console.error  pageErrors=0 consoleErrors=0
+
+20/20 PASS

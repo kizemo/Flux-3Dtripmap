@@ -1,0 +1,9 @@
+=== fit probe ===
+current(1080/0.74/mid)  inView=1063/1070  boardSW=62,938  boardSE=1347,1105  boardNW=453,62  boardNE=1098,276  liShuiS=756,1001  taiZhouS=1050,944  shanghai=1005,532
+1080/0.74/-0.6  inView=1070/1070  boardSW=121,806  boardSE=1314,995  boardNW=467,32  boardNE=1088,243  liShuiS=759,881  taiZhouS=1035,844  shanghai=995,476
+1200/0.74/-0.6  inView=1070/1070  boardSW=223,756  boardSE=1254,934  boardNW=493,67  boardNE=1068,259  liShuiS=765,826  taiZhouS=1007,801  shanghai=977,475
+1250/0.80/-0.7  inView=1070/1070  boardSW=269,758  boardSE=1231,894  boardNW=497,67  boardNE=1067,232  liShuiS=766,807  taiZhouS=997,775  shanghai=973,458
+1300/0.85/-0.8  inView=1070/1070  boardSW=307,751  boardSE=1209,859  boardNW=503,66  boardNE=1065,210  liShuiS=767,787  taiZhouS=987,751  shanghai=968,444
+1200/0.90/-0.6  inView=1070/1070  boardSW=248,839  boardSE=1255,921  boardNW=473,41  boardNE=1090,182  liShuiS=763,862  taiZhouS=1008,806  shanghai=985,452
+1150/0.95/-0.6  inView=1070/1070  boardSW=226,880  boardSE=1276,939  boardNW=455,16  boardNE=1107,149  liShuiS=761,892  taiZhouS=1018,824  shanghai=995,445
+errs=[]

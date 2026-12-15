@@ -28,7 +28,8 @@ DATAV = "https://geo.datav.aliyun.com/areas_v3/bound/%s_full.json"
 ROAD_CLASSES = ["secondary", "primary", "trunk", "motorway"]
 ROAD_LABEL = {"motorway": "高速", "trunk": "国道/快速路", "primary": "省道/主干道", "secondary": "县道"}
 Q = 10000                      # 量化：1e-4 度（≈11 m）
-POINT_BUDGET = 420000          # 公路顶点预算，超出则放大简化容差
+POINT_BUDGET = 480000          # 公路顶点预算，超出则放大简化容差（2026-12-13g：解码修正后真实路网更全，放宽以保住 0.0006°；
+                               # 2026-12-13h：南界下推 3 行后 0.0006° 需要 467,286 顶点，再放宽以免静默掉到 0.0010°）
 TOL_STEPS = [0.0006, 0.0010, 0.0016, 0.0024, 0.0034]
 MUNICIPAL = {"110000", "120000", "310000", "500000"}   # 直辖市：自身即「市」
 
@@ -308,6 +309,7 @@ def build_places(bbox, towns):
 # ---------------------------------------------------------------- 主流程
 def main():
     stat_only = "--stat" in sys.argv
+    offline = "--offline" in sys.argv          # 只用本地缓存瓦片重建，不联网（2026-12-13g）
     atlas = json.load(open(os.path.join(A, "atlas.json"), encoding="utf-8"))
     z = atlas["z"]
     xs = range(atlas["x_min"], atlas["x_max"] + 1)
@@ -317,9 +319,9 @@ def main():
     log("瓦片范围 z=%d x=%d..%d y=%d..%d (%d 块)" % (z, atlas["x_min"], atlas["x_max"],
                                                      atlas["y_min"], atlas["y_max"],
                                                      len(xs) * len(ys)))
-    tpl = None if stat_only else tile_template()
+    tpl = None if (stat_only or offline) else tile_template()
     tiles = {}
-    if stat_only:
+    if stat_only or offline:
         for x in xs:
             for y in ys:
                 p = os.path.join(CACHE_MVT, "%d_%d_%d.pbf" % (z, x, y))
@@ -371,7 +373,13 @@ def main():
         json.dump(out_roads, f, ensure_ascii=False, separators=(",", ":"))
     log("roads.json  %.2f MB  %s" % (os.path.getsize(os.path.join(A, "roads.json")) / 1e6, cnt))
 
-    places = build_places(bbox, towns)
+    try:
+        places = build_places(bbox, towns)
+    except Exception as e:                      # noqa: BLE001
+        if not offline:
+            raise
+        log("  !! 离线模式：跳过 places.json 重建（保留原文件）：%s" % e)
+        return
     with open(os.path.join(A, "places.json"), "w", encoding="utf-8") as f:
         json.dump(places, f, ensure_ascii=False, separators=(",", ":"))
     log("places.json %.2f MB  共 %d 条" % (os.path.getsize(os.path.join(A, "places.json")) / 1e6,

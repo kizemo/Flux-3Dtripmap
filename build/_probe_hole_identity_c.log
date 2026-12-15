@@ -1,0 +1,14 @@
+extent lon[115.6640625,123.3984375] lat[28.304380682962773,35.17380831799958]  totalKm2=558350  grid=660x510 in 101ms
+enclosed(飞地) cells=2610 km2=4349 frac=0.779%  bbox lon[117.264,122.303] lat[28.868,33.386]
+reference: 马鞍山市面积约 4049 km2（行政区划面积，量级对照）
+region units=26 rings=82 holeFilled=32180 outsideRatio=0.6223270893096924
+samples=1496 edgeSkipped=60 insideMasked=0 outsideNotMasked=7 leak=0
+bad-sample(假设遮罩全放行) leak=909  ← 判据有鉴别力则应远大于 0
+  mismatch lon=118.0371 lat=31.7018 enclosed=true
+  mismatch lon=118.2129 lat=31.7018 enclosed=true
+  mismatch lon=118.3887 lat=31.7018 enclosed=true
+  mismatch lon=118.5645 lat=31.7018 enclosed=true
+  mismatch lon=118.0371 lat=31.4992 enclosed=true
+  mismatch lon=118.5645 lat=31.4992 enclosed=true
+  mismatch lon=118.7402 lat=31.4992 enclosed=true
+errs=[]

@@ -1,0 +1,10 @@
+written G:\SH_tripmap\build\_probe_round3.log 5506 bytes
+errs []
+region {"present":true,"units":26,"rings":82,"outsideRatio":0.6223270893096924,"holeFilled":32180,"labels":18,"method":"76 个景点覆盖的设区市行政区划边界并集（不画边界线，范围外统一深蓝）","source":"阿里云 DataV GeoAtlas 行政区划边界（areas_v3/bound）","levels":{"无":7,"4A":30,"5A":38,"3A":1}}
+cityMask [{"name":"马鞍山市","mask":0},{"name":"合肥市","mask":0},{"name":"滁州市","mask":0},{"name":"铜陵市","mask":1},{"name":"安庆市","mask":1},{"name":"六安市","mask":1},{"name":"金华市","mask":1},{"name":"丽水市","mask":1},{"name":"淮安市","mask":1},{"name":"徐州市","mask":1},{"name":"杭州市","mask":0},{"name":"南京市","mask":0},{"name":"上海市","mask":0}]
+byTier {"A":{"total":15,"vis":15,"shown":15},"B":{"total":25,"vis":25,"shown":25},"C":{"total":20,"vis":20,"shown":20},"D":{"total":16,"vis":16,"shown":16}} shown 76/76 modes {"up":76}
+anhui ["黄山风景区|黄山|D|vis=true|shown=true|mode=up|mask=0","宏村|黄山|D|vis=true|shown=true|mode=up|mask=0","西递|黄山|D|vis=true|shown=true|mode=up|mask=0","齐云山|黄山|D|vis=true|shown=true|mode=up|mask=0","九华山|池州|D|vis=true|shown=true|mode=up|mask=0","宣城龙川·查济|宣城|D|vis=true|shown=true|mode=up|mask=0","滁州琅琊山|滁州|D|vis=true|shown=true|mode=up|mask=0","芜湖方特|芜湖|D|vis=true|shown=true|mode=up|mask=0","三河古镇（合肥）|合肥|D|vis=true|shown=true|mode=up|mask=0"]
+hidden []
+topBtn {"exists":true,"text":"⤓ 俯视","on":false}
+afterTop settled=true cur 1.5672 target 1.5708 btn {"exists":true,"text":"⤒ 恢复视角","on":true}
+afterRestore settled=true cur 0.7436 target 0.74 btn {"exists":true,"text":"⤓ 俯视","on":false}

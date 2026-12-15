@@ -1,0 +1,21 @@
+[cleanbase] 网格 5632x6656  z=10  x=841..862 y=405..430
+[cleanbase] 瓦片 572 块，缺 0 块
+[cleanbase] landcover  类分布 {'farmland': 4690, 'wood': 1856, 'grass': 1621, 'wetland': 831, 'rock': 27, 'sand': 17, 'ice': 1}
+[cleanbase] landuse    类分布 {'industrial': 3605, 'residential': 434, 'university': 349, 'suburb': 237, 'quarry': 219, 'military': 212, 'college': 195, 'commercial': 141, 'railway': 121, 'theme_park': 109, 'school': 74, 'retail': 46, 'park': 31, 'cemetery': 29}
+[cleanbase] park       类分布 {'nature_reserve': 380, 'national_park': 59, 'conservation': 47, 'protected_area': 42, 'historic': 32, '省级自然保护区': 19, 'wilderness_preserve': 9, '国家考古遗址公园': 6, '国家级自然保护区': 5, 'historic_district': 4, 'dark_sky': 3, 'Nature Reserve': 3, '自然保护区': 2, 'wildlife_refuge': 1}
+[cleanbase] water      类分布 {'lake': 11743, 'river': 6548, 'pond': 754, 'ocean': 205, 'dock': 5}
+[cleanbase] waterway   类分布 {'river': 4046}
+[cleanbase] 画完 landcover  要素 9042
+[cleanbase] 画完 landuse    要素 5685
+[cleanbase] 画完 park       要素 613
+[cleanbase] 画完 water      要素 19255
+[cleanbase] 画完 waterway   要素 4046
+[cleanbase] saved G:\SH_tripmap\build\assets\atlas_clean.jpg  2.87 MB  用时 11.0s
+[cleanbase] lum_min        199.8810
+[cleanbase] lum_p01        200.1090
+[cleanbase] lum_mean       217.6919
+[cleanbase] roadish_px     0
+[cleanbase] water_frac     0.3751
+[cleanbase] dark_px(<150)  0
+[cleanbase] 要素统计 {'landcover': 9042, 'landuse': 5685, 'park': 613, 'water': 19255, 'waterway': 4046}
+DONE

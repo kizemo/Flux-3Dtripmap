@@ -1,0 +1,13 @@
+loading page…
+ready in 5.8 s
+initial sample {"mean":37.28,"std":48.15,"uniq":88}
+stations: 76
+  ...0/76 外滩 wait=10ms
+  ...10/76 金山嘴观景平台 wait=2680ms
+  ...20/76 沙家浜·横泾 wait=9ms
+  ...30/76 西塘古镇 wait=2040ms
+  ...40/76 镇江茅山 wait=5672ms
+  ...50/76 扬州个园·东关街 wait=2ms
+  ...60/76 芜湖方特 wait=2ms
+  ...70/76 齐云山 wait=4648ms
+flicker pre-stable frames = 3

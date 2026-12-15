@@ -1,0 +1,12 @@
+[satnoroads] roads segments=108736 classes=['secondary', 'primary', 'trunk', 'motorway']
+[satnoroads] 走廊掩膜覆盖率=25.73% 像素=8532353
+[satnoroads] sigma=2.0 剩余未填=7020587
+[satnoroads] sigma=3.0 剩余未填=4371030
+[satnoroads] sigma=4.5 剩余未填=2384204
+[satnoroads] sigma=6.0 剩余未填=1445969
+[satnoroads] sigma=8.0 剩余未填=917525
+[satnoroads] 兜底 sigma=16 填了 894233，仍未填 23292
+[satnoroads] 颗粒补偿：走廊内噪声 sigma 中位数=13.62 p95=26.31
+[satnoroads] saved G:\SH_tripmap\build\assets\atlas_sat_noroads.jpg 5.25 MB
+[satnoroads] 事实边界：z10 卫星影像里四级公路是亚像素细线，实测走廊与环带的亮度差只有 1~6 个灰阶，桥梁在影像上也不构成可测亮线；本图集只做「按矢量几何去路 + 局部纹理修复」，不做颜色门控/线检测（卫星影像没有 OSM 公路色，乱门控会毁地形），也不做色调处理。
+DONE

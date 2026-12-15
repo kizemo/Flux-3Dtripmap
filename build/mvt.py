@@ -96,7 +96,9 @@ def _decode_geometry(cmds):
         if cid == 1:                      # MoveTo
             if cur:
                 parts.append(cur)
-            x = y = 0
+            # MVT 的游标在整个要素内累计：新的 MoveTo 也是相对「上一段终点」的差分，
+            # 不能重置为 (0,0)。旧代码在这里重置，导致 MultiLineString 的第 2 段及以后
+            # 全被搬到瓦片左上角，真实位置上的路凭空消失（2026-12-13g 修复）。
             cur = []
             for _ in range(cnt):
                 dx = cmds[i]

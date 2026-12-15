@@ -1,0 +1,12 @@
+PASS [default760] visible set = motorway  vis=[motorway] fade={"secondary":0,"motorway":1,"primary":0,"trunk":0}
+FAIL [default760] ink matches visibility  ink={"motorway":103115,"trunk":198,"primary":77,"secondary":158}
+PASS [default760] motorway continuity hit2 >= 0.97  {"cls":"motorway","seg":43719,"hit0":0.9826,"hit2":0.999,"longestGapPx":13.7,"centerPx":61810}
+PASS [d600] visible set = motorway+trunk  vis=[motorway,trunk] fade={"secondary":0,"motorway":1,"primary":0,"trunk":0.75}
+PASS [d600] ink matches visibility  ink={"motorway":134401,"trunk":74232,"primary":0,"secondary":0}
+PASS [d430] visible set = motorway+trunk+primary  vis=[motorway,primary,trunk] fade={"secondary":0,"motorway":1,"primary":0.5714285714285731,"trunk":1}
+PASS [d430] ink matches visibility  ink={"motorway":150329,"trunk":82976,"primary":125954,"secondary":0}
+PASS [d260] visible set = motorway+trunk+primary+secondary  vis=[secondary,motorway,primary,trunk] fade={"secondary":1,"motorway":1,"primary":1,"trunk":1}
+PASS [d260] ink matches visibility  ink={"motorway":144181,"trunk":78295,"primary":127407,"secondary":141335}
+PASS LOD off => all four classes drawn at default view  vis=[secondary,motorway,primary,trunk]
+LOD_CHECKS=10 FAILS=1 errs=[] cerrs=[]
+PROBE_DONE

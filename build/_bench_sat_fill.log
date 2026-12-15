@@ -1,0 +1,10 @@
+mask draw 1.5s  coverage=24.64%  px=8169887
+crop origin=(1907,2175) mask=46.33%
+inpaint TELEA r=3: 3.12s (全图约 25s)
+inpaint NS r=3: 2.91s (全图约 23s)
+  nc sigma=1.5 剩余未填=1707029
+  nc sigma=2.5 剩余未填=1288200
+  nc sigma=4.0 剩余未填=803881
+  nc sigma=6.0 剩余未填=531074
+  nc sigma=9.0 剩余未填=361304
+normalized conv: 0.93s (全图约 7s)

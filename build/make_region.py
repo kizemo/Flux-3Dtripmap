@@ -39,6 +39,15 @@ CITY_PROV = {
 # 县级市：已包含在其所属设区市边界内，跳过
 COUNTY_CITY = {"宜兴": "无锡"}
 
+# 2026-12-13d 外扩（用户拍板）：没有景点、但按「上海直线距离 → 车程」模型预测 ≤ 5 小时可达的设区市
+# 一并纳入范围 —— 金华 244 / 丽水 275 / 淮安 279 / 铜陵 280 分钟。
+EXTRA_CITIES = ["金华", "丽水", "淮安", "铜陵"]
+CITY_PROV.update({"金华": "浙江", "丽水": "浙江", "淮安": "江苏", "铜陵": "安徽"})
+
+# 2026-12-15（用户拍板）：温州市不整体纳入，但永嘉县与乐清市在 5 小时车程内，
+# 按**县级**行政区划单独纳入范围（DataV 的 areas_v3/bound/{adcode}.json 为单要素县级边界）。
+EXTRA_COUNTIES = {"永嘉县": "330324", "乐清市": "330382"}
+
 TOL_DEG = 0.012          # 道格拉斯-普克简化容差（度），约 1.2 km
 
 
@@ -133,6 +142,7 @@ def main():
 
     # ---- 收集行政区划要素 ----
     want = [c for c in cities if c not in COUNTY_CITY]
+    want += [c for c in EXTRA_CITIES if c not in want]      # 2026-12-13d：5 小时内可达但无景点的设区市
     prov_files = {}
     for prov, ad in PROVINCE.items():
         prov_files[prov] = fetch(ad + "_full.json")
@@ -169,6 +179,24 @@ def main():
             "adcode": str((hit.get("properties") or {}).get("adcode", "")),
             "polys": outer, "holes": holes,
         })
+
+    # 县级单元（永嘉县 / 乐清市）：单要素文件，直接取全部要素的外环
+    for cname, ad in EXTRA_COUNTIES.items():
+        try:
+            cf = fetch(ad + ".json")
+        except Exception as e:
+            print("!! 县级边界下载失败:", cname, ad, repr(e)[:120])
+            continue
+        got = 0
+        for ft in cf.get("features", []):
+            outer, holes = rings_of(ft["geometry"])
+            units.append({
+                "name": (ft.get("properties") or {}).get("name", cname),
+                "adcode": ad,
+                "polys": outer, "holes": holes,
+            })
+            got += 1
+        print("县级单元:", cname, ad, "features =", got)
 
     # ---- 简化 + 统计 ----
     out_units = []
@@ -219,9 +247,11 @@ def main():
     out = {
         "meta": {
             "source": "阿里云 DataV GeoAtlas 行政区划边界（areas_v3/bound）",
-            "method": "76 个景点覆盖的设区市行政区划边界并集（不画边界线，范围外统一深蓝）",
+            "method": "景点覆盖的设区市 + 5 小时内可达的设区市行政区划边界并集（不画边界线，范围外统一深蓝）",
             "units": [u["name"] for u in out_units],
             "countyCitySkipped": COUNTY_CITY,
+            "extraCities": EXTRA_CITIES,
+            "extraCounties": EXTRA_COUNTIES,
             "simplifyTolDeg": TOL_DEG,
             "spotsInside": len(spots) - len(outside),
             "spotsTotal": len(spots),

@@ -74,6 +74,8 @@ if (errs.length) console.log('  pageErrors:', errs.slice(0, 5));
 if (cerrs.length) console.log('  consoleErrors:', cerrs.slice(0, 5));
 
 /* ---------- 2. 公路网图层：存在 / 规模 / 四个等级各有网格 ---------- */
+await page.evaluate(() => window.__app.layers.roads.lod(false));   // 本节按「四级全画」验收；缩放分级见 2c
+await frames(3);                                                    // 可见性由 tick 每帧合成，必须先渲染几帧再读
 const roadMeta = await page.evaluate(() => {
   const a = window.__app, L = a.layers.roads;
   return {
@@ -93,6 +95,36 @@ add('roads triangle count = (points - segments) * 2', roadMeta.meshes.reduce((s,
     `tris=${roadMeta.meshes.reduce((s, m) => s + m.tris, 0)} expect=${expectTris}`);
 add('road legend has 4 class checkboxes', roadMeta.legend.length === 4 && roadMeta.btn,
     `cls=[${roadMeta.legend.join(',')}] btn=${roadMeta.btn} text="${roadMeta.legendText}"`);
+
+/* ---------- 2c. 缩放分级：默认只画高速，放大后依次淡入 国道 → 省道 → 县道 ---------- */
+const cam0 = await page.evaluate(() => Object.assign({}, window.__app.state.cam));
+const lodCheck = async (dist) => {
+  await setCam({ lon: 120.4, lat: 31.15, dist, bearing: -0.42, pitch: 0.92 });
+  await settle();
+  await frames(3);
+  return page.evaluate(() => {
+    const L = window.__app.layers.roads;
+    return { vis: L.meshes().filter(m => m.visible).map(m => m.cls), fade: L.fade(), lodOn: L.lodOn() };
+  });
+};
+await page.evaluate(() => window.__app.layers.roads.lod(true));
+const lod760 = await lodCheck(760);
+add('LOD default view (dist 760) draws motorway only',
+    lod760.lodOn === true && lod760.vis.join() === 'motorway' && lod760.fade.motorway === 1,
+    `vis=[${lod760.vis}] fade=${JSON.stringify(lod760.fade)}`);
+const lod600 = await lodCheck(600);
+add('LOD dist 600 adds trunk, still no primary/secondary',
+    lod600.vis.includes('motorway') && lod600.vis.includes('trunk') && !lod600.vis.includes('primary') && !lod600.vis.includes('secondary'),
+    `vis=[${lod600.vis}] fade=${JSON.stringify(lod600.fade)}`);
+const lod430 = await lodCheck(430);
+add('LOD dist 430 adds primary, still no secondary',
+    lod430.vis.includes('primary') && !lod430.vis.includes('secondary'), `vis=[${lod430.vis}] fade=${JSON.stringify(lod430.fade)}`);
+const lod260 = await lodCheck(260);
+add('LOD dist 260 draws all four classes', lod260.vis.length === 4, `vis=[${lod260.vis}] fade=${JSON.stringify(lod260.fade)}`);
+await setCam(cam0);
+await settle();
+await frames(3);
+await page.evaluate(() => window.__app.layers.roads.lod(false));   // 后续像素判据沿用「四级全画」
 
 /* ---------- 2b. 图例可点性回归：控件必须在最上层，且不压导览条 ---------- */
 const legendHit = await page.evaluate(() => {
@@ -213,19 +245,34 @@ const geoStats = () => page.evaluate(() => {
 });
 
 const p0 = await geoStats();
-add('places layer present, 4183 items', p0.total === 4183, `total=${p0.total} counts=${JSON.stringify(p0.counts)}`);
-add('places split 省9 / 市45 / 县330 / 镇3799',
-    p0.counts[1] === 9 && p0.counts[2] === 45 && p0.counts[3] === 330 && p0.counts[4] === 3799,
+// 期望值随 2026-12-13h 图幅南扩（elev lat_bot 28.304 → 27.372）更新：
+// places.json 由 4183 条（9/45/330/3799）变为 4666 条（9/48/359/4250）。
+add('places layer present, 4666 items', p0.total === 4666, `total=${p0.total} counts=${JSON.stringify(p0.counts)}`);
+add('places split 省9 / 市48 / 县359 / 镇4250',
+    p0.counts[1] === 9 && p0.counts[2] === 48 && p0.counts[3] === 359 && p0.counts[4] === 4250,
     JSON.stringify(p0.counts));
 add('places default level = 市(2)', p0.lv === 2 && p0.segOn.includes('2*'), `lv=${p0.lv} seg=${p0.segOn.join(',')}`);
 add('dataset has places outside 5h range (判据非空)', p0.maskedOut > 0, `maskedOut=${p0.maskedOut}`);
 
 const byLv = {};
+// 底图改成「无路无字」后，路名标注在地图模式也会画到同一块文本画布（#geo）上。
+// 量地名级别墨迹前先关掉路名标注，量完再打开，避免把路名墨迹算成地名墨迹。
+await page.evaluate(() => window.__app.layers.places.set(0));
+await frames(3);
+const rlOnLv0 = await geoStats();
+await page.evaluate(() => window.__app.layers.roadLabels.set(false));
+await frames(3);
+const rlOffLv0 = await geoStats();
+add('map mode: road labels share the text canvas (places lv=0 -> ink>0 with labels, 0 without)',
+    rlOnLv0.drawn === 0 && rlOnLv0.ink > 0 && rlOffLv0.ink === 0 && rlOffLv0.drawn === 0,
+    `ink_on=${rlOnLv0.ink} ink_off=${rlOffLv0.ink} drawn=${rlOnLv0.drawn}`);
 for (const lv of [0, 1, 2, 3, 4]) {
   await page.evaluate(v => window.__app.layers.places.set(v), lv);
   await frames(3);
   byLv[lv] = await geoStats();
 }
+await page.evaluate(() => window.__app.layers.roadLabels.set(true));
+await frames(3);
 add('lv=0 draws nothing', byLv[0].drawn === 0 && byLv[0].ink === 0, `drawn=${byLv[0].drawn} ink=${byLv[0].ink}`);
 add('lv=1 only provinces', byLv[1].drawn > 0 && byLv[1].byLv[1] > 0 && byLv[1].byLv[2] === 0 && byLv[1].byLv[3] === 0 && byLv[1].byLv[4] === 0,
     `drawn=${byLv[1].drawn} byLv=${JSON.stringify(byLv[1].byLv)}`);
@@ -328,8 +375,13 @@ await frames(3);
 const fail = checks.filter(c => !c.ok);
 console.log(`\n==== verify_layers: ${checks.length - fail.length}/${checks.length} PASS ====`);
 if (fail.length) console.log('FAILED:\n' + fail.map(f => '  - ' + f.name + '  ' + (f.detail ?? '')).join('\n'));
-fs.writeFileSync(ROOT + '\\build\\verify_layers.log',
-  checks.map(c => `${c.ok ? 'PASS' : 'FAIL'}  ${c.name}  ${c.detail ?? ''}`).join('\n') + '\n', 'utf8');
+try {
+  fs.writeFileSync(ROOT + '\\build\\verify_layers.log',
+    checks.map(c => `${c.ok ? 'PASS' : 'FAIL'}  ${c.name}  ${c.detail ?? ''}`).join('\n') + '\n', 'utf8');
+} catch (e) {
+  // 自带固定路径日志写失败（文件被占用等）不应把全绿的门禁拖成非零退出；判据结果以 stdout 为准
+  console.log('WARN  写 build/verify_layers.log 失败：' + e.message);
+}
 
 await browser.close();
 process.exit(fail.length ? 1 : 0);

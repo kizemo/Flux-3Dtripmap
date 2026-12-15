@@ -1,0 +1,44 @@
+PASS  no page errors  pageErrors=0
+PASS  no console errors  consoleErrors=0
+PASS  roads layer present  segments=113156 points=428803 tol=0.0006
+PASS  roads default ON  on=true
+PASS  roads 4 class meshes, all visible  secondary:216580tri motorway:127280tri primary:173606tri trunk:113828tri
+PASS  roads triangle count = (points - segments) * 2  tris=631294 expect=631294
+PASS  road legend has 4 class checkboxes  cls=[motorway,trunk,primary,secondary] btn=true text="高速25951 段国道/快速路24757 段省道/主干道29429 段县道33019 段默认只画高速；放大后依次显示国道 / 省道 / 县道"
+PASS  LOD default view (dist 760) draws motorway only  vis=[motorway] fade={"secondary":0,"motorway":1,"primary":0,"trunk":0}
+PASS  LOD dist 600 adds trunk, still no primary/secondary  vis=[motorway,trunk] fade={"secondary":0,"motorway":1,"primary":0,"trunk":0.75}
+PASS  LOD dist 430 adds primary, still no secondary  vis=[motorway,primary,trunk] fade={"secondary":0,"motorway":1,"primary":0.5714285714285731,"trunk":1}
+PASS  LOD dist 260 draws all four classes  vis=[secondary,motorway,primary,trunk] fade={"secondary":1,"motorway":1,"primary":1,"trunk":1}
+PASS  legend controls are topmost and reachable  {"cx":361,"cy":117,"inView":true,"topTag":"INPUT","isLegend":true,"overlapTourbar":false,"overlapSidebar":false}
+PASS  legend overlaps neither sidebar nor tour bar  tourbar=false sidebar=false
+INFO  frame ms  roadsON=901  roadsOFF=537  settle={"d":0,"ms":0}
+PASS  frame time stays usable with roads on (software GL)  on=901ms off=537ms
+PASS  motorway pixels present when ON  cand=65/268 best={"lon":120.9118,"lat":31.6535,"x":1288,"y":452,"hit":234}
+PASS  motorway pixels absent when OFF (坏侧)  cand=65 best={"lon":118.2207,"lat":32.3831,"x":145,"y":201,"hit":0}
+PASS  primary pixels present (等级配色可区分)  cand=96 best={"lon":119.615,"lat":31.7345,"x":666,"y":419,"hit":387}
+PASS  roadBtn click hides layer  {"on":false,"cls":false}
+PASS  roadBtn click shows layer again  {"on":true,"cls":true}
+PASS  uncheck motorway hides only that class  visible=false cand=65 best={"lon":118.2207,"lat":32.3831,"x":145,"y":201,"hit":0}
+PASS  other classes stay visible after unchecking motorway  cand=96 best={"lon":119.615,"lat":31.7345,"x":666,"y":419,"hit":387}
+PASS  re-check motorway restores it  visible=true
+PASS  places layer present, 4183 items  total=4183 counts={"1":9,"2":45,"3":330,"4":3799}
+PASS  places split 省9 / 市45 / 县330 / 镇3799  {"1":9,"2":45,"3":330,"4":3799}
+PASS  places default level = 市(2)  lv=2 seg=0,1,2*,3,4
+PASS  dataset has places outside 5h range (判据非空)  maskedOut=1685
+PASS  map mode: road labels share the text canvas (places lv=0 -> ink>0 with labels, 0 without)  ink_on=36630 ink_off=0 drawn=0
+PASS  lv=0 draws nothing  drawn=0 ink=0
+PASS  lv=1 only provinces  drawn=1 byLv={"1":1,"2":0,"3":0,"4":0}
+PASS  lv=2 provinces+cities only  drawn=18 byLv={"1":1,"2":17,"3":0,"4":0}
+PASS  lv=3 adds counties, still no towns  drawn=61 byLv={"1":1,"2":17,"3":43,"4":0}
+PASS  lv=4 adds towns  drawn=174 byLv={"1":1,"2":17,"3":43,"4":113}
+PASS  drawn count strictly increases with level  lv0=0 lv1=1 lv2=18 lv3=61 lv4=174
+PASS  geo canvas ink increases with level  lv0=0 lv1=969 lv2=12701 lv3=36080 lv4=84846
+PASS  no place name drawn outside 5h range  drawn=174 outside=0 maskedOutTotal=1685
+PASS  place labels never overlap each other (lv=4)  boxes=174/174 pairs=15051 overlap=0
+PASS  placeSeg button sets level 4  {"lv":4,"on":true}
+PASS  placeSeg button turns names off  {"lv":0,"drawn":0}
+PASS  base imagery default ON  on=true
+PASS  uncheck base imagery -> pure hypsometric tint (more saturated)  sat_on=0.3499(n=140800) sat_off=0.4768(n=140800)
+PASS  re-check base imagery restores it  on=true
+
+==== verify_layers: 41/41 PASS ====

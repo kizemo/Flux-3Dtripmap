@@ -19,7 +19,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.path.join(ROOT, "build", "cache")
 ASSETS = os.path.join(ROOT, "build", "assets")
 
-BBOX = {"lon_min": 115.80, "lon_max": 123.20, "lat_min": 28.40, "lat_max": 34.90}
+# 2026-12-13h：南界由 28.40 下推到 27.40 —— 原范围把丽水市（南缘 27.42）与台州市（南缘 28.03）
+# 从地图底边水平切断；下推 3 行瓦片（y 428..430，底边 27.37°）后 5 小时范围的南界恢复成
+# 范围自身的形状（行政区划并集），不再是水平线。
+BBOX = {"lon_min": 115.80, "lon_max": 123.20, "lat_min": 27.40, "lat_max": 34.90}
 
 UA = "SH-trip-map/1.0 (personal 3D travel map build; contact: local user)"
 

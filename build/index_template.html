@@ -19,13 +19,15 @@
     <button class="tbtn primary" id="playBtn">▶ 自动导览</button>
     <button class="tbtn" id="prevBtn">◀</button>
     <button class="tbtn" id="nextBtn">▶</button>
-    <button class="tbtn" id="speedBtn">1×</button>
+    <button class="tbtn" id="speedBtn" title="自动导览播放速度（1× / 2× / 0.5×）">导览 1×</button>
+    <button class="tbtn" id="zoomBtn" title="地图缩放倍数（1× = 默认视角）。点击逐级放大，Ctrl/Shift+点击逐级缩小">缩放 1×</button>
     <div class="sep"></div>
     <button class="tbtn" id="viewAll">全景</button>
     <button class="tbtn" id="viewSH">上海市区</button>
-    <button class="tbtn" id="isoBtn" title="显示 / 隐藏 5 小时范围（范围外深蓝）">◍ 5h 范围</button>
+    <button class="tbtn" id="topBtn" title="正俯视（垂直向下看，去掉看图角度）/ 再点一次恢复原视角">⤓ 俯视</button>
+    <button class="tbtn" id="isoBtn" title="显示 / 隐藏 5 小时范围（范围外与画布同色）">◍ 5h 范围</button>
     <button class="tbtn" id="roadBtn" title="显示 / 隐藏公路网图层（高速 / 国道 / 省道 / 县道）">🛣 公路网</button>
-    <div class="seg topseg" id="baseSeg" title="底图模式：地图（OSM 街道底图）/ 卫星（Esri 卫星影像）">
+    <div class="seg topseg" id="baseSeg" title="底图模式：地图（矢量渲染的无路无字底图）/ 卫星（Esri 卫星影像）">
       <button data-mode="map" class="on">🗺 地图</button><button data-mode="sat">🛰 卫星</button>
     </div>
     <div class="ctl">地形夸张<input type="range" id="vex" min="1" max="60" step="0.5" value="24"><span id="vexv">24.0×</span></div>
@@ -69,7 +71,8 @@
       </div>
     </div>
     <label class="ly-row"><input type="checkbox" id="lyBase" checked><span>底图影像（关掉后只剩地形设色 + 公路网 + 地名）</span></label>
-    <div class="hint" style="margin-top:6px"><b>底图模式：</b>🗺 地图 = OSM 街道底图；🛰 卫星 = 卫星影像 + 强晕渲。关掉「🛣 公路网」后，地图模式会自动换成<b>无公路底图</b>，图上不再残留公路。</div>
+    <label class="ly-row"><input type="checkbox" id="lyRoadName" checked><span>路名标注（文本图层：G2 / G60 等公路编号与路名）</span></label>
+    <div class="hint" style="margin-top:6px"><b>底图与文本分离：</b>底图里<b>没有任何道路和文字</b>——🗺 地图 = 矢量渲染的无路无字底图，🛰 卫星 = 卫星影像 + 强晕渲。公路全部来自「🛣 公路网」矢量图层（清晰、可单独开关），地名与路名全部来自文本图层（「地名」分段与「路名标注」开关）。关掉公路网后图上不再有任何公路，也不会有抹除痕迹。</div>
     <h5 style="margin-top:11px">图钉层级（高度与颜色）</h5>
     <div class="lg-row"><span class="lg-bar" style="background:#f4a261"></span>近程 · ≤1.5h · 图钉最高</div>
     <div class="lg-row"><span class="lg-bar" style="background:#2a9d8f"></span>中程 · 1.5–3h</div>
@@ -85,10 +88,12 @@
     <div class="lg-scale"><span>0</span><span>50</span><span>150</span><span>300</span><span>500</span><span>800</span><span>1100</span><span>1400+</span></div>
     <div class="lg-row ctl">海拔着色<input type="range" id="tint" min="0" max="1" step="0.05" value="0.8"><span id="tintv">80%</span></div>
     <div class="lg-row"><span class="lg-bar" style="background:#c9a15e"></span>等高线 100 m · 粗线 500 m</div>
-    <div class="lg-row"><span class="lg-bar" style="background:#0c2751;border:1px solid rgba(255,255,255,.18)"></span>深蓝 = 超出 5 小时范围（按覆盖城市行政区划）</div>
+    <div class="lg-row"><span class="lg-bar" style="background:transparent;border:1px dashed rgba(255,255,255,.35)"></span>超出 5 小时范围 = 画布背景色（与画布同色，无边界 · 按设区市行政区划）</div>
     <div class="hint">
-      <b>操作：</b>左键长按拖动=平移 · Ctrl+左键 / 右键长按拖动=转水平角度（上下调俯仰）· 滚轮=缩放 · 点击图钉=详情<br>
-      <b>快捷键：</b>空格=导览开/关 · ←/→=上一站/下一站
+      <b>操作：</b>左键长按拖动=平移 · Ctrl+左键 / 右键长按拖动=转水平角度（上下调俯仰）· 滚轮=缩放 · 点击图钉=详情 ·
+      顶栏「缩放」=地图放大倍数（1× 为默认视角，点击逐级放大）<br>
+      <b>景区标签：</b>镜头没放大时只显示等级徽标（4A/3A…），推近后逐级显示景区名称<br>
+      <b>快捷键：</b>空格=导览开/关 · ←/→=上一站/下一站 · 顶栏「⤓ 俯视」= 正俯视 / 恢复原视角
     </div>
   </div>
 
@@ -105,10 +110,10 @@
   <div id="about" style="position:absolute;inset:0;background:rgba(4,10,18,.82);backdrop-filter:blur(8px);z-index:70;display:none;align-items:center;justify-content:center">
     <div style="max-width:640px;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:26px 30px;line-height:1.8;font-size:13px">
       <h3 style="font-size:17px;margin-bottom:10px">数据与图片来源</h3>
-      <p><b>地形/底图</b>：地图模式底图 © OpenStreetMap contributors（本地缓存瓦片）；卫星模式底图 © Esri World Imagery（本地缓存瓦片）；高程 © AWS terrain-tiles / Mapzen terrarium（CC-BY）。</p>
-      <p><b>公路</b>：公路网图层来自 OpenFreeMap 矢量瓦片（© OpenStreetMap contributors，ODbL），仅 motorway / trunk / primary / secondary 四级；关闭该图层时，地图模式会切到「去掉这四级公路的底图」，卫星模式本身不含道路。</p>
+      <p><b>地形/底图</b>：地图模式底图由 OpenFreeMap 矢量瓦片在构建期渲染（© OpenStreetMap contributors，ODbL；本地缓存）；卫星模式底图 © Esri World Imagery（本地缓存瓦片）；高程 © AWS terrain-tiles / Mapzen terrarium（CC-BY）。</p>
+      <p><b>公路与文字</b>：公路网图层来自 OpenFreeMap 矢量瓦片（© OpenStreetMap contributors，ODbL），仅 motorway / trunk / primary / secondary 四级，运行时按屏幕空间等宽绘制。地图模式底图由同一批矢量瓦片在构建期重新渲染（水体 / 水道 / 地表覆盖 / 土地利用 / 公园），<b>不含任何道路与文字</b>；地名（省 / 市 / 县 / 镇）与<b>路名标注</b>（G2 / G60 等编号与路名，来自 transportation_name 层）都是独立的文本图层，可单独关闭。卫星模式底图为未经修补的卫星影像，关掉公路网只是不叠加矢量公路。</p>
       <p><b>山区景区标注</b>：山区景区在图上标「⛰ 景区名」，不再标海拔数字；无主山峰仍标「▲ 海拔」。</p>
-      <p><b>5 小时范围</b>：范围 = 76 个景点所覆盖的各设区市行政区划边界并集（数据源：阿里云 DataV GeoAtlas），<b>不画边界线</b>，范围之外统一渲染为深蓝色。它表达的是「景点覆盖到哪座城市，范围就画到哪座城市」，属于<b>行政区划近似</b>，不是真实路网等时圈。</p>
+      <p><b>5 小时范围</b>：范围 = 76 个景点所覆盖的各设区市，<b>外加按「上海直线距离 → 车程」估算 5 小时内可达、但没有景点的金华、丽水、淮安、铜陵四市</b>的行政区划边界并集（数据源：阿里云 DataV GeoAtlas），<b>不画边界线</b>，范围之外统一渲染为深蓝色。它属于<b>行政区划近似</b>，不是真实路网等时圈；被范围完全包围的飞地（如马鞍山市）一并算作范围内，边界内不再出现深蓝空洞。</p>
       <p><b>景点照片</b>：每站均由网络图片检索获取的实拍照片，图钉详情底部逐张标注来源站点与原文链接，版权归原作者与来源平台所有，仅用于个人旅行规划参考。</p>
       <p><b>坐标</b>：各景点经纬度用于在地图上定位；车程为按高速里程折算的估算值（含拥堵缓冲），非实时路况。</p>
       <p><b>交互</b>：纯前端单文件实现（WebGL 地形 + DOM 标签），无外部依赖，离线可双击打开。</p>

@@ -1,0 +1,17 @@
+loading page…
+ready in 5.9 s
+initial sample {"mean":37.29,"std":48.15,"uniq":88}
+stations: 76
+  ...0/76 外滩 wait=5ms
+  ...10/76 金山嘴观景平台 wait=3220ms
+  ...20/76 沙家浜·横泾 wait=2ms
+  ...30/76 西塘古镇 wait=1852ms
+  ...40/76 镇江茅山 wait=6087ms
+  ...50/76 扬州个园·东关街 wait=2ms
+FAIL: #55 千岛湖（中心湖区） 图钉不在视野内 (wait 7699ms)
+  ...60/76 芜湖方特 wait=2ms
+  ...70/76 齐云山 wait=5693ms
+flicker pre-stable frames = 3
+flicker {"maxDiff":81,"maxChangedRatio":0.0064,"meanChangedRatio":0.0022,"labelDriftPx":0,"driftLabel":""}
+fps ~ 2
+stations checked: 76 | fails: 1 | pageErrors: 0 | consoleErrors: 0

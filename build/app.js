@@ -1,4 +1,4 @@
-/* =========================================================================
+﻿/* =========================================================================
    上海周边 3D 旅行地图 · 应用主体
    数据由 build_html.py 注入：window.__SPOTS / __TIERS / __PHOTOS / __ATLAS / __ELEV
    ========================================================================= */
@@ -8,11 +8,12 @@
 const SPOTS = window.__SPOTS, TIERS = window.__TIERS;
 const PHOTOS = window.__PHOTOS || {};
 const ATLAS_URL = window.__ATLAS, ELEV = window.__ELEV;
-const REGION = window.__REGION || null;  // 5 小时范围 = 景点覆盖城市的行政区划边界并集（make_region.py 生成）
+const CLEAN_URL = window.__ATLAS_CLEAN || null;  // 无路无字的矢量渲染底图（make_cleanbase.py）
+const REGION = window.__REGION || null;  // 5 小时范围 = 景点覆盖城市 + 5 小时内可达城市的行政区划边界并集（make_region.py 生成）
 const ROADS = window.__ROADS || null;    // 公路网图层（make_layers.py：OpenFreeMap 矢量瓦片）
 const PLACES = window.__PLACES || null;  // 地名图层：省/市/县（DataV）+ 镇（矢量瓦片 place=town）
 const SAT_URL = window.__ATLAS_SAT || null;        // 卫星影像图集（make_basemaps.py：Esri World Imagery）
-const NOROAD_URL = window.__ATLAS_NOROAD || null;  // 去掉四级公路的栅格底图（公路网图层关闭时使用）
+const ROADLABELS = window.__ROADLABELS || null;    // 公路名称标注（make_road_labels.py：transportation_name 层的 ref / name）
 const WATER_MAX = 1.5;                   // 高程 ≤ 该值视为水面（仅用于山峰标注时排除水面）
 
 const R_EARTH = 6371.0, EARTH_CIRC = 40030.173;   // km
@@ -86,13 +87,31 @@ const camera = new THREE.PerspectiveCamera(45, 1, 1.5, 9000);
 
 const state = {
   vex: 24.0, sunAz: 315, tint: 0.80, shade: 1.0, maskOn: true, bias: -0.85,
-  baseOn: true, roadOn: true, placeLv: 2, mapMode: 'map',
+  baseOn: true, roadOn: true, roadNameOn: true, placeLv: 2, mapMode: 'map',
   cam: { lon: 120.4, lat: 31.15, dist: 760, bearing: -0.42, pitch: 0.92 },
   cur: null, active: null, hover: null, playing: false, speed: 1,
   order: [], tierFilter: { A: true, B: true, C: true, D: true }, query: '', sortBy: 'drive'
 };
 state.cur = Object.assign({}, state.cam);
 state.cur.dist = state.cam.dist;
+
+/* ---------- 顶栏「缩放」按钮：1× = 默认视角 ---------- */
+// 旧实现里顶栏那个「1×」其实是自动导览的播放速度，点它地图毫无反应 ⇒ 用户以为缩放坏了。
+// 现在顶栏「缩放」按钮实时显示地图放大倍数（随滚轮/拖动变化），点击逐级放大，
+// Ctrl/Shift+点击逐级缩小；导览速度单独保留在「导览 1×」上。
+const ZOOM_REF = 760;                                   // 1× = 默认视角（state.cam.dist 初值）
+const ZOOM_STEPS = [0.5, 1, 1.5, 2, 3, 5, 8];
+const zoomRatio = () => ZOOM_REF / Math.max(1, state.cur.dist);
+function fmtZoom(r) {
+  const v = r >= 10 ? Math.round(r) : Math.round(r * 10) / 10;
+  return (Number.isInteger(v) ? String(v) : v.toFixed(1)) + '×';
+}
+function syncZoomBtn() {
+  const b = document.getElementById('zoomBtn');
+  if (!b) return;
+  const t = '缩放 ' + fmtZoom(zoomRatio());
+  if (b._t !== t) { b._t = t; b.textContent = t; }
+}
 
 /* ---------- 地形 ---------- */
 const N = 480;
@@ -106,6 +125,7 @@ const uni = {
   uVex: { value: state.vex }, uTint: { value: state.tint }, uShade: { value: state.shade },
   uFog: { value: new THREE.Color(0x16354b) }, uFogDensity: { value: 0.00009 },
   uMaskOn: { value: 1 }, uContour: { value: 100 }, uBias: { value: state.bias }, uBase: { value: 1 },
+  uSea: { value: null },               // 海域渐变场（make_sea.py）：R = 海域标记，G = 浅蓝程度
   uSat: { value: 0 }                     // 1 = 卫星影像模式（提亮 / 提饱和 / 强晕渲 / 弱化分层设色）
 };
 
@@ -141,6 +161,8 @@ function buildTerrain() {
     side: THREE.DoubleSide,
     uniforms: uni,
     extensions: { derivatives: true },
+    transparent: true,                 // 范围外输出 alpha=0，透出画布背景（见片元着色器）
+    depthWrite: true,
     vertexShader: `
       uniform float uVex;
       varying vec2 vUv; varying vec3 vW;
@@ -152,12 +174,26 @@ function buildTerrain() {
         gl_Position = projectionMatrix * viewMatrix * wp;
       }`,
     fragmentShader: `
-      uniform sampler2D uMap; uniform sampler2D uElev; uniform sampler2D uMask;
+      uniform sampler2D uMap; uniform sampler2D uElev; uniform sampler2D uMask; uniform sampler2D uSea;
       uniform vec2 uElevTexel; uniform float uElevScale; uniform vec2 uMetersPerTexel;
       uniform vec3 uSun; uniform float uTint; uniform float uShade; uniform float uVex;
       uniform vec3 uFog; uniform float uFogDensity; uniform float uMaskOn; uniform float uContour;
       uniform float uBias; uniform float uBase; uniform float uSat;
       varying vec2 vUv; varying vec3 vW;
+      // ---- 卫星模式观感参数（uSat=1 时生效）----
+      // 卫星底图只有一张（不再有「抹掉公路」的 satnoroads），色调 / 清晰度一律在这里调，
+      // 构建期不对影像做任何像素级修补。
+      const float SAT_SATURATE   = 1.38;   // 饱和度倍率（1.0 = 影像原样）
+      const float SAT_GAMMA      = 0.88;   // <1 提亮暗部；越小越通透，但过小会整体发灰
+      const float SAT_GAIN       = 1.06;   // 整体增益；过高会把城区高光顶死
+      const float SAT_DETAIL_REF = 0.62;   // 底图亮度调制参考值（卫星影像整体偏暗，取值比地图模式低）
+      const float SAT_DETAIL_LO  = 0.72;   // 调制下限：最暗处保留的底图比例
+      const float SAT_DETAIL_HI  = 1.12;   // 调制上限：最亮处略微提亮
+      const float SAT_TINT       = 0.28;   // 分层设色叠在影像上的比例（越小影像越干净）
+      const float SAT_SHADE_LO   = 0.34;   // 晕渲：背光面保留的亮度（越小越「立」，过小会压死暗部）
+      const float SAT_SHADE_HI   = 0.94;   // 晕渲：受光面亮度上限
+      const float SAT_SLOPE_DARK = 0.14;   // 坡度压暗的最大幅度
+      const float SAT_CONTOUR    = 0.35;   // 等高线在卫星模式下的不透明度系数
       // 注意：RedFormat 纹理采样得到的是归一化值 byte/255，而 JS 侧 elevAtU 用的是 byte*ESC。
       // 必须乘回 255，否则着色器里的高程只有真实值的 1/255（黄山 1326 m 会变成 5 m）。
       float elev(vec2 uv){ return texture2D(uElev, uv).r * 255.0 * uElevScale; }
@@ -190,11 +226,11 @@ function buildTerrain() {
         float lum = dot(base, vec3(0.299, 0.587, 0.114));
         // 卫星影像模式：提亮暗部、提饱和度，让地表纹理（植被 / 裸岩 / 城镇）更鲜明
         float l2 = lum;
-        vec3 satc = clamp(pow(clamp(mix(vec3(l2), base, 1.45), 0.0, 1.0), vec3(0.84)) * 1.10, 0.0, 1.0);
+        vec3 satc = clamp(pow(clamp(mix(vec3(l2), base, SAT_SATURATE), 0.0, 1.0), vec3(SAT_GAMMA)) * SAT_GAIN, 0.0, 1.0);
         base = mix(base, satc, uSat);
         lum = mix(lum, dot(base, vec3(0.299, 0.587, 0.114)), uSat);
         // 底图亮度调制：把 OSM 的道路/文字/水系明暗保留在色带之上
-        float detail = mix(clamp(lum / 0.90, 0.55, 1.05), clamp(lum / 0.62, 0.70, 1.12), uSat);
+        float detail = mix(clamp(lum / 0.90, 0.55, 1.05), clamp(lum / SAT_DETAIL_REF, SAT_DETAIL_LO, SAT_DETAIL_HI), uSat);
         // 水面判定改用底图颜色：OSM 水面是浅蓝，陆地不是。
         // 不能再用高程判水——长三角平原大量在 0–3 m，按高程会把整片平原染成水色。
         // 卫星影像里的水体是深蓝/黑，颜色判据不成立 ⇒ 卫星模式下不做水色处理。
@@ -205,7 +241,7 @@ function buildTerrain() {
         // 水面已由上面的底图蓝色判定，这里只需把水面排除。
         // 底图可关：uBase=0 时完全用分层设色，公路网与地名图层即可单独成图
         // 卫星模式：分层设色只做 32% 的轻微叠色，影像本身才是主角
-        float tintAmt = uTint * (1.0 - wat) * mix(1.0, 0.32, uSat);
+        float tintAmt = uTint * (1.0 - wat) * mix(1.0, SAT_TINT, uSat);
         vec3 col = mix(base, tinted, max(tintAmt, 1.0 - uBase));
         float hl = elev(vUv - vec2(uElevTexel.x, 0.0));
         float hr = elev(vUv + vec2(uElevTexel.x, 0.0));
@@ -216,34 +252,64 @@ function buildTerrain() {
         float lam = max(dot(n, normalize(uSun)), 0.0);
         float relief = smoothstep(2.0, 45.0, h);              // 低丘也出立体感
         // 卫星模式：晕渲对比更强（暗面更暗、亮面更亮），山体更「立」
-        float shLo = mix(0.42, 0.28, uSat), shHi = mix(0.70, 0.98, uSat);
+        float shLo = mix(0.42, SAT_SHADE_LO, uSat), shHi = mix(0.70, SAT_SHADE_HI, uSat);
         float shade = mix(1.0, shLo + shHi * lam, uShade * relief);
         // 背光面偏冷、受光面偏暖：强化「山从图上立起来」的错觉
         vec3 lit = mix(vec3(0.86,0.92,1.05), vec3(1.04,1.01,0.96), smoothstep(0.25, 0.75, lam));
         col *= mix(vec3(1.0), shade * lit, relief);
         // 坡度压暗：陡坡略暗，沟谷自然变深（卫星模式下开启，平原几乎不受影响）
         float slope = length(vec2((hl-hr)/(2.0*mx), (hd-hu)/(2.0*my))) * uVex;
-        col *= 1.0 - 0.16 * uSat * smoothstep(0.25, 1.60, slope);
+        col *= 1.0 - SAT_SLOPE_DARK * uSat * smoothstep(0.25, 1.60, slope);
         // 等高线：100 m 细线 + 500 m 粗线，直接体现海拔差异（卫星模式下减淡，避免盖住影像纹理）
         float cM = contourBand(h, uContour);
         float cX = contourBand(h, uContour * 5.0);
-        float cw = smoothstep(5.0, 45.0, h) * mix(1.0, 0.40, uSat);
+        float cw = smoothstep(5.0, 45.0, h) * mix(1.0, SAT_CONTOUR, uSat);
         col *= 1.0 - 0.20 * cM * cw;
         col *= 1.0 - 0.38 * cX * cw;
         float wat2 = wat;
         vec3 wcol = vec3(0.16,0.36,0.47);
         col = mix(col, mix(col*0.8 + wcol*0.35, wcol, 0.5), wat2*0.9);
+        // 东侧海域：近岸浅蓝（与岛屿 / 海岸的绿黄色形成明显对比），离岸越远、越靠近「5 小时范围」遮罩边界
+        // 越接近画布背景的深蓝（#123047），于是海域在遮罩边界处与遮罩自然融合，没有硬边。
+        // uSea.r = 海域标记，uSea.g = 浅蓝程度（只按离岸距离），
+        // uSea.b = 海域可见度（make_sea.py 算好：到「5 小时范围」边界的距离淡出 × 开放水域权重）。
+        vec4 seaF = texture2D(uSea, vUv);
+        float seaR = clamp(seaF.r, 0.0, 1.0);
+        float seaG = clamp(seaF.g, 0.0, 1.0);
+        float seaVis  = clamp(seaF.b, 0.0, 1.0);
+        // 2026-12-15 第 9 组：海域的水体标记不再依赖 atlas 底图颜色判据（wat）。
+        // 根因：东侧远海在 atlas 里没有水色数据 ⇒ wat = 0 ⇒ 海面 alpha 一步归零 ⇒
+        // 浅蓝海面与画布背景之间一刀切（探针 y=460 行 Δ=171）。
+        // uSea.r 本身就是海陆判定的海标记，直接用它当水体标记即可。
+        float seaAmt = seaR * (1.0 - uSat);
+        vec3 seaShallow = vec3(0.560,0.860,0.960);
+        vec3 seaDeep    = vec3(0.071,0.188,0.278);
+        // 2026-12-15 第 12 组：线性混色（去掉 smoothstep 的 1.5× 中段斜率放大）。
+        // smoothstep 让过渡带最陡的一段落在中段 ⇒ 肉眼是一条生硬台阶（探针 Δ=107）。
+        // 线性混色后沿程斜率恒定（≈60/8px），近岸浅蓝也不再被两端平台削短。
+        col = mix(col, mix(seaDeep, seaShallow, seaG), seaAmt);
         if (!gl_FrontFacing) col = mix(col, vec3(0.045,0.085,0.135), 0.88);  // 板底压暗，不透光
-        // 5 小时范围之外：统一深蓝色（不画边界线，水陆一致）
+        // 5 小时范围之外：不涂任何颜色，直接输出 alpha=0 —— 画布本身透明（alpha:true），
+        // 透出的是页面背景渐变，于是遮罩区与画布背景逐像素相同，不存在遮罩/画布边界。
         float m = smoothstep(0.47, 0.53, texture2D(uMask, vUv).r) * uMaskOn;
-        col = mix(col, vec3(0.047,0.153,0.318), m);
         float d = length(vW - cameraPosition);
         float fog = 1.0 - exp(-uFogDensity * d);
-        col = mix(col, uFog, clamp(fog, 0.0, 0.55) * (1.0 - 0.78 * m));
-        gl_FragColor = vec4(col, 1.0);
+        col = mix(col, uFog, clamp(fog, 0.0, 0.55));
+        // 海域不再被「5 小时范围」遮罩切成硬边：uSea.b 已经是连续淡出场
+        // （范围边界处 = 1，边界外 D_FADE_KM 内线性降到 0），并把窄河道压成 0，
+        // 因此浅蓝 → 深蓝 → 画布背景逐级过渡，没有一刀切。
+        // 2026-12-15 第 15 组：alpha 再乘一次底图全分辨率水色判据 wat（只在离岸 5 km 内生效）。
+        // 海标记纹理是 1/4 降采样 + 双线性插值 ⇒ 海标记会渗到陆地块上，
+        // 圈外沿海陆地片元 alpha≠0（门禁「outside region renders transparent」自 run10 起一直红，
+        // 视觉上就是海岸线残留一条蓝色细线）。
+        // seaR≈1（外海）⇒ 乘子恒为 1，不会重蹈第 7 组「远海 wat=0 ⇒ alpha 一刀切」的覆辙。
+        float seaEdge = smoothstep(0.55, 0.9, seaR);
+        float seaAlpha = seaAmt * seaVis * mix(wat, 1.0, seaEdge);
+        gl_FragColor = vec4(col, max(1.0 - m, seaAlpha));
       }`
   });
   terrain = new THREE.Mesh(g, mat);
+  terrain.renderOrder = -2;            // 透明队列里最先画：公路（-1）与图钉光晕（0）都在它之后
   scene.add(terrain);
 
   // 侧裙：让地图看起来是一块浮空的地形板
@@ -269,11 +335,29 @@ function buildTerrain() {
   }
   const sg = new THREE.BufferGeometry();
   sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
+  // 侧裙顶点 uv = 所在边缘的 (u,v)，用于按同一张 5 小时遮罩决定透明度：
+  // 边缘被遮罩覆盖的地方侧裙同样透明，否则板边会露出一条与画布背景不同的深色带。
+  const suv = [];
+  for (let k = 0; k < edge.length - 1; k++) {
+    const [i1, j1] = edge[k], [i2, j2] = edge[k + 1];
+    suv.push(i1 / N, j1 / N, i2 / N, j2 / N, i1 / N, j1 / N,
+            i2 / N, j2 / N, i2 / N, j2 / N, i1 / N, j1 / N);
+  }
+  sg.setAttribute('uv', new THREE.Float32BufferAttribute(suv, 2));
   sg.setIndex(si);
-  sg.computeVertexNormals();
-  skirt = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({
-    color: 0x0d2333, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2
+  skirt = new THREE.Mesh(sg, new THREE.ShaderMaterial({
+    uniforms: { uMask: uni.uMask, uMaskOn: uni.uMaskOn, uColor: { value: new THREE.Color(0x0d2333) } },
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform sampler2D uMask; uniform float uMaskOn; uniform vec3 uColor; varying vec2 vUv;
+      void main(){
+        float m = smoothstep(0.47, 0.53, texture2D(uMask, vUv).r) * uMaskOn;
+        if (m > 0.999) discard;                       // 完全在范围外：不写深度、不留任何墨迹
+        gl_FragColor = vec4(uColor, 1.0 - m);
+      }`,
+    transparent: true, depthWrite: true, side: THREE.DoubleSide,
+    polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2
   }));
+  skirt.renderOrder = -1.5;            // 地形（-2）之后、公路（-1）之前
   skirt.scale.set(1.0, 1.0, 1);
   scene.add(skirt);
 }
@@ -281,6 +365,30 @@ function buildTerrain() {
 /* ---------- 5 小时车程圈：遮罩 + 边界 ---------- */
 const isoLabels = [];            // 边界 / 山峰 的 DOM 标签
 let maskState = null;
+
+// 把「被范围完全包围的范围外连通块」（飞地 / 空洞）填回范围内。
+// 行政区划并集里没有景点、因而没被纳入的城市（如马鞍山市）会被周围城市完全围住，
+// 逐环 fill 不会补上它们，于是边界内出现深蓝空洞；这里凡是边界围住的区域一律算范围内。
+// 做法：从图幅四边向内泛洪，标出真正与外界连通的外部；剩下的白像素就是被围住的空洞。
+function fillEnclosedHoles(out, W, H) {
+  const ext = new Uint8Array(W * H);
+  const stack = new Int32Array(W * H);
+  let sp = 0;
+  const push = i => { if (!ext[i] && out[i] === 255) { ext[i] = 1; stack[sp++] = i; } };
+  for (let x = 0; x < W; x++) { push(x); push((H - 1) * W + x); }
+  for (let y = 0; y < H; y++) { push(y * W); push(y * W + W - 1); }
+  while (sp > 0) {
+    const i = stack[--sp];
+    const x = i % W;
+    if (x > 0) push(i - 1);
+    if (x < W - 1) push(i + 1);
+    if (i >= W) push(i - W);
+    if (i < W * (H - 1)) push(i + W);
+  }
+  let filled = 0;
+  for (let i = 0; i < W * H; i++) if (out[i] === 255 && !ext[i]) { out[i] = 0; filled++; }
+  return filled;
+}
 
 function buildMaskTexture() {
   const W = 2048, H = 2048;
@@ -301,19 +409,18 @@ function buildMaskTexture() {
   }
   const d = g.getImageData(0, 0, W, H).data;
   const out = new Uint8Array(W * H);
+  for (let i = 0; i < W * H; i++) out[i] = d[i * 4] >= 128 ? 255 : 0;
+  // 边界内空洞回填（见 fillEnclosedHoles）：被范围完全包围的飞地一律算作范围内
+  const holeFilled = fillEnclosedHoles(out, W, H);
   let outside = 0;
-  for (let i = 0; i < W * H; i++) {
-    const b = d[i * 4] >= 128;
-    out[i] = b ? 255 : 0;
-    if (b) outside++;
-  }
+  for (let i = 0; i < W * H; i++) if (out[i]) outside++;
   const tex = new THREE.DataTexture(out, W, H, THREE.RedFormat, THREE.UnsignedByteType);
   tex.minFilter = tex.magFilter = THREE.LinearFilter;
   tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
   tex.needsUpdate = true;
   uni.uMask.value = tex;
-  maskState = { data: out, W, H };
-  return { ratio: outside / (W * H) };
+  maskState = { data: out, W, H, holeFilled };
+  return { ratio: outside / (W * H), holeFilled };
 }
 function maskAt(u, v) {
   if (!maskState) return 0;
@@ -324,16 +431,48 @@ function maskAt(u, v) {
 
 
 /* ---------- 公路网图层（矢量瓦片 → 贴地 ribbon，屏幕宽度随相机距离自适应） ---------- */
+// 高速画双线（红色边线 + 浅色芯），国道 / 省道 / 县道用粗细不同的单线。
+// w = 半宽系数：半宽 = w * uRoadPx 个设备像素。
 const ROAD_STYLE = {
-  motorway:  { color: '#ff4b3e', w: 1.9 },
-  trunk:     { color: '#ff9f1c', w: 1.45 },
-  primary:   { color: '#ffe066', w: 1.1 },
-  secondary: { color: '#f2f6fa', w: 0.8 }
+  motorway:  { color: '#ff4b3e', color2: '#fff0ea', w: 2.6, double: true },   // 高速：双线
+  trunk:     { color: '#ff9f1c', w: 1.45 },                                    // 国道/快速路：粗单线
+  primary:   { color: '#ffe066', w: 1.1 },                                     // 省道/主干道：中单线
+  secondary: { color: '#f2f6fa', w: 0.8 }                                      // 县道：细单线
 };
 const roadGroup = new THREE.Group(); scene.add(roadGroup);
-const roadMeshes = [];                    // [{ cls, mesh }]
+const roadMeshes = [];
+const roadClassOn = {};                   // 图例勾选状态（每帧与缩放分级合成后决定 mesh.visible）
+const roadFadeNow = {};                   // 本帧各等级不透明度系数（0..1），路名标注同步用
+let roadLodOn = true;                     // 验收/探针可关：关掉后四个等级在任何缩放都画
+// 缩放分级：默认全景（dist≈760）只画高速；推近后依次淡入 国道 → 省道 → 县道，
+// 避免全景下 11 万段公路糊成一张网。far = 完全隐藏的镜头距离，near = 完全显示的镜头距离。
+const ROAD_LOD = {
+  motorway:  null,                        // 高速始终显示
+  trunk:     { far: 660, near: 580 },
+  primary:   { far: 470, near: 400 },
+  secondary: { far: 330, near: 265 }
+};
+function roadLodFade(cls, dist) {
+  const L = ROAD_LOD[cls];
+  if (!L || !roadLodOn) return 1;
+  return clamp((L.far - dist) / (L.far - L.near), 0, 1);
+}
+const ROAD_MIN_HALF_PX_FLOOR = 0.9;       // 可见等级半宽下限（设备像素）：低于 ~1 px 的线会被光栅化成一串断点                    // [{ cls, mesh }]
 const roadSamples = {};                   // 验收用：各等级抽样点 [[lon, lat], ...]
-const roadUni = { uRoadW: { value: 1 }, uLift: { value: 0.5 }, uSize: { value: new THREE.Vector2(MW, MH) } };
+// uRoadPx：屏幕空间半宽基数（设备像素）；uViewport：绘图缓冲尺寸（设备像素），屏幕空间挤出用。
+// 旧做法在地图平面内按世界长度偏移（uRoadW ∝ 相机距离），屏幕线宽会随镜头推近而变细
+// （实测 5.2 → 3.2 → 2.9 px）。现改为屏幕空间挤出：线宽 = uW * uRoadPx，与俯仰 / 透视无关，
+// 推近只会变宽不会变细；uRoadW / uPxScale 仅保留给探针做新旧对照。
+// 2026-12-13f 根因：旧着色器把「投影后的世界法向」又旋转 90°，得到的其实是屏幕切向，
+// ribbon 被沿自身方向挤出 ⇒ 四边形零面积，只在弯道留下碎片（用户看到的「分散的点」）。
+const ROAD_MIN_HALF_PX = 1.3;        // 半宽基数：motorway(uW=2.6) → 3.38 px 半宽 ≈ 6.8 px 双线（近景）
+const ROAD_ZOOM_FAR = 1080, ROAD_ZOOM_NEAR = 300;   // 线宽随镜头距离线性收放：全景 0.45 → 近景 1.0
+const ROAD_ZOOM_MIN = 0.45;          // 全景再细就会断线；区域里公路平均间距只有约 1.6 px
+const roadUni = {
+  uRoadW: { value: 1 }, uLift: { value: 0.5 }, uSize: { value: new THREE.Vector2(MW, MH) },
+  uRoadPx: { value: ROAD_MIN_HALF_PX }, uPxScale: { value: 1000 },
+  uViewport: { value: new THREE.Vector2(1600, 950) }
+};
 
 function roadMaterial(cls) {
   const st = ROAD_STYLE[cls] || { color: '#ffffff', w: 1 };
@@ -341,31 +480,63 @@ function roadMaterial(cls) {
     uniforms: {
       uVex: uni.uVex, uMask: uni.uMask, uMaskOn: uni.uMaskOn,
       uRoadW: roadUni.uRoadW, uLift: roadUni.uLift, uSize: roadUni.uSize,
-      uColor: { value: new THREE.Color(st.color) }, uW: { value: st.w }, uOpacity: { value: 0.96 }
+      uRoadPx: { value: ROAD_MIN_HALF_PX }, uPxScale: roadUni.uPxScale, uViewport: roadUni.uViewport,
+      uColor: { value: new THREE.Color(st.color) }, uColor2: { value: new THREE.Color(st.color2 || st.color) },
+      uDouble: { value: 0 }, uW: { value: st.w }, uOpacity: { value: 0.96 }, uFade: { value: 1 }
     },
     vertexShader: `
       attribute vec3 aOff;
       uniform float uVex; uniform float uRoadW; uniform float uLift; uniform float uW; uniform vec2 uSize;
+      uniform float uRoadPx; uniform float uPxScale; uniform vec2 uViewport;
       varying vec2 vUv; varying float vEdge;
       void main(){
         vUv = vec2(position.x / uSize.x + 0.5, 0.5 - position.y / uSize.y);
         vEdge = aOff.z;
         vec3 p = position;
-        p.xy += aOff.xy * (aOff.z * uRoadW * uW);
         p.z = p.z * uVex + uLift;
-        gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(p, 1.0);
+        // 屏幕空间挤出：线宽 = uW * uRoadPx 个设备像素，与俯仰 / 透视无关。
+        // aOff.xy 是世界法向（长度 = 斜接系数 1/cos(半转角)）；世界切向 = 法向顺时针转 90°。
+        // 先把切向投影到屏幕，再取它的垂线作为屏幕法向 —— 这样挤出方向才垂直于公路。
+        float miter = max(length(aOff.xy), 1e-4);
+        vec2 nUnit = aOff.xy / miter;
+        vec3 tW = vec3(nUnit.y, -nUnit.x, 0.0);
+        mat4 mvp = projectionMatrix * viewMatrix * modelMatrix;
+        vec4 c0 = mvp * vec4(p, 1.0);
+        vec4 c1 = mvp * vec4(p + tW, 1.0);                            // 沿切向走 1 个世界单位
+        vec2 s0 = c0.xy / max(c0.w, 1e-4) * uViewport * 0.5;           // 像素坐标
+        vec2 s1 = c1.xy / max(c1.w, 1e-4) * uViewport * 0.5;
+        vec2 d = s1 - s0;
+        float len = length(d);
+        vec2 dir = len > 1e-3 ? d / len : vec2(1.0, 0.0);             // 屏幕切向
+        vec2 nrm = vec2(-dir.y, dir.x);                               // 屏幕法向
+        vec2 offPx = nrm * (aOff.z * uW * uRoadPx * miter);           // 半宽（设备像素）
+        c0.xy += offPx / (uViewport * 0.5) * c0.w;
+        // 深度预偏置：ribbon 两个边缘共用中心线深度，俯视时近侧半边会落到地形后面。
+        // 按「屏幕半宽对应的地面深度差」把片元往相机方向拉（只动深度，不动屏幕位置）。
+        vec3 fwd = -vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2]);
+        float sinP = clamp(abs(fwd.z), 0.08, 1.0);
+        float cotP = sqrt(1.0 - sinP * sinP) / sinP;
+        float ze = max(-(viewMatrix * vec4(p, 1.0)).z, 1.0);
+        float pxSize = ze / (projectionMatrix[1][1] * uViewport.y * 0.5);
+        float pullW = pxSize * cotP * (uW * uRoadPx) * 1.3 + 0.0006 * ze;
+        c0.z -= pullW * (-projectionMatrix[3][2]) / (ze * ze) * c0.w;
+        gl_Position = c0;
       }`,
     fragmentShader: `
-      uniform sampler2D uMask; uniform float uMaskOn; uniform vec3 uColor; uniform float uOpacity;
+      uniform sampler2D uMask; uniform float uMaskOn; uniform vec3 uColor; uniform vec3 uColor2;
+      uniform float uOpacity; uniform float uDouble; uniform float uFade;
       varying vec2 vUv; varying float vEdge;
       void main(){
         float m = smoothstep(0.47, 0.53, texture2D(uMask, vUv).r) * uMaskOn;
-        float core = 1.0 - smoothstep(0.45, 1.0, abs(vEdge));
-        float a = uOpacity * core * (1.0 - m);
+        float e = abs(vEdge);
+        // 单线：外缘 0.62→1.0 羽化；双线（uDouble=1）：外缘更硬，中间 0.36 以内换成浅色芯。
+        float core = 1.0 - smoothstep(mix(0.62, 0.82, uDouble), 1.0, e);
+        float inner = uDouble * (1.0 - smoothstep(0.26, 0.36, e));
+        float a = uOpacity * uFade * core * (1.0 - m);
         if (a < 0.02) discard;
-        gl_FragColor = vec4(uColor, a);
+        gl_FragColor = vec4(mix(uColor, uColor2, inner), a);
       }`,
-    transparent: true, depthWrite: false,
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,   // 屏幕空间挤出后绕序不定，不做背面剔除
     polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4
   });
 }
@@ -406,13 +577,29 @@ function buildRoads() {
         const k = m >> 1;
         (roadSamples[cls] || (roadSamples[cls] = [])).push([pts[k * 2], pts[k * 2 + 1]]);
       }
+      // 各段单位方向（退化段沿用前一段），再求每个顶点的斜接法向：
+      // 长度 = 1/cos(半转角)，拐角处线宽不被夹细；折返 / 尖角钳到 2.5 以免出刺。
+      const sx = new Float32Array(Math.max(m - 1, 1)), sy = new Float32Array(Math.max(m - 1, 1));
+      let pdx = 1, pdy = 0;
+      for (let i = 0; i < m - 1; i++) {
+        const dx = wx[i + 1] - wx[i], dy = wy[i + 1] - wy[i], L = Math.hypot(dx, dy);
+        if (L > 1e-9) { pdx = dx / L; pdy = dy / L; }
+        sx[i] = pdx; sy[i] = pdy;
+      }
       for (let i = 0; i < m; i++) {
-        const i0 = i > 0 ? i - 1 : 0, i1 = i < m - 1 ? i + 1 : m - 1;
-        let dx = wx[i1] - wx[i0], dy = wy[i1] - wy[i0];
-        const L = Math.hypot(dx, dy) || 1;
-        dx /= L; dy /= L;
+        let nx, ny;
+        if (i === 0) { nx = -sy[0]; ny = sx[0]; }
+        else if (i === m - 1) { nx = -sy[m - 2]; ny = sx[m - 2]; }
+        else {
+          const n1x = -sy[i - 1], n1y = sx[i - 1], n2x = -sy[i], n2y = sx[i];
+          const dot = n1x * n2x + n1y * n2y;
+          if (dot < -0.95) { nx = n1x; ny = n1y; }
+          else { const k = 1 / (1 + dot); nx = (n1x + n2x) * k; ny = (n1y + n2y) * k; }
+          const ml = Math.hypot(nx, ny);
+          if (ml > 2.5) { nx *= 2.5 / ml; ny *= 2.5 / ml; }
+        }
         pos.push(wx[i], wy[i], wz[i], wx[i], wy[i], wz[i]);
-        off.push(-dy, dx, -1, -dy, dx, 1);
+        off.push(nx, ny, -1, nx, ny, 1);
       }
       for (let i = 0; i < m - 1; i++) {
         const a = base + i * 2;
@@ -430,6 +617,7 @@ function buildRoads() {
     mesh.renderOrder = -1;               // 先于图钉的光环/光晕绘制
     roadGroup.add(mesh);
     roadMeshes.push({ cls, mesh });
+    roadClassOn[cls] = true;
   });
   roadGroup.visible = state.roadOn;
 }
@@ -491,8 +679,8 @@ function drawPlaces(w, h) {
   const boxes = [];
   pins.forEach(p => {
     const el = p.label;
-    if (!el || el.style.display === 'none' || !el._w || !p.screen.vis) return;
-    boxes.push([p.screen.x - el._w / 2, p.screen.y - 14 - el._h, p.screen.x + el._w / 2, p.screen.y - 14]);
+    if (!el || el.style.display === 'none' || !el._w || !p.screen.vis || !p.lbox) return;
+    boxes.push(p.lbox);                                   // 标签实际落位的框（上/下/右/左之一）
   });
   isoLabels.forEach(l => {
     if (!l.vis) return;
@@ -534,9 +722,95 @@ function drawPlaces(w, h) {
   }
 }
 
+/* ---------- 公路名称标注（卫星模式专用：影像上没有路名，导航时看不出这是哪条高速 / 国道） ---------- */
+const RL = (ROADLABELS && ROADLABELS.items ? ROADLABELS.items : []).map(it => {
+  const uv = uvOfLonLat(it[1], it[2]);
+  const w = worldOfUV(uv[0], uv[1]);
+  return { cls: (ROADLABELS.meta.classes || [])[it[0]] || 'secondary', lon: it[1], lat: it[2], text: it[3],
+           u: uv[0], v: uv[1], x: w.x, y: w.y, z: w.z, tw: 0 };
+});
+const roadLabelStats = { total: RL.length, cand: 0, drawn: 0, names: [], boxes: [] };
+// 路名标注样式：画在底图之上（卫星影像纹理杂、亮度起伏大），所以用「暖白字 + 深色描边」保证可读。
+// size 字号（px）；halo 描边色（不透明度越高越能压住亮底图）；ROADLABEL_HALO_W 描边线宽（px）。
+// 卫星影像上的可读性只能由像素/计数判据约束，观感需真机确认。
+const ROADLABEL_STYLE = {
+  motorway: { size: 13.5, weight: 700, color: '#fff6dc', halo: 'rgba(40,8,4,.94)' },
+  trunk:    { size: 12.5, weight: 700, color: '#ffeec8', halo: 'rgba(38,18,4,.94)' },
+  primary:  { size: 12, weight: 600, color: '#f6f8fc', halo: 'rgba(14,18,26,.92)' },
+  secondary:{ size: 11.5, weight: 600, color: '#eaf0f8', halo: 'rgba(14,18,26,.90)' }
+};
+const ROADLABEL_HALO_W = 3.8;   // 描边线宽：3.2 -> 3.8，亮底图（城区/水面反光）上字形不再被纹理吃掉
+const roadLabelFont = st => st.weight + ' ' + st.size + 'px "PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif';
+
+function drawRoadLabels(w, h) {
+  roadLabelStats.cand = 0; roadLabelStats.drawn = 0; roadLabelStats.names = []; roadLabelStats.boxes = [];
+  if (!gctx || !RL.length) return;
+  // 底图里不再烘焙任何路名（无路无字），两种模式都靠这个文本图层标路名；
+  // 公路网图层关掉时一并隐藏
+  if (!state.roadOn || !state.roadNameOn) return;
+  gctx.setTransform(placeDpr, 0, 0, placeDpr, 0, 0);
+  gctx.textAlign = 'center';
+  gctx.textBaseline = 'alphabetic';
+  gctx.lineJoin = 'round';
+  const boxes = (placeStats.boxes || []).slice();
+  pins.forEach(p => {
+    const el = p.label;
+    if (!el || el.style.display === 'none' || !el._w || !p.screen.vis || !p.lbox) return;
+    boxes.push(p.lbox);                                   // 标签实际落位的框（上/下/右/左之一）
+  });
+  isoLabels.forEach(l => {
+    if (!l.vis) return;
+    const hw = l.kind === 'peakname' ? 46 : 34;
+    boxes.push([l.sx - hw, l.sy - 28, l.sx + hw, l.sy - 4]);
+  });
+  const moving = isCamMoving();
+  const cand = [];
+  for (let i = 0; i < RL.length; i++) {
+    const r = RL[i];
+    if ((roadFadeNow[r.cls] === undefined ? 1 : roadFadeNow[r.cls]) < 0.5) continue;   // 该等级此刻不画，路名也不标
+    if (state.maskOn && maskAt(r.u, r.v) > 0.5) continue;         // 5 小时范围外不标
+    const s = screenOf({ x: r.x, y: r.y, z: r.z * state.vex + 0.2 });
+    if (!(s.z < 1 && s.x > -40 && s.x < w + 40 && s.y > 70 && s.y < h + 20)) continue;
+    r.sx = s.x; r.sy = s.y;
+    cand.push(r);
+  }
+  roadLabelStats.cand = cand.length;
+  for (let i = 0; i < cand.length; i++) {
+    const r = cand[i], st = ROADLABEL_STYLE[r.cls] || ROADLABEL_STYLE.secondary;
+    gctx.font = roadLabelFont(st);
+    if (!r.tw) r.tw = gctx.measureText(r.text).width;
+    const hw = r.tw / 2 + 4;
+    const x = moving ? r.sx : Math.round(r.sx), y = moving ? r.sy : Math.round(r.sy);
+    const top = y - st.size - 1, bot = y + 3;
+    let hit = false;
+    for (let k = 0; k < boxes.length; k++) {
+      const b = boxes[k];
+      if (x + hw > b[0] && x - hw < b[2] && bot > b[1] && top < b[3]) { hit = true; break; }
+    }
+    if (hit) continue;
+    boxes.push([x - hw, top, x + hw, bot]);
+    if (roadLabelStats.boxes.length < 800) roadLabelStats.boxes.push([x - hw, top, x + hw, bot]);
+    gctx.lineWidth = ROADLABEL_HALO_W;
+    gctx.strokeStyle = st.halo;
+    gctx.strokeText(r.text, x, y);
+    gctx.fillStyle = st.color;
+    gctx.fillText(r.text, x, y);
+    roadLabelStats.drawn++;
+    if (roadLabelStats.names.length < 800) roadLabelStats.names.push([r.cls, r.lon, r.lat, r.text, x, y]);
+  }
+}
+
+function setRoadName(on) {
+  state.roadNameOn = !!on;
+  const cb = document.getElementById('lyRoadName');
+  if (cb) cb.checked = state.roadNameOn;
+}
+
 /* ---------- 底图纹理管理 ----------
-   三套底图：map（OSM 栅格，含公路）/ noroads（OSM 栅格，去掉四级公路）/ sat（卫星影像）。
-   同一时刻只保留一张纹理（各 5632×5888，三张同时驻留显存太重），切换时释放旧纹理。 */
+   两套底图：clean（矢量渲染的无路无字底图，地图模式）/ sat（卫星影像）。
+   底图里不含道路与文字，所以开关公路网不再切换底图（旧的 noroads / satnoroads
+   是「在栅格上抹掉公路」，会留下模糊抹痕与被抹残的地名，已废弃）。
+   同一时刻只保留一张纹理（各 5632×5888，同时驻留显存太重），切换时释放旧纹理。 */
 const baseTex = { kind: null, tex: null, loading: null };
 function makeBaseTexture(img) {
   // 底图按 GPU 支持的最大纹理尺寸上传（防止超限导致白屏），不做人为缩小
@@ -559,18 +833,18 @@ function makeBaseTexture(img) {
   tex.needsUpdate = true;
   return tex;
 }
-// 当前应该用哪张底图：卫星模式 → sat；地图模式下公路网图层开着 → map，关掉 → noroads
+// 当前应该用哪张底图：底图本身不含任何道路 / 文字，所以与公路网开关无关 —— 开关公路网只控制矢量公路图层：
+//   地图 → clean（矢量渲染的无路无字底图）   卫星 → sat（卫星影像）
 function desiredBaseKind() {
   if (state.mapMode === 'sat' && SAT_URL) return 'sat';
-  if (!state.roadOn && NOROAD_URL) return 'noroads';
-  return 'map';
+  return CLEAN_URL ? 'clean' : 'map';
 }
 async function applyBaseTexture(force) {
   const kind = desiredBaseKind();
   if (!force && baseTex.kind === kind) return kind;
   if (baseTex.loading === kind) return kind;
   baseTex.loading = kind;
-  const url = { map: ATLAS_URL, noroads: NOROAD_URL, sat: SAT_URL }[kind] || ATLAS_URL;
+  const url = { clean: CLEAN_URL, map: ATLAS_URL, sat: SAT_URL }[kind] || ATLAS_URL;
   const img = await loadImage(url);
   const tex = makeBaseTexture(img);
   if (baseTex.tex) baseTex.tex.dispose();          // 同一时刻只驻留一张底图
@@ -592,9 +866,10 @@ function setRoad(on) {
   roadGroup.visible = state.roadOn;
   const b = document.getElementById('roadBtn');
   if (b) b.classList.toggle('on', state.roadOn);
-  applyBaseTexture(false);          // 地图模式：关掉公路网 ⇒ 底图也换成无公路版本
+  // 底图本身不含公路：开关公路网只切矢量图层，不换底图
 }
 function setRoadClass(cls, on) {
+  roadClassOn[cls] = !!on;                // 实际可见性由 tick 按「勾选 × 缩放分级」每帧合成
   roadMeshes.forEach(r => { if (r.cls === cls) r.mesh.visible = !!on; });
   const cb = document.querySelector('#roadCls input[data-cls="' + cls + '"]');
   if (cb) cb.checked = !!on;
@@ -615,10 +890,16 @@ function buildRoadLegend() {
   const labels = ROADS.meta.labels || {}, counts = ROADS.meta.counts || {};
   host.innerHTML = (ROADS.meta.classes || []).slice().reverse().map(cls => {
     const st = ROAD_STYLE[cls] || { color: '#fff' };
+    const bar = st.double
+      ? 'height:7px;background:linear-gradient(to bottom,transparent 0,' + st.color + ' 9%,' + st.color + ' 32%,' +
+        st.color2 + ' 32%,' + st.color2 + ' 68%,' + st.color + ' 68%,' + st.color + ' 91%,transparent 100%)'
+      : 'height:4px;background:' + st.color;
     return '<label class="ly-row"><input type="checkbox" data-cls="' + cls + '" checked>' +
-           '<i class="lg-bar" style="background:' + st.color + ';height:4px"></i>' +
+           '<i class="lg-bar" style="' + bar + '"></i>' +
            '<span>' + (labels[cls] || cls) + '</span><span class="ly-n">' + (counts[cls] || 0) + ' 段</span></label>';
   }).join('');
+  host.insertAdjacentHTML('beforeend',
+    '<div style="font-size:11px;opacity:.72;margin-top:5px;line-height:1.35">默认只画高速；放大后依次显示国道 / 省道 / 县道</div>');
 }
 
 /* 标签：边界说明 + 主要山峰海拔 */
@@ -819,7 +1100,10 @@ function buildLabels() {
       b.textContent = p.spot.level;
       d.appendChild(b);
     }
-    d.appendChild(document.createTextNode(p.spot.name));
+    const nm = document.createElement('span');
+    nm.className = 'nm';
+    nm.textContent = p.spot.name;
+    d.appendChild(nm);
     d.addEventListener('click', e => { e.stopPropagation(); selectSpot(p.spot.id, true); });
     labelHost.appendChild(d);
     p.label = d;
@@ -849,6 +1133,32 @@ function updateCamera() {
   camera.lookAt(c.x, c.y, 0);
   const s = state.cur.dist / 150;
   pins.forEach(p => { p.g.scale.setScalar(s); p.g.position.z = p.world.z * state.vex; });
+}
+
+/* ---------- 俯视：相机俯仰切到正上方（垂直向下看），再点一次恢复原角度 ---------- */
+const TOP_PITCH = Math.PI / 2;                 // 1.5708 rad = 90°，相机位于目标点正上方
+const TOP_EPS = 0.02;
+let pitchBeforeTop = null;
+const isTopDown = () => state.cam.pitch >= TOP_PITCH - TOP_EPS;
+function syncTopBtn() {
+  const b = document.getElementById('topBtn');
+  if (!b) return;
+  const on = isTopDown();
+  if (b._on === on) return;
+  b._on = on;
+  b.classList.toggle('on', on);
+  b.textContent = on ? '⤒ 恢复视角' : '⤓ 俯视';
+}
+function setTopDown(on) {
+  if (on) {
+    if (!isTopDown()) pitchBeforeTop = state.cam.pitch;      // 记住原角度，恢复时用
+    state.cam.pitch = TOP_PITCH;
+  } else {
+    state.cam.pitch = pitchBeforeTop != null ? pitchBeforeTop : 0.74;
+    pitchBeforeTop = null;
+  }
+  syncTopBtn();
+  return isTopDown();
 }
 
 /* ---------- 拾取 ---------- */
@@ -887,7 +1197,7 @@ canvas.addEventListener('pointermove', e => {
   lastX = e.clientX; lastY = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
   if (dragMode === 1) {
     state.cam.bearing -= dx * 0.0042;
-    state.cam.pitch = clamp(state.cam.pitch + dy * 0.0035, 0.16, 1.45);
+    state.cam.pitch = clamp(state.cam.pitch + dy * 0.0035, 0.16, TOP_PITCH);
   } else {
     // 平移：屏幕位移 → 地面位移。考虑方位角与俯仰造成的纵向压缩，
     // 保证「抓住的那块地面」跟着鼠标走（旧实现忽略方位角，转过视角就平移跑偏）。
@@ -915,6 +1225,19 @@ canvas.addEventListener('wheel', e => {
   e.preventDefault();
   state.cam.dist = clamp(state.cam.dist * Math.exp(clamp(e.deltaY, -220, 220) * 0.0011), 26, 1700);
 }, { passive: false });
+// 2026-12-15：滚轮缩放原来只挂在 WebGL 画布（canvas#gl）上，但 DOM 标签 .lbl 会吞掉滚轮
+// —— 标签在 #labels 里，与 canvas 是兄弟节点，事件冒泡到 #app，够不到 canvas
+// ⇒ 「在标签上滚滚轮」地图不缩放，看起来像缩放坏了（同「拖拽标签吞 pointerdown」一个根因）。
+// 改为在 #app 上兜底处理，并排除侧栏 / 详情等自身需要滚动的面板。
+const appRoot = document.getElementById('app');
+if (appRoot) {
+  appRoot.addEventListener('wheel', e => {
+    if (e.target === canvas) return;   // 画布自己的监听器已处理，避免同一次滚轮缩放两遍
+    if (e.target && e.target.closest && e.target.closest('#sidebar,#detail,#legend,#about,#tourbar,#topbar')) return;
+    e.preventDefault();
+    state.cam.dist = clamp(state.cam.dist * Math.exp(clamp(e.deltaY, -220, 220) * 0.0011), 26, 1700);
+  }, { passive: false });
+}
 
 // 触摸：双指缩放
 let pinch = null;
@@ -994,6 +1317,12 @@ function renderList() {
 }
 
 /* ---------- 详情面板 ---------- */
+// 携程「攻略·景点」外链：携程站内搜索页（按景区名），新标签页打开。
+// 说明：携程的景点详情页需要 sight id（you.ctrip.com/sight/<城市id>/<景点id>.html），
+// 公开数据集里没有 id，且携程对程序化抓取有验证码，因此统一用站内搜索落地到该景区的攻略/景点结果。
+function ctripUrl(s) {
+  return 'https://you.ctrip.com/searchsite/?query=' + encodeURIComponent(s.name);
+}
 function renderDetail(s) {
   const ph = PHOTOS[s.id];
   const tier = TIERS[s.tier];
@@ -1021,6 +1350,8 @@ function renderDetail(s) {
         <span>🏷 ${s.tag}</span>
         ${s.level ? `<span>🏞 ${s.level} 级景区${s.area ? ' · ' + s.area : ''}</span>` : (s.area ? `<span>🏞 ${s.area}</span>` : '')}${s.lvConf === 'low' ? '<span>⚠ 等级口径存疑（非官方名录来源）</span>' : ''}
       </div>
+      <div class="d-links"><a class="d-link" href="${ctripUrl(s)}" target="_blank" rel="noopener"
+        style="display:inline-block;margin:10px 0 2px;padding:7px 12px;border-radius:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#7fd4ff;text-decoration:none;font-size:13px">🧭 携程旅行 · 攻略·景点 ↗</a></div>
       <div class="d-sec"><h4>● 主要看点</h4><p>${s.spot}</p></div>
       <div class="d-sec tips"><h4>● 游玩 tips</h4><p>${s.tips}</p></div>
       <div class="d-acts">
@@ -1096,9 +1427,21 @@ function bindUI() {
   document.getElementById('nextBtn').addEventListener('click', () => step(1));
   document.getElementById('speedBtn').addEventListener('click', e => {
     state.speed = state.speed === 1 ? 2 : (state.speed === 2 ? 0.5 : 1);
-    e.target.textContent = state.speed + '×';
+    e.currentTarget.textContent = '导览 ' + state.speed + '×';
     if (tourTimer) { clearInterval(tourTimer); tourTimer = null; if (state.playing) playTour(); }
   });
+  const zoomBtn = document.getElementById('zoomBtn');
+  if (zoomBtn) {
+    zoomBtn.addEventListener('click', e => {
+      const cur = zoomRatio();
+      const down = e.ctrlKey || e.shiftKey;
+      let target = down ? ZOOM_STEPS.filter(s => s < cur - 1e-6).pop()
+                        : ZOOM_STEPS.find(s => s > cur + 1e-6);
+      if (target === undefined) target = down ? 0.5 : 1;   // 已到最小/最大级 → 回到 1× / 0.5×
+      state.cam.dist = clamp(ZOOM_REF / target, 26, 1700);
+    });
+    syncZoomBtn();
+  }
   document.getElementById('sideToggle').addEventListener('click', () => {
     sidebar.classList.toggle('collapsed');
     setTimeout(onResize, 340);
@@ -1116,12 +1459,16 @@ function bindUI() {
     if (e.target.closest('#closeDetail')) detail.classList.add('hidden');
   });
   document.getElementById('viewAll').addEventListener('click', () => {
-    state.cam.lon = (LON0 + LON1) / 2; state.cam.lat = (LAT_TOP + LAT_BOT) / 2;
-    state.cam.dist = 1080; state.cam.pitch = 0.74; state.cam.bearing = -0.35;
+    const pv = panoramaView();
+    state.cam.lon = pv.lon; state.cam.lat = pv.lat; state.cam.dist = pv.dist; state.cam.pitch = pv.pitch;
+    state.cam.bearing = -0.35;
   });
   document.getElementById('viewSH').addEventListener('click', () => {
     state.cam.lon = 121.47; state.cam.lat = 31.23; state.cam.dist = 78; state.cam.pitch = 1.02;
   });
+  const topBtn = document.getElementById('topBtn');
+  if (topBtn) topBtn.addEventListener('click', () => setTopDown(!isTopDown()));
+  syncTopBtn();
   const vex = document.getElementById('vex'), sunAz = document.getElementById('sunaz');
   vex.addEventListener('input', e => {
     state.vex = parseFloat(e.target.value);
@@ -1176,6 +1523,11 @@ function bindUI() {
     baseCb.checked = state.baseOn;
     baseCb.addEventListener('change', () => setBase(baseCb.checked));
   }
+  const rnCb = document.getElementById('lyRoadName');
+  if (rnCb) {
+    rnCb.checked = state.roadNameOn;
+    rnCb.addEventListener('change', () => setRoadName(rnCb.checked));
+  }
   setPlaceLv(state.placeLv);
   window.addEventListener('resize', onResize);
 }
@@ -1201,6 +1553,17 @@ function placeLabel(el, x, y) {
   el.style.transform = `translate3d(${tx - ox}px,${ty - oy}px,0)`;
 }
 function hideLabel(el) { el.style.display = 'none'; el._dirty = true; }
+// 图钉标签的四个候选方位：up=图钉上方（默认）down=下方 right=右侧 left=左侧
+function placeLabelMode(el, x, y, mode) {
+  const moving = isCamMoving();
+  const lw = el._w, lh = el._h;
+  let ax = x, ay = y - 14, ox = Math.round(lw / 2), oy = lh;
+  if (mode === 'down') { ay = y + 14; oy = 0; }
+  else if (mode === 'right') { ax = x + 12; ox = 0; oy = Math.round(lh / 2); }
+  else if (mode === 'left') { ax = x - 12; ox = lw; oy = Math.round(lh / 2); }
+  const tx = moving ? ax : Math.round(ax), ty = moving ? ay : Math.round(ay);
+  el.style.transform = `translate3d(${tx - ox}px,${ty - oy}px,0)`;
+}
 function tick() {
   raf = requestAnimationFrame(tick);
   const c = state.cur, t = state.cam, k = 0.14;
@@ -1212,27 +1575,109 @@ function tick() {
   updateCamera();
 
   const dist = c.dist;
-  const zoomGate = { A: 9999, B: 520, C: 330, D: 235 };
   const w = canvas.clientWidth, h = canvas.clientHeight;
-  pins.forEach(p => {
-    if (p.hidden) { hideLabel(p.label); p.screen.vis = false; return; }
+  syncTopBtn();
+  syncZoomBtn();
+  // 1) 边界 / 山峰标签：先算屏幕位置，它们的占位框要参与图钉标签避让
+  const isoBoxes = [];
+  isoLabels.forEach(l => {
+    const wp = l.world;
+    const s = screenOf({ x: wp.x, y: wp.y, z: wp.z * state.vex + 0.4 });
+    const vis = s.z < 1 && s.x > -70 && s.x < w + 70 && s.y > -30 && s.y < h + 30;
+    l.sx = s.x; l.sy = s.y; l.vis = vis;
+    if (vis) {
+      l.el.style.display = 'block'; placeLabel(l.el, s.x, s.y - 12);
+      const hw = l.kind === 'peakname' ? 46 : 34;
+      isoBoxes.push([s.x - hw, s.y - 28, s.x + hw, s.y - 4]);
+    } else hideLabel(l.el);
+  });
+  // 2) 图钉：算屏幕位置 → 标签避让。旧做法按镜头距离整层隐藏（zoomGate：B<520 / C<330 / D<235），
+  //    全景下只剩 A 层 15 个名称，安徽的景点全是 D 层 ⇒ 一个名称都不显示。
+  //    现在所有层级都参与，按「当前站 > A>B>C>D > 车程近」优先占位；原位冲突时依次试 上/下/右/左，
+  //    四个方位都被占才隐藏 —— 推近镜头后标签自然散开、全部露出。
+  // 2) 图钉：按「当前站 > 5A > 4A > 3A > 2A > 1A/未评级 > 层级 > 车程近」排序后依次占位。
+  //    · 等级闸门：5A/4A 任何距离都显示；3A 及以下要镜头推近到 LV_GATE 以内才出现（渐进显示）；
+  //    · 遮挡避让：后占位的图钉若与已占位图钉的屏幕圆重叠，则整根隐藏 —— 密度高时自然只留下高等级。
+  //    推近镜头后图钉在屏幕上散开，被挡住的低等级景区会陆续补出来。
+  const cand = [];
+  const pinBoxes = [];
+  const lvRank = s => (s.level === '5A' ? 0 : s.level === '4A' ? 1 : s.level === '3A' ? 2 : s.level === '2A' ? 3 : s.level === '1A' ? 4 : 5);
+  const LV_GATE = [1e9, 1e9, 900, 620, 420, 420];   // 各等级出现的最大镜头距离 dist
+  const tierRank = t => (t === 'A' ? 0 : t === 'B' ? 1 : t === 'C' ? 2 : t === 'D' ? 3 : 9);
+  const ordered = pins.slice().sort((a, b) =>
+    (a.spot.id === state.active ? 0 : 1) - (b.spot.id === state.active ? 0 : 1) ||
+    lvRank(a.spot) - lvRank(b.spot) ||
+    tierRank(a.spot.tier) - tierRank(b.spot.tier) ||
+    a.spot.driveMin - b.spot.driveMin);
+  ordered.forEach(p => {
+    const hide = () => { p.g.visible = false; hideLabel(p.label); p.screen.vis = false; p.lbox = null; p.lmode = null; };
+    if (p.hidden || p.forceHidden || dist > LV_GATE[lvRank(p.spot)]) return hide();
     const wp = p.g.position;
-    const s = screenOf({ x: wp.x, y: wp.y, z: wp.z + p.tier.height * (dist / 150) });
+    const hz = wp.z + p.tier.height * (dist / 150);
+    const s = screenOf({ x: wp.x, y: wp.y, z: hz });
     const vis = s.z < 1 && s.x > -80 && s.x < w + 80 && s.y > -40 && s.y < h + 40;
-    p.screen.x = s.x; p.screen.y = s.y; p.screen.vis = vis;
-    const show = vis && (p.spot.id === state.active || dist < zoomGate[p.spot.tier]);
-    if (show) {
-      p.label.style.display = 'block';
-      p.label.style.opacity = p.spot.id === state.active ? '1' : (dist < zoomGate[p.spot.tier] * 0.6 ? '0.95' : '0.7');
-      p.label.classList.toggle('tiny', p.spot.id !== state.active && dist > 300);
-      placeLabel(p.label, s.x, s.y - 14);
-    } else {
-      hideLabel(p.label);
+    p.screen.x = s.x; p.screen.y = s.y;
+    if (!vis) return hide();
+    const hr = 0.30 * (p.lv ? p.lv.head : 1);
+    const s2 = screenOf({ x: wp.x + hr, y: wp.y, z: hz });
+    const r = Math.min(40, Math.max(4, Math.abs(s2.x - s.x)));
+    for (let k = 0; k < pinBoxes.length; k++) {
+      const o = pinBoxes[k], dx = s.x - o[0], dy = s.y - o[1], rr = (r + o[2]) * 1.1;
+      if (dx * dx + dy * dy < rr * rr) return hide();
     }
-    // 高亮：仅当前站发光
-    const on = p.spot.id === state.active;
-    const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 380);
-    const lv = p.lv;
+    pinBoxes.push([s.x, s.y, r]);
+    p.g.visible = true; p.screen.vis = true;
+    cand.push(p);
+  });
+  // 名称闸门：镜头没放大时只显示等级徽标（4A/3A…），推近到一定倍数后才显示景区名称，
+  // 免得几百个名称标签把地图糊住；等级越高，名称出现得越早。
+  const NAME_GATE = [380, 380, 300, 250, 210, 210];   // 各等级出现名称的最大镜头距离 dist
+  cand.forEach(p => {                                   // 先量尺寸（必须 display:block 才量得到）
+    const el = p.label, act = p.spot.id === state.active;
+    const nameOn = act || dist <= NAME_GATE[lvRank(p.spot)];
+    el.classList.toggle('act', act);
+    el.classList.toggle('tiny', !act && dist > 300);
+    el.classList.toggle('lvlonly', !nameOn && !!p.lv);
+    p.hideLbl = !nameOn && !p.lv;      // 无等级徽标 + 名称隐藏 = 空标签，直接不显示
+    if (p.hideLbl) { hideLabel(el); return; }
+    if (el.style.display === 'none') el.style.display = 'block';
+    if (el._dirty || el._cls !== el.className) {
+      el._cls = el.className; el._dirty = false;
+      el._w = el.offsetWidth; el._h = el.offsetHeight;
+    }
+  });
+  const boxes = isoBoxes.slice().concat(pinBoxes.map(b => [b[0] - b[2], b[1] - b[2], b[0] + b[2], b[1] + b[2]]));
+  const LBL_GAP = 2;
+  cand.forEach(p => {
+    if (p.hideLbl) return;
+    const el = p.label, lw = el._w, lh = el._h, x = p.screen.x, y = p.screen.y;
+    const tries = [
+      ['up',    x - lw / 2,  y - 14 - lh, x + lw / 2,  y - 14],
+      ['down',  x - lw / 2,  y + 14,      x + lw / 2,  y + 14 + lh],
+      ['right', x + 12,      y - lh / 2,  x + 12 + lw, y + lh / 2],
+      ['left',  x - 12 - lw, y - lh / 2,  x - 12,      y + lh / 2]
+    ];
+    let hit = null;
+    for (let i = 0; i < tries.length && !hit; i++) {
+      const b = tries[i];
+      let clash = false;
+      for (let k = 0; k < boxes.length && !clash; k++) {
+        const o = boxes[k];
+        if (b[3] + LBL_GAP > o[1] && b[1] - LBL_GAP < o[3] && b[4] + LBL_GAP > o[2] && b[2] - LBL_GAP < o[0]) clash = true;
+      }
+      if (!clash) hit = b;
+    }
+    if (!hit) { hideLabel(el); p.lbox = null; p.lmode = null; return; }
+    p.lbox = [hit[1], hit[2], hit[3], hit[4]]; p.lmode = hit[0];
+    boxes.push(p.lbox);
+    el.style.display = 'block';
+    el.style.opacity = p.spot.id === state.active ? '1' : '0.92';
+    placeLabelMode(el, x, y, hit[0]);
+  });
+  // 3) 高亮：仅当前站发光
+  const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 380);
+  pins.forEach(p => {
+    const on = p.spot.id === state.active, lv = p.lv;
     p.halo.material.opacity = on ? 0.55 + 0.45 * pulse : (lv ? lv.glow : 0);
     p.halo.visible = on || !!(lv && lv.glow > 0);
     p.ring.material.opacity = on ? 0.35 + 0.45 * pulse : (lv ? 0.62 : 0);
@@ -1243,17 +1688,30 @@ function tick() {
     p.beam.scale.y = p.tier.height; p.beam.position.y = p.tier.height / 2;
     p.head.material.emissiveIntensity = on ? 0.9 + 0.7 * pulse : 0.45;
   });
-  isoLabels.forEach(l => {
-    const wp = l.world;
-    const s = screenOf({ x: wp.x, y: wp.y, z: wp.z * state.vex + 0.4 });
-    const vis = s.z < 1 && s.x > -70 && s.x < w + 70 && s.y > -30 && s.y < h + 30;
-    l.sx = s.x; l.sy = s.y; l.vis = vis;
-    if (vis) { l.el.style.display = 'block'; placeLabel(l.el, s.x, s.y - 12); }
-    else hideLabel(l.el);
-  });
-  roadUni.uRoadW.value = 0.0012 * dist;
+  roadUni.uRoadW.value = 0.0012 * dist;          // 旧公式，已不参与着色，仅留作探针新旧对照
   roadUni.uLift.value = 0.0015 * dist;
+  roadUni.uPxScale.value = renderer.domElement.height / (2 * Math.tan(camera.fov * Math.PI / 360));
+  // 屏幕空间挤出需要绘图缓冲尺寸（设备像素）
+  roadUni.uViewport.value.set(renderer.domElement.width, renderer.domElement.height);
+  // 线宽：按 CSS 像素定（乘像素比，高分屏不变细），并随镜头距离收放 —— 全景用细线，避免把底图盖成一张网；
+  // 推近后逐渐加粗到设计线宽。高速在半宽 ≥ 约 2 px 后才显出双线（全景线太细，双线读不出来）。
+  const roadZoom = clamp(ROAD_ZOOM_MIN + (1 - ROAD_ZOOM_MIN) * (ROAD_ZOOM_FAR - dist) / (ROAD_ZOOM_FAR - ROAD_ZOOM_NEAR),
+                         ROAD_ZOOM_MIN, 1);
+  const roadPx = ROAD_MIN_HALF_PX * renderer.getPixelRatio() * roadZoom;
+  const hwFloor = ROAD_MIN_HALF_PX_FLOOR * renderer.getPixelRatio();
+  roadMeshes.forEach(r => {
+    const u = r.mesh.material.uniforms, st = ROAD_STYLE[r.cls] || { w: 1 };
+    const fade = (roadClassOn[r.cls] === false ? 0 : 1) * roadLodFade(r.cls, dist);
+    roadFadeNow[r.cls] = fade;
+    r.mesh.visible = fade > 0.004;        // 分级隐藏时整块不提交绘制，省填充率
+    u.uFade.value = fade;
+    const w = Math.max(st.w, hwFloor / roadPx);   // 半宽下限：亚像素线会被光栅化成断点
+    u.uW.value = w;
+    u.uRoadPx.value = roadPx;
+    u.uDouble.value = st.double ? clamp((w * roadPx - 1.7) / 0.5, 0, 1) : 0;
+  });
   drawPlaces(w, h);
+  drawRoadLabels(w, h);
   renderer.render(scene, camera);
 }
 function onResize() {
@@ -1271,9 +1729,40 @@ function loadImage(url) {
     im.src = url;
   });
 }
+/* 海域渐变场（make_sea.py → sea.png）：R = 海域标记，G = 浅蓝程度 0..1。
+   图幅与底图图集完全一致，第 0 行 = 北；DataTexture 不翻转，可直接喂 ImageData。 */
+async function loadSeaField() {
+  const url = window.__SEA;
+  if (!url) return;                       // 没注入就保持 null：着色器采样到全 0，海域着色自动关闭
+  try {
+    const im = await loadImage(url);
+    const c = document.createElement('canvas');
+    c.width = im.naturalWidth; c.height = im.naturalHeight;
+    const g = c.getContext('2d');
+    g.drawImage(im, 0, 0);
+    const id = g.getImageData(0, 0, c.width, c.height);
+    const t = new THREE.DataTexture(new Uint8Array(id.data.buffer), c.width, c.height,
+                                    THREE.RGBAFormat, THREE.UnsignedByteType);
+    t.minFilter = t.magFilter = THREE.LinearFilter;
+    t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+    t.needsUpdate = true;
+    uni.uSea.value = t;
+  } catch (e) {
+    console.warn('sea field load failed:', e);
+  }
+}
+/* ---------- 全景视角（默认视角与「全景」按钮共用） ---------- */
+// 2026-12-13h：图幅南界下推 3 行后板子更高，中心需南移、镜头需拉远，
+// 否则 5 小时范围的南缘（丽水 27.43°）会被视口底边切掉。
+const PANO_DLAT = -0.6, PANO_DIST = 1200, PANO_PITCH = 0.74;
+function panoramaView() {
+  return { lon: (LON0 + LON1) / 2, lat: (LAT_TOP + LAT_BOT) / 2 + PANO_DLAT,
+           dist: PANO_DIST, pitch: PANO_PITCH };
+}
 async function boot() {
   onResize();
   await applyBaseTexture(true);
+  await loadSeaField();
 
   const eRaw = ELEV_RAW;
   const dt = new THREE.DataTexture(eRaw, GW, GH, THREE.RedFormat, THREE.UnsignedByteType);
@@ -1298,9 +1787,9 @@ async function boot() {
   updateTourUI();
   document.getElementById('stat').textContent = `${SPOTS.length} 景点 · ${new Set(SPOTS.map(s => s.city)).size} 城市 · 5 小时范围`;
   selectSpot(state.order[0], false);
-  state.cam.lon = (LON0 + LON1) / 2; state.cam.lat = (LAT_TOP + LAT_BOT) / 2;
-  state.cam.dist = 1080; state.cam.pitch = 0.74;
-  state.cur.lon = state.cam.lon; state.cur.lat = state.cam.lat; state.cur.dist = 1080; state.cur.pitch = 0.74;
+  const pv = panoramaView();
+  state.cam.lon = pv.lon; state.cam.lat = pv.lat; state.cam.dist = pv.dist; state.cam.pitch = pv.pitch;
+  state.cur.lon = pv.lon; state.cur.lat = pv.lat; state.cur.dist = pv.dist; state.cur.pitch = pv.pitch;
 
   tick();
   setTimeout(() => document.getElementById('loading').classList.add('hide'), 260);
@@ -1309,6 +1798,8 @@ async function boot() {
     state, pins, camera, scene, renderer,
     select: selectSpot, focus: focusSpot, step,
     screenOf, worldOfSpot,
+    view: { topPitch: TOP_PITCH, isTopDown, setTopDown,
+            pitch: () => ({ target: state.cam.pitch, cur: state.cur.pitch }) },
     pinScreen: id => { const p = pins.find(x => x.spot.id === id); return p ? { x: p.screen.x, y: p.screen.y, vis: p.screen.vis } : null; },
     glow: id => { const p = pins.find(x => x.spot.id === id); return p ? p.halo.material.opacity : -1; },
     tierColors: Object.keys(TIERS).reduce((m, k) => (m[k] = TIERS[k].color, m), {}),
@@ -1316,7 +1807,7 @@ async function boot() {
       present: !!REGION,
       units: REGION ? REGION.units.length : 0,
       rings: REGION ? REGION.units.reduce((a, u) => a + (u.polygons || []).length, 0) : 0,
-      outsideRatio: maskInfo.ratio,
+      outsideRatio: maskInfo.ratio, holeFilled: maskInfo.holeFilled || 0,
       labels: isoLabels.length,
       method: REGION && REGION.meta ? REGION.meta.method : '',
       source: REGION && REGION.meta ? REGION.meta.source : '',
@@ -1335,7 +1826,10 @@ async function boot() {
         tol: ROADS ? ROADS.meta.tol : 0,
         meshes: () => roadMeshes.map(r => ({ cls: r.cls, visible: r.mesh.visible, tris: r.mesh.geometry.index.count / 3 })),
         samples: cls => roadSamples[cls] || [],
-        set: setRoad, setClass: setRoadClass
+        set: setRoad, setClass: setRoadClass,
+        lod: on => { roadLodOn = !!on; }, lodOn: () => roadLodOn,
+        fade: () => Object.assign({}, roadFadeNow),
+        lodTable: () => JSON.parse(JSON.stringify(ROAD_LOD))
       },
       places: {
         present: !!PLACES, total: PL.length, lv: () => state.placeLv,
@@ -1346,11 +1840,20 @@ async function boot() {
         maskedOut: () => PL.filter(p => state.maskOn && maskAt(p.u, p.v) > 0.5).length,
         set: setPlaceLv
       },
+      roadLabels: {
+        present: !!ROADLABELS, total: RL.length,
+        on: () => state.roadNameOn, set: setRoadName,
+        active: () => state.roadOn && state.roadNameOn,
+        stats: () => ({ total: roadLabelStats.total, cand: roadLabelStats.cand,
+                        drawn: roadLabelStats.drawn, names: roadLabelStats.names.slice(),
+                        boxes: roadLabelStats.boxes.slice() })
+      },
       base: {
         on: () => state.baseOn, set: setBase,
         mode: () => state.mapMode, setMode: setBaseMode,
         kind: () => baseTex.kind, want: desiredBaseKind,
         sat: () => uni.uSat.value,
+        clean: () => !!CLEAN_URL, satAsset: () => !!SAT_URL,
         settle: async () => { await applyBaseTexture(false); return baseTex.kind; }
       },
       peaks: { stats: () => Object.assign({}, peakLabelStats),

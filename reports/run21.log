@@ -1,0 +1,206 @@
+=== PATCH16 ===
+HIT x1 : flag = np.where(sea_s, ndimage.gaussian_filter(sea_s.astype(np.float32), sigma=0.8), 0.0)
+PATCH16 OK -> G:\SH_tripmap\build\make_sea.py
+=== MAKE_SEA ===
+atlas 5632x6656  water frac 0.3857
+components 7587  sea-touching 58  sea frac 0.3710
+region inside frac (1/4 res) 0.3990
+km per px (FULL res): lon 0.52265  lat 0.52195  | dist-grid step = 4 full px
+grid w,h = 1408 x 1664 ; lon 115.664..123.398 lat 27.372..35.174
+d_coast(km) in sea: p50=173.3 p90=695.8 p99=1091.9 max=1248.0
+d_outside(km) outside-sea: p50=275.8 p90=745.9 max=1239.4
+col-diag (full-res x): sea_px  d_outside[min,max]  d_coast[min,max]
+  x=   0 sea= 138 d_outside   374.. 1082 d_coast     0..    2
+  x=  64 sea= 142 d_outside   341.. 1048 d_coast     0..    2
+  x= 128 sea= 192 d_outside   307.. 1017 d_coast     0..    7
+  x= 192 sea= 184 d_outside   274..  973 d_coast     0..   13
+  x= 256 sea= 245 d_outside   243..  953 d_coast     0..   17
+  x= 320 sea= 280 d_outside   207..  934 d_coast     0..   20
+  x= 384 sea= 310 d_outside   174..  928 d_coast     0..   36
+  x= 448 sea= 272 d_outside   148..  884 d_coast     0..   29
+  x= 512 sea= 287 d_outside   127..  819 d_coast     0..   27
+  x= 576 sea= 260 d_outside    93..  787 d_coast     0..   23
+  x= 640 sea= 161 d_outside    82..  816 d_coast     0..   15
+  x= 704 sea= 163 d_outside    50..  755 d_coast     0..   14
+  x= 768 sea= 171 d_outside     0..  738 d_coast     0..    8
+  x= 832 sea= 173 d_outside     0..  729 d_coast     0..   19
+  x= 896 sea= 178 d_outside     0..  694 d_coast     0..    6
+  x= 960 sea= 106 d_outside     0..  669 d_coast     0..    5
+  x=1024 sea= 133 d_outside     0..  632 d_coast     0..    3
+  x=1088 sea= 193 d_outside     0..  548 d_coast     0..   15
+  x=1152 sea= 161 d_outside     0..  568 d_coast     0..   18
+  x=1216 sea= 137 d_outside     0..  523 d_coast     0..   19
+  x=1280 sea= 150 d_outside     0..  528 d_coast     0..   11
+  x=1344 sea= 141 d_outside     0..  405 d_coast     0..   24
+  x=1408 sea= 125 d_outside     0..  372 d_coast     0..   24
+  x=1472 sea= 120 d_outside     0..  441 d_coast     0..   25
+  x=1536 sea=  96 d_outside     0..  414 d_coast     0..    6
+  x=1600 sea= 118 d_outside     0..  383 d_coast     0..    0
+  x=1664 sea=  93 d_outside     0..  306 d_coast     0..    0
+  x=1728 sea=  97 d_outside     0..  286 d_coast     0..    3
+  x=1792 sea= 151 d_outside     0..  258 d_coast     0..   11
+  x=1856 sea= 199 d_outside     0..  230 d_coast     0..   21
+  x=1920 sea= 127 d_outside     0..  208 d_coast     0..    8
+  x=1984 sea= 197 d_outside     0..  188 d_coast     0..   13
+  x=2048 sea= 205 d_outside     0..  159 d_coast     0..   23
+  x=2112 sea= 196 d_outside     0..  136 d_coast     0..   20
+  x=2176 sea= 194 d_outside     0..  105 d_coast     0..   20
+  x=2240 sea= 193 d_outside     0..  101 d_coast     0..   34
+  x=2304 sea= 186 d_outside     0..   77 d_coast     0..   15
+  x=2368 sea= 185 d_outside     0..   73 d_coast     0..   17
+  x=2432 sea= 138 d_outside     0..   40 d_coast     0..    8
+  x=2496 sea= 115 d_outside     0..   15 d_coast     0..    4
+  x=2560 sea= 146 d_outside     0..   21 d_coast     0..   18
+  x=2624 sea= 190 d_outside     0..   25 d_coast     0..   28
+  x=2688 sea= 195 d_outside     0..   58 d_coast     0..   60
+  x=2752 sea= 197 d_outside     0..   69 d_coast     0..   71
+  x=2816 sea= 230 d_outside     0..   98 d_coast     0..   83
+  x=2880 sea= 218 d_outside     0..  130 d_coast     0..  103
+  x=2944 sea= 269 d_outside     0..  162 d_coast     0..  128
+  x=3008 sea= 303 d_outside     0..  195 d_coast     0..  157
+  x=3072 sea= 299 d_outside     0..  228 d_coast     0..  188
+  x=3136 sea= 341 d_outside     0..  260 d_coast     0..  219
+  x=3200 sea= 362 d_outside     0..  288 d_coast     0..  252
+  x=3264 sea= 426 d_outside     0..  313 d_coast     0..  286
+  x=3328 sea= 374 d_outside     0..  339 d_coast     0..  319
+  x=3392 sea= 412 d_outside     0..  358 d_coast     0..  352
+  x=3456 sea= 438 d_outside     0..  372 d_coast     0..  383
+  x=3520 sea= 426 d_outside     0..  387 d_coast     0..  395
+  x=3584 sea= 488 d_outside     0..  403 d_coast     0..  409
+  x=3648 sea= 570 d_outside     0..  418 d_coast     0..  420
+  x=3712 sea= 631 d_outside     0..  434 d_coast     0..  433
+  x=3776 sea= 722 d_outside     0..  450 d_coast     0..  449
+  x=3840 sea= 816 d_outside     0..  466 d_coast     0..  466
+  x=3904 sea= 867 d_outside     0..  484 d_coast     0..  485
+  x=3968 sea= 863 d_outside     0..  504 d_coast     0..  506
+  x=4032 sea= 897 d_outside     0..  525 d_coast     0..  528
+  x=4096 sea= 944 d_outside     0..  547 d_coast     0..  551
+  x=4160 sea= 943 d_outside     0..  570 d_coast     0..  575
+  x=4224 sea=1076 d_outside     0..  595 d_coast     0..  600
+  x=4288 sea=1139 d_outside     0..  620 d_coast     0..  626
+  x=4352 sea=1235 d_outside     0..  645 d_coast     0..  652
+  x=4416 sea=1317 d_outside     0..  672 d_coast     0..  679
+  x=4480 sea=1347 d_outside     0..  699 d_coast     0..  707
+  x=4544 sea=1385 d_outside     0..  727 d_coast     0..  735
+  x=4608 sea=1565 d_outside     0..  755 d_coast     0..  764
+  x=4672 sea=1583 d_outside     0..  783 d_coast     0..  793
+  x=4736 sea=1597 d_outside     0..  812 d_coast     0..  822
+  x=4800 sea=1615 d_outside     0..  842 d_coast     0..  852
+  x=4864 sea=1645 d_outside     0..  871 d_coast     0..  881
+  x=4928 sea=1661 d_outside     0..  901 d_coast     0..  912
+  x=4992 sea=1661 d_outside     0..  931 d_coast     0..  942
+  x=5056 sea=1664 d_outside     8..  961 d_coast     6..  972
+  x=5120 sea=1664 d_outside     0..  992 d_coast     4.. 1003
+  x=5184 sea=1663 d_outside     0.. 1023 d_coast     0.. 1034
+  x=5248 sea=1664 d_outside    15.. 1053 d_coast    17.. 1065
+  x=5312 sea=1664 d_outside    48.. 1084 d_coast    50.. 1096
+  x=5376 sea=1664 d_outside    82.. 1116 d_coast    84.. 1128
+  x=5440 sea=1664 d_outside   115.. 1147 d_coast   117.. 1159
+  x=5504 sea=1664 d_outside   148.. 1178 d_coast   151.. 1191
+  x=5568 sea=1664 d_outside   182.. 1210 d_coast   184.. 1222
+L in sea∩region: mean 0.977  p10 0.928  p50 1.000  p90 1.000  frac>0.5 1.000
+d_coast km in sea∩region: p50 0.0 p90 13.2 max 60.3 | d_out km: p50 59.2 p90 135.6 max 288.2
+sea outside region: frac 0.3206 | d_outside km p50 275.8 p90 745.9 max 1239.4 | vis p50 0.135 p90 0.969
+vis in sea∩region: p10 0.336 p50 0.675 | openw in sea∩region p10 0.000 p50 0.000
+{"built": "make_sea.py", "size": [1408, 1664], "down": 4, "dCoastKm": 180.0, "dOpenKm": 2.5, "dFadeKm": 300.0, "dOpenNearKm": 4.0, "dOpenFarKm": 12.0, "openFrac": 0.3112, "kmPerPx": [0.5227, 0.5219], "seaFrac": 0.3678, "seaInsideRegionFrac": 0.0472, "fieldMeanInSea": 0.3797, "fieldMeanSeaInRegion": 0.9772, "bytes": 938585}
+=== BUILD_HTML ===
+!! 缺照片: ['sf05ca964', 's39380ec0', 's4167eae1', 's01bf2c01', 's126e3ae5', 's148ac1f5', 's5ba03db1', 'sf2623b46', 'sad4f0ca3', 's39b50aa5', 'sb4967920', 's8760f987', 's72d3ef2a', 's0a370431', 's4313fe73', 's917620c2', 's504493ca', 's60887fe3', 's1a1ae72c', 'sa4d0fa43', 's51dc03cb', 'sec28f3bc', 'sa234263c', 'sf745253b', 's10b00c75', 'sef6184d3', 'safa398b1', 's1e767f7e', 's799164db', 's5247c299', 's00bb5f99', 'sb71e9dae', 's111ff7a2', 's7ac59954', 'sf3de730d', 's547414fa', 's632f772a', 'sc0ef364e', 'sa242de5c', 'sdd9d5e28', 'sd308ba4a', 's67dc5cc1', 's5d0be607', 'scde02f09', 'sb12e5064', 's2c05d5a2', 's0f49e98e', 'sa1c4fea1', 'sd47a39d9', 's2e2c720e', 'sc2fd49e1', 'sbe1e15b8', 'sfc23b458', 's2194d975', 's765fb839', 's86ca60f9', 's8760fc3a', 's782e9721', 'sd34e36eb', 's29600236', 's25472420', 's4a052316', 'sb3223140', 's2ae3060d', 'sec4caea3', 's14b5d221', 'sc948f42d', 's80bb4212', 'sc7bf5f97', 's36a0a275', 's15917db3', 'sf1e87c1f', 'sfbbd6d47', 'sab4e06bb', 's94a292bc', 'see73e47c', 's72e0d98c', 's90c5a359', 's024c5c44', 'saa92d1a5', 's6718a2b6', 's00b8e1b2', 'sd7d65e14', 's249e1d45', 's4439ff15', 'sa7ac57bf', 's5d3e3459', 's03897643', 's1266e4c1', 'sc12d2da9', 's12e560fe', 'sab32559d', 'sfbcacb36', 's4f91c650', 's0e1b9cad', 's33e4f213', 's95e779eb', 's505f3f56', 'saf51c5ca', 'saf35cdde', 'sc1cc939d', 'sf59c1823', 's57d99126', 's214d9068', 's3417c33d', 's0ab446d5', 'se07a8ad9', 'sbfd6454e', 's406117e3', 's3a88ab35', 's238087be', 's0b43dab2', 's12de891b', 's6b6579f8', 'sc36c8908', 's8941c6ec', 'se1bb9ed4', 'sdaf56827', 's1d286879', 's38cafaf8', 'sbcec8678', 'sb420e855', 's98c0590e', 's7c579e7c', 's13985e86', 'sc09c4d6b', 'sd13192dc', 's78ea017b', 'sb6f3e423', 's32de6e17', 's0c46de15', 's1d2d1b43', 's9be8209c', 'se7f7c3f7', 'sf5980920', 'sa1093cef', 's07a797e0', 's6568f592', 's867f3960', 'sf71b3336', 's7bd06c7e', 'sdf6d970f', 's9f244880', 's5694eb09', 's1011cf4f', 's5def96c9', 's0666e210', 'se68fe732', 'sd7bc485e', 's30cb91df', 'sf04468ba', 's8be87a3f', 's8fdc612a', 's2c5e63c7', 's413cfe81', 'sce3630c6', 's0dda1b31', 'sb86214f8', 's91dc5b08', 'sc925335c', 'se11f8b75', 's9db545ab', 's1e4a9a8c', 's15d113fa', 'sdd13f00e', 's66e52250', 'sb4ee3fe4', 'sf26477e1', 's1c17b0d1', 's82d932bf', 's8b614bbd', 'sb8c1f896', 's207004fe', 's20e5b6f8', 'sfc060568', 'sde0fba5c', 'sece3ddd0', 's775fa8db', 's91a31d6c', 'sb659b710', 'sf1478ccf', 's90570ecc', 's26fcf519', 'sa56e81d2', 's9cfe01ec', 's9db3aaed', 'scc28e7e1', 'seda9f672', 's7890ac30', 'sb0bab65f', 's3cba3e05', 'sd6690e56', 's82689de6', 'sbfce5350', 's285b2009', 'sa87d4db3', 'sc25ab525', 's55e71c41', 's69cdf65d', 'sf0ef7086', 's486c070a', 's8294696e', 'sdfd765ff', 's747d743c', 's7a2ef513', 'sc4eef16a', 'sf82ae9c2', 'se39a20b7', 'sf276d825', 'sddb36a21', 's6bf835f8', 's92c6405c', 'sb795e8aa', 'se896d419', 's959e0bd9', 's9a9001db', 'sb6854203', 's5e1a433d', 's328b1a77', 's4d5e0fbc', 's38f49dc2', 's98fe1575', 's651854c1', 's4e47d322', 's864c9139', 's8e638166', 'saa07958f', 's7835d244', 's85b60d99', 's3cd22db9', 's3d935f66', 'sa81bded7', 'sc1a97da5', 's41900ce5', 's59603bd4', 's729b97ff', 's93a2aa87', 's512a715e', 's1ca3af6c', 's3ecae2eb', 's4ad083fc', 's342fe2ec', 'sa7e67610', 'sa8b7f667', 'sa220d678', 'sa13a1e3f', 's044a6695', 's7300f217', 's88a57b67', 'sa55f9ee8', 's6ada1172', 'sf03685e6', 's72b71d31', 's591e1764', 'sbdd8095c', 'sda759663', 'sa7ea9298', 's92ee5753', 'sae46af24', 'sa26ddc96', 's1ee047cc', 's3d5dfdff', 'sd8d54d77', 'sb2e9f7be', 's1fdc7e7e', 's48813e93', 's1fb1766f', 'sef699b1d', 's87be7aa6', 's25e60bc5', 'sf6d263ad', 's28e55e55', 's91e35913', 'sc88a5847', 's0230c5f3', 'sbb030e57', 's73cebe00', 's14e760f0', 's1d1d3ed7', 's38f068e3', 'sfc78114d', 's54b344fa', 's072f038c', 'sa8778812', 'sa2d7195f', 's588b66ea', 'se2f120aa', 's4b7217d5', 's3653df77', 's489c7875', 'sd0085fef', 's6331cc23', 'sc245be2f', 's21a1ca1a', 's2228c3bd', 's2e1e2434', 's63f29435', 's7c3b23e2', 'sf9401660', 'se77dc6e4', 's85c1c76b', 'sea2070d1', 's8719670f', 's030577d1', 'sf04fcfd9', 's1158cc03', 'sa1a6db31', 's7def393c', 'sa2f6b5ab', 's989f49c1', 's4c663d8d', 'sc9de79c8', 'se9ec293c', 's45bb2a83', 's48d59f0b', 's061df5b6', 's7491c4ec', 's6fdbd658', 'sf51ef75b', 'sa67942d5', 'se4a600c0', 'sfc6986fc', 'sa46b15d0', 's67cb32b9', 's1ac0f595', 's52e8e386', 's9eed9853', 's92513daa', 'sd4462661', 'sf5928afc', 'secdca732', 's96324f94', 'sa100d84a', 's3ff22916', 's05bd4914', 'see1d5f33', 's0f052d38', 's7c7d9c66', 'sf935e702', 'sa4d2c84d', 's71118cab', 's915c7f7e', 's77765d47', 's62bcae81', 's75f66f70', 's62107a70', 's7584af99', 's0060175b', 's3d5f5de9', 's2bfff994', 'sa91f5cd8', 's02299689', 's692c9eb9', 's6122eb09', 's2760d334', 's5a24220a', 'sb6bcf500', 's786c5029', 'sd586cd81', 'sedea6e8c', 's9ddcb0c9', 's4950642f', 's69390f12', 's762a43f4', 'sfa22d3d4', 'sa8b1b29b', 's870c861f', 'sb8ca7dc3', 's40f90f95', 'scec9e14d', 's0c0090ae', 'saf5d5f7e', 'sedce4604', 'se4b345ae', 's79c67c58', 'se5773958', 's931dd32d', 'sa122296d', 's4e868da1', 's4be90039', 's7155405d', 's43e53b5a', 's1e8b9fae', 's3166388a', 'sc614d6d0', 'sfdf54f61', 's5bcac2c7', 's3e0aeb7a', 's7fb405ab', 'sb07a7035', 'sfbd1da7a', 'se75e4421', 's98724a49', 'sb4e738ce', 's5fc5a0f0', 's6ce8e356', 's114110f3', 's93062d76', 's750dfc55', 'sd61f5fb5', 's0b252d7d', 's9ca3281e', 's1b1f9eff', 's59ce68dc', 's0f18392e', 's0f18392e1', 's528ede6f', 'sd1436c26', 'seff913d9', 'sf762addb', 'sd8ee97ba', 'sad94fd5b', 's356d3516', 'sa6876c97', 'sa6bc2b72', 's4497c721', 's991d265c', 'sdc772b92', 'scf259073', 's0d1db9ec', 's4380e1a6', 's40f559e5', 's7e94a48f', 's2ffa04f6', 's40523194', 's0336540c', 's8c77cb53', 'sa1e69f46', 's17a1f828', 's5da04907', 'sc837bde3', 's258cfe99', 's6f684353', 's38b427fb', 's71b8d531', 's0f3c5fce', 's9c39c22f', 's39520006', 's7171a11f', 's8be9353a', 's45ea9ef1', 'sc4648454', 's19efd1bd', 'sa32c053e', 'se685fa7c', 's5431f039', 'sf2723af7', 'se190b109', 's64725976', 'sa1dd35a9', 'sb40c2c83', 's8b1cadb6', 'sc99b8dec', 's3e45b91e', 's228de04c', 's8810c65e', 's38d03a65', 'sab2d5161', 's673b78a7', 's2f7bd1d3', 'sd6903198', 'sa231a11e', 's39c47eb4', 's6dce67b4', 's3c203896', 'se4131621', 's63b9517f', 'secf82282', 's620accb1', 'sbe8ce723', 'sd6881450', 'sc894ee44', 's951c5ac0', 's93ef5b4b', 'sdec50f88', 's7b3585d0', 's6c7c2958', 'sde8ff6c7', 's117330ac', 's0ad828a4', 's140ab6f2', 's559ee36e', 's2e792782', 's0a34b013', 's0ee83457', 's20f451cf', 's331750b3', 'sb869fffe', 's12f2e1d6', 'sf75ac23d', 's5079a060', 's0548fbb9', 'sc162e77b', 's1e9dfda9', 'sc9ac90af', 'sd5bcdf3a', 's6e6d38d3', 'sdeb53364', 's12313774', 'sab44e53c', 'sbb89a7d0', 's9a8b190b', 's0f280f13', 'sa47fa252', 'sac919d45', 's0fc1bbd8', 'sb66c1bbb', 'sa81cd61f', 's4927f65f', 's9930bf2c', 'sd11d31d9', 's7932043c', 's3474d9f2', 's582f6f4b', 's0533a460', 's8ace624d', 'sc3028fe9', 'sc7f97f1b', 'sfdc96d46', 's7315d492', 's8b505d3d', 'sede9a7c2', 's9102a154', 's98523038', 's87b67046', 's2414c53d', 's9ce84a84', 'sae6909c3', 'sc168cc76', 's23a2e617', 'saf01e175', 's521ab711', 's50f99d98', 's00e3034c', 'sa68eceed', 'sf6ba331d', 's7a478b5d', 'sab7626d2', 's7a727425', 'sbe0655b0', 'sa49f636c', 's54770df4', 'sbc33fbae', 's35c3f431', 'sc3c8d1f4', 's45749d76', 'sd52e8b7a', 'sa9861cd1', 's768955b8', 's90d78f7f', 'sdd6a3639', 's46ec4d3d', 's36948ad4', 's9084203c', 's57868f73', 's00514b78', 's0c0e2f3e', 'sa20f7222', 's363ea669', 's980766c3', 's03bd8c90', 's41302d12', 'scd9cf3df', 's65026d73', 's6f627301', 'sa9a60d69', 'sabc917c1', 'sfe4b8008', 'sa41d6e08', 's5b2cb167', 's6a31a22c', 's1270ad20', 's28a89b4b', 'saf3b443e', 's76288e1e', 's5cd7fc7c', 's5fb88842', 's9e28bd65', 's0bde67d4', 'sdbbf47e0', 's2034c474', 'sd00f445f', 'sdc472a3c', 'sa247d3fb', 's1621691e', 's42edb303', 'se21c551f', 's51fc985d', 's6bdbb275', 's9cbc2e96', 'scfdd21e4', 's1376812f', 's24771ab9', 's60601e89', 's5c0640c7', 's63a25886', 's9d7ba975', 's085cad99', 's7afe9af5', 's8dc139a3', 's115e17ab', 's8157737a', 's28017fbe', 'sa5a12845', 's9397acb3', 's48a3be4c', 's7a8da7c0', 'se1f2cd48', 'sf22cf698', 's3f7351f3', 'sf1a616be', 's4c92c36f', 's7841a91b', 'sd250b0a1', 'sbc00ec8e', 's048e6293', 'see8b2923', 's2d05825f', 'sebacd3ef', 'sd17f8b0f', 's0595ddbf', 's5e93508d', 's57a44f7c', 's227e7d9c', 's3303bdaf', 's89708e79', 's76585b9d', 's493cc4c3', 's7c0023ec', 's7f721d8f', 's53f6b740', 's3b8e1491', 's3b6c109a', 's51a1f2c0', 's10179d3a', 's9f33c746', 's29d3165f', 's487a8f2d', 'sd5ad720d', 's9be2719b', 'se7951aad', 's34b9f57a', 's9ea88501', 'sa1b02804', 's1bb0f9be', 's80680683', 's54ef23f3', 's93c54774', 's44390a72', 'scbf77927', 's2a276368', 's54496def', 'scc949d59', 's262f0882', 's2bd8a039', 's95826d44', 's931ab812', 's9f55f894', 's0db0d6c4', 'sf6c1a0f3', 's6cdf8e2c', 's66d4ad5b', 's4352cc08', 's3d177933', 's8f2e7973', 'sc7a4d31c', 's659d0a54', 'sd519c811', 's7c0f42e3', 'sad35121c', 'sfe0d2fb1', 's47130dc3', 's2cd5064e', 'sb2b152f8', 's4a530faf', 'sa9a777ac', 'sed4f2bda', 's61f6bf49', 's475b5bab', 's586ec4e8', 'sbac7a9bf', 's8161d47e', 's1248a34d', 'se93d07a2', 'sb837235e', 's09697656', 'sa3f28d5f', 'sfd439f4f', 's6a87b5ab', 'sea718c15', 'sd83bbf9b', 's70cdf9aa', 'sef472fbe', 'se1f53da5', 's186163dc', 's32133614', 'scc5d5bcf', 'sdbe7f2dd', 's7095d6fb', 's3b322e31', 's017a2a1f', 's6afacb82', 's4e1e2956', 's6c4addf4', 'sd7f8dc72', 'sd9fd88d0', 's315e8842', 'sd1153c40', 'se00bc42d', 's191c538c', 's8ff21be3', 's8aa7e695', 'sa0e048b0', 's9ab302a7', 's9519bdb9', 's8574c034', 's2e4e1b72', 's50e8b96c', 'scd05cee1', 'sb440fd3a', 's06de9661', 's8a2a002b', 'sfdef862e', 's6cb35b18', 's03f82e97', 'sa9d51f9f', 's7d7b0af8', 's36246fd7', 'sfd05948b', 's1d63ecf6', 's90563254', 's88312cbc', 'sa5415f6c', 'see3aa1b4', 's53bf98eb', 'sd0713cee', 's1b0ede80', 's4de0e93d', 's34b53f3f', 's35df6a17', 's0f4a5667', 's6f5203aa', 'sf35166c8', 'sdf6a7646', 's3f0c3618', 's0653c9cb', 's7791e944', 'sb2d5cee8', 'sb7d6f285', 'sba563670', 's5cf4cdbe', 's7087b4df', 's27dbfb5d', 'sab1ac710', 's257a70b6', 's5e441e06', 's98be7b14', 's537369a3', 's27462b71', 's143058e9', 'scb2df7b3', 'sba5a668c', 'sa96a7daa', 'scb97fd84', 's63911b14', 's3437df6e', 'see73fe63', 's12ec39ac', 's71cc57fc', 's3d99670d', 's5a6f2396', 'sd68239cd', 'se3113169', 'sfcfc5509', 's680fc48c', 'sd3ca4ec8', 's4a8c514a', 's5903e6e9', 's9e58bc7a', 's5cbab095', 's5762648c', 's83d86323', 'sfcb2c239', 's113de674', 'sc993028b', 's98cff14e', 's786fdddd', 's678202e9', 's751e843c', 'sf2e3abd9', 's52b1551c', 's52a3d6ec', 's42b3bbbe', 's1e373ee3', 'sbf7869bc', 's397986f9', 's5701dca9', 's23f236b7', 's21f9b91d', 's53e1d0f3', 'sddc1854f', 's44c6d789', 's01f41cb7', 'sf905b688', 's297b13c6', 'sc54502d8', 'sf580df53', 'sc6b704da', 's12279f13', 's235a1a8e', 's8ee0d2f5', 's1c5e3e78', 'se672ad9e', 's94dd7cdd', 's0a847214', 's738e013e', 's209e57cf', 's418e54bd', 's73834721', 'sa2079f4d', 's4c11407d', 's2cd6f800', 's00147237', 's0c721812', 'sb1923cc6', 's9309e408']
+written: G:\SH_tripmap\SH_tripmap.html 27.75 MB | spots 902 | photos 76 | base 2.87 MB | elev 0.24 MB
+=== PROBE_ROUND ===
+
+--- 需求1 标签：各缩放级别（景区标签 / 非景区标签分开统计）---
+dist=1200  可见=289  景区标签=235  含名=0    仅徽标=235  景区空标签=0  其他标签=54
+dist=760   可见=405  景区标签=353  含名=0    仅徽标=353  景区空标签=0  其他标签=52
+dist=500   可见=434  景区标签=395  含名=0    仅徽标=395  景区空标签=0  其他标签=39
+dist=380   可见=421  景区标签=392  含名=1    仅徽标=391  景区空标签=0  其他标签=29
+dist=300   可见=380  景区标签=360  含名=350  仅徽标=10   景区空标签=0  其他标签=20
+dist=220   可见=322  景区标签=309  含名=309  仅徽标=0    景区空标签=0  其他标签=13
+  非景区标签样本: ⛰ 南通狼山 | ⛰ 天目山 | ⛰ 莫干山 | ⛰ 镇江金山寺 | ⛰ 镇江茅山 | ⛰ 舟山普陀山
+PASS  req1 全景/默认视图不显示景区名称  panorama name=0 / default name=0
+PASS  req1 默认视图仍有等级徽标可读  badgeOnly=353
+PASS  req1 放大后出现景区名称  dist380 name=1 / dist220 name=309
+PASS  req1 景区标签不留空壳  spotEmpty=0/0/0/0/0/0
+
+--- 需求2 顶栏缩放按钮 ---
+初始: {"text":"缩放 1×","speed":"导览 1×","dist":760.0000000000001}
+PASS  req2 顶栏有缩放按钮且默认显示 1×  text="缩放 1×"
+PASS  req2 导览速度按钮已分开标注  speedBtn="导览 1×"
+点击一次后: {"text":"缩放 1.2×","dist":632.4783861371769,"camDist":506.6666666666667}
+PASS  req2 点击后地图真的放大  dist 760→632  text "缩放 1×"→"缩放 1.2×"
+滚轮放大后: {"text":"缩放 1.6×","dist":471.9013747494912,"camDist":397.76179662626026}
+PASS  req2 滚轮缩放时倍数按钮跟随变化  text "缩放 1.2×"→"缩放 1.6×"  camDist 507→398
+Ctrl+点击后: {"text":"缩放 1.6×","camDist":506.6666666666667}
+PASS  req2 Ctrl+点击可缩小一级  camDist 398→507 text "缩放 1.6×"
+
+--- 需求3 东侧海域过渡（只留 WebGL 画布，排除文字层干扰）---
+y=300 浅蓝边缘x=916 最大相邻块Δ=51 @x924 36,74,98→22,55,80 过渡带宽=664px 东缘末段Δ=1 末端参考=16,41,61
+   x700[218,96,72] x740[163,120,87] x780[142,194,216] x820[160,119,106] x860[128,135,102] x900[95,153,178] x940[21,55,81] x980[21,55,80] x1020[21,54,80] x1060[20,54,79] x1100[20,53,78] x1140[20,52,77] x1180[19,51,76] x1220[19,50,74] x1260[19,49,73] x1300[18,48,72] x1340[18,47,70] x1380[17,46,69] x1420[17,45,67] x1460[17,44,66] x1500[16,43,64] x1540[16,42,63] x1580[16,41,61]
+y=380 浅蓝边缘x=980 最大相邻块Δ=71 @x988 42,81,105→23,55,79 过渡带宽=504px 东缘末段Δ=1 末端参考=15,37,56
+   x700[192,147,76] x740[142,143,101] x780[237,129,72] x820[177,126,85] x860[101,176,157] x900[114,152,136] x940[102,144,100] x980[42,81,105] x1020[18,48,71] x1060[18,48,71] x1100[18,47,70] x1140[18,47,69] x1180[17,46,68] x1220[17,45,67] x1260[17,45,66] x1300[17,44,65] x1340[16,43,64] x1380[16,42,63] x1420[16,41,61] x1460[16,40,60] x1500[15,39,59] x1540[15,38,57] x1580[15,37,56]
+y=460 浅蓝边缘x=1036 最大相邻块Δ=74 @x1044 42,80,103→23,53,75 过渡带宽=200px 东缘末段Δ=3 末端参考=13,33,50
+   x700[118,92,62] x740[130,150,110] x780[122,111,67] x820[146,161,126] x860[182,204,198] x900[198,174,103] x940[232,134,103] x980[157,178,160] x1020[99,158,183] x1060[16,43,64] x1100[16,42,62] x1140[16,41,61] x1180[16,41,61] x1220[15,40,60] x1260[15,39,59] x1300[15,39,58] x1340[15,38,57] x1380[15,37,56] x1420[14,37,55] x1460[14,36,54] x1500[14,35,52] x1540[14,34,51] x1580[13,33,50]
+y=540 浅蓝边缘x=1116 最大相邻块Δ=74 @x1124 42,78,99→23,51,71 过渡带宽=16px 东缘末段Δ=1 末端参考=12,28,43
+   x700[110,86,56] x740[186,143,76] x780[90,102,68] x820[128,162,102] x860[144,178,161] x900[248,133,87] x940[116,182,207] x980[96,149,173] x1020[87,141,165] x1060[115,182,207] x1100[88,144,168] x1140[14,36,54] x1180[14,35,52] x1220[14,34,52] x1260[13,34,51] x1300[13,33,50] x1340[13,33,49] x1380[13,32,48] x1420[13,31,47] x1460[12,31,46] x1500[12,30,45] x1540[12,29,44] x1580[12,28,43]
+y=620 浅蓝边缘x=1132 最大相邻块Δ=66 @x1140 47,84,106→31,60,80 过渡带宽=16px 东缘末段Δ=1 末端参考=10,23,36
+   x700[171,123,89] x740[138,166,110] x780[103,141,107] x820[209,149,76] x860[153,163,108] x900[162,83,58] x940[214,119,91] x980[172,143,80] x1020[203,93,68] x1060[74,119,140] x1100[73,123,145] x1140[31,60,80] x1180[12,29,44] x1220[12,29,44] x1260[12,28,43] x1300[12,28,42] x1340[11,27,41] x1380[11,27,41] x1420[11,26,40] x1460[11,25,39] x1500[11,25,38] x1540[10,24,37] x1580[10,23,36]
+PASS  req3 海域→深蓝无生硬硬边（相邻 8px 块 Δ < 80）  maxStep=74
+PASS  req3 图幅东缘海面已化进背景（末段 32px 内 Δ ≤ 70，无切断台阶）  edgeStep=3（band 诊断 minBand=16px）
+
+pageErrors= 0 [] consoleErrors= 0 []
+
+=== 合计 11 条，FAIL 0 条 ===
+=== MASK_SOUTH ===
+loading overlay: {"present":true,"ok":true,"ms":1877,"cls":"hide"}
+=== _probe_mask_south ===
+extent lon 115.6640625..123.3984375  lat 27.371767300523036..35.17380831799958
+default view dist=1200 pitch=0.74 lat=30.672787809261308 lon=119.53125
+region outsideRatio=0.595606803894043 holeFilled=28934 units=32
+south profile: 118.4:28.702 118.5:28.272 118.6:28.262 118.7:28.312 118.8:27.932 118.9:27.472 119:27.502 119.1:27.482 119.2:27.432 119.3:27.472 119.4:27.542 119.5:27.642 119.6:27.682 119.7:27.752 119.8:27.912 119.9:27.962 120:27.942 120.1:27.982 120.2:27.952 120.3:27.972 120.4:28.112 120.5:28.142 120.6:28.082 120.7:28.022 120.8:28.002 120.9:27.982 121:27.962 121.1:28.142 121.2:28.032 121.3:28.072 121.4:28.192 121.5:28.302 121.6:28.252 121.7:28.822 121.8:28.692 121.9:28.442 122:29.262 122.1:29.722 122.2:29.422
+PASS: A1 范围外陆地片元 alpha=0（透出画布背景）；海域按需求3 有意淡出，豁免 :: 118,27.5 mask=1 rgba=0/0/0/0 | 116.6,30 mask=1 rgba=0/0/0/0 | 116,32 mask=1 rgba=0/0/0/0 | 116.2,33 mask=1 rgba=0/0/0/0 | 116,28 mask=1 rgba=0/0/0/0 || 海域(豁免): 122.5,28 rgba=0/0/0/0 | 123,34.5 rgba=0/0/0/0 | 121,27.45 rgba=120/188/214/252 | 122.9,31 rgba=64/111/135/183 | 123.2,30 rgba=21/51/75/95 | 123.3,29 rgba=0/0/0/0 | 120.9,27.45 rgba=95/154/178/230 | 122,27.5 rgba=0/0/0/0
+PASS: A2 范围内片元不透明（alpha=255） :: 121.47,31.23 mask=0 rgba=102/144/100/255 | 119.92,28.45 mask=0 rgba=100/133/90/255 | 121.3,28.6 mask=0 rgba=100/142/96/255
+PASS: A3 遮罩区陆地合成颜色 = 画布背景渐变（逐像素差 ≤ 3，仅取不被 UI 覆盖处）；海域豁免 :: 陆地样本 n=0  || 海域(豁免): 122.5,28@1123,842 diff=0 | 123,34.5@1044,290 diff=1 | 122.9,31@1092,536 diff=58 | 123.2,30@1138,635 diff=12 | 123.3,29@1171,741 diff=0 | 122,27.5@1084,899 diff=0（本视口内遮罩样本全是海域，无陆地样本可判 ⇒ 真空通过；透明性由 A1 保证）
+PASS: A4 范围内合成颜色与背景明显不同（地形确实画出来了） :: 121.47,31.23 comp=114/112/89 diff=98 | 119.92,28.45 comp=100/133/90 diff=110 | 121.3,28.6 comp=100/142/96 diff=120
+PASS: B1 丽水 / 台州南缘在 5 小时范围内（实测南界以北 0.03°） :: 丽水 南界 27.432 → 取样 27.462 mask=0 | 台州 南界 28.072 → 取样 28.102 mask=0
+PASS: B2 图幅底边一行范围内像素 = 0（范围不被底边水平切断） :: samples=385 inRange=0
+PASS: B3 南界不是水平线（最南纬度极差 ≥ 0.5°） :: min=27.432 max=29.722 n=39
+PASS: B4 默认全景视角下范围最南点在视口内 :: 119.15,27.432 → x=765 y=830 dist=1200
+CHECKS=8 FAILS=0 errs=[] cerrs=[]
+=== VERIFY_ISO ===
+PASS  no page errors  pageErrors=0
+PASS  no console errors  consoleErrors=0
+PASS  region present  units=32 rings=90
+PASS  region = 设区市并集 (units>=20)  units=32
+PASS  peak labels present  labels=54
+PASS  no orange boundary ribbon / wall in scene  orangeMeshes=0
+PASS  no boundary edge labels  edgeLabels=0
+PASS  all 76 spots inside boundary (mask=0)  violations=0
+PASS  atlas orientation / water probes  太湖(应水):水 洪泽湖(应水):水 巢湖(应水):水 东海(应水):水 崇明岛(应陆):陆 舟山本岛(应陆):陆 黄山(应陆):陆 苏州城区(应陆):陆
+PASS  mask == 并集 ∪ 界内飞地（无泄漏）  samples=1496 edgeSkipped=46 insideMasked=0 outsideNotMasked=7 leak=0 enclosedFrac=0.692%
+PASS  inside region is not dark (lum>=40)  cand=12 n=12 minLum=100
+FAIL  outside region renders transparent (alpha=0, 透出画布背景)  cand=12 n=12 alpha=[0 30 0 0 0]
+PASS  terrain has vertical relief  zSpan=1.96 km ( exag 24× )
+PASS  exaggeration >= 10x  uVex=24
+PASS  contour lines enabled  uContour=100 m
+PASS  mask uniform on  uMaskOn=1
+PASS  elevation readout: huangshan > 800 m  黄山=1434 m
+PASS  elevation readout: shanghai < 60 m  外滩=0 m
+PASS  3D elevation affects projection (12x vs 1x)  Δy=35.1px  camDist=414  vexNow=12
+PASS  high terrain uses warm elevation bands  n=2025 warm=68% green=12%
+PASS  plain uses the green lowland band  n=2025 green=72% warm=21%
+node:internal/fs/promises:1467
+  return new FileHandle(await PromisePrototypeThen(
+                        ^
+
+Error: UNKNOWN: unknown error, open 'G:\SH_tripmap\build\verify\iso_mountain.png'
+    at async open (node:internal/fs/promises:1467:25)
+    at async Object.writeFile (node:internal/fs/promises:2210:14)
+    at async _Page.screenshot (G:\SH_tripmap\build\node_modules\playwright-core\lib\coreBundle.js:63855:11)
+    at async file:///G:/SH_tripmap/build/verify_iso.mjs:459:1 {
+  errno: -4094,
+  code: 'UNKNOWN',
+  syscall: 'open',
+  path: 'G:\\SH_tripmap\\build\\verify\\iso_mountain.png'
+}
+
+Node.js v26.13.0
+=== SUMMARY ===

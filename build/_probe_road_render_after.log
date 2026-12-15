@@ -1,0 +1,14 @@
+[overview] motorway   hw=1.521px dbl=0 seg= 43834 hit0=0.8423 hit2=0.9965 ink=66794 exp=116359 ratio=0.574 avgLen=0.97 longestGap=11.6px
+[overview] trunk      hw=0.848px dbl=0 seg= 40147 hit0=0.6453 hit2=0.9908 ink=38234 exp=60754 ratio=0.629 avgLen=0.99 longestGap=6.4px
+[overview] primary    hw=0.644px dbl=0 seg= 60915 hit0=0.6067 hit2=0.9843 ink=50306 exp=80858 ratio=0.622 avgLen=1.15 longestGap=13.5px
+[overview] secondary  hw=0.468px dbl=0 seg= 76871 hit0=0.5946 hit2=0.9911 ink=41714 exp=67864 ratio=0.615 avgLen=1.05 longestGap=11.4px
+[mid] motorway   hw=3.332px dbl=1 seg= 17820 hit0=0.9814 hit2=0.9995 ink=200439 exp=334432 ratio=0.599 avgLen=3.13 longestGap=5px
+[mid] trunk      hw=1.858px dbl=0 seg= 16668 hit0=0.9145 hit2=0.9989 ink=115431 exp=184972 ratio=0.624 avgLen=3.32 longestGap=0.8px
+[mid] primary    hw=1.41px dbl=0 seg= 24037 hit0=0.8137 hit2=0.998 ink=166727 exp=260170 ratio=0.641 avgLen=4.26 longestGap=23.4px
+[mid] secondary  hw=1.025px dbl=0 seg= 27210 hit0=0.7566 hit2=0.9979 ink=121847 exp=212660 ratio=0.573 avgLen=4.24 longestGap=60.2px
+[close] motorway   hw=3.38px dbl=1 seg=  6108 hit0=0.9928 hit2=0.9997 ink=164491 exp=261898 ratio=0.628 avgLen=7.05 longestGap=0px
+[close] trunk      hw=1.885px dbl=0 seg=  5199 hit0=0.9342 hit2=0.999 ink=87639 exp=129056 ratio=0.679 avgLen=7.32 longestGap=7.9px
+[close] primary    hw=1.43px dbl=0 seg=  7469 hit0=0.8211 hit2=0.9985 ink=135292 exp=192937 ratio=0.701 avgLen=10.04 longestGap=28.4px
+[close] secondary  hw=1.04px dbl=0 seg=  7731 hit0=0.7285 hit2=0.9988 ink=99926 exp=150445 ratio=0.664 avgLen=10.4 longestGap=1.2px
+errs=[] cerrs=[]
+PROBE_DONE
