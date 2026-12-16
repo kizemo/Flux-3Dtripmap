@@ -1,0 +1,53 @@
+[
+ {
+  "tag": "init",
+  "items": 150,
+  "top": 0,
+  "sh": 8626,
+  "ch": 634,
+  "limit": 150,
+  "ev": 0,
+  "cnt": "1005 站"
+ },
+ {
+  "tag": "after scroll 1",
+  "items": 300,
+  "top": 7992,
+  "sh": 17343,
+  "ch": 634,
+  "limit": 300,
+  "ev": 1,
+  "cnt": "1005 站"
+ },
+ {
+  "tag": "after scroll 2",
+  "items": 450,
+  "top": 16709,
+  "sh": 25842,
+  "ch": 634,
+  "limit": 450,
+  "ev": 2,
+  "cnt": "1005 站"
+ },
+ {
+  "tag": "after scroll 3",
+  "items": 450,
+  "top": 25208,
+  "sh": 25842,
+  "ch": 634,
+  "limit": 450,
+  "ev": 2,
+  "cnt": "1005 站"
+ },
+ {
+  "tag": "after scroll 4",
+  "items": 600,
+  "top": 25208,
+  "sh": 34762,
+  "ch": 634,
+  "limit": 600,
+  "ev": 3,
+  "cnt": "1005 站"
+ }
+]
+errs=[]

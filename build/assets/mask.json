@@ -1,0 +1,13 @@
+{
+ "built": "make_sea.py",
+ "size": [
+  4096,
+  4096
+ ],
+ "holeFilled": 115208,
+ "outsideRatio": 0.565,
+ "rescuePx": 61215,
+ "rescueInKm": 12.0,
+ "rescueSeaKm": 30.0,
+ "bytes": 47955
+}

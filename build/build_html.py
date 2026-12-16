@@ -40,6 +40,39 @@ def main():
         sea_js = "window.__SEA='data:image/png;base64," + b64_file(sea_p) + "';\n"
     else:
         print("!! 缺 sea.png：海域浅蓝渐变不可用（先跑 python build\\make_sea.py）")
+    mask_p = os.path.join(A, "mask.png")
+    mask_js = ""
+    if os.path.exists(mask_p):
+        # 遮罩（make_sea.py）：255 = 范围外；含海岸带陆地救援
+        mask_js = "window.__MASK='data:image/png;base64," + b64_file(mask_p) + "';\n"
+        mm_p = os.path.join(A, "mask.json")
+        if os.path.exists(mm_p):
+            mask_js += ("window.__MASKMETA=" + json.dumps(json.load(open(mm_p, encoding="utf-8")),
+                       ensure_ascii=False, separators=(",", ":")) + ";\n")
+    else:
+        print("!! 缺 mask.png：退回运行时按行政区多边形生成遮罩（先跑 python build\\make_sea.py）")
+    roadmask_p = os.path.join(A, "roadmask.png")
+    roadmask_js = ""
+    if os.path.exists(roadmask_p):
+        # 道路专用遮罩（make_sea.py）：255 = 道路不可见；跨海公路救援
+        roadmask_js = "window.__ROADMASK='data:image/png;base64," + b64_file(roadmask_p) + "';\n"
+    else:
+        print("!! 缺 roadmask.png：跨海公路按范围遮罩裁剪（先跑 python build\\make_sea.py）")
+    # 需求 8：景点 → 携程详情页 数据库（spotId → url）
+    ctrip_poi_p = os.path.join(A, "ctrip_poi.json")
+    ctrip_poi_js = ""
+    if os.path.exists(ctrip_poi_p):
+        ctrip_poi_js = ("window.__CTRIPPOI=" + json.dumps(json.load(open(ctrip_poi_p, encoding="utf-8")),
+                         ensure_ascii=False, separators=(",", ":")) + ";\n")
+    else:
+        print("!! 缺 ctrip_poi.json：携程外链退回城市列表页（先跑 python build/make_ctrip_poi.py）")
+    ctrip_p = os.path.join(A, "ctrip.json")
+    ctrip_js = ""
+    if os.path.exists(ctrip_p):
+        ctrip_js = ("window.__CTRIP=" + json.dumps(json.load(open(ctrip_p, encoding="utf-8")),
+                    ensure_ascii=False, separators=(",", ":")) + ";\n")
+    else:
+        print("!! 缺 ctrip.json：携程外链退回上海城市景点页（先跑 python build\\make_ctrip.py）")
     if os.path.exists(clean_path):
         # 干净底图（无路无字，矢量渲染）是地图模式唯一底图；__ATLAS 仍指向它，
         # 供 verify_iso 的水体 / 朝向探针读取当前底图。
@@ -81,7 +114,7 @@ def main():
         "window.__ROADS=" + json.dumps(roads, ensure_ascii=False, separators=(",", ":")) + ";\n"
         "window.__PLACES=" + json.dumps(places, ensure_ascii=False, separators=(",", ":")) + ";\n"
         "window.__ROADLABELS=" + json.dumps(road_labels, ensure_ascii=False, separators=(",", ":")) + ";\n"
-        + sea_js + extra
+        + sea_js + mask_js + roadmask_js + ctrip_js + ctrip_poi_js + extra
     )
 
     out = tpl.replace("/*CSS*/", css).replace("/*DATA*/", data_js).replace("/*THREE*/", three).replace("/*APP*/", app)

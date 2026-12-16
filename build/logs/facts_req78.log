@@ -1,0 +1,12 @@
+spots now = 1005
+spots at HEAD = 902 ; new names = 103
+new by city: {'婺源': 12, '无锡': 8, '湖州': 8, '苏州': 7, '泰州': 7, '黄山': 7, '宣城': 5, '金华': 4, '台州': 4, '芜湖': 4, '丽水': 4, '衢州': 4, '嘉兴': 3, '宁波': 3, '杭州': 3, '池州': 3, '玉山': 2, '盐城': 2, '扬州': 2, '南京': 2, '合肥': 2, '温州': 2, '镇江': 1, '上海': 1, '舟山': 1, '淮安': 1, '连云港': 1}
+ctrip_missing items=109  now present=89  still absent=20
+still absent (20): 三国水浒景区(中央电视台无锡影视基地) | 万岁山淹城乐园 | 江苏淹城野生动物世界 | 天目湖御水温泉 | 上海温室花园 | 海宁中国皮革城景区 | 绿野欢乐谷 | 万岁山太湖湾乐园 | 宁波博物院 | 下渚湖·奇幻谷 | 安吉Hello Kitty乐园 | 杭州野生动物世界 | 安吉奇幻嘉乐比景区 | 茱萸湾风景区-扬州动物园 | 汉广陵王墓博物馆 | 璟园古民居博物馆 | 永泉忆江南十二景 | 淮安府署 | 淮安西游乐园 | 龙宫海洋世界
+area candidates: {"candidates": 26, "new": 14, "covered": 3}
+ctrip_poi entries = 876
+spots with ctrip detail url = 876 / 1005
+entries not matching /数字.html pattern = 0 []
+天目山      -> https://you.ctrip.com/sight/hangzhou14/74723.html?poiType=3&scene=onlinesearch
+poi miss count=129
+poi miss sample: 苏州拙政园 | 周庄古镇 | 无锡惠山古镇 | 常州天宁寺 | 沙家浜·横泾 | 绍兴鲁迅故里 | 天目山（西天目） | 镇江茅山 | 宁波天一阁 | 宁波东钱湖 | 舟山朱家尖 | 衢州灵山江

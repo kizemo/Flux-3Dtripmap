@@ -1,23 +1,27 @@
 {
- "built": "make_sea.py",
+ "built": "make_sea.py (2026-12-16 海域透明化 + 海岸带陆地救援)",
  "size": [
   1408,
   1664
  ],
  "down": 4,
- "dCoastKm": 180.0,
- "dOpenKm": 2.5,
- "dFadeKm": 300.0,
- "dOpenNearKm": 4.0,
- "dOpenFarKm": 12.0,
- "openFrac": 0.3112,
+ "dOpenKm": 4.0,
+ "dSeaKm": 14.0,
+ "coreMinFrac": 0.02,
+ "gradLoKm": 45.0,
+ "gradHiKm": 130.0,
+ "gateDilatePx": 2,
+ "rescueInKm": 12.0,
+ "rescueSeaKm": 30.0,
  "kmPerPx": [
   0.5227,
   0.5219
  ],
- "seaFrac": 0.3678,
- "seaInsideRegionFrac": 0.0472,
- "fieldMeanInSea": 0.3797,
- "fieldMeanSeaInRegion": 0.9772,
- "bytes": 938585
+ "waterFrac": 0.3805,
+ "seaFrac": 0.3028,
+ "gateFrac": 0.3177,
+ "coreFrac": 0.2763,
+ "coreComps": 72,
+ "coreKept": 1,
+ "bytes": 205363
 }

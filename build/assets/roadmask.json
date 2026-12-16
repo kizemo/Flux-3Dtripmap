@@ -1,0 +1,13 @@
+{
+ "built": "make_sea.py",
+ "size": [
+  4096,
+  4096
+ ],
+ "rescueKm": 150.0,
+ "dilatePx": 3,
+ "bytes": 49633,
+ "polylines": 120408,
+ "connected": 92702,
+ "rescuePx": 10653
+}

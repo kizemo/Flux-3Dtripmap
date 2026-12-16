@@ -1,0 +1,67 @@
+[A] 待查关键词 1404 个
+[A] 25/1404  req=25 block=0 fail=0
+[A] 50/1404  req=50 block=0 fail=0
+[A] 75/1404  req=75 block=0 fail=0
+[A] 100/1404  req=100 block=0 fail=0
+[A] 125/1404  req=125 block=0 fail=0
+[A] 150/1404  req=150 block=0 fail=0
+[A] 175/1404  req=175 block=0 fail=0
+[A] 200/1404  req=200 block=0 fail=0
+[A] 225/1404  req=225 block=0 fail=0
+[A] 250/1404  req=250 block=0 fail=0
+[A] 275/1404  req=275 block=0 fail=0
+[A] 300/1404  req=300 block=0 fail=0
+[A] 325/1404  req=325 block=0 fail=0
+[A] 350/1404  req=350 block=0 fail=0
+[A] 375/1404  req=375 block=0 fail=0
+[A] 400/1404  req=400 block=0 fail=0
+[A] 425/1404  req=425 block=0 fail=0
+[A] 450/1404  req=450 block=0 fail=0
+[A] 475/1404  req=475 block=0 fail=0
+[A] 500/1404  req=500 block=0 fail=0
+[A] 525/1404  req=525 block=0 fail=0
+[A] 550/1404  req=550 block=0 fail=0
+[A] 575/1404  req=575 block=0 fail=0
+[A] 600/1404  req=600 block=0 fail=0
+[A] 625/1404  req=625 block=0 fail=0
+[A] 650/1404  req=650 block=0 fail=0
+[A] 675/1404  req=675 block=0 fail=0
+[A] 700/1404  req=700 block=0 fail=0
+[A] 725/1404  req=725 block=0 fail=0
+[A] 750/1404  req=750 block=0 fail=0
+[A] 775/1404  req=775 block=0 fail=0
+[A] 800/1404  req=800 block=0 fail=0
+[A] 825/1404  req=825 block=0 fail=0
+[A] 850/1404  req=850 block=0 fail=0
+[A] 875/1404  req=875 block=0 fail=0
+[A] 900/1404  req=900 block=0 fail=0
+[A] 925/1404  req=925 block=0 fail=0
+[A] 950/1404  req=950 block=0 fail=0
+[A] 975/1404  req=975 block=0 fail=0
+[A] 1000/1404  req=1000 block=0 fail=0
+[A] 1025/1404  req=1025 block=0 fail=0
+[A] 1050/1404  req=1050 block=0 fail=0
+[A] 1075/1404  req=1075 block=0 fail=0
+[A] 1100/1404  req=1100 block=0 fail=0
+[A] 1125/1404  req=1125 block=0 fail=0
+[A] 1150/1404  req=1150 block=0 fail=0
+[A] 1175/1404  req=1175 block=0 fail=0
+[A] 1200/1404  req=1200 block=0 fail=0
+[A] 1225/1404  req=1225 block=0 fail=0
+[A] 1250/1404  req=1250 block=0 fail=0
+[A] 1275/1404  req=1275 block=0 fail=0
+[A] 1300/1404  req=1300 block=0 fail=0
+[A] 1325/1404  req=1325 block=0 fail=0
+[A] 1350/1404  req=1350 block=0 fail=0
+[A] 1375/1404  req=1375 block=0 fail=0
+[A] 1400/1404  req=1400 block=0 fail=0
+[A] 关键词缓存完成，共 1404 条
+[A] 命中 491 / 902（未命中 411）→ build/assets/ctrip_poi.json
+[B] 分区 547：0 条
+[B] 分区 446：0 条
+[B] 分区 1013：0 条
+[B] 分区 1558：0 条
+[B] 分区 2389：0 条
+[B] 分区 159：0 条
+[B] → build/assets/ctrip_area.json
+done. req=1410 block=0 fail=0 hit=491 miss=411

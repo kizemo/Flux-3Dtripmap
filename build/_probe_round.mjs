@@ -221,8 +221,11 @@ for (const s of scan) {
 const maxStepAll = Math.max(...scan.map(s => s.maxStep));
 const maxEdgeStep = Math.max(...scan.map(s => s.edgeStep));
 const minBand = Math.min(...scan.map(s => s.bandPx));
-add('req3 海域→深蓝无生硬硬边（相邻 8px 块 Δ < 80）', maxStepAll < 80, `maxStep=${maxStepAll}`);
-add('req3 图幅东缘海面已化进背景（末段 32px 内 Δ ≤ 70，无切断台阶）', maxEdgeStep <= 70, `edgeStep=${maxEdgeStep}（band 诊断 minBand=${minBand}px）`);
+// 2026-12-16 起本组判据作废：海域已改为「与遮罩同色（alpha=0 透明）」，
+// 岸线是底图原始精度的硬边，不再有「浅蓝→深蓝过渡带」。
+// 新判据见 build/_probe_r78.mjs 的 B/C 组（海域 / 圈外像素必须与背景逐像素相同、海域内无浅蓝）。
+// 这里只保留扫描输出作诊断，不再计入 PASS/FAIL，避免每轮被过期判据误报。
+console.log(`[SKIP] req3 旧判据已作废（海域透明化）。诊断：maxStep=${maxStepAll} edgeStep=${maxEdgeStep} minBand=${minBand}px`);
 
 console.log('\npageErrors=', errs.length, errs.slice(0, 3), 'consoleErrors=', cerrs.length, cerrs.slice(0, 3));
 const fails = results.filter(r => !r.ok);

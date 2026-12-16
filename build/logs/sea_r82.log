@@ -1,0 +1,28 @@
+atlas 5632x6656  water frac 0.3857
+grid 1408x1664  km/px lon 0.5227 lat 0.5219
+core comps 72  kept 1  largest px 647375  core frac 0.2763
+geodesic sea: reached px 708465  added px 17595  sea frac 0.3028
+sea frac 0.3028  gate frac 0.3177  (water frac 0.3805)
+d_coast(km) in sea: p50 63.2 p90 187.2 max 313.3
+max d_core in sea = 57.5 km (应 ≈ D_SEA_KM)
+grad: water frac 0.1042  mean 0.209  p50 0.000 p90 1.000
+mask 4096x4096  inside frac 0.4238  holeFilled px 114445
+圈外陆地 (1/4 grid) px 593740  frac 0.2534
+  rescue d_in<=15.0 d_sea<=  15 : px    7270  frac 0.0031
+  rescue d_in<=15.0 d_sea<=  30 : px   11549  frac 0.0049
+  rescue d_in<=15.0 d_sea<=  50 : px   19502  frac 0.0083
+  rescue d_in<=40.0 d_sea<=  15 : px   12277  frac 0.0052
+  rescue d_in<=40.0 d_sea<=  30 : px   19902  frac 0.0085
+  rescue d_in<=40.0 d_sea<=  50 : px   33242  frac 0.0142
+  rescue d_in<=None d_sea<=  15 : px   15310  frac 0.0065
+  rescue d_in<=None d_sea<=  30 : px   23657  frac 0.0101
+  rescue d_in<=None d_sea<=  50 : px   37344  frac 0.0159
+rescue (1/4 grid) px 23657  frac 0.0101
+rescue bbox: x 534..1304 (118.60..122.83 E)  y 0..1663 (35.17..27.38 N)
+rescue band px 154045  hole band px 114445
+mask written: outside ratio 0.5670  bytes 52061
+road over sea (connected only) px 1355
+roadmask: polylines 120408  connected 92829  rescue px 12174
+roadmask written: hidden ratio 0.5665  bytes 52991
+{"built": "make_sea.py", "size": [4096, 4096], "holeFilled": 114445, "outsideRatio": 0.567, "rescuePx": 154045, "rescueInKm": null, "rescueSeaKm": 30.0, "bytes": 52061}
+SEA_EXIT=0

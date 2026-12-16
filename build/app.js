@@ -90,7 +90,10 @@ const state = {
   baseOn: true, roadOn: true, roadNameOn: true, placeLv: 2, mapMode: 'map',
   cam: { lon: 120.4, lat: 31.15, dist: 760, bearing: -0.42, pitch: 0.92 },
   cur: null, active: null, hover: null, playing: false, speed: 1,
-  order: [], tierFilter: { A: true, B: true, C: true, D: true }, query: '', sortBy: 'drive'
+  order: [], tierFilter: { A: true, B: true, C: true, D: true }, query: '', sortBy: 'drive',
+  // 2026-12-17：等级筛选（只看 5A / 只看 4A…）与列表分片加载
+  lvFilter: { '5A': true, '4A': true, '3A': true, '2A': true, '1A': true, '无': true },
+  listLimit: 150
 };
 state.cur = Object.assign({}, state.cam);
 state.cur.dist = state.cam.dist;
@@ -266,28 +269,24 @@ function buildTerrain() {
         float cw = smoothstep(5.0, 45.0, h) * mix(1.0, SAT_CONTOUR, uSat);
         col *= 1.0 - 0.20 * cM * cw;
         col *= 1.0 - 0.38 * cX * cw;
-        float wat2 = wat;
-        vec3 wcol = vec3(0.16,0.36,0.47);
-        col = mix(col, mix(col*0.8 + wcol*0.35, wcol, 0.5), wat2*0.9);
-        // 东侧海域：近岸浅蓝（与岛屿 / 海岸的绿黄色形成明显对比），离岸越远、越靠近「5 小时范围」遮罩边界
-        // 越接近画布背景的深蓝（#123047），于是海域在遮罩边界处与遮罩自然融合，没有硬边。
-        // uSea.r = 海域标记，uSea.g = 浅蓝程度（只按离岸距离），
-        // uSea.b = 海域可见度（make_sea.py 算好：到「5 小时范围」边界的距离淡出 × 开放水域权重）。
+        // 2026-12-16 需求 5（海 → 内陆河流的过渡色带）：
+        //   uSea.r = 海域闸门（开放水域核心 ∪ 核心周围 D_SEA_KM 内的水面；
+        //            太湖 / 巢湖 / 鄱阳湖 / 洪泽湖 / 长江上游拿不到闸门 ⇒ 保持底图水色）。
+        //   uSea.g = **海 → 内陆渐变档**（make_sea.py：沿水面测地距离归一化；
+        //            0 = 开放海域核心，1 = 内陆河湖 / 与海不连通的水面）。
+        //   过渡带 = D_GRAD_LO(45 km) → D_GRAD_HI(130 km)：海湾（测地 51 km）几乎不变，
+        //   内陆河湖在 130 km 处完全不透明 ⇒ 比上一版（60 km 硬切）长一倍且平滑。
         vec4 seaF = texture2D(uSea, vUv);
-        float seaR = clamp(seaF.r, 0.0, 1.0);
-        float seaG = clamp(seaF.g, 0.0, 1.0);
-        float seaVis  = clamp(seaF.b, 0.0, 1.0);
-        // 2026-12-15 第 9 组：海域的水体标记不再依赖 atlas 底图颜色判据（wat）。
-        // 根因：东侧远海在 atlas 里没有水色数据 ⇒ wat = 0 ⇒ 海面 alpha 一步归零 ⇒
-        // 浅蓝海面与画布背景之间一刀切（探针 y=460 行 Δ=171）。
-        // uSea.r 本身就是海陆判定的海标记，直接用它当水体标记即可。
-        float seaAmt = seaR * (1.0 - uSat);
-        vec3 seaShallow = vec3(0.560,0.860,0.960);
-        vec3 seaDeep    = vec3(0.071,0.188,0.278);
-        // 2026-12-15 第 12 组：线性混色（去掉 smoothstep 的 1.5× 中段斜率放大）。
-        // smoothstep 让过渡带最陡的一段落在中段 ⇒ 肉眼是一条生硬台阶（探针 Δ=107）。
-        // 线性混色后沿程斜率恒定（≈60/8px），近岸浅蓝也不再被两端平台削短。
-        col = mix(col, mix(seaDeep, seaShallow, seaG), seaAmt);
+        float seaGate = clamp(seaF.r, 0.0, 1.0);
+        float grad = clamp(seaF.g, 0.0, 1.0);
+        float fade = smoothstep(0.3462, 1.0, grad);       // 0.3462 = 45 / 130
+        float wat2 = wat;
+        // 水色随渐变档从「页面背景深蓝」过渡到「河湖蓝」，与 alpha 渐变一起构成自然的海岸→内陆过渡
+        vec3 wcol = mix(vec3(0.070,0.190,0.278), vec3(0.160,0.360,0.470), fade);
+        col = mix(col, mix(col*0.8 + wcol*0.35, wcol, 0.5), wat2*0.9);
+        // 岸线仍由**全分辨率**底图水色判据 wat 决定（1 texel ≈ 0.12 km），
+        // 1/4 降采样的闸门只负责「是不是海」，不再负责岸线 ⇒ 海岸线是底图原始精度，不渗色。
+        float seaAmt = wat * (1.0 - fade);   // wat 已含 (1.0 - uSat)：卫星模式不做水色处理
         if (!gl_FrontFacing) col = mix(col, vec3(0.045,0.085,0.135), 0.88);  // 板底压暗，不透光
         // 5 小时范围之外：不涂任何颜色，直接输出 alpha=0 —— 画布本身透明（alpha:true），
         // 透出的是页面背景渐变，于是遮罩区与画布背景逐像素相同，不存在遮罩/画布边界。
@@ -295,17 +294,12 @@ function buildTerrain() {
         float d = length(vW - cameraPosition);
         float fog = 1.0 - exp(-uFogDensity * d);
         col = mix(col, uFog, clamp(fog, 0.0, 0.55));
-        // 海域不再被「5 小时范围」遮罩切成硬边：uSea.b 已经是连续淡出场
-        // （范围边界处 = 1，边界外 D_FADE_KM 内线性降到 0），并把窄河道压成 0，
-        // 因此浅蓝 → 深蓝 → 画布背景逐级过渡，没有一刀切。
-        // 2026-12-15 第 15 组：alpha 再乘一次底图全分辨率水色判据 wat（只在离岸 5 km 内生效）。
-        // 海标记纹理是 1/4 降采样 + 双线性插值 ⇒ 海标记会渗到陆地块上，
-        // 圈外沿海陆地片元 alpha≠0（门禁「outside region renders transparent」自 run10 起一直红，
-        // 视觉上就是海岸线残留一条蓝色细线）。
-        // seaR≈1（外海）⇒ 乘子恒为 1，不会重蹈第 7 组「远海 wat=0 ⇒ alpha 一刀切」的覆辙。
-        float seaEdge = smoothstep(0.55, 0.9, seaR);
-        float seaAlpha = seaAmt * seaVis * mix(wat, 1.0, seaEdge);
-        gl_FragColor = vec4(col, max(1.0 - m, seaAlpha));
+        // 2026-12-16：alpha = 圈外遮罩 × 非海域。
+        //   · 圈外（m=1）⇒ 0：范围外一律不显示，边界外的湖 / 河流自然消失（需求 3）；
+        //   · 海域（seaAmt=1）⇒ 0：与遮罩区同色（需求 1）；
+        //   · 圈内陆地 / 圈内湖河 ⇒ 1：正常显示。
+        // 陆地像素 wat=0 ⇒ seaAmt=0 ⇒ alpha=1-m，海闸门不会把陆地染透（海岸线无残留蓝边）。
+        gl_FragColor = vec4(col, (1.0 - m) * (1.0 - seaAmt));
       }`
   });
   terrain = new THREE.Mesh(g, mat);
@@ -365,6 +359,7 @@ function buildTerrain() {
 /* ---------- 5 小时车程圈：遮罩 + 边界 ---------- */
 const isoLabels = [];            // 边界 / 山峰 的 DOM 标签
 let maskState = null;
+let seaState = null;   // 海域闸门场（sea.png R 通道），仅供探针按像素判定
 
 // 把「被范围完全包围的范围外连通块」（飞地 / 空洞）填回范围内。
 // 行政区划并集里没有景点、因而没被纳入的城市（如马鞍山市）会被周围城市完全围住，
@@ -422,6 +417,71 @@ function buildMaskTexture() {
   maskState = { data: out, W, H, holeFilled };
   return { ratio: outside / (W * H), holeFilled };
 }
+/* 遮罩（make_sea.py → mask.png，2026-12-16）：255 = 范围外。
+   与旧 buildMaskTexture 同 UV 口径、同数据约定，区别是分辨率 4096（旧的 2048），
+   并且多了「海岸带陆地救援」：圈外**陆地**且离海 ≤ RESCUE_SEA_KM 一律显示
+   ⇒ 靠近海岸的海岛 / 公路不被遮罩盖掉；圈外**水面**不救援 ⇒ 边界外的湖 / 河流不显示。
+   没注入 window.__MASK 时返回 null，boot() 退回旧的按多边形现场生成。 */
+/* 道路专用遮罩（make_sea.py → roadmask.png，2026-12-16 需求 3）：255 = 道路不可见。
+   与 mask.png 同 UV 口径，区别是把「与范围内陆地相连、压在海面上的跨海公路」置为可见，
+   这样连接大陆与海岛 / 海岛之间的公路不会被范围遮罩裁断。
+   没注入 window.__ROADMASK 时 uRoadMaskOn 保持 0，道路退回按 uMask 裁剪。 */
+async function loadRoadMask() {
+  const url = window.__ROADMASK;
+  if (!url) return null;
+  try {
+    const im = await loadImage(url);
+    const c = document.createElement('canvas');
+    c.width = im.naturalWidth; c.height = im.naturalHeight;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(im, 0, 0);
+    const id = g.getImageData(0, 0, c.width, c.height);
+    const W = c.width, H = c.height;
+    const out = new Uint8Array(W * H);
+    for (let i = 0; i < W * H; i++) out[i] = id.data[i * 4] >= 128 ? 255 : 0;
+    const tex = new THREE.DataTexture(out, W, H, THREE.RedFormat, THREE.UnsignedByteType);
+    tex.minFilter = tex.magFilter = THREE.LinearFilter;
+    tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.needsUpdate = true;
+    roadUni.uRoadMask.value = tex;
+    roadUni.uRoadMaskOn.value = 1;
+    return { W, H };
+  } catch (e) {
+    console.warn('roadmask load failed:', e);
+    return null;
+  }
+}
+async function loadMask() {
+  if (window.__ROADMASK) loadRoadMask();
+  const url = window.__MASK;
+  if (!url) return null;
+  try {
+    const im = await loadImage(url);
+    const c = document.createElement('canvas');
+    c.width = im.naturalWidth; c.height = im.naturalHeight;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(im, 0, 0);
+    const id = g.getImageData(0, 0, c.width, c.height);
+    const W = c.width, H = c.height;
+    const out = new Uint8Array(W * H);
+    let outside = 0;
+    for (let i = 0; i < W * H; i++) {
+      const v = id.data[i * 4] >= 128 ? 255 : 0;
+      out[i] = v; if (v) outside++;
+    }
+    const tex = new THREE.DataTexture(out, W, H, THREE.RedFormat, THREE.UnsignedByteType);
+    tex.minFilter = tex.magFilter = THREE.LinearFilter;
+    tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.needsUpdate = true;
+    uni.uMask.value = tex;
+    const meta = window.__MASKMETA || {};
+    maskState = { data: out, W, H, holeFilled: meta.holeFilled || 0 };
+    return { ratio: outside / (W * H), holeFilled: meta.holeFilled || 0 };
+  } catch (e) {
+    console.warn('mask load failed:', e);
+    return null;
+  }
+}
 function maskAt(u, v) {
   if (!maskState) return 0;
   const px = clamp(Math.floor(u * maskState.W), 0, maskState.W - 1);
@@ -471,7 +531,9 @@ const ROAD_ZOOM_MIN = 0.45;          // 全景再细就会断线；区域里公�
 const roadUni = {
   uRoadW: { value: 1 }, uLift: { value: 0.5 }, uSize: { value: new THREE.Vector2(MW, MH) },
   uRoadPx: { value: ROAD_MIN_HALF_PX }, uPxScale: { value: 1000 },
-  uViewport: { value: new THREE.Vector2(1600, 950) }
+  uViewport: { value: new THREE.Vector2(1600, 950) },
+  // 2026-12-16 需求 3：道路专用遮罩（roadmask.png）。uRoadMaskOn=0 时退回按 uMask 裁剪。
+  uRoadMask: { value: null }, uRoadMaskOn: { value: 0 }
 };
 
 function roadMaterial(cls) {
@@ -479,6 +541,7 @@ function roadMaterial(cls) {
   return new THREE.ShaderMaterial({
     uniforms: {
       uVex: uni.uVex, uMask: uni.uMask, uMaskOn: uni.uMaskOn,
+      uRoadMask: roadUni.uRoadMask, uRoadMaskOn: roadUni.uRoadMaskOn,
       uRoadW: roadUni.uRoadW, uLift: roadUni.uLift, uSize: roadUni.uSize,
       uRoadPx: { value: ROAD_MIN_HALF_PX }, uPxScale: roadUni.uPxScale, uViewport: roadUni.uViewport,
       uColor: { value: new THREE.Color(st.color) }, uColor2: { value: new THREE.Color(st.color2 || st.color) },
@@ -524,10 +587,13 @@ function roadMaterial(cls) {
       }`,
     fragmentShader: `
       uniform sampler2D uMask; uniform float uMaskOn; uniform vec3 uColor; uniform vec3 uColor2;
+      uniform sampler2D uRoadMask; uniform float uRoadMaskOn;
       uniform float uOpacity; uniform float uDouble; uniform float uFade;
       varying vec2 vUv; varying float vEdge;
       void main(){
-        float m = smoothstep(0.47, 0.53, texture2D(uMask, vUv).r) * uMaskOn;
+        float mMask = smoothstep(0.47, 0.53, texture2D(uMask, vUv).r);
+        float mRoad = smoothstep(0.47, 0.53, texture2D(uRoadMask, vUv).r);
+        float m = mix(mMask, mRoad, uRoadMaskOn) * uMaskOn;
         float e = abs(vEdge);
         // 单线：外缘 0.62→1.0 羽化；双线（uDouble=1）：外缘更硬，中间 0.36 以内换成浅色芯。
         float core = 1.0 - smoothstep(mix(0.62, 0.82, uDouble), 1.0, e);
@@ -920,7 +986,87 @@ function isMountainSpot(s) {
   if (MOUNTAIN_TAG.test(s.tag || '')) return true;
   return MOUNTAIN_NAME.test(s.name || '') && elevOfSpot(s) >= 150;
 }
-const shortName = s => (s.name || '').replace(/[（(].*?[)）]/g, '').replace(/风景区|风景名胜区|景区$/g, '').trim() || s.name;
+/* 景区名精简（2026-12-16 需求 4，补丁 c 修订）：去掉行政区前缀与通用后缀，**只用于显示**；
+   搜索与携程 query 仍用原始 s.name。
+   · 带行政后缀的完整行政名（*省 / *市 / *区 / *县）无条件剥离；
+   · 裸城市名 / 省份简称（上海 / 苏州 / 浙江 …）只有在剥离后**还剩实义内容**时才剥，
+     判据：剥完再去掉通用后缀仍 ≥2 字，且剩余部分不是「乐园 / 公园 / 博物馆」这类纯通用设施词
+     ⇒ 「上海迪士尼乐园」→「迪士尼乐园」，但「上海博物馆」「黄山风景区」保留城市名；
+   · 通用后缀锚定结尾，可叠加剥多轮，剥完不足 2 个字就回退原名。 */
+const PROVINCES = ['浙江省', '江苏省', '安徽省', '上海市', '山东省', '河南省', '湖北省', '江西省',
+                   '福建省', '湖南省', '河北省', '山西省', '陕西省', '四川省', '广东省', '辽宁省'];
+const NAME_SUFFIX = /(国家级|省级|市级|国家)?(旅游度假区|风景旅游区|风景名胜区|旅游景区|风景区|景区|旅游区|度假区|国家森林公园|森林公园|国家湿地公园|湿地公园|国家地质公园|地质公园|国家矿山公园|矿山公园|国家水利风景区|水利风景区|国家考古遗址公园|考古遗址公园|遗址公园|生态旅游区|国家生态旅游示范区|文化产业园|度假村|保护区)$/;
+const GENERIC_ONLY = /^(乐园|公园|中心|大厦|广场|景区|风景区|度假区|度假村|旅游区|保护区|旅游景区|风景旅游区|风景名胜区|旅游度假区|生态旅游区|文化产业园|海洋公园|动物园|植物园|游乐园|影视城|步行街|历史文化街区|遗址公园|森林公园|湿地公园|地质公园|矿山公园|水利风景区|考古遗址公园|国家森林公园|国家湿地公园|国家地质公园|国家矿山公园|国家水利风景区|国家考古遗址公园|国家生态旅游示范区|观光厅|展示馆|陈列馆|规划馆|科技馆|美术馆|纪念馆|博物馆|图书馆|体育馆|体育场|滑雪场|高尔夫球场|度假酒店|温泉|水世界|古城|古镇|古城墙|城墙|老街|街区|新区|开发区|高新区|保税区|自贸区|大学|学院|医院|车站|码头|机场|港口)$/;
+const NAME_FIX = { '宁海湾横山岛': '海湾横山岛' };
+function cleanName(s) {
+  const raw = (s && s.name) || '';
+  let n = raw.replace(/[（(].*?[)）]/g, '').trim();
+  if (!n) return raw;
+  const fullAdmin = [];
+  if (s && s.area && /[省市区县]$/.test(s.area)) fullAdmin.push(s.area);
+  PROVINCES.forEach(p => fullAdmin.push(p));
+  fullAdmin.sort((a, b) => b.length - a.length);
+  const bare = [];
+  if (s && s.city) bare.push(s.city);
+  if (s && s.area) bare.push(s.area.replace(/[省市区县]$/, ''));
+  PROVINCES.forEach(p => bare.push(p.replace(/[省市区县]$/, '')));
+  const bareCity = bare.filter(a => a && a.length >= 2).sort((a, b) => b.length - a.length);
+  const canStrip = rem => {
+    const r = rem.trim();
+    if (!r || GENERIC_ONLY.test(r)) return false;
+    return r.replace(NAME_SUFFIX, '').trim().length >= 2;
+  };
+  let g = 0;
+  while (g++ < 6) {
+    let hit = false;
+    for (const a of fullAdmin) if (n.length > a.length && n.startsWith(a)) { n = n.slice(a.length); hit = true; break; }
+    if (!hit) break;
+  }
+  /* 2026-12-16 需求 1：通用行政区前缀剥离。
+     旧规则只认「精确行政名 + 裸城市名」，于是「嘉兴市乌镇古镇」剥掉城市名后剩下「市乌镇古镇」，
+     「宁海县宁海湾横山岛」这种没进名单的 *县 / *区 原样留着。
+     这里补：① /^[\u4e00-\u9fa5]{2,4}(省|市|区|县)/ 循环剥离；② 剥完再清掉残留的单个行政字。
+     护栏沿用 canStrip：剥完为空 / 只剩通用设施词 / 去掉通用后缀不足 2 字 ⇒ 不剥。 */
+  const ADMIN_RE = /^[\u4e00-\u9fa5]{2,4}(省|市|区|县)/;
+  const stripAdmin = () => {
+    let hitAny = false, k = 0;
+    while (k++ < 6) {
+      const mm = n.match(ADMIN_RE);
+      if (!mm || !canStrip(n.slice(mm[0].length))) break;
+      n = n.slice(mm[0].length); hitAny = true;
+    }
+    k = 0;
+    while (k++ < 4) {
+      const mm = n.match(/^[省市区县]/);
+      if (!mm || !canStrip(n.slice(1))) break;
+      n = n.slice(1); hitAny = true;
+    }
+    return hitAny;
+  };
+  stripAdmin();
+  g = 0;
+  while (g++ < 6) {
+    let hit = false;
+    for (const a of bareCity) {
+      if (n.length > a.length && n.startsWith(a) && canStrip(n.slice(a.length))) { n = n.slice(a.length); hit = true; break; }
+    }
+    if (!hit) break;
+  }
+  stripAdmin();                               // 裸城市名剥完可能又露出「市…」，再走一遍
+  g = 0;
+  while (g++ < 4) {
+    const t = n.replace(NAME_SUFFIX, '').trim();
+    if (t === n || t.length < 2) break;
+    n = t;
+  }
+  n = n.trim();
+  // 2026-12-16 需求 1：个别地名的行政前缀与专名连写（「宁海湾」= 宁海 + 湾），
+  // 通用剥离规则停在「宁海湾横山岛」；这里按用户口径做**单条**特例，不改通用规则
+  // （通用规则若再剥一层行政区名，会把「宁海胡陈东山桃园」误伤成「海胡陈东山桃园」）。
+  if (NAME_FIX[n]) n = NAME_FIX[n];
+  return n.length >= 2 ? n : raw;
+}
+const shortName = s => cleanName(s);
 function buildPeakLabels() {
   // 山峰：局部极大值，范围内且 ≥700 m
   const peaks = [];
@@ -1015,14 +1161,33 @@ function buildLevelLegend() {
   const host = document.getElementById('lvLegend');
   if (!host) return;
   const cnt = {};
-  SPOTS.forEach(s => { const k = s.level || '无'; cnt[k] = (cnt[k] || 0) + 1; });
+  SPOTS.forEach(s => { const k = lvKey(s); cnt[k] = (cnt[k] || 0) + 1; });
   let html = '';
   ['5A', '4A', '3A', '2A', '1A'].forEach(k => {
     if (!cnt[k]) return;
-    html += `<div class="lg-row"><i class="lv lv${k.charAt(0)}">${k}</i>${k} 级景区 · ${cnt[k]} 处${k === '5A' ? ' · 双环' : ''}</div>`;
+    html += `<div class="lg-row lvrow" data-lv="${k}" title="点击只看 / 取消 ${k} 级景区"><i class="lv lv${k.charAt(0)}">${k}</i>${k} 级景区 · ${cnt[k]} 处${k === '5A' ? ' · 双环' : ''}</div>`;
   });
-  html += `<div class="lg-row"><span class="lg-bar" style="background:transparent;border:1px dashed rgba(255,255,255,.35)"></span>未评级 · ${cnt['无'] || 0} 处</div>`;
+  html += `<div class="lg-row lvrow" data-lv="无" title="点击只看 / 取消未评级景点"><span class="lg-bar" style="background:transparent;border:1px dashed rgba(255,255,255,.35)"></span>未评级 · ${cnt['无'] || 0} 处</div>`;
   host.innerHTML = html;
+  host.querySelectorAll('.lvrow').forEach(r => {
+    r.addEventListener('click', () => toggleLv(r.dataset.lv));
+  });
+}
+/* 侧栏等级 chip 与图例等级行保持同一份状态 */
+function syncLvChips() {
+  document.querySelectorAll('.lvchip').forEach(ch => ch.classList.toggle('off', !state.lvFilter[ch.dataset.lv]));
+  document.querySelectorAll('.lvrow').forEach(r => r.classList.toggle('off', !state.lvFilter[r.dataset.lv]));
+}
+/* 点等级 = 「只看这一档」：全开时点谁就只留谁；已经是独留时再点一次恢复全部；其余情况按开关叠加 */
+function toggleLv(k) {
+  const keys = Object.keys(state.lvFilter);
+  const on = keys.filter(x => state.lvFilter[x]);
+  if (on.length === keys.length) keys.forEach(x => { state.lvFilter[x] = (x === k); });
+  else if (on.length === 1 && on[0] === k) keys.forEach(x => { state.lvFilter[x] = true; });
+  else state.lvFilter[k] = !state.lvFilter[k];
+  syncLvChips();
+  state.listLimit = 150;
+  applyFilters();
 }
 
 function buildPins() {
@@ -1102,9 +1267,21 @@ function buildLabels() {
     }
     const nm = document.createElement('span');
     nm.className = 'nm';
-    nm.textContent = p.spot.name;
+    nm.textContent = cleanName(p.spot);
     d.appendChild(nm);
-    d.addEventListener('click', e => { e.stopPropagation(); selectSpot(p.spot.id, true); });
+    // 2026-12-16 需求 3（用户复提）：左键拖动**不得**选中标签上的文字，且从标签起拖也要能平移地图。
+    //   ① preventDefault 阻止浏览器原生文字选区（配合 app.css 的 user-select:none 双保险）；
+    //   ② 不再 stopPropagation / 不再自己 capture —— 标签在 #labels 里，事件冒泡不到画布，
+    //      因此显式调用画布的 onCanvasPointerDown，把拖动交给画布（位移 > 6 px 即平移）；
+    //   ③ 抬手统一由 endDrag 处理：位移 < 6 px 且起点在标签上 ⇒ 选中该景点；
+    //      否则按「空白处拖动」处理（取消选中 + 清掉原生文字选区）。
+    d.addEventListener('pointerdown', e => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      dragStartLabel = p.spot.id;
+      onCanvasPointerDown(e);
+    });
+    d.addEventListener('click', e => e.stopPropagation());
     labelHost.appendChild(d);
     p.label = d;
   });
@@ -1179,14 +1356,18 @@ function setCamTargetWorld(x, y) {
 }
 
 /* ---------- 交互控制 ---------- */
-let dragging = false, dragMode = 0, lastX = 0, lastY = 0, moved = 0;
-canvas.addEventListener('pointerdown', e => {
+let dragging = false, dragMode = 0, lastX = 0, lastY = 0, moved = 0, dragStartPin = false;
+let dragStartLabel = null;      // 需求 3：拖动起点若压在标签上，记下该景点 id（单击 = 选中它）
+function onCanvasPointerDown(e) {
+  e.preventDefault();            // 需求 3：阻止浏览器原生文字选区 / 拖拽默认行为
   dragging = true; moved = 0; lastX = e.clientX; lastY = e.clientY;
+  dragStartPin = !!pick(e.clientX, e.clientY);      // 需求 6：起点是否压在图钉上
   // 左键长按拖动 = 平移；Ctrl+左键 或 右键长按拖动 = 调整水平角度（上下同时调俯仰）
   dragMode = (e.button === 2 || e.ctrlKey) ? 1 : 0;
   canvas.classList.add('dragging');
-  canvas.setPointerCapture(e.pointerId);
-});
+  try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+}
+canvas.addEventListener('pointerdown', onCanvasPointerDown);
 canvas.addEventListener('pointermove', e => {
   if (!dragging) {
     const p = pick(e.clientX, e.clientY);
@@ -1205,18 +1386,39 @@ canvas.addEventListener('pointermove', e => {
     const ppk = canvas.clientHeight / (2 * state.cur.dist * Math.tan(45 * Math.PI / 360));
     const fx = -Math.sin(b), fy = Math.cos(b);      // 屏幕「上」= 地面前方
     const rx = Math.cos(b), ry = Math.sin(b);       // 屏幕「右」= 地面右方
+    // 单位说明（2026-12-16 核实）：state.cur.dist 与世界坐标同为 **km**
+    // （app.js:19 R_EARTH=6371.0 / EARTH_CIRC=40030.173 km；相机高度 camera.position.set(..., d*sp) 亦为 km），
+    // 故 ppk = px/km，wx/wy 直接是 km，可与 camTargetWorld()/setCamTargetWorld() 的 km 坐标直接相加。
+    // 曾误按「世界坐标是米」加过 ×1000，会把平移放大 1000 倍（一次拖动直接冲到图幅边界），已回退。
     const wx = (-dx * rx + dy * fx / sinP) / ppk;
     const wy = (-dx * ry + dy * fy / sinP) / ppk;
     const c = camTargetWorld();
     setCamTargetWorld(c.x + wx, c.y + wy);
   }
 });
+// 2026-12-16 需求 6：空白处点击 / 拖动 ⇒ 取消选中
+// （用户口径：「可以通过在空白区域拖动鼠标，去除选中文字」）。
+function clearSelection() {
+  state.active = null;
+  detail.classList.add('hidden');
+  renderList();
+  pins.forEach(p => p.label.classList.remove('act'));
+  updateTourUI();
+  // 需求 3：「在空白区域拖动鼠标即去除选中文字」—— 顺带清掉浏览器原生文字选区
+  try { const s = window.getSelection(); if (s && s.rangeCount) s.removeAllRanges(); } catch (_) {}
+}
 function endDrag(e) {
-  if (dragging && moved < 6) {
+  if (dragging) {
     const p = pick(e.clientX, e.clientY);
-    if (p) selectSpot(p.spot.id, true);
+    if (moved < 6) {
+      if (dragStartLabel != null) selectSpot(dragStartLabel, true);   // 在标签上单击 ⇒ 选中该景点
+      else if (p) selectSpot(p.spot.id, true);
+      else clearSelection();                         // 点空白 ⇒ 取消选中
+    } else if (!dragStartPin) {
+      clearSelection();                             // 从空白处 / 标签处拖动 ⇒ 取消选中
+    }
   }
-  dragging = false; canvas.classList.remove('dragging');
+  dragging = false; dragStartLabel = null; canvas.classList.remove('dragging');
 }
 canvas.addEventListener('pointerup', endDrag);
 canvas.addEventListener('pointercancel', () => { dragging = false; canvas.classList.remove('dragging'); });
@@ -1280,10 +1482,11 @@ function driveText(min) {
 }
 function kmText(min) { return Math.round(min * 1.45); }
 
+const lvKey = s => (s.level && LEVELS[s.level]) ? s.level : '无';
+const spotVisible = s => !!state.tierFilter[s.tier] && !!state.lvFilter[lvKey(s)];
+
 function sortedSpots() {
-  let arr = SPOTS.slice();
-  const q = state.query.trim().toLowerCase();
-  if (q) arr = arr.filter(s => (s.name + s.en + s.city + s.tag).toLowerCase().includes(q));
+  let arr = SPOTS.filter(s => spotVisible(s) && queryHit(s));
   if (state.sortBy === 'drive') arr.sort((a, b) => a.driveMin - b.driveMin);
   else if (state.sortBy === 'tier') arr.sort((a, b) => a.tier.localeCompare(b.tier) || a.driveMin - b.driveMin);
   else if (state.sortBy === 'city') arr.sort((a, b) => a.city.localeCompare(b.city, 'zh') || a.driveMin - b.driveMin);
@@ -1291,10 +1494,10 @@ function sortedSpots() {
 }
 function renderList() {
   const arr = sortedSpots();
+  const shown = arr.slice(0, state.listLimit);
   const frag = document.createDocumentFragment();
   let lastTier = '';
-  arr.forEach(s => {
-    if (!state.tierFilter[s.tier]) return;
+  shown.forEach(s => {
     if (s.tier !== lastTier) {
       lastTier = s.tier;
       const h = document.createElement('div');
@@ -1306,22 +1509,78 @@ function renderList() {
     d.className = 'item' + (state.active === s.id ? ' on' : '');
     d.dataset.id = s.id;
     d.innerHTML = `<span class="dot" style="background:${TIERS[s.tier].color}"></span>
-      <span class="nm"><b>${lvChip(s)}${s.name}</b><span>${s.city} · ${s.tag}</span></span>
+      <span class="nm"><b>${lvChip(s)}${cleanName(s)}</b><span>${s.city} · ${s.tag}</span></span>
       <span class="dr">${driveText(s.driveMin)}<br>${kmText(s.driveMin)}km</span>`;
     d.addEventListener('click', () => selectSpot(s.id, true));
     frag.appendChild(d);
   });
+  if (arr.length > shown.length) {
+    const more = document.createElement('div');
+    more.className = 'grp';
+    more.style.textAlign = 'center';
+    more.textContent = `继续下滑看更多（已显示 ${shown.length} / ${arr.length}）`;
+    frag.appendChild(more);
+  }
+  const keep = listEl.scrollTop;
   listEl.innerHTML = '';
   listEl.appendChild(frag);
-  document.getElementById('cnt').textContent = `${arr.filter(s => state.tierFilter[s.tier]).length} 站`;
+  listEl.scrollTop = keep;
+  document.getElementById('cnt').textContent = `${arr.length} 站`;
+}
+
+/* 筛选变更（车程层级 / 景区等级 / 搜索）后统一重算：地图图钉、导览顺序、侧栏列表一起跟上。
+   keepActive：正在看的景点被筛掉时，不强行跳到别的景点（详情面板保持原样）。 */
+function applyFilters(keepActive = true) {
+  pins.forEach(p => { p.hidden = !spotVisible(p.spot) || !queryHit(p.spot); });
+  state.order = SPOTS.filter(s => spotVisible(s) && queryHit(s)).sort((a, b) => a.driveMin - b.driveMin).map(s => s.id);
+  if (!keepActive && state.order.indexOf(state.active) < 0 && state.order.length) selectSpot(state.order[0], false);
+  renderList();
+  updateTourUI();
+}
+function queryHit(s) {
+  const q = state.query.trim().toLowerCase();
+  if (!q) return true;
+  return (s.name + ' ' + s.en + ' ' + s.city + ' ' + s.tag + ' ' + (s.area || '') + ' ' + (s.spot || '')).toLowerCase().includes(q);
+}
+
+/* 附近景点：直线距离最近的 5 个（球面距离），用于「去完这里还能顺路去哪」 */
+function haversineKm(a, b) {
+  const R = 6371, r = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+const nearbyCache = new Map();
+function nearbySpots(s) {
+  if (nearbyCache.has(s.id)) return nearbyCache.get(s.id);
+  const cand = SPOTS.filter(o => o.id !== s.id)
+    .map(o => ({ o, km: haversineKm(s, o) }))
+    .sort((a, b) => a.km - b.km);
+  // 同名近邻（「金茂大厦」与「金茂大厦88层观光厅」）只留最近的一个，免得推荐位被同一处占掉两格
+  const near = [];
+  for (const c of cand) {
+    if (near.length >= 5) break;
+    const n = cleanName(c.o);
+    if (near.some(x => { const m = cleanName(x.o); return m.includes(n) || n.includes(m); })) continue;
+    near.push(c);
+  }
+  nearbyCache.set(s.id, near);
+  return near;
 }
 
 /* ---------- 详情面板 ---------- */
-// 携程「攻略·景点」外链：携程站内搜索页（按景区名），新标签页打开。
-// 说明：携程的景点详情页需要 sight id（you.ctrip.com/sight/<城市id>/<景点id>.html），
-// 公开数据集里没有 id，且携程对程序化抓取有验证码，因此统一用站内搜索落地到该景区的攻略/景点结果。
+// 携程外链（2026-12-16 需求 8）：必须指向**景点详情页**，不是搜索页。
+// 旧口径（需求 7）：城市景点列表页 + ?keyword=xxx ⇒ 实际落到携程**搜索界面**（用户实测）。
+// 新口径：window.__CTRIPPOI[spotId].url（build/make_ctrip_poi.py 逐景点查携程 REST 生成）
+//   例：天目山 → https://you.ctrip.com/sight/hangzhou14/74700.html?poiType=3&scene=onlinesearch
+//   URL 里的数字 = 携程 businessId，前缀 = {城市拼音}{分区 id}。
+// 查不到时退回旧口径（城市列表页 + keyword），保证链接不为空。
 function ctripUrl(s) {
-  return 'https://you.ctrip.com/searchsite/?query=' + encodeURIComponent(s.name);
+  const db = window.__CTRIPPOI || {};
+  const hit = db[s.id];
+  if (hit && hit.url) return hit.url;
+  const base = (window.__CTRIP || {})[s.city] || 'https://you.ctrip.com/sight/shanghai2.html';
+  return base + '?keyword=' + encodeURIComponent(cleanName(s));
 }
 function renderDetail(s) {
   const ph = PHOTOS[s.id];
@@ -1329,12 +1588,24 @@ function renderDetail(s) {
   const src = ph ? `<a href="${ph.sourceUrl}" target="_blank" rel="noopener">${ph.source}</a>` : '';
   const [su, sv] = uvOfSpot(s);
   const sel = Math.round(elevAtU(su, sv));
+  // 没有实拍照片的景点（约九成）：不再留一块空白，给一张由城市 / 等级 / 车程拼成的占位卡
+  const phBody = ph
+    ? `<img src="${ph.data}" alt="${s.name}">
+       <div class="d-cap">图片来源：${src}${ph && ph.title ? ' · ' + ph.title : ''}</div>`
+    : `<div class="d-nophoto" style="--tc:${tier.color}">
+         <div class="d-np-lv">${s.level ? `<i class="lv lv${s.level.charAt(0)}">${s.level}</i>` : ''}${s.city}</div>
+         <div class="d-np-name">${cleanName(s)}</div>
+         <div class="d-np-meta">${tier.name} · 单程约 ${driveText(s.driveMin)} · ${kmText(s.driveMin)} km</div>
+         <div class="d-np-note">暂无实拍照片 · 文字介绍来自公开名录</div>
+       </div>`;
+  const near = nearbySpots(s).map(({ o, km }) => `
+      <button class="d-near" data-id="${o.id}">
+        <span class="nm">${lvChip(o)}${cleanName(o)}</span>
+        <span class="km">${o.city} · ${km < 10 ? km.toFixed(1) : Math.round(km)} km</span>
+      </button>`).join('');
   detail.innerHTML = `
     <button class="d-close" id="closeDetail" title="关闭详情">✕</button>
-    <div class="d-photo">
-      ${ph ? `<img src="${ph.data}" alt="${s.name}">` : ''}
-      <div class="d-cap">图片来源：${src}${ph && ph.title ? ' · ' + ph.title : ''}</div>
-    </div>
+    <div class="d-photo">${phBody}</div>
     <div class="d-body">
       <div class="d-hd">
         <div style="flex:1">
@@ -1354,6 +1625,7 @@ function renderDetail(s) {
         style="display:inline-block;margin:10px 0 2px;padding:7px 12px;border-radius:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#7fd4ff;text-decoration:none;font-size:13px">🧭 携程旅行 · 攻略·景点 ↗</a></div>
       <div class="d-sec"><h4>● 主要看点</h4><p>${s.spot}</p></div>
       <div class="d-sec tips"><h4>● 游玩 tips</h4><p>${s.tips}</p></div>
+      <div class="d-sec"><h4>● 周边还有（直线距离最近 5 处）</h4><div class="d-nears">${near}</div></div>
       <div class="d-acts">
         <button class="tbtn" data-act="prev">◀ 上一站</button>
         <button class="tbtn" data-act="focus">◎ 定位</button>
@@ -1370,6 +1642,9 @@ function renderDetail(s) {
       else focusSpot(s.id);
     });
   });
+  detail.querySelectorAll('.d-near').forEach(b => {
+    b.addEventListener('click', () => selectSpot(b.dataset.id, true));
+  });
 }
 
 /* ---------- 选择 / 导览 ---------- */
@@ -1377,6 +1652,8 @@ function selectSpot(id, fly) {
   const s = SPOTS.find(x => x.id === id);
   if (!s) return;
   state.active = id;
+  // 深链：把当前景点写进地址栏，刷新 / 复制链接回来还是这一站
+  try { history.replaceState(null, '', '#' + id); } catch (e) { /* file:// 下个别内核会拒绝，忽略即可 */ }
   renderDetail(s);
   renderList();
   pins.forEach(p => p.label.classList.toggle('act', p.spot.id === id));
@@ -1392,8 +1669,9 @@ function focusSpot(id) {
   state.cam.pitch = 0.95;
 }
 function step(dir) {
-  const idx = state.order.indexOf(state.active);
   const n = state.order.length;
+  if (!n) return;                       // 筛选后一个不剩：导览不跳，避免选中已隐藏的景点
+  const idx = state.order.indexOf(state.active);
   const next = ((idx < 0 ? 0 : idx + dir) + n) % n;
   selectSpot(state.order[next], true);
 }
@@ -1411,11 +1689,11 @@ function pauseTour() { state.playing = false; updateTourUI(); }
 function toggleTour() { state.playing ? pauseTour() : playTour(); }
 function updateTourUI() {
   const btn = document.getElementById('playBtn');
-  if (btn) { btn.textContent = state.playing ? '⏸ 暂停导览' : '▶ 自动导览'; btn.classList.toggle('on', state.playing); }
+  if (btn) { btn.textContent = state.playing ? '⏸ 暂停' : '▶ 导览'; btn.title = state.playing ? '暂停自动导览' : '开始自动导览'; btn.classList.toggle('on', state.playing); }
   const idx = state.order.indexOf(state.active);
   const s = SPOTS.find(x => x.id === state.active);
   const now = document.getElementById('tourNow');
-  if (now) now.innerHTML = idx >= 0 ? `<b>${s ? s.name : ''}</b> · 第 ${idx + 1}/${state.order.length} 站` : `共 ${state.order.length} 站`;
+  if (now) now.innerHTML = idx >= 0 ? `<b>${s ? cleanName(s) : ''}</b> · 第 ${idx + 1}/${state.order.length} 站` : `共 ${state.order.length} 站`;
   const prog = document.getElementById('prog');
   if (prog) prog.firstElementChild.style.width = (idx >= 0 ? (idx + 1) / state.order.length * 100 : 0) + '%';
 }
@@ -1485,17 +1763,30 @@ function bindUI() {
     uni.uTint.value = state.tint;
     document.getElementById('tintv').textContent = Math.round(state.tint * 100) + '%';
   });
-  searchEl.addEventListener('input', e => { state.query = e.target.value; renderList(); });
-  sortEl.addEventListener('change', e => { state.sortBy = e.target.value; renderList(); });
+  // 搜索同时筛地图：图钉、导览顺序、列表一起收窄（正在看的详情不跳走）
+  searchEl.addEventListener('input', e => { state.query = e.target.value; state.listLimit = 150; applyFilters(true); });
+  sortEl.addEventListener('change', e => { state.sortBy = e.target.value; state.listLimit = 150; renderList(); });
+  // 列表分片：滚到底部再续 150 条，避免一次塞 1000 个 DOM
+  listEl.addEventListener('scroll', () => {
+    if (listEl.scrollTop + listEl.clientHeight < listEl.scrollHeight - 240) return;
+    const total = sortedSpots().length;
+    if (state.listLimit >= total) return;
+    state.listLimit = Math.min(total, state.listLimit + 150);
+    renderList();
+  });
   document.querySelectorAll('.chip').forEach(ch => {
     ch.addEventListener('click', () => {
       const t = ch.dataset.tier;
       state.tierFilter[t] = !state.tierFilter[t];
       ch.classList.toggle('off', !state.tierFilter[t]);
-      renderList();
-      pins.forEach(p => { p.hidden = !state.tierFilter[p.spot.tier]; });
+      state.listLimit = 150;
+      applyFilters();
     });
   });
+  document.querySelectorAll('.lvchip').forEach(ch => {
+    ch.addEventListener('click', () => toggleLv(ch.dataset.lv));
+  });
+  syncLvChips();
   window.addEventListener('keydown', e => {
     if (e.target.tagName === 'INPUT') return;
     if (e.code === 'Space') { e.preventDefault(); toggleTour(); }
@@ -1529,6 +1820,29 @@ function bindUI() {
     rnCb.addEventListener('change', () => setRoadName(rnCb.checked));
   }
   setPlaceLv(state.placeLv);
+
+  // 2026-12-16 需求 4：图层栏「折叠」与「全部显示」
+  const legend = document.getElementById('legend');
+  const lgFold = document.getElementById('lgFold');
+  if (legend && lgFold) {
+    lgFold.addEventListener('click', () => {
+      const col = legend.classList.toggle('collapsed');
+      lgFold.textContent = col ? '展开' : '折叠';
+      lgFold.classList.toggle('on', col);
+    });
+  }
+  const lgAll = document.getElementById('lgAll');
+  if (lgAll) {
+    lgAll.addEventListener('click', () => {
+      document.querySelectorAll('#roadCls input').forEach(cb => { cb.checked = true; setRoadClass(cb.dataset.cls, true); });
+      setPlaceLv(4);
+      const bcb = document.getElementById('lyBase');
+      if (bcb) { bcb.checked = true; setBase(true); }
+      const rcb = document.getElementById('lyRoadName');
+      if (rcb) { rcb.checked = true; setRoadName(true); }
+      setRoad(true);
+    });
+  }
   window.addEventListener('resize', onResize);
 }
 
@@ -1603,6 +1917,7 @@ function tick() {
   const pinBoxes = [];
   const lvRank = s => (s.level === '5A' ? 0 : s.level === '4A' ? 1 : s.level === '3A' ? 2 : s.level === '2A' ? 3 : s.level === '1A' ? 4 : 5);
   const LV_GATE = [1e9, 1e9, 900, 620, 420, 420];   // 各等级出现的最大镜头距离 dist
+  const LV_Z = [500, 400, 300, 200, 150, 100];      // 需求 5：名称图层按等级排序（5A 最高，未评级最低）
   const tierRank = t => (t === 'A' ? 0 : t === 'B' ? 1 : t === 'C' ? 2 : t === 'D' ? 3 : 9);
   const ordered = pins.slice().sort((a, b) =>
     (a.spot.id === state.active ? 0 : 1) - (b.spot.id === state.active ? 0 : 1) ||
@@ -1638,6 +1953,7 @@ function tick() {
     el.classList.toggle('act', act);
     el.classList.toggle('tiny', !act && dist > 300);
     el.classList.toggle('lvlonly', !nameOn && !!p.lv);
+    el.style.zIndex = act ? 900 : LV_Z[lvRank(p.spot)];   // 需求 5；悬停由 CSS !important 压过本行（需求 6）
     p.hideLbl = !nameOn && !p.lv;      // 无等级徽标 + 名称隐藏 = 空标签，直接不显示
     if (p.hideLbl) { hideLabel(el); return; }
     if (el.style.display === 'none') el.style.display = 'block';
@@ -1747,6 +2063,7 @@ async function loadSeaField() {
     t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
     t.needsUpdate = true;
     uni.uSea.value = t;
+    seaState = { data: id.data, W: c.width, H: c.height };
   } catch (e) {
     console.warn('sea field load failed:', e);
   }
@@ -1774,7 +2091,7 @@ async function boot() {
   buildTerrain();
   buildPins();
   buildLabels();
-  const maskInfo = buildMaskTexture();
+  const maskInfo = (await loadMask()) || buildMaskTexture();
   buildPeakLabels();
   buildLevelLegend();
   buildRoads();
@@ -1782,14 +2099,22 @@ async function boot() {
   sizeGeoCanvas();
   bindUI();
 
-  state.order = SPOTS.slice().sort((a, b) => a.driveMin - b.driveMin).map(s => s.id);
+  state.order = SPOTS.filter(spotVisible).sort((a, b) => a.driveMin - b.driveMin).map(s => s.id);
   renderList();
   updateTourUI();
   document.getElementById('stat').textContent = `${SPOTS.length} 景点 · ${new Set(SPOTS.map(s => s.city)).size} 城市 · 5 小时范围`;
-  selectSpot(state.order[0], false);
-  const pv = panoramaView();
-  state.cam.lon = pv.lon; state.cam.lat = pv.lat; state.cam.dist = pv.dist; state.cam.pitch = pv.pitch;
-  state.cur.lon = pv.lon; state.cur.lat = pv.lat; state.cur.dist = pv.dist; state.cur.pitch = pv.pitch;
+  // 深链：地址栏带 #景点id 时直接落到那一站（分享 / 刷新后回到原处）
+  const wantId = (location.hash || '').replace(/^#/, '').trim();
+  const want = wantId ? SPOTS.find(x => x.id === wantId) : null;
+  selectSpot(want ? want.id : state.order[0], !!want);
+  if (!want) {
+    const pv = panoramaView();
+    state.cam.lon = pv.lon; state.cam.lat = pv.lat; state.cam.dist = pv.dist; state.cam.pitch = pv.pitch;
+    state.cur.lon = pv.lon; state.cur.lat = pv.lat; state.cur.dist = pv.dist; state.cur.pitch = pv.pitch;
+  } else {
+    const c = state.cam;
+    state.cur.lon = c.lon; state.cur.lat = c.lat; state.cur.dist = c.dist; state.cur.pitch = c.pitch;
+  }
 
   tick();
   setTimeout(() => document.getElementById('loading').classList.add('hide'), 260);
@@ -1819,6 +2144,13 @@ async function boot() {
       return { x: s.x, y: s.y, vis: s.z < 1 };
     },
     maskAtGeo: (lon, lat) => { const [u, v] = uvOfLonLat(lon, lat); return maskAt(u, v); },
+    seaAtGeo: (lon, lat) => {
+      const [u, v] = uvOfLonLat(lon, lat);
+      if (!seaState) return 0;
+      const px = clamp(Math.floor(u * seaState.W), 0, seaState.W - 1);
+      const py = clamp(Math.floor(v * seaState.H), 0, seaState.H - 1);
+      return seaState.data[(py * seaState.W + px) * 4] / 255;
+    },
     layers: {
       roads: {
         present: !!ROADS, on: () => state.roadOn,

@@ -1,16 +1,16 @@
 {
-  "built": "2026-12-15T02:09:54.087Z",
+  "built": "2026-12-16T16:19:55.693Z",
   "region": {
-    "units": 32,
-    "rings": 90,
-    "labels": 54,
-    "outsideRatio": 0.595606803894043
+    "units": 46,
+    "rings": 110,
+    "labels": 67,
+    "outsideRatio": 0.5650196671485901
   },
   "grid": {
     "samples": 1496,
-    "edgeSkipped": 46,
+    "edgeSkipped": 48,
     "vInsideMasked": 0,
-    "vOutsideNotMasked": 7
+    "vOutsideNotMasked": 9
   },
   "luminance": {
     "inside": [
@@ -27,172 +27,196 @@
           105,
           79
         ],
-        "alpha": 255
+        "alpha": 255,
+        "alphaMed": 255,
+        "alphaMax": 255
       },
       {
-        "lon": 120.322265625,
-        "lat": 33.509069945183256,
+        "lon": 119.091796875,
+        "lat": 33.284619968887675,
         "mask": 0,
         "vis": true,
-        "x": 862.2504412155371,
-        "y": 284.74440854676766,
-        "lum": 117,
+        "x": 765.1538068018189,
+        "y": 302.7576806139536,
+        "lum": 137,
         "rgb": [
-          107,
           145,
-          107
+          143,
+          126
         ],
-        "alpha": 255
+        "alpha": 242,
+        "alphaMed": 255,
+        "alphaMax": 255
       },
       {
-        "lon": 120.673828125,
-        "lat": 32.83398586058868,
+        "lon": 118.037109375,
+        "lat": 32.60780574518982,
         "mask": 0,
         "vis": true,
-        "x": 891.9972882330004,
-        "y": 339.6175976503894,
-        "lum": 114,
+        "x": 678.6649814443323,
+        "y": 357.97839927850964,
+        "lum": 123,
         "rgb": [
-          98,
-          141,
-          97
+          117,
+          147,
+          98
         ],
-        "alpha": 255
+        "alpha": 255,
+        "alphaMed": 255,
+        "alphaMax": 255
       },
       {
-        "lon": 121.376953125,
-        "lat": 32.38105300151645,
+        "lon": 118.388671875,
+        "lat": 32.15372974029257,
         "mask": 0,
         "vis": true,
-        "x": 950.938699288646,
-        "y": 377.63218897533096,
+        "x": 705.8113673342742,
+        "y": 397.00890659407213,
+        "lum": 123,
+        "rgb": [
+          134,
+          139,
+          104
+        ],
+        "alpha": 250,
+        "alphaMed": 255,
+        "alphaMax": 255
+      },
+      {
+        "lon": 117.685546875,
+        "lat": 31.697380314142684,
+        "mask": 0,
+        "vis": true,
+        "x": 645.4057935811345,
+        "y": 436.85520051733084,
         "lum": 115,
         "rgb": [
           101,
           143,
-          103
+          104
         ],
-        "alpha": 255
+        "alpha": 249,
+        "alphaMed": 255,
+        "alphaMax": 255
       },
       {
-        "lon": 120.322265625,
-        "lat": 31.92583811343016,
+        "lon": 119.443359375,
+        "lat": 31.238775178297526,
         "mask": 0,
         "vis": true,
-        "x": 865.7173452293449,
-        "y": 416.85657495438625,
-        "lum": 139,
+        "x": 792.5158425675435,
+        "y": 477.8397502102243,
+        "lum": 123,
         "rgb": [
-          202,
-          123,
-          89
+          132,
+          128,
+          90
         ],
-        "alpha": 255
+        "alpha": 254,
+        "alphaMed": 255,
+        "alphaMax": 255
       },
       {
-        "lon": 121.201171875,
-        "lat": 31.468358577053326,
+        "lon": 119.619140625,
+        "lat": 30.77793270846681,
         "mask": 0,
         "vis": true,
-        "x": 940.9799241932146,
-        "y": 457.34944103571087,
-        "lum": 206,
+        "x": 807.6059601385068,
+        "y": 520.5113866880966,
+        "lum": 196,
         "rgb": [
-          226,
-          211,
-          145
+          147,
+          224,
+          207
         ],
-        "alpha": 255
+        "alpha": 255,
+        "alphaMed": 255,
+        "alphaMax": 255
       },
       {
-        "lon": 121.376953125,
-        "lat": 31.00863243562016,
+        "lon": 119.970703125,
+        "lat": 30.314871947526775,
         "mask": 0,
         "vis": true,
-        "x": 958.380860963844,
-        "y": 499.17333071574984,
-        "lum": 161,
+        "x": 838.6658353842857,
+        "y": 564.5196611934887,
+        "lum": 167,
         "rgb": [
-          216,
-          166,
-          133
+          147,
+          203,
+          162
         ],
-        "alpha": 255
+        "alpha": 253,
+        "alphaMed": 255,
+        "alphaMax": 255
       },
       {
-        "lon": 120.322265625,
-        "lat": 30.546678398069627,
+        "lon": 119.619140625,
+        "lat": 29.849612608164996,
         "mask": 0,
         "vis": true,
-        "x": 869.0117394562141,
-        "y": 542.3949678775913,
-        "lum": 128,
+        "x": 807.869150143362,
+        "y": 609.8110971852125,
+        "lum": 156,
         "rgb": [
-          173,
-          120,
-          87
+          129,
+          188,
+          195
         ],
-        "alpha": 255
+        "alpha": 252,
+        "alphaMed": 255,
+        "alphaMax": 255
       },
       {
-        "lon": 120.146484375,
-        "lat": 30.082515841876546,
+        "lon": 119.091796875,
+        "lat": 29.38217507514529,
         "mask": 0,
         "vis": true,
-        "x": 854.58795761633,
-        "y": 587.0856119959647,
-        "lum": 152,
+        "x": 759.8579070918855,
+        "y": 655.9617172479524,
+        "lum": 111,
         "rgb": [
-          82,
-          175,
-          166
+          124,
+          127,
+          80
         ],
-        "alpha": 255
+        "alpha": 255,
+        "alphaMed": 255,
+        "alphaMax": 255
       },
       {
         "lon": 118.916015625,
-        "lat": 29.616164815507716,
+        "lat": 28.912580407181565,
         "mask": 0,
         "vis": true,
-        "x": 744.3391568771686,
-        "y": 632.4958646173042,
-        "lum": 134,
+        "x": 742.9315170331449,
+        "y": 705.4627237957894,
+        "lum": 123,
         "rgb": [
-          155,
-          144,
-          94
+          113,
+          143,
+          108
         ],
-        "alpha": 255
+        "alpha": 239,
+        "alphaMed": 255,
+        "alphaMax": 255
       },
       {
-        "lon": 119.267578125,
-        "lat": 29.14764604049258,
+        "lon": 118.916015625,
+        "lat": 28.44085033841027,
         "mask": 0,
         "vis": true,
-        "x": 775.7603709734007,
-        "y": 680.9092379183579,
-        "lum": 127,
+        "x": 740.9286732534266,
+        "y": 752.0991932519912,
+        "lum": 45,
         "rgb": [
-          129,
-          149,
-          100
+          58,
+          46,
+          39
         ],
-        "alpha": 255
-      },
-      {
-        "lon": 120.498046875,
-        "lat": 28.676980913097772,
-        "mask": 0,
-        "vis": true,
-        "x": 890.9348427136529,
-        "y": 729.206868386317,
-        "lum": 100,
-        "rgb": [
-          122,
-          107,
-          60
-        ],
-        "alpha": 255
+        "alpha": 255,
+        "alphaMed": 255,
+        "alphaMax": 255
       }
     ],
     "outside": [
@@ -209,29 +233,33 @@
           0,
           0
         ],
-        "alpha": 0
+        "alpha": 0,
+        "alphaMed": 0,
+        "alphaMax": 0
+      },
+      {
+        "lon": 118.564453125,
+        "lat": 34.843510583543676,
+        "mask": 1,
+        "vis": true,
+        "x": 727.162455090676,
+        "y": 181.61903341602357,
+        "lum": 0,
+        "rgb": [
+          0,
+          0,
+          0
+        ],
+        "alpha": 0,
+        "alphaMed": 0,
+        "alphaMax": 0
       },
       {
         "lon": 115.927734375,
-        "lat": 34.62257237210137,
-        "mask": 1,
-        "vis": true,
-        "x": 526.5416482118873,
-        "y": 198.10869442673092,
-        "lum": 0,
-        "rgb": [
-          41,
-          61,
-          70
-        ],
-        "alpha": 30
-      },
-      {
-        "lon": 116.982421875,
         "lat": 34.1789283173002,
         "mask": 1,
         "vis": true,
-        "x": 603.7670164814774,
+        "x": 522.5671612324337,
         "y": 231.97769986679202,
         "lum": 0,
         "rgb": [
@@ -239,142 +267,162 @@
           0,
           0
         ],
-        "alpha": 0
+        "alpha": 0,
+        "alphaMed": 0,
+        "alphaMax": 0
       },
       {
-        "lon": 116.630859375,
-        "lat": 33.73293925973161,
+        "lon": 118.388671875,
+        "lat": 33.95622600586167,
         "mask": 1,
         "vis": true,
-        "x": 573.40464527261,
-        "y": 266.83805184782784,
+        "x": 711.3989947199426,
+        "y": 249.36284913883762,
         "lum": 0,
         "rgb": [
           0,
           0,
           0
         ],
-        "alpha": 0
+        "alpha": 0,
+        "alphaMed": 0,
+        "alphaMax": 0
       },
       {
-        "lon": 116.982421875,
-        "lat": 33.284619968887675,
+        "lon": 117.861328125,
+        "lat": 33.509069945183256,
         "mask": 1,
         "vis": true,
-        "x": 597.8480182604004,
-        "y": 302.60824780445165,
+        "x": 668.553967725655,
+        "y": 284.59220472648343,
         "lum": 0,
         "rgb": [
           0,
           0,
           0
         ],
-        "alpha": 0
+        "alpha": 0,
+        "alphaMed": 0,
+        "alphaMax": 0
       },
       {
-        "lon": 117.158203125,
-        "lat": 32.60780574518982,
+        "lon": 116.103515625,
+        "lat": 32.83398586058868,
         "mask": 1,
         "vis": true,
-        "x": 607.4010037358321,
-        "y": 358.33670771153265,
-        "lum": 0,
-        "rgb": [
-          9,
-          13,
-          15
-        ],
-        "alpha": 7
-      },
-      {
-        "lon": 116.455078125,
-        "lat": 31.468358577053326,
-        "mask": 1,
-        "vis": true,
-        "x": 539.720162177156,
-        "y": 456.1639057921013,
+        "x": 523.9470387113802,
+        "y": 339.4740195745092,
         "lum": 0,
         "rgb": [
           0,
           0,
           0
         ],
-        "alpha": 0
+        "alpha": 0,
+        "alphaMed": 0,
+        "alphaMax": 0
       },
       {
-        "lon": 116.455078125,
-        "lat": 30.546678398069627,
+        "lon": 116.279296875,
+        "lat": 31.92583811343016,
         "mask": 1,
         "vis": true,
-        "x": 531.4286317598363,
-        "y": 542.0754000839971,
+        "x": 529.717509654899,
+        "y": 416.62145159313866,
         "lum": 0,
         "rgb": [
           0,
           0,
           0
         ],
-        "alpha": 0
+        "alpha": 0,
+        "alphaMed": 0,
+        "alphaMax": 0
       },
       {
         "lon": 115.751953125,
-        "lat": 29.38217507514529,
+        "lat": 31.00863243562016,
         "mask": 1,
         "vis": true,
-        "x": 455.7846875526378,
-        "y": 656.9305524997588,
+        "x": 474.8118793073546,
+        "y": 497.83962973870956,
         "lum": 0,
         "rgb": [
           0,
           0,
           0
         ],
-        "alpha": 0
+        "alpha": 0,
+        "alphaMed": 0,
+        "alphaMax": 0
       },
       {
-        "lon": 116.630859375,
-        "lat": 28.676980913097772,
+        "lon": 115.927734375,
+        "lat": 30.082515841876546,
         "mask": 1,
         "vis": true,
-        "x": 528.7624829540721,
-        "y": 730.6945652691657,
+        "x": 480.1884296646949,
+        "y": 586.982607744523,
         "lum": 0,
         "rgb": [
           0,
           0,
           0
         ],
-        "alpha": 0
+        "alpha": 0,
+        "alphaMed": 0,
+        "alphaMax": 0
       },
       {
-        "lon": 117.685546875,
+        "lon": 115.751953125,
+        "lat": 29.14764604049258,
+        "mask": 1,
+        "vis": true,
+        "x": 452.76126407355156,
+        "y": 681.0825461918603,
+        "lum": 0,
+        "rgb": [
+          0,
+          0,
+          0
+        ],
+        "alpha": 0,
+        "alphaMed": 0,
+        "alphaMax": 0
+      },
+      {
+        "lon": 116.806640625,
         "lat": 28.204191505594874,
         "mask": 1,
         "vis": true,
-        "x": 623.870508739883,
-        "y": 781.6506979571925,
+        "x": 540.4829850589497,
+        "y": 782.0349347486635,
         "lum": 0,
         "rgb": [
           0,
           0,
           0
         ],
-        "alpha": 0
+        "alpha": 0,
+        "alphaMed": 0,
+        "alphaMax": 0
       },
       {
-        "lon": 117.333984375,
+        "lon": 118.037109375,
         "lat": 27.729300567110926,
         "mask": 1,
         "vis": true,
-        "x": 583.953948009578,
-        "y": 833.2980247982273,
+        "x": 654.3278362890716,
+        "y": 834.6046039110374,
         "lum": 0,
         "rgb": [
           0,
           0,
           0
         ],
-        "alpha": 0
+        "alpha": 0,
+        "alphaMed": 0,
+        "alphaMax": 0
       }
     ]
   },
@@ -391,14 +439,31 @@
       "hs": 1434,
       "wt": 0
     },
-    "projDeltaY": 35.05503870299299
+    "projDeltaY": 37.06552583909394
   },
   "interaction": {
     "left": {
-      "dLon": 0,
-      "dLat": 0,
+      "dLon": -0.430045692246523,
+      "dLat": 0.5565213092680708,
       "dBearing": 0,
-      "pd": []
+      "pd": [
+        {
+          "ctrl": false,
+          "button": 0,
+          "type": "mouse"
+        }
+      ],
+      "pt": {
+        "x": 635,
+        "y": 200
+      },
+      "diag": {
+        "curDist": 600,
+        "curPitch": 0.9,
+        "curBearing": -0.42,
+        "clientH": 950,
+        "ppk": 0.7916666666666669
+      }
     },
     "ctrlLeft": {
       "dLon": 0,
@@ -410,7 +475,18 @@
           "button": 0,
           "type": "mouse"
         }
-      ]
+      ],
+      "pt": {
+        "x": 1010,
+        "y": 200
+      },
+      "diag": {
+        "curDist": 600,
+        "curPitch": 1.0131653725369263,
+        "curBearing": -0.6915968940886235,
+        "clientH": 950,
+        "ppk": 0.7916666666666669
+      }
     },
     "right": {
       "dLon": 0,
@@ -422,13 +498,24 @@
           "button": 2,
           "type": "mouse"
         }
-      ]
+      ],
+      "pt": {
+        "x": 1010,
+        "y": 200
+      },
+      "diag": {
+        "curDist": 600,
+        "curPitch": 1.0131653725369263,
+        "curBearing": -0.6915968940886235,
+        "clientH": 950,
+        "ppk": 0.7916666666666669
+      }
     }
   },
   "levels": {
     "无": 18,
-    "4A": 504,
-    "5A": 153,
+    "4A": 600,
+    "5A": 160,
     "3A": 199,
     "2A": 28
   },
@@ -446,17 +533,17 @@
     {
       "name": "region present",
       "ok": true,
-      "detail": "units=32 rings=90"
+      "detail": "units=46 rings=110"
     },
     {
       "name": "region = 设区市并集 (units>=20)",
       "ok": true,
-      "detail": "units=32"
+      "detail": "units=46"
     },
     {
       "name": "peak labels present",
       "ok": true,
-      "detail": "labels=54"
+      "detail": "labels=67"
     },
     {
       "name": "no orange boundary ribbon / wall in scene",
@@ -469,7 +556,7 @@
       "detail": "edgeLabels=0"
     },
     {
-      "name": "all 76 spots inside boundary (mask=0)",
+      "name": "all 1005 spots inside boundary (mask=0)",
       "ok": true,
       "detail": "violations=0"
     },
@@ -479,19 +566,19 @@
       "detail": "太湖(应水):水 洪泽湖(应水):水 巢湖(应水):水 东海(应水):水 崇明岛(应陆):陆 舟山本岛(应陆):陆 黄山(应陆):陆 苏州城区(应陆):陆"
     },
     {
-      "name": "mask == 并集 ∪ 界内飞地（无泄漏）",
+      "name": "mask == 区域 ∪ 界内飞地 ∪ 海岸救援带（无真泄漏）",
       "ok": true,
-      "detail": "samples=1496 edgeSkipped=46 insideMasked=0 outsideNotMasked=7 leak=0 enclosedFrac=0.692%"
+      "detail": "samples=1496 edgeSkipped=48 insideMasked=0 outsideNotMasked=9 leakRaw=2 realLeak=0 class=[{\"lon\":118.74,\"lat\":34.844,\"dRegionKm\":2.6,\"rescue\":true,\"hole\":false,\"dSeaKm\":22},{\"lon\":120.146,\"lat\":27.729,\"dRegionKm\":7.9,\"rescue\":true,\"hole\":false,\"dSeaKm\":16}]"
     },
     {
       "name": "inside region is not dark (lum>=40)",
       "ok": true,
-      "detail": "cand=12 n=12 minLum=100"
+      "detail": "cand=12 n=12 minLum=45"
     },
     {
-      "name": "outside region renders transparent (alpha=0, 透出画布背景)",
-      "ok": false,
-      "detail": "cand=12 n=12 alpha=[0 30 0 0 0]"
+      "name": "outside region renders transparent (alpha中位数=0, 透出画布背景)",
+      "ok": true,
+      "detail": "cand=12 n=12 alphaMed=[0 0 0 0 0 0] alphaMax=[0 0 0 0 0 0] bad=0 badDetail=[]"
     },
     {
       "name": "terrain has vertical relief",
@@ -526,32 +613,32 @@
     {
       "name": "3D elevation affects projection (12x vs 1x)",
       "ok": true,
-      "detail": "Δy=35.1px  camDist=414  vexNow=12"
+      "detail": "Δy=37.1px  camDist=409  vexNow=12"
     },
     {
       "name": "high terrain uses warm elevation bands",
       "ok": true,
-      "detail": "n=2025 warm=68% green=12%"
+      "detail": "n=2025 warm=69% green=10%"
     },
     {
       "name": "plain uses the green lowland band",
       "ok": true,
-      "detail": "n=2025 green=72% warm=21%"
+      "detail": "n=2025 green=70% warm=22%"
     },
     {
       "name": "level badges on labels",
       "ok": true,
-      "detail": "chips=884 rated=884"
+      "detail": "chips=987 rated=987"
     },
     {
       "name": "level rings on pins",
       "ok": true,
-      "detail": "rings=884 rated=884"
+      "detail": "rings=987 rated=987"
     },
     {
       "name": "5A pins have double ring",
       "ok": true,
-      "detail": "ring2=153 5A=153"
+      "detail": "ring2=160 5A=160"
     },
     {
       "name": "level legend rows",
@@ -560,8 +647,8 @@
     },
     {
       "name": "left-drag pans (bearing unchanged)",
-      "ok": false,
-      "detail": "dLon=0.000 dLat=0.000 dBearing=0.0000"
+      "ok": true,
+      "detail": "dLon=-0.430 dLat=0.557 dBearing=0.0000 diag={\"curDist\":600,\"curPitch\":0.9,\"curBearing\":-0.42,\"clientH\":950,\"ppk\":0.7916666666666669}"
     },
     {
       "name": "ctrl+left-drag rotates heading",

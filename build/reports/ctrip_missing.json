@@ -1,0 +1,1198 @@
+{
+ "total": 109,
+ "items": [
+  {
+   "name": "旺山景区",
+   "businessId": 115591,
+   "level": "5A",
+   "districtName": "苏州",
+   "lon": 120.54866,
+   "lat": 31.21816,
+   "driveMin": 105.0
+  },
+  {
+   "name": "穹窿山景区",
+   "businessId": 56324,
+   "level": "5A",
+   "districtName": "苏州",
+   "lon": 120.42642,
+   "lat": 31.26161,
+   "driveMin": 112.8
+  },
+  {
+   "name": "三国水浒景区(中央电视台无锡影视基地)",
+   "businessId": 136483346,
+   "level": "5A",
+   "districtName": "无锡",
+   "lon": 120.22918,
+   "lat": 31.48251,
+   "driveMin": 127.3
+  },
+  {
+   "name": "万岁山淹城乐园",
+   "businessId": 16590,
+   "level": "5A",
+   "districtName": "常州",
+   "lon": 119.92215,
+   "lat": 31.70584,
+   "driveMin": 150.6
+  },
+  {
+   "name": "江苏淹城野生动物世界",
+   "businessId": 107405,
+   "level": "5A",
+   "districtName": "常州",
+   "lon": 119.91917,
+   "lat": 31.69979,
+   "driveMin": 150.6
+  },
+  {
+   "name": "天目湖御水温泉",
+   "businessId": 78786,
+   "level": "5A",
+   "districtName": "溧阳",
+   "lon": 119.53053,
+   "lat": 31.18453,
+   "driveMin": 169.6
+  },
+  {
+   "name": "三山风景名胜区",
+   "businessId": 148687481,
+   "level": "5A",
+   "districtName": "镇江",
+   "lon": 119.41127,
+   "lat": 32.2173,
+   "driveMin": 195.5
+  },
+  {
+   "name": "古徽州文化旅游区",
+   "businessId": 1751362,
+   "level": "5A",
+   "districtName": "歙县",
+   "lon": 118.43306,
+   "lat": 29.86555,
+   "driveMin": 265.2
+  },
+  {
+   "name": "上海温室花园",
+   "businessId": 148886229,
+   "level": "4A",
+   "districtName": "上海",
+   "lon": 121.47013,
+   "lat": 31.18036,
+   "driveMin": 50.1
+  },
+  {
+   "name": "广富林文化遗址",
+   "businessId": 111500,
+   "level": "4A",
+   "districtName": "上海",
+   "lon": 121.19078,
+   "lat": 31.06365,
+   "driveMin": 68.2
+  },
+  {
+   "name": "平江路历史街区",
+   "businessId": 64456,
+   "level": "4A",
+   "districtName": "苏州",
+   "lon": 120.62856,
+   "lat": 31.31688,
+   "driveMin": 100.3
+  },
+  {
+   "name": "山塘街",
+   "businessId": 25486,
+   "level": "4A",
+   "districtName": "苏州",
+   "lon": 120.58965,
+   "lat": 31.32585,
+   "driveMin": 102.8
+  },
+  {
+   "name": "梅花洲",
+   "businessId": 135790,
+   "level": "4A",
+   "districtName": "嘉兴",
+   "lon": 120.84713,
+   "lat": 30.67198,
+   "driveMin": 103.8
+  },
+  {
+   "name": "白马涧龙池景区",
+   "businessId": 110065,
+   "level": "4A",
+   "districtName": "苏州",
+   "lon": 120.48911,
+   "lat": 31.29517,
+   "driveMin": 108.9
+  },
+  {
+   "name": "大阳山国家森林公园植物园景区",
+   "businessId": 1513374,
+   "level": "4A",
+   "districtName": "苏州",
+   "lon": 120.45538,
+   "lat": 31.32662,
+   "driveMin": 111.3
+  },
+  {
+   "name": "濮院时尚古镇",
+   "businessId": 135997135,
+   "level": "4A",
+   "districtName": "桐乡",
+   "lon": 120.62916,
+   "lat": 30.68433,
+   "driveMin": 113.6
+  },
+  {
+   "name": "杭州湾国家湿地公园",
+   "businessId": 117314,
+   "level": "4A",
+   "districtName": "慈溪",
+   "lon": 121.15387,
+   "lat": 30.31675,
+   "driveMin": 117.1
+  },
+  {
+   "name": "嵊泗列岛风景名胜区",
+   "businessId": 69579264,
+   "level": "4A",
+   "districtName": "嵊泗",
+   "lon": 122.46077,
+   "lat": 30.7136,
+   "driveMin": 119.9
+  },
+  {
+   "name": "海宁中国皮革城景区",
+   "businessId": 134219037,
+   "level": "4A",
+   "districtName": "海宁",
+   "lon": 120.66291,
+   "lat": 30.50795,
+   "driveMin": 120.7
+  },
+  {
+   "name": "南禅寺",
+   "businessId": 45920,
+   "level": "4A",
+   "districtName": "无锡",
+   "lon": 120.30353,
+   "lat": 31.56856,
+   "driveMin": 124.5
+  },
+  {
+   "name": "海宁盐官旅游度假区",
+   "businessId": 61335,
+   "level": "4A",
+   "districtName": "海宁",
+   "lon": 120.58433,
+   "lat": 30.40432,
+   "driveMin": 129.7
+  },
+  {
+   "name": "香山景区",
+   "businessId": 60918,
+   "level": "4A",
+   "districtName": "张家港",
+   "lon": 120.39333,
+   "lat": 31.92597,
+   "driveMin": 131.9
+  },
+  {
+   "name": "西山漾湿地景区",
+   "businessId": 69223639,
+   "level": "4A",
+   "districtName": "湖州",
+   "lon": 120.16634,
+   "lat": 30.86578,
+   "driveMin": 133.7
+  },
+  {
+   "name": "绿野欢乐谷",
+   "businessId": 135777,
+   "level": "4A",
+   "districtName": "宁波",
+   "lon": 121.40166,
+   "lat": 30.02632,
+   "driveMin": 135.7
+  },
+  {
+   "name": "无锡阳山桃花源景区",
+   "businessId": 20363,
+   "level": "4A",
+   "districtName": "无锡",
+   "lon": 120.10715,
+   "lat": 31.58963,
+   "driveMin": 136.8
+  },
+  {
+   "name": "湖州太湖旅游度假区",
+   "businessId": 4017,
+   "level": "4A",
+   "districtName": "湖州",
+   "lon": 120.0745,
+   "lat": 30.93273,
+   "driveMin": 137.9
+  },
+  {
+   "name": "要塞旅游风景区",
+   "businessId": 135053,
+   "level": "4A",
+   "districtName": "江阴",
+   "lon": 120.27164,
+   "lat": 31.93117,
+   "driveMin": 138.3
+  },
+  {
+   "name": "万岁山太湖湾乐园",
+   "businessId": 89659,
+   "level": "4A",
+   "districtName": "常州",
+   "lon": 120.04115,
+   "lat": 31.50212,
+   "driveMin": 139.2
+  },
+  {
+   "name": "宁波博物院",
+   "businessId": 135773,
+   "level": "4A",
+   "districtName": "宁波",
+   "lon": 121.54046,
+   "lat": 29.81749,
+   "driveMin": 151.2
+  },
+  {
+   "name": "下渚湖·湿地公园",
+   "businessId": 57105,
+   "level": "4A",
+   "districtName": "德清",
+   "lon": 120.04253,
+   "lat": 30.51855,
+   "driveMin": 151.6
+  },
+  {
+   "name": "宁波九峰山景区",
+   "businessId": 1478675,
+   "level": "4A",
+   "districtName": "宁波",
+   "lon": 121.85456,
+   "lat": 29.83754,
+   "driveMin": 152.4
+  },
+  {
+   "name": "团氿风景区",
+   "businessId": 135036,
+   "level": "4A",
+   "districtName": "宜兴",
+   "lon": 119.79868,
+   "lat": 31.37323,
+   "driveMin": 153.0
+  },
+  {
+   "name": "下渚湖·奇幻谷",
+   "businessId": 5705127,
+   "level": "4A",
+   "districtName": "德清",
+   "lon": 120.00739,
+   "lat": 30.52321,
+   "driveMin": 153.4
+  },
+  {
+   "name": "张公洞",
+   "businessId": 8575,
+   "level": "4A",
+   "districtName": "宜兴",
+   "lon": 119.77942,
+   "lat": 31.25324,
+   "driveMin": 153.7
+  },
+  {
+   "name": "京杭大运河杭州景区",
+   "businessId": 143494,
+   "level": "4A",
+   "districtName": "杭州",
+   "lon": 120.15983,
+   "lat": 30.27654,
+   "driveMin": 155.9
+  },
+  {
+   "name": "庾村景区",
+   "businessId": 5708604,
+   "level": "4A",
+   "districtName": "德清",
+   "lon": 119.89397,
+   "lat": 30.60241,
+   "driveMin": 157.1
+  },
+  {
+   "name": "宜兴竹海风景区",
+   "businessId": 142031,
+   "level": "4A",
+   "districtName": "宜兴",
+   "lon": 119.69094,
+   "lat": 31.16764,
+   "driveMin": 159.5
+  },
+  {
+   "name": "条子泥景区",
+   "businessId": 90498383,
+   "level": "4A",
+   "districtName": "东台",
+   "lon": 120.94876,
+   "lat": 32.74143,
+   "driveMin": 163.1
+  },
+  {
+   "name": "安吉Hello Kitty乐园",
+   "businessId": 1487514,
+   "level": "4A",
+   "districtName": "安吉",
+   "lon": 119.73555,
+   "lat": 30.62369,
+   "driveMin": 165.7
+  },
+  {
+   "name": "云湖风景区",
+   "businessId": 135038,
+   "level": "4A",
+   "districtName": "宜兴",
+   "lon": 119.57551,
+   "lat": 31.24041,
+   "driveMin": 166.7
+  },
+  {
+   "name": "杭州野生动物世界",
+   "businessId": 25548,
+   "level": "4A",
+   "districtName": "杭州",
+   "lon": 119.98111,
+   "lat": 30.15706,
+   "driveMin": 170.4
+  },
+  {
+   "name": "安吉竹博园",
+   "businessId": 55782,
+   "level": "4A",
+   "districtName": "安吉",
+   "lon": 119.65578,
+   "lat": 30.59355,
+   "driveMin": 171.2
+  },
+  {
+   "name": "安吉奇幻嘉乐比景区",
+   "businessId": 1751756,
+   "level": "4A",
+   "districtName": "安吉",
+   "lon": 119.60993,
+   "lat": 30.61536,
+   "driveMin": 173.3
+  },
+  {
+   "name": "云上草原",
+   "businessId": 5553391,
+   "level": "4A",
+   "districtName": "安吉",
+   "lon": 119.685,
+   "lat": 30.47289,
+   "driveMin": 173.3
+  },
+  {
+   "name": "口岸雕花楼景区",
+   "businessId": 65286,
+   "level": "4A",
+   "districtName": "泰州",
+   "lon": 119.87331,
+   "lat": 32.30533,
+   "driveMin": 174.9
+  },
+  {
+   "name": "云上草原国际山地旅游度假区",
+   "businessId": 144892126,
+   "level": "4A",
+   "districtName": "安吉",
+   "lon": 119.64862,
+   "lat": 30.44903,
+   "driveMin": 176.1
+  },
+  {
+   "name": "安吉余村两山景区",
+   "businessId": 131917773,
+   "level": "4A",
+   "districtName": "安吉",
+   "lon": 119.59858,
+   "lat": 30.52493,
+   "driveMin": 176.6
+  },
+  {
+   "name": "凤城河风景区",
+   "businessId": 63566,
+   "level": "4A",
+   "districtName": "泰州",
+   "lon": 119.91267,
+   "lat": 32.48704,
+   "driveMin": 181.7
+  },
+  {
+   "name": "溱潼古镇",
+   "businessId": 65208,
+   "level": "4A",
+   "districtName": "泰州",
+   "lon": 120.09265,
+   "lat": 32.65218,
+   "driveMin": 182.9
+  },
+  {
+   "name": "东台西溪天仙缘景区",
+   "businessId": 125859,
+   "level": "4A",
+   "districtName": "东台",
+   "lon": 120.28355,
+   "lat": 32.83841,
+   "driveMin": 187.1
+  },
+  {
+   "name": "中国渔村",
+   "businessId": 65054,
+   "level": "4A",
+   "districtName": "象山",
+   "lon": 121.95642,
+   "lat": 29.24149,
+   "driveMin": 197.0
+  },
+  {
+   "name": "夏霖九天银瀑风景区",
+   "businessId": 140892,
+   "level": "4A",
+   "districtName": "宁国",
+   "lon": 119.23392,
+   "lat": 30.4952,
+   "driveMin": 198.9
+  },
+  {
+   "name": "郎溪观天下旅游风景区",
+   "businessId": 2486630,
+   "level": "4A",
+   "districtName": "郎溪",
+   "lon": 119.0863,
+   "lat": 30.8943,
+   "driveMin": 200.0
+  },
+  {
+   "name": "茱萸湾风景区-扬州动物园",
+   "businessId": 3140131,
+   "level": "4A",
+   "districtName": "扬州",
+   "lon": 119.48381,
+   "lat": 32.43256,
+   "driveMin": 200.1
+  },
+  {
+   "name": "茱萸湾风景区",
+   "businessId": 50879,
+   "level": "4A",
+   "districtName": "扬州",
+   "lon": 119.4843,
+   "lat": 32.43543,
+   "driveMin": 200.2
+  },
+  {
+   "name": "宋夹城体育休闲公园",
+   "businessId": 115988,
+   "level": "4A",
+   "districtName": "扬州",
+   "lon": 119.42199,
+   "lat": 32.41823,
+   "driveMin": 202.7
+  },
+  {
+   "name": "磐安十八涡景区",
+   "businessId": 56204,
+   "level": "4A",
+   "districtName": "磐安",
+   "lon": 120.74634,
+   "lat": 29.21556,
+   "driveMin": 202.8
+  },
+  {
+   "name": "汉广陵王墓博物馆",
+   "businessId": 142005,
+   "level": "4A",
+   "districtName": "扬州",
+   "lon": 119.42552,
+   "lat": 32.42675,
+   "driveMin": 202.9
+  },
+  {
+   "name": "舞龙峡景区",
+   "businessId": 125918,
+   "level": "4A",
+   "districtName": "磐安",
+   "lon": 120.72613,
+   "lat": 29.21287,
+   "driveMin": 203.4
+  },
+  {
+   "name": "垂云通天河",
+   "businessId": 49158,
+   "level": "4A",
+   "districtName": "桐庐",
+   "lon": 119.52937,
+   "lat": 29.92965,
+   "driveMin": 203.5
+  },
+  {
+   "name": "瑶琳仙境",
+   "businessId": 49119,
+   "level": "4A",
+   "districtName": "桐庐",
+   "lon": 119.53351,
+   "lat": 29.88811,
+   "driveMin": 205.2
+  },
+  {
+   "name": "李中水上森林公园",
+   "businessId": 125704,
+   "level": "4A",
+   "districtName": "兴化",
+   "lon": 119.72666,
+   "lat": 33.03587,
+   "driveMin": 219.3
+  },
+  {
+   "name": "中国扬子鳄景区",
+   "businessId": 17525,
+   "level": "4A",
+   "districtName": "宣城",
+   "lon": 118.77376,
+   "lat": 30.90705,
+   "driveMin": 219.4
+  },
+  {
+   "name": "灵湖景区",
+   "businessId": 144700,
+   "level": "4A",
+   "districtName": "临海",
+   "lon": 121.17086,
+   "lat": 28.86123,
+   "driveMin": 223.0
+  },
+  {
+   "name": "大洋湾生态旅游景区",
+   "businessId": 1979894,
+   "level": "4A",
+   "districtName": "盐城",
+   "lon": 120.18603,
+   "lat": 33.4292,
+   "driveMin": 228.2
+  },
+  {
+   "name": "狮子山风景区",
+   "businessId": 115080,
+   "level": "4A",
+   "districtName": "南京",
+   "lon": 118.74355,
+   "lat": 32.09723,
+   "driveMin": 230.2
+  },
+  {
+   "name": "水墨汀溪风景区",
+   "businessId": 1408566,
+   "level": "4A",
+   "districtName": "泾县",
+   "lon": 118.62648,
+   "lat": 30.57021,
+   "driveMin": 233.9
+  },
+  {
+   "name": "鄣山大峡谷",
+   "businessId": 50612,
+   "level": "4A",
+   "districtName": "绩溪",
+   "lon": 118.7618,
+   "lat": 30.10072,
+   "driveMin": 238.4
+  },
+  {
+   "name": "大浦乡村世界景区",
+   "businessId": 70363,
+   "level": "4A",
+   "districtName": "南陵",
+   "lon": 118.41465,
+   "lat": 31.1115,
+   "driveMin": 240.5
+  },
+  {
+   "name": "六洞山风景名胜区",
+   "businessId": 70351887,
+   "level": "4A",
+   "districtName": "兰溪",
+   "lon": 119.53869,
+   "lat": 29.21021,
+   "driveMin": 240.7
+  },
+  {
+   "name": "池杉湖国家湿地公园",
+   "businessId": 5012398,
+   "level": "4A",
+   "districtName": "来安",
+   "lon": 118.69593,
+   "lat": 32.37896,
+   "driveMin": 240.9
+  },
+  {
+   "name": "太极湖村风景区",
+   "businessId": 55325,
+   "level": "4A",
+   "districtName": "绩溪",
+   "lon": 118.69848,
+   "lat": 30.1162,
+   "driveMin": 241.6
+  },
+  {
+   "name": "淮剧小镇景区",
+   "businessId": 131896935,
+   "level": "4A",
+   "districtName": "建湖",
+   "lon": 119.6008,
+   "lat": 33.39921,
+   "driveMin": 245.3
+  },
+  {
+   "name": "九龙口风景区",
+   "businessId": 17409,
+   "level": "4A",
+   "districtName": "建湖",
+   "lon": 119.6087,
+   "lat": 33.407,
+   "driveMin": 245.5
+  },
+  {
+   "name": "璟园古民居博物馆",
+   "businessId": 1840750,
+   "level": "4A",
+   "districtName": "武义",
+   "lon": 119.8171,
+   "lat": 28.85584,
+   "driveMin": 251.9
+  },
+  {
+   "name": "大陈岛旅游度假区",
+   "businessId": 62829,
+   "level": "4A",
+   "districtName": "台州",
+   "lon": 121.88146,
+   "lat": 28.47149,
+   "driveMin": 252.5
+  },
+  {
+   "name": "马仁奇峰风景区",
+   "businessId": 65169,
+   "level": "4A",
+   "districtName": "芜湖",
+   "lon": 118.16268,
+   "lat": 30.96869,
+   "driveMin": 257.4
+  },
+  {
+   "name": "新安江山水画廊",
+   "businessId": 55544,
+   "level": "4A",
+   "districtName": "歙县",
+   "lon": 118.58747,
+   "lat": 29.83437,
+   "driveMin": 257.7
+  },
+  {
+   "name": "大红岩景区",
+   "businessId": 49035,
+   "level": "4A",
+   "districtName": "武义",
+   "lon": 119.66553,
+   "lat": 28.81487,
+   "driveMin": 259.7
+  },
+  {
+   "name": "龙天小镇",
+   "businessId": 69449507,
+   "level": "4A",
+   "districtName": "龙游",
+   "lon": 119.23585,
+   "lat": 29.08091,
+   "driveMin": 260.7
+  },
+  {
+   "name": "桃花潭",
+   "businessId": 55299,
+   "level": "4A",
+   "districtName": "泾县",
+   "lon": 118.14638,
+   "lat": 30.49551,
+   "driveMin": 264.9
+  },
+  {
+   "name": "铁山寺国家森林公园",
+   "businessId": 25783,
+   "level": "4A",
+   "districtName": "盱眙",
+   "lon": 118.47486,
+   "lat": 32.73979,
+   "driveMin": 265.6
+  },
+  {
+   "name": "龙游民居苑",
+   "businessId": 16768,
+   "level": "4A",
+   "districtName": "龙游",
+   "lon": 119.17957,
+   "lat": 29.02499,
+   "driveMin": 266.2
+  },
+  {
+   "name": "永泉小镇",
+   "businessId": 145073920,
+   "level": "4A",
+   "districtName": "铜陵",
+   "lon": 118.01958,
+   "lat": 30.96489,
+   "driveMin": 266.4
+  },
+  {
+   "name": "永泉忆江南十二景",
+   "businessId": 5380342,
+   "level": "4A",
+   "districtName": "铜陵",
+   "lon": 118.01958,
+   "lat": 30.96379,
+   "driveMin": 266.4
+  },
+  {
+   "name": "雄村景区",
+   "businessId": 140890,
+   "level": "4A",
+   "districtName": "歙县",
+   "lon": 118.43635,
+   "lat": 29.81716,
+   "driveMin": 266.7
+  },
+  {
+   "name": "淮安府署",
+   "businessId": 125602,
+   "level": "4A",
+   "districtName": "淮安",
+   "lon": 119.14074,
+   "lat": 33.51217,
+   "driveMin": 269.8
+  },
+  {
+   "name": "九龙瀑",
+   "businessId": 4416,
+   "level": "4A",
+   "districtName": "黄山市",
+   "lon": 118.19881,
+   "lat": 30.10258,
+   "driveMin": 271.2
+  },
+  {
+   "name": "郁金香高地景区",
+   "businessId": 4591891,
+   "level": "4A",
+   "districtName": "巢湖",
+   "lon": 117.91102,
+   "lat": 31.6944,
+   "driveMin": 274.2
+  },
+  {
+   "name": "新安江滨水旅游景区",
+   "businessId": 140885,
+   "level": "4A",
+   "districtName": "黄山市",
+   "lon": 118.35261,
+   "lat": 29.73585,
+   "driveMin": 274.4
+  },
+  {
+   "name": "铜陵犁桥水镇景区",
+   "businessId": 5708790,
+   "level": "4A",
+   "districtName": "铜陵",
+   "lon": 117.88541,
+   "lat": 31.03294,
+   "driveMin": 274.5
+  },
+  {
+   "name": "牛头山国家森林公园",
+   "businessId": 125954,
+   "level": "4A",
+   "districtName": "武义",
+   "lon": 119.49401,
+   "lat": 28.66992,
+   "driveMin": 274.8
+  },
+  {
+   "name": "淮安西游乐园",
+   "businessId": 5715352,
+   "level": "4A",
+   "districtName": "淮安",
+   "lon": 119.19033,
+   "lat": 33.6558,
+   "driveMin": 275.9
+  },
+  {
+   "name": "龙宫海洋世界",
+   "businessId": 2477058,
+   "level": "4A",
+   "districtName": "淮安",
+   "lon": 119.1851,
+   "lat": 33.65429,
+   "driveMin": 276.0
+  },
+  {
+   "name": "紫微洞",
+   "businessId": 17487,
+   "level": "4A",
+   "districtName": "巢湖",
+   "lon": 117.86522,
+   "lat": 31.65212,
+   "driveMin": 276.6
+  },
+  {
+   "name": "东西岩景区",
+   "businessId": 16213,
+   "level": "4A",
+   "districtName": "丽水",
+   "lon": 119.71811,
+   "lat": 28.52022,
+   "driveMin": 276.7
+  },
+  {
+   "name": "桃源七里景区",
+   "businessId": 1509318,
+   "level": "4A",
+   "districtName": "衢州",
+   "lon": 118.77249,
+   "lat": 29.13974,
+   "driveMin": 278.6
+  },
+  {
+   "name": "大鹿岛",
+   "businessId": 16211,
+   "level": "4A",
+   "districtName": "玉环",
+   "lon": 121.40361,
+   "lat": 28.09134,
+   "driveMin": 279.0
+  },
+  {
+   "name": "青田石门洞",
+   "businessId": 16215,
+   "level": "4A",
+   "districtName": "青田",
+   "lon": 120.1073,
+   "lat": 28.27933,
+   "driveMin": 282.1
+  },
+  {
+   "name": "莲峰云海景区",
+   "businessId": 1462584,
+   "level": "4A",
+   "districtName": "青阳",
+   "lon": 117.83721,
+   "lat": 30.57411,
+   "driveMin": 282.7
+  },
+  {
+   "name": "九子岩景区",
+   "businessId": 126398,
+   "level": "4A",
+   "districtName": "青阳",
+   "lon": 117.84503,
+   "lat": 30.53018,
+   "driveMin": 282.9
+  },
+  {
+   "name": "衢州古城文化旅游区",
+   "businessId": 5717132,
+   "level": "4A",
+   "districtName": "衢州",
+   "lon": 118.85609,
+   "lat": 28.95922,
+   "driveMin": 284.1
+  },
+  {
+   "name": "大木山茶园景区",
+   "businessId": 70086,
+   "level": "4A",
+   "districtName": "松阳",
+   "lon": 119.37209,
+   "lat": 28.52892,
+   "driveMin": 287.9
+  },
+  {
+   "name": "屏山村",
+   "businessId": 20470,
+   "level": "4A",
+   "districtName": "黟县",
+   "lon": 117.97483,
+   "lat": 29.94032,
+   "driveMin": 289.2
+  },
+  {
+   "name": "印象南塘",
+   "businessId": 1801378,
+   "level": "4A",
+   "districtName": "温州",
+   "lon": 120.66486,
+   "lat": 27.99775,
+   "driveMin": 291.5
+  },
+  {
+   "name": "泽雅景区",
+   "businessId": 16190,
+   "level": "4A",
+   "districtName": "温州",
+   "lon": 120.43276,
+   "lat": 28.03259,
+   "driveMin": 292.7
+  },
+  {
+   "name": "洞头风景区",
+   "businessId": 118016,
+   "level": "4A",
+   "districtName": "温州",
+   "lon": 121.13877,
+   "lat": 27.8907,
+   "driveMin": 294.8
+  },
+  {
+   "name": "九华天池",
+   "businessId": 136654,
+   "level": "4A",
+   "districtName": "池州",
+   "lon": 117.6124,
+   "lat": 30.61551,
+   "driveMin": 296.0
+  },
+  {
+   "name": "今世缘旅游景区",
+   "businessId": 2474495,
+   "level": "4A",
+   "districtName": "涟水",
+   "lon": 119.18644,
+   "lat": 34.00862,
+   "driveMin": 296.9
+  }
+ ],
+ "added": [
+  {
+   "name": "梅花洲",
+   "level": "4A",
+   "city": "嘉兴",
+   "id": "sa9e46c06",
+   "driveMin": 103.8
+  },
+  {
+   "name": "桃花潭",
+   "level": "4A",
+   "city": "黄山",
+   "id": "sc64cce1d",
+   "driveMin": 264.9
+  },
+  {
+   "name": "中国渔村",
+   "level": "4A",
+   "city": "宁波",
+   "id": "s9a38e7b4",
+   "driveMin": 197.0
+  },
+  {
+   "name": "瑶琳仙境",
+   "level": "4A",
+   "city": "杭州",
+   "id": "s11b39272",
+   "driveMin": 205.2
+  },
+  {
+   "name": "龙天小镇",
+   "level": "4A",
+   "city": "衢州",
+   "id": "s56496cac",
+   "driveMin": 260.7
+  },
+  {
+   "name": "永泉小镇",
+   "level": "4A",
+   "city": "芜湖",
+   "id": "s4fa27089",
+   "driveMin": 266.4
+  },
+  {
+   "name": "印象南塘",
+   "level": "4A",
+   "city": "温州",
+   "id": "s414b01e2",
+   "driveMin": 291.5
+  },
+  {
+   "name": "九华天池",
+   "level": "4A",
+   "city": "池州",
+   "id": "sa31cd836",
+   "driveMin": 296.0
+  },
+  {
+   "name": "垂云通天河",
+   "level": "4A",
+   "city": "杭州",
+   "id": "s37980744",
+   "driveMin": 203.5
+  },
+  {
+   "name": "龙游民居苑",
+   "level": "4A",
+   "city": "衢州",
+   "id": "s84ee1cd2",
+   "driveMin": 266.2
+  },
+  {
+   "name": "永泉忆江南十二景",
+   "level": "4A",
+   "city": "芜湖",
+   "id": "s77b097f9",
+   "driveMin": 266.4
+  },
+  {
+   "name": "海宁盐官旅游度假区",
+   "level": "4A",
+   "city": "嘉兴",
+   "id": "sa27af8a3",
+   "driveMin": 129.7
+  },
+  {
+   "name": "衢州古城文化旅游区",
+   "level": "4A",
+   "city": "衢州",
+   "id": "s718886ef",
+   "driveMin": 284.1
+  },
+  {
+   "name": "古徽州文化旅游区",
+   "level": "5A",
+   "city": "黄山",
+   "id": "s7d0e6798",
+   "driveMin": 265.2
+  }
+ ],
+ "skipped": [
+  "山塘街",
+  "南禅寺",
+  "张公洞",
+  "九龙瀑",
+  "紫微洞",
+  "大鹿岛",
+  "屏山村",
+  "香山景区",
+  "庾村景区",
+  "云上草原",
+  "溱潼古镇",
+  "灵湖景区",
+  "雄村景区",
+  "淮安府署",
+  "泽雅景区",
+  "绿野欢乐谷",
+  "宁波博物院",
+  "团氿风景区",
+  "条子泥景区",
+  "云湖风景区",
+  "安吉竹博园",
+  "舞龙峡景区",
+  "鄣山大峡谷",
+  "大红岩景区",
+  "东西岩景区",
+  "青田石门洞",
+  "九子岩景区",
+  "洞头风景区",
+  "上海温室花园",
+  "濮院时尚古镇",
+  "凤城河风景区",
+  "茱萸湾风景区",
+  "狮子山风景区",
+  "淮剧小镇景区",
+  "九龙口风景区",
+  "淮安西游乐园",
+  "龙宫海洋世界",
+  "桃源七里景区",
+  "莲峰云海景区",
+  "广富林文化遗址",
+  "平江路历史街区",
+  "白马涧龙池景区",
+  "西山漾湿地景区",
+  "要塞旅游风景区",
+  "宁波九峰山景区",
+  "下渚湖·奇幻谷",
+  "宜兴竹海风景区",
+  "口岸雕花楼景区",
+  "磐安十八涡景区",
+  "中国扬子鳄景区",
+  "水墨汀溪风景区",
+  "太极湖村风景区",
+  "马仁奇峰风景区",
+  "新安江山水画廊",
+  "郁金香高地景区",
+  "大木山茶园景区",
+  "今世缘旅游景区",
+  "万岁山太湖湾乐园",
+  "下渚湖·湿地公园",
+  "杭州野生动物世界",
+  "安吉余村两山景区",
+  "汉广陵王墓博物馆",
+  "李中水上森林公园",
+  "大浦乡村世界景区",
+  "六洞山风景名胜区",
+  "璟园古民居博物馆",
+  "大陈岛旅游度假区",
+  "铜陵犁桥水镇景区",
+  "杭州湾国家湿地公园",
+  "嵊泗列岛风景名胜区",
+  "海宁中国皮革城景区",
+  "无锡阳山桃花源景区",
+  "湖州太湖旅游度假区",
+  "京杭大运河杭州景区",
+  "安吉奇幻嘉乐比景区",
+  "东台西溪天仙缘景区",
+  "夏霖九天银瀑风景区",
+  "宋夹城体育休闲公园",
+  "大洋湾生态旅游景区",
+  "池杉湖国家湿地公园",
+  "铁山寺国家森林公园",
+  "新安江滨水旅游景区",
+  "牛头山国家森林公园",
+  "郎溪观天下旅游风景区",
+  "茱萸湾风景区-扬州动物园",
+  "云上草原国际山地旅游度假区",
+  "大阳山国家森林公园植物园景区",
+  "安吉Hello Kitty乐园",
+  "旺山景区",
+  "穹窿山景区",
+  "万岁山淹城乐园",
+  "天目湖御水温泉",
+  "三山风景名胜区",
+  "江苏淹城野生动物世界",
+  "三国水浒景区(中央电视台无锡影视基地)"
+ ],
+ "totalAfter": 1005,
+ "dupRemoved": [
+  {
+   "removed": "永泉忆江南十二景",
+   "kept": "永泉小镇",
+   "id": "s77b097f9",
+   "km": 0.122
+  },
+  {
+   "removed": "茱萸湾风景区-扬州动物园",
+   "kept": "茱萸湾风景区",
+   "id": "se4327f9d",
+   "km": 0.322
+  }
+ ]
+}

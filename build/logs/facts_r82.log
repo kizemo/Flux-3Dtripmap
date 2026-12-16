@@ -1,0 +1,18 @@
+region units=40 rings=101 bytes=73270 sha=da7abdcb7a31c80e
+unit names: 上海市 | 丽水市 | 南京市 | 南通市 | 台州市 | 合肥市 | 嘉兴市 | 宁波市 | 宣城市 | 常州市 | 扬州市 | 无锡市 | 杭州市 | 池州市 | 泰州市 | 淮安市 | 湖州市 | 滁州市 | 盐城市 | 绍兴市 | 舟山市 | 芜湖市 | 苏州市 | 衢州市 | 连云港市 | 金华市 | 铜陵市 | 镇江市 | 黄山市 | 永嘉县 | 乐清市 | 婺源县 | 玉山县 | 德兴市 | 铅山县 | 弋阳县 | 广丰区 | 鹿城区 | 瓯海区 | 景点邻域缓冲
+ctrip_poi type=dict len=876
+photos type=dict len=76
+spots=1005
+tier: {'A': 194, 'B': 385, 'C': 321, 'D': 105}
+with level: 987
+with photo: 0
+mask.json {"built": "make_sea.py", "holeFilled": 114445, "outsideRatio": 0.567, "rescuePx": 154045, "rescueInKm": null, "rescueSeaKm": 30.0, "bytes": 52061}
+sea.json {"built": "make_sea.py (2026-12-16 海域透明化 + 海岸带陆地救援)", "down": 4, "dOpenKm": 4.0, "dSeaKm": 14.0, "coreMinFrac": 0.02, "gradLoKm": 45.0, "gradHiKm": 130.0, "gateDilatePx": 2, "rescueInKm": null, "rescueSeaKm": 30.0, "waterFrac": 0.3805, "seaFrac": 0.3028, "gateFrac": 0.3177, "coreFrac": 0.2763, "coreComps": 72, "coreKept": 1, "bytes": 205363}
+roadmask.json {"built": "make_sea.py", "rescueKm": 150.0, "dilatePx": 3, "bytes": 52991, "polylines": 120408, "connected": 92829, "rescuePx": 12174}
+mask.png bytes=52061 sha=59a4535b1e0b51e3
+sea.png bytes=205363 sha=f46b036699d1992a
+roadmask.png bytes=52991 sha=dcffd6e55c7502ee
+region.json bytes=73270 sha=da7abdcb7a31c80e
+atlas_clean.jpg bytes=2873785 sha=6400518ccb2a14f6
+HTML bytes=27178671 mtime=2026-12-16T16:07:16
+ctrip_poi_miss type=dict len=2

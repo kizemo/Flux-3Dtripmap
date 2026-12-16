@@ -48,6 +48,17 @@ CITY_PROV.update({"金华": "浙江", "丽水": "浙江", "淮安": "江苏", "�
 # 按**县级**行政区划单独纳入范围（DataV 的 areas_v3/bound/{adcode}.json 为单要素县级边界）。
 EXTRA_COUNTIES = {"永嘉县": "330324", "乐清市": "330382"}
 
+# 2026-12-16 需求 1（用户拍板）：延伸 5 小时区域到**婺源县、三清山及附近景区**。
+# 做法与永嘉县 / 乐清市一致：按**县级**纳入，不整体纳入上饶市（鄱阳湖等无关区域不要）。
+#   婺源县（篁岭）、玉山县 + 德兴市（三清山）、铅山县（葛仙山）、弋阳县（灵山）、广丰区（望仙谷）
+# adcode 不写死：从 DataV 的 {city}_full.json 里按**行政区名**反查（避免手抄错码）。
+COUNTY_GROUPS = {"上饶": ["婺源县", "玉山县", "德兴市", "铅山县", "弋阳县", "广丰区",
+                          "信州区", "横峰县", "广信区"],
+                 "温州": ["鹿城区", "瓯海区", "龙湾区", "瑞安市", "洞头区"]}
+CITY_FULL_ADCODE = {"上饶": "361100", "温州": "330300"}
+# 这些「城市」其实是县级单元，按 COUNTY_GROUPS 单独纳入 ⇒ 不作为设区市整体纳入
+SKIP_CITY_NAMES = {"上饶", "婺源", "玉山", "德兴", "铅山", "温州"}
+
 TOL_DEG = 0.012          # 道格拉斯-普克简化容差（度），约 1.2 km
 
 
@@ -141,7 +152,7 @@ def main():
     elev = json.load(open(ELEV, encoding="utf-8"))
 
     # ---- 收集行政区划要素 ----
-    want = [c for c in cities if c not in COUNTY_CITY]
+    want = [c for c in cities if c not in COUNTY_CITY and c not in SKIP_CITY_NAMES]
     want += [c for c in EXTRA_CITIES if c not in want]      # 2026-12-13d：5 小时内可达但无景点的设区市
     prov_files = {}
     for prov, ad in PROVINCE.items():
@@ -198,6 +209,36 @@ def main():
             got += 1
         print("县级单元:", cname, ad, "features =", got)
 
+    # 2026-12-16 需求 1：上饶片区的县级单元（按**行政区名**反查 adcode，避免手抄错码）
+    for cty, cnames in COUNTY_GROUPS.items():
+        full = fetch(CITY_FULL_ADCODE[cty] + "_full.json")
+        name2ad = {}
+        for ft in full.get("features", []):
+            pr = ft.get("properties") or {}
+            nm, ad = pr.get("name", ""), str(pr.get("adcode", ""))
+            if nm and ad:
+                name2ad[nm] = ad
+        for cname in cnames:
+            ad = name2ad.get(cname)
+            if not ad:
+                print("!! 县级行政区名未命中:", cty, cname, "| 可用:", sorted(name2ad))
+                continue
+            try:
+                cf = fetch(ad + ".json")
+            except Exception as e:
+                print("!! 县级边界下载失败:", cname, ad, repr(e)[:120])
+                continue
+            got = 0
+            for ft in cf.get("features", []):
+                outer, holes = rings_of(ft["geometry"])
+                units.append({
+                    "name": (ft.get("properties") or {}).get("name", cname),
+                    "adcode": ad,
+                    "polys": outer, "holes": holes,
+                })
+                got += 1
+            print("县级单元:", cname, ad, "features =", got)
+
     # ---- 简化 + 统计 ----
     out_units = []
     raw_pts = simp_pts = 0
@@ -252,6 +293,8 @@ def main():
             "countyCitySkipped": COUNTY_CITY,
             "extraCities": EXTRA_CITIES,
             "extraCounties": EXTRA_COUNTIES,
+            "countyGroups": COUNTY_GROUPS,
+            "skipCityNames": sorted(SKIP_CITY_NAMES),
             "simplifyTolDeg": TOL_DEG,
             "spotsInside": len(spots) - len(outside),
             "spotsTotal": len(spots),

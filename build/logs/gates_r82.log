@@ -1,0 +1,181 @@
+BEGIN 2026-12-16T16:12:49.2117365+08:00
+=== _probe_r80_ui.mjs ===
+PASS ① 顶栏已无导览按钮  []
+PASS ① 导览条含 prev/play/next/speed  ["playBtn","prevBtn","nextBtn","speedBtn"]
+PASS ① 旧重复导览按钮已删除  []
+PASS ① 导览条无重复向右按钮  ["▶ 导览","⏭"]
+PASS ② 标签层 z-index < 顶栏/清单/图层/详情  {"labels":10,"topbar":30,"sidebar":25,"legend":24,"detail":26,"isolation":"isolate"}
+PASS ② 标签层独立 stacking context  "isolate"
+PASS ③ 图层栏可折叠（正文隐藏）  {"before":"block","collapsed":true,"hidden":true,"txt":"展开","back":true}
+PASS ③ 再次点击可展开  {"before":"block","collapsed":true,"hidden":true,"txt":"展开","back":true}
+PASS ③ 全部显示：公路网/底图/路名/地名(镇) 全开  {"roadAll":true,"base":true,"roadName":true,"lv4on":true,"placeLv":4}
+PASS ④ 详情标题 = 景点全名  {"name":"佘山国家森林公园","h2":"佘山国家森林公园","links":["https://you.ctrip.com/sight/shanghai2/111265.html?poiType=3&scene=onlinesearch"],"hasPoi":true,"poiUrl":"https://you.ctrip.com/sight/shanghai2/111265.html?poiType=3&scene=onlinesearch"}
+PASS ④ 携程链接指向景点详情页（/数字.html）  ["https://you.ctrip.com/sight/shanghai2/111265.html?poiType=3&scene=onlinesearch"]
+PASS ④ 链接与 __CTRIPPOI 一致  {"detailLink":"https://you.ctrip.com/sight/shanghai2/111265.html?poiType=3&scene=onlinesearch","poiUrl":"https://you.ctrip.com/sight/shanghai2/111265.html?poiType=3&scene=onlinesearch"}
+PASS ⑤ 找到画布真空白点（离所有图钉 > 90 px）  {"x":965,"y":180,"pinsVisible":404}
+PASS ⑤ 空白处拖动 ⇒ 取消选中  {"beforeActive":"bund","after":{"active":null,"hidden":true}}
+PASS ⑤ 标签上拖动不误选（未激活被拖景点）  {"lbl":"5A同里古镇","lblId":"tongli","preActive":null,"st":{"active":null,"hidden":true}}
+DIAG_PAN {"pt":{"x":905,"y":200},"clientH":950,"curDist":699.9999999999998,"pitch":0.85,"bearing":0.2,"ppk":1.6382163458960293,"expWx":-95.054716234318,"expWy":38.76366968624009,"expKm":102.655,"gotKm":102.655,"ratio":1,"dBearing":0,"dDist":2.2737367544323206e-13,"camLon":118.74515238681681,"camLat":31.697083926599777}
+PASS 附 左键平移位移 = 像素位移对应的地面距离（km 同量纲）  {"pt":{"x":905,"y":200},"clientH":950,"curDist":699.9999999999998,"pitch":0.85,"bearing":0.2,"ppk":1.6382163458960293,"expWx":-95.054716234318,"expWy":38.76366968624009,"expKm":102.655,"gotKm":102.655,"ratio":1,"dBearing":0,"dDist":2.2737367544323206e-13,"camLon":118.74515238681681,"camLat":31.697083926599777}
+DIAG_MASK4 {"r":[{"n":"大陈岛旅游度假区","id":"s359e25a1","lat":28.47149,"lon":121.88146,"tier":"C","driveMin":252.5,"mask":0,"sea":1},{"n":"大鹿岛","id":"sfb5181dc","lat":28.09134,"lon":121.40361,"tier":"D","driveMin":279,"mask":0,"sea":1},{"n":"泽雅景区","id":"sffa1af73","lat":28.03259,"lon":120.43276,"tier":"D","driveMin":292.7,"mask":0,"sea":0},{"n":"印象南塘","id":"s414b01e2","lat":27.99775,"lon":120.66486,"tier":"D","driveMin":291.5,"mask":0,"sea":1}],"hasSeaFn":true}
+R80_CHECKS=16 FAILS=0 errs=[] cerrs=[]
+PROBE_DONE
+EXIT__probe_r80_ui.mjs=0
+=== verify_iso.mjs ===
+PASS  no page errors  pageErrors=0
+PASS  no console errors  consoleErrors=0
+PASS  region present  units=40 rings=101
+PASS  region = 设区市并集 (units>=20)  units=40
+PASS  peak labels present  labels=67
+PASS  no orange boundary ribbon / wall in scene  orangeMeshes=0
+PASS  no boundary edge labels  edgeLabels=0
+PASS  all 1005 spots inside boundary (mask=0)  violations=0
+PASS  atlas orientation / water probes  太湖(应水):水 洪泽湖(应水):水 巢湖(应水):水 东海(应水):水 崇明岛(应陆):陆 舟山本岛(应陆):陆 黄山(应陆):陆 苏州城区(应陆):陆
+LEAK_SAMPLES [{"lon":118.74,"lat":35.064,"mask":0,"blue":false,"dRegionKm":12},{"lon":118.74,"lat":34.844,"mask":0,"blue":false,"dRegionKm":2.6},{"lon":119.971,"lat":27.729,"mask":0,"blue":false,"dRegionKm":19.7},{"lon":120.146,"lat":27.729,"mask":0,"blue":false,"dRegionKm":23.9},{"lon":120.322,"lat":27.729,"mask":0,"blue":false,"dRegionKm":24.3},{"lon":120.498,"lat":27.729,"mask":0,"blue":false,"dRegionKm":17.8},{"lon":119.971,"lat":27.491,"mask":0,"blue":false,"dRegionKm":38.5},{"lon":120.146,"lat":27.491,"mask":0,"blue":false,"dRegionKm":49.2},{"lon":120.322,"lat":27.491,"mask":0,"blue":false,"dRegionKm":49.4},{"lon":120.498,"lat":27.491,"mask":0,"blue":false,"dRegionKm":41.7}]
+FAIL  mask == 并集 ∪ 界内飞地（无泄漏）  samples=1496 edgeSkipped=50 insideMasked=0 outsideNotMasked=17 leak=10 enclosedFrac=0.698% leak=[{"lon":118.74,"lat":35.064,"mask":0,"blue":false,"dRegionKm":12},{"lon":118.74,"lat":34.844,"mask":0,"blue":false,"dRegionKm":2.6},{"lon":119.971,"lat":27.729,"mask":0,"blue":false,"dRegionKm":19.7},{"lon":120.146,"lat":27.729,"mask":0,"blue":false,"dRegionKm":23.9},{"lon":120.322,"lat":27.729,"mask":0,"blue":false,"dRegionKm":24.3},{"lon":120.498,"lat":27.729,"mask":0,"blue":false,"dRegionKm":17.8}]
+PASS  inside region is not dark (lum>=40)  cand=12 n=12 minLum=109
+PASS  outside region renders transparent (alpha中位数=0, 透出画布背景)  cand=12 n=12 alphaMed=[0 0 0 0 0 0] alphaMax=[0 0 0 0 0 0] bad=0 badDetail=[]
+PASS  terrain has vertical relief  zSpan=1.96 km ( exag 24× )
+PASS  exaggeration >= 10x  uVex=24
+PASS  contour lines enabled  uContour=100 m
+PASS  mask uniform on  uMaskOn=1
+PASS  elevation readout: huangshan > 800 m  黄山=1434 m
+PASS  elevation readout: shanghai < 60 m  外滩=0 m
+PASS  3D elevation affects projection (12x vs 1x)  Δy=37.6px  camDist=408  vexNow=12
+PASS  high terrain uses warm elevation bands  n=2025 warm=68% green=11%
+PASS  plain uses the green lowland band  n=2025 green=76% warm=17%
+PASS  level badges on labels  chips=987 rated=987
+PASS  level rings on pins  rings=987 rated=987
+PASS  5A pins have double ring  ring2=160 5A=160
+PASS  level legend rows  rows=5
+PASS  left-drag pans (bearing unchanged)  dLon=-0.430 dLat=0.557 dBearing=0.0000 diag={"curDist":600,"curPitch":0.9,"curBearing":-0.42,"clientH":950,"ppk":0.7916666666666669}
+PASS  ctrl+left-drag rotates heading  dBearing=-0.5880 dLon=0.0000 dLat=0.0000 pd=[{"ctrl":true,"button":0,"type":"mouse"}]
+PASS  right-drag rotates heading  dBearing=-0.5880 dLon=0.0000
+
+==== 27/28 PASS, 1 FAIL ====
+FAILED: mask == 并集 ∪ 界内飞地（无泄漏） samples=1496 edgeSkipped=50 insideMasked=0 outsideNotMasked=17 leak=10 enclosedFrac=0.698% leak=[{"lon":118.74,"lat":35.064,"mask":0,"blue":false,"dRegionKm":12},{"lon":118.74,"lat":34.844,"mask":0,"blue":false,"dRegionKm":2.6},{"lon":119.971,"lat":27.729,"mask":0,"blue":false,"dRegionKm":19.7},{"lon":120.146,"lat":27.729,"mask":0,"blue":false,"dRegionKm":23.9},{"lon":120.322,"lat":27.729,"mask":0,"blue":false,"dRegionKm":24.3},{"lon":120.498,"lat":27.729,"mask":0,"blue":false,"dRegionKm":17.8}]
+EXIT_verify_iso.mjs=1
+=== verify_layers.mjs ===
+PASS  no page errors  pageErrors=0
+PASS  no console errors  consoleErrors=0
+PASS  roads layer present  segments=120408 points=467286 tol=0.0006
+PASS  roads default ON  on=true
+PASS  roads 4 class meshes, all visible  secondary:241752tri motorway:140606tri primary:186724tri trunk:124674tri
+PASS  roads triangle count = (points - segments) * 2  tris=693756 expect=693756
+PASS  road legend has 4 class checkboxes  cls=[motorway,trunk,primary,secondary] btn=true text="高速28528 段国道/快速路26036 段省道/主干道30810 段县道35034 段默认只画高速；放大后依次显示国道 / 省道 / 县道"
+PASS  LOD default view (dist 760) draws motorway only  vis=[motorway] fade={"secondary":0,"motorway":1,"primary":0,"trunk":0}
+PASS  LOD dist 600 adds trunk, still no primary/secondary  vis=[motorway,trunk] fade={"secondary":0,"motorway":1,"primary":0,"trunk":0.75}
+PASS  LOD dist 430 adds primary, still no secondary  vis=[motorway,primary,trunk] fade={"secondary":0,"motorway":1,"primary":0.5714285714285731,"trunk":1}
+PASS  LOD dist 260 draws all four classes  vis=[secondary,motorway,primary,trunk] fade={"secondary":1,"motorway":1,"primary":1,"trunk":1}
+PASS  legend controls are topmost and reachable  {"cx":361,"cy":124,"inView":true,"topTag":"INPUT","isLegend":true,"overlapTourbar":false,"overlapSidebar":false}
+PASS  legend overlaps neither sidebar nor tour bar  tourbar=false sidebar=false
+INFO  frame ms  roadsON=944  roadsOFF=591  settle={"d":0,"ms":0}
+PASS  frame time stays usable with roads on (software GL)  on=944ms off=591ms
+PASS  motorway pixels present when ON  cand=65/295 best={"lon":119.1814,"lat":30.9408,"x":348,"y":835,"hit":216}
+PASS  motorway pixels absent when OFF (坏侧)  cand=65 best={"lon":118.3795,"lat":32.3876,"x":208,"y":202,"hit":0}
+PASS  primary pixels present (等级配色可区分)  cand=98 best={"lon":120.7633,"lat":31.3329,"x":1264,"y":602,"hit":333}
+PASS  roadBtn click hides layer  {"on":false,"cls":false}
+PASS  roadBtn click shows layer again  {"on":true,"cls":true}
+PASS  uncheck motorway hides only that class  visible=false cand=65 best={"lon":118.3795,"lat":32.3876,"x":208,"y":202,"hit":0}
+PASS  other classes stay visible after unchecking motorway  cand=98 best={"lon":120.7633,"lat":31.3329,"x":1264,"y":602,"hit":333}
+PASS  re-check motorway restores it  visible=true
+PASS  places layer present, 4666 items  total=4666 counts={"1":9,"2":48,"3":359,"4":4250}
+PASS  places split 省9 / 市48 / 县359 / 镇4250  {"1":9,"2":48,"3":359,"4":4250}
+PASS  places default level = 市(2)  lv=2 seg=0,1,2*,3,4
+PASS  dataset has places outside 5h range (判据非空)  maskedOut=1838
+PASS  map mode: road labels share the text canvas (places lv=0 -> ink>0 with labels, 0 without)  ink_on=13121 ink_off=0 drawn=0
+PASS  lv=0 draws nothing  drawn=0 ink=0
+PASS  lv=1 only provinces  drawn=1 byLv={"1":1,"2":0,"3":0,"4":0}
+PASS  lv=2 provinces+cities only  drawn=5 byLv={"1":1,"2":4,"3":0,"4":0}
+PASS  lv=3 adds counties, still no towns  drawn=21 byLv={"1":1,"2":4,"3":16,"4":0}
+PASS  lv=4 adds towns  drawn=110 byLv={"1":1,"2":4,"3":16,"4":89}
+PASS  drawn count strictly increases with level  lv0=0 lv1=1 lv2=5 lv3=21 lv4=110
+PASS  geo canvas ink increases with level  lv0=0 lv1=969 lv2=3673 lv3=12048 lv4=48114
+PASS  no place name drawn outside 5h range  drawn=110 outside=0 maskedOutTotal=1838
+PASS  place labels never overlap each other (lv=4)  boxes=110/110 pairs=5995 overlap=0
+PASS  placeSeg button sets level 4  {"lv":4,"on":true}
+PASS  placeSeg button turns names off  {"lv":0,"drawn":0}
+PASS  base imagery default ON  on=true
+PASS  uncheck base imagery -> pure hypsometric tint (more saturated)  sat_on=0.314(n=117901) sat_off=0.4467(n=117456)
+PASS  re-check base imagery restores it  on=true
+
+==== verify_layers: 41/41 PASS ====
+EXIT_verify_layers.mjs=0
+=== _probe_mask_south.mjs ===
+loading overlay: {"present":true,"ok":true,"ms":0,"cls":"hide"}
+=== _probe_mask_south ===
+extent lon 115.6640625..123.3984375  lat 27.371767300523036..35.17380831799958
+default view dist=1200 pitch=0.74 lat=30.672787809261308 lon=119.53125
+region outsideRatio=0.5669991970062256 holeFilled=114445 units=40
+south profile: 118.4:28.272 118.5:28.282 118.6:28.262 118.7:28.312 118.8:27.932 118.9:27.472 119:27.502 119.1:27.482 119.2:27.432 119.3:27.472 119.4:27.542 119.5:27.642 119.6:27.672 119.7:27.752 119.8:27.912 119.9:27.432 120:27.412 120.1:27.412 120.2:27.412 120.3:27.412 120.4:27.412 120.5:27.412 120.6:27.412 120.7:27.722 120.8:27.782 120.9:27.952 121:27.902 121.1:27.822 121.2:27.982 121.3:28.072 121.4:28.062 121.5:28.302 121.6:28.252 121.7:28.802 121.8:28.692 121.9:28.442 122:29.232 122.1:29.692 122.2:29.422
+PASS: A1 范围外陆地片元 alpha=0（透出画布背景）；海域按需求3 有意淡出，豁免 :: 118,27.5 mask=1 rgba=0/0/0/0 | 116.6,30 mask=1 rgba=0/0/0/0 | 116,32 mask=1 rgba=0/0/0/0 | 116.2,33 mask=1 rgba=0/0/0/0 | 116,28 mask=1 rgba=0/0/0/0 || 海域(豁免): 122.5,28 rgba=0/0/0/0 | 123,34.5 rgba=0/0/0/0 | 121,27.45 rgba=0/0/0/0 | 122.9,31 rgba=0/0/0/0 | 123.2,30 rgba=0/0/0/0 | 123.3,29 rgba=0/0/0/0 | 120.9,27.45 rgba=0/0/0/0 | 122,27.5 rgba=0/0/0/0
+PASS: A2 范围内片元不透明（alpha=255） :: 121.47,31.23 mask=0 rgba=102/144/100/255 | 119.92,28.45 mask=0 rgba=100/133/90/255 | 121.3,28.6 mask=0 rgba=100/142/96/255
+PASS: A3 遮罩区陆地合成颜色 = 画布背景渐变（逐像素差 ≤ 3，仅取不被 UI 覆盖处）；海域豁免 :: 陆地样本 n=0  || 海域(豁免): 122.5,28@1123,842 diff=0 | 123,34.5@1044,290 diff=1 | 122.9,31@1092,536 diff=0 | 123.2,30@1138,635 diff=0 | 123.3,29@1171,741 diff=0（本视口内遮罩样本全是海域，无陆地样本可判 ⇒ 真空通过；透明性由 A1 保证）
+PASS: A4 范围内合成颜色与背景明显不同（地形确实画出来了） :: 121.47,31.23 comp=114/112/89 diff=98 | 119.92,28.45 comp=100/133/90 diff=110 | 121.3,28.6 comp=100/142/96 diff=120
+PASS: B1 丽水 / 台州南缘在 5 小时范围内（实测南界以北 0.03°） :: 丽水 南界 27.432 → 取样 27.462 mask=0 | 台州 南界 28.072 → 取样 28.102 mask=0
+PASS: B2 图幅底边一行范围内像素 = 0（范围不被底边水平切断） :: samples=385 inRange=0
+PASS: B3 南界不是水平线（最南纬度极差 ≥ 0.5°） :: min=27.412 max=29.692 n=39
+PASS: B4 默认全景视角下范围最南点在视口内 :: 119.95,27.412 → x=859 y=861 dist=1200
+CHECKS=8 FAILS=0 errs=[] cerrs=[]
+EXIT__probe_mask_south.mjs=0
+=== _probe_road_lod.mjs ===
+PASS [default760] visible set = motorway  vis=[motorway] fade={"secondary":0,"motorway":1,"primary":0,"trunk":0}
+PASS [default760] ink matches visibility  ink={"noise":0,"motorway":102582,"trunk":0,"primary":0,"secondary":0}
+PASS [default760] 测量自稳（状态不变两帧墨迹差 = 0）  noise=0
+PASS [default760] motorway continuity hit2 >= 0.97  {"cls":"motorway","seg":44509,"hit0":0.942,"hit2":0.9985,"longestGapPx":5.7,"centerPx":63511}
+PASS [d600] visible set = motorway+trunk  vis=[motorway,trunk] fade={"secondary":0,"motorway":1,"primary":0,"trunk":0.75}
+PASS [d600] ink matches visibility  ink={"noise":0,"motorway":131962,"trunk":72355,"primary":0,"secondary":0}
+PASS [d600] 测量自稳（状态不变两帧墨迹差 = 0）  noise=0
+PASS [d430] visible set = motorway+trunk+primary  vis=[motorway,primary,trunk] fade={"secondary":0,"motorway":1,"primary":0.5714285714285731,"trunk":1}
+PASS [d430] ink matches visibility  ink={"noise":0,"motorway":147656,"trunk":81031,"primary":122692,"secondary":0}
+PASS [d430] 测量自稳（状态不变两帧墨迹差 = 0）  noise=0
+PASS [d260] visible set = motorway+trunk+primary+secondary  vis=[secondary,motorway,primary,trunk] fade={"secondary":1,"motorway":1,"primary":1,"trunk":1}
+PASS [d260] ink matches visibility  ink={"noise":0,"motorway":142408,"trunk":76990,"primary":125417,"secondary":138795}
+PASS [d260] 测量自稳（状态不变两帧墨迹差 = 0）  noise=0
+PASS LOD off => all four classes drawn at default view  vis=[secondary,motorway,primary,trunk]
+LOD_CHECKS=14 FAILS=0 errs=[] cerrs=[]
+PROBE_DONE
+EXIT__probe_road_lod.mjs=0
+=== verify_basemap.mjs ===
+PASS  页面无 pageError / console.error  pageErrors=0 consoleErrors=0 
+PASS  默认底图模式 = 地图（map），纹理 = clean，uSat = 0，干净底图已内联  {"mode":"map","kind":"clean","sat":0,"roadOn":true,"clean":true,"satAsset":true}
+PASS  资产：干净底图尺寸 = 5632×6656（与高程 / 范围同网格）  5632×6656
+PASS  资产级：底图不含任何深色像素（文字与道路描边都是深色）  最暗像素亮度=178.7 深色像素(<150)=0 水体占比=0.3661
+PASS  资产级：底图不含 OSM 栅格公路色像素（占比 < 0.05%）  公路色像素=1036 占比=0.0028%
+PASS  点击「卫星」后 mode=sat / 纹理=sat / uSat=1  {"mode":"sat","kind":"sat","sat":1,"roadOn":true,"clean":true,"satAsset":true}
+PASS  卫星模式画面与地图模式明显不同（亮度差 > 0.05）  map lum=0.3146 sat=0.2359 | map sat=0.2423 sat=0.2991
+PASS  卫星模式关公路网：底图仍为 sat（不再有抹除版），矢量层隐藏时画面几乎不变（窗口改动 < 2%）  开=sat 关=sat 窗口差分 0/159936 = 0 cand=204 | 全画面大幅改动=0
+PASS  卫星模式开/关公路网（矢量层可见）：公路抽样窗口内画面大面积改变（> 8%，路来自矢量层）  窗口差分 89688/159936 = 0.56077 cand=204
+PASS  切回地图模式：底图 = clean（无路无字）  kind=clean
+PASS  地图模式关公路网：底图不换（仍为 clean），矢量层隐藏时画面几乎不变（窗口改动 < 2%）  kind=clean 窗口差分 0/159936 = 0 cand=204 | 全画面大幅改动=0
+PASS  地图模式开/关公路网（矢量层可见）：公路抽样窗口内画面大面积改变（> 8%，路只来自矢量层）  窗口差分 90206/159936 = 0.56401 cand=204
+PASS  地名文本图层默认画出 > 0 条  drawn=29
+PASS  「地名」切到「关」：drawn 归零，且 WebGL 画面不变（文本不在图片里）、底图纹理不变  drawn=0 全画面大幅改动=0 kind=clean
+PASS  「地名」切回「市」后恢复（drawn > 0）  drawn=29
+PASS  存在山区景区名标签（⛰ 开头）且不含海拔数字  mountains=59 named=59 alt=8 例：⛰ 狼山 / ⛰ 天目山 / ⛰ 莫干山 / ⛰ 金山寺 / ⛰ 茅山 / ⛰ 普陀山 / ⛰ 黄山 / ⛰ 齐云山
+PASS  山区景区附近不再出现海拔标签（海拔标签数 < 景区名标签数）  alt=8 named=59 例：▲ 2016 m / ▲ 1888 m / ▲ 1776 m / ▲ 1744 m / ▲ 1728 m
+PASS  主要山区景区都有名字标签  缺：无
+PASS  全景视角下山区景区名标签可见  可见=48
+PASS  收尾：仍无 pageError / console.error  pageErrors=0 consoleErrors=0
+
+20/20 PASS
+EXIT_verify_basemap.mjs=0
+=== verify_roadlabels.mjs ===
+PASS  页面无 pageError / console.error  pageErrors=0 consoleErrors=0
+PASS  路名标注资产已内联且非空  present=true total=491
+PASS  地图模式也画路名标注（底图不再烘焙路名）  mode=map active=true cand=164 drawn=33
+PASS  点击「卫星」后路名标注生效（active=true 且实际画出 > 0 条）  mode=sat active=true cand=164 drawn=33
+PASS  画出的标注文字非空且格式合理（编号 G/S+数字 或 中文路名）  例：G1512 / G1512 / G1523 / G25 / G25 / G3 / G3 / G35 / G36 / G3611
+PASS  标注位置在叠加画布上确有文字像素（抽样窗口内不透明像素 > 20）  命中 31/33，累计像素 14490
+PASS  关掉「路名标注」后 drawn 归零（机制可逆）  on=false active=false drawn=0
+PASS  重新打开后标注恢复（drawn 回到 > 0）  drawn=33
+PASS  卫星模式关公路网后路名标注一并关闭  roadOn=false active=false drawn=0
+PASS  重新打开公路网后标注恢复  drawn=33
+PASS  路名标注不与地名标签重叠  drawn=33 重叠=0
+PASS  5 小时范围外（深蓝区）不画路名标注  drawn=33 越界=0
+PASS  资产包含主要干线编号（G2 / G60 / G15）  共 491 条，缺：无
+PASS  收尾：仍无 pageError / console.error  pageErrors=0 consoleErrors=0
+
+14/14 PASS
+EXIT_verify_roadlabels.mjs=0
+ALLDONE 2026-12-16T16:23:44.0436614+08:00

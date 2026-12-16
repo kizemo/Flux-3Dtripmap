@@ -1,0 +1,507 @@
+{
+ "candidates": [
+  {
+   "name": "三清山风景区",
+   "businessId": 127445,
+   "poiId": 93499,
+   "districtId": 1013,
+   "districtName": "玉山",
+   "level": "5A",
+   "lon": 118.06084,
+   "lat": 28.89821,
+   "tags": [
+    "赏花胜地",
+    "登高爬山"
+   ],
+   "feat": [
+    "道教名山"
+   ],
+   "county": "玉山"
+  },
+  {
+   "name": "婺源篁岭景区",
+   "businessId": 141512,
+   "poiId": 10547759,
+   "districtId": 446,
+   "districtName": "婺源",
+   "level": "5A",
+   "lon": 118.11489,
+   "lat": 29.32132,
+   "tags": [
+    "遛娃宝藏地",
+    "亲子同乐"
+   ],
+   "feat": [
+    "高岭梯田花海",
+    "梯云村落   晒秋人家"
+   ],
+   "county": "婺源"
+  },
+  {
+   "name": "灵山风景区",
+   "businessId": 70711,
+   "poiId": 88718,
+   "districtId": 547,
+   "districtName": "上饶",
+   "level": "4A",
+   "lon": 117.82717,
+   "lat": 28.54845,
+   "tags": [
+    "赏花胜地",
+    "登高爬山"
+   ],
+   "feat": [
+    "动植物资源丰富"
+   ],
+   "county": "上饶"
+  },
+  {
+   "name": "江湾景区",
+   "businessId": 45228,
+   "poiId": 82263,
+   "districtId": 446,
+   "districtName": "婺源",
+   "level": "5A",
+   "lon": 118.04585,
+   "lat": 29.37105,
+   "tags": [
+    "赏花胜地",
+    "古镇古村"
+   ],
+   "feat": [
+    "参观宏大的萧江大宗祠"
+   ],
+   "county": "婺源"
+  },
+  {
+   "name": "葛仙村度假区",
+   "businessId": 70702,
+   "poiId": 88715,
+   "districtId": 2389,
+   "districtName": "铅山",
+   "level": "4A",
+   "lon": 117.69655,
+   "lat": 28.09022,
+   "tags": [
+    "度假村",
+    "遛娃宝藏地"
+   ],
+   "feat": [
+    "道家仙境，融合道家的文化",
+    "星辰广场大型演绎免费观看",
+    "千灯盛会欢迎游客一起参与"
+   ],
+   "county": "铅山"
+  },
+  {
+   "name": "李坑景区",
+   "businessId": 17010,
+   "poiId": 79454,
+   "districtId": 446,
+   "districtName": "婺源",
+   "level": "4A",
+   "lon": 117.92456,
+   "lat": 29.32814,
+   "tags": [
+    "赏花胜地",
+    "古镇古村"
+   ],
+   "feat": [
+    "欣赏小桥流水的徽派景象"
+   ],
+   "county": "婺源"
+  },
+  {
+   "name": "龟峰风景名胜区",
+   "businessId": 127481,
+   "poiId": 93524,
+   "districtId": 2406,
+   "districtName": "弋阳",
+   "level": "5A",
+   "lon": 117.41909,
+   "lat": 28.32037,
+   "tags": [
+    "赏花胜地",
+    "自然山水"
+   ],
+   "feat": [
+    "典型的丹霞地貌"
+   ],
+   "county": "弋阳"
+  },
+  {
+   "name": "铜钹山景区",
+   "businessId": 127478,
+   "poiId": 93521,
+   "districtId": 547,
+   "districtName": "上饶",
+   "level": "4A",
+   "lon": 118.2795,
+   "lat": 28.26201,
+   "tags": [
+    "赏花胜地",
+    "登高爬山"
+   ],
+   "feat": [
+    "获誉东南之首峰的千年名山"
+   ],
+   "county": "上饶"
+  },
+  {
+   "name": "上饶铅山葛仙山风景区",
+   "businessId": 144338268,
+   "poiId": 144338268,
+   "districtId": 2389,
+   "districtName": "铅山",
+   "level": "4A",
+   "lon": 117.68351,
+   "lat": 28.086,
+   "tags": [
+    "夜游观景"
+   ],
+   "feat": [],
+   "county": "铅山"
+  },
+  {
+   "name": "婺源灵岩洞景区",
+   "businessId": 17842,
+   "poiId": 79946,
+   "districtId": 446,
+   "districtName": "婺源",
+   "level": "4A",
+   "lon": 117.61516,
+   "lat": 29.47741,
+   "tags": [
+    "自然山水",
+    "乘船游览"
+   ],
+   "feat": [
+    "游览奇异的岩洞景观"
+   ],
+   "county": "婺源"
+  },
+  {
+   "name": "望仙谷",
+   "businessId": 104144785,
+   "poiId": 104144785,
+   "districtId": 547,
+   "districtName": "上饶",
+   "level": "4A",
+   "lon": 117.81129,
+   "lat": 28.68258,
+   "tags": [
+    "遛娃宝藏地",
+    "亲子同乐"
+   ],
+   "feat": [
+    "玻璃栈道俯瞰全谷绝景"
+   ],
+   "county": "上饶"
+  },
+  {
+   "name": "大鄣山卧龙谷",
+   "businessId": 127446,
+   "poiId": 93500,
+   "districtId": 446,
+   "districtName": "婺源",
+   "level": "4A",
+   "lon": 117.74569,
+   "lat": 29.52193,
+   "tags": [
+    "赏花胜地",
+    "自然山水"
+   ],
+   "feat": [
+    "探索原始的森林峡谷"
+   ],
+   "county": "婺源"
+  },
+  {
+   "name": "思溪延村",
+   "businessId": 127484,
+   "poiId": 93527,
+   "districtId": 446,
+   "districtName": "婺源",
+   "level": "4A",
+   "lon": 117.79071,
+   "lat": 29.34099,
+   "tags": [
+    "赏花胜地",
+    "古镇古村"
+   ],
+   "feat": [
+    "游览明清徽商的豪宅院落"
+   ],
+   "county": "婺源"
+  },
+  {
+   "name": "三清山神仙谷",
+   "businessId": 69555931,
+   "poiId": 69555931,
+   "districtId": 1013,
+   "districtName": "玉山",
+   "level": "4A",
+   "lon": 118.01004,
+   "lat": 28.88201,
+   "tags": [
+    "登高爬山",
+    "自然山水"
+   ],
+   "feat": [],
+   "county": "玉山"
+  },
+  {
+   "name": "大茅山",
+   "businessId": 1493248,
+   "poiId": 18068035,
+   "districtId": 1558,
+   "districtName": "德兴",
+   "level": "4A",
+   "lon": 117.78253,
+   "lat": 28.84992,
+   "tags": [
+    "赏花胜地",
+    "登高爬山"
+   ],
+   "feat": [
+    "天然氧吧"
+   ],
+   "county": "德兴"
+  },
+  {
+   "name": "三清山玉帘瀑布",
+   "businessId": 1714735,
+   "poiId": 22867277,
+   "districtId": 1013,
+   "districtName": "玉山",
+   "level": "4A",
+   "lon": 118.07225,
+   "lat": 28.9444,
+   "tags": [
+    "自然山水"
+   ],
+   "feat": [
+    "由九大瀑布组成，水质清冽"
+   ],
+   "county": "玉山"
+  },
+  {
+   "name": "文公山",
+   "businessId": 17425,
+   "poiId": 79611,
+   "districtId": 446,
+   "districtName": "婺源",
+   "level": "4A",
+   "lon": 117.7717,
+   "lat": 29.16259,
+   "tags": [
+    "赏花胜地",
+    "登高爬山"
+   ],
+   "feat": [
+    "享受\"森林浴\"的胜地"
+   ],
+   "county": "婺源"
+  },
+  {
+   "name": "怀玉山",
+   "businessId": 5142773,
+   "poiId": 58277629,
+   "districtId": 1013,
+   "districtName": "玉山",
+   "level": "4A",
+   "lon": 117.96783,
+   "lat": 28.88751,
+   "tags": [
+    "登高爬山",
+    "夜游观景"
+   ],
+   "feat": [
+    "隐藏在深山中的红色景点"
+   ],
+   "county": "玉山"
+  },
+  {
+   "name": "汪口",
+   "businessId": 17843,
+   "poiId": 79947,
+   "districtId": 446,
+   "districtName": "婺源",
+   "level": "4A",
+   "lon": 117.99075,
+   "lat": 29.35139,
+   "tags": [
+    "古镇古村",
+    "漂流"
+   ],
+   "feat": [
+    "赏水墨画般的古朴村落"
+   ],
+   "county": "婺源"
+  },
+  {
+   "name": "婺源严田",
+   "businessId": 140592,
+   "poiId": 101230,
+   "districtId": 446,
+   "districtName": "婺源",
+   "level": "4A",
+   "lon": 117.6478,
+   "lat": 29.3652,
+   "tags": [
+    "赏花胜地",
+    "古镇古村"
+   ],
+   "feat": [
+    "李姓由外迁入婺源的居住地"
+   ],
+   "county": "婺源"
+  },
+  {
+   "name": "水墨上河",
+   "businessId": 5536346,
+   "poiId": 61909812,
+   "districtId": 446,
+   "districtName": "婺源",
+   "level": "4A",
+   "lon": 117.89953,
+   "lat": 29.32741,
+   "tags": [
+    "度假村",
+    "遛娃宝藏地"
+   ],
+   "feat": [
+    "赏上河十景"
+   ],
+   "county": "婺源"
+  },
+  {
+   "name": "七里街村",
+   "businessId": 5717379,
+   "poiId": 130370167,
+   "districtId": 1013,
+   "districtName": "玉山",
+   "level": "4A",
+   "lon": 118.23192,
+   "lat": 28.67023,
+   "tags": [
+    "夜游观景"
+   ],
+   "feat": [],
+   "county": "玉山"
+  },
+  {
+   "name": "源头古村",
+   "businessId": 1408307,
+   "poiId": 10763012,
+   "districtId": 446,
+   "districtName": "婺源",
+   "level": "4A",
+   "lon": 117.60477,
+   "lat": 29.39902,
+   "tags": [
+    "赏花胜地",
+    "古镇古村"
+   ],
+   "feat": [
+    "游徽派古镇赏千年红豆杉群"
+   ],
+   "county": "婺源"
+  },
+  {
+   "name": "鹅湖书院",
+   "businessId": 68177,
+   "poiId": 88704,
+   "districtId": 2389,
+   "districtName": "铅山",
+   "level": "4A",
+   "lon": 117.81538,
+   "lat": 28.25887,
+   "tags": [
+    "历史建筑"
+   ],
+   "feat": [
+    "有山有溪、环境幽雅"
+   ],
+   "county": "铅山"
+  },
+  {
+   "name": "鸳鸯湖公园",
+   "businessId": 17009,
+   "poiId": 79453,
+   "districtId": 446,
+   "districtName": "婺源",
+   "level": "4A",
+   "lon": 117.52449,
+   "lat": 29.3199,
+   "tags": [
+    "自然山水",
+    "乘船游览"
+   ],
+   "feat": [
+    "野生鸳鸯越冬栖息地"
+   ],
+   "county": "婺源"
+  },
+  {
+   "name": "婺源熹园",
+   "businessId": 1408603,
+   "poiId": 10771127,
+   "districtId": 446,
+   "districtName": "婺源",
+   "level": "4A",
+   "lon": 117.8486,
+   "lat": 29.25593,
+   "tags": [
+    "赏花胜地",
+    "园林花园"
+   ],
+   "feat": [
+    "朱熹世祖居住的江南园林"
+   ],
+   "county": "婺源"
+  }
+ ],
+ "new": [
+  "三清山风景区",
+  "婺源篁岭景区",
+  "江湾景区",
+  "七里街村",
+  "大鄣山卧龙谷",
+  "婺源严田",
+  "婺源灵岩洞景区",
+  "婺源熹园",
+  "思溪延村",
+  "文公山",
+  "李坑景区",
+  "水墨上河",
+  "汪口",
+  "源头古村"
+ ],
+ "covered": [
+  {
+   "name": "三清山玉帘瀑布",
+   "businessId": 1714735,
+   "level": "4A",
+   "coveredBy": "s228d07be",
+   "lon": 118.07225,
+   "lat": 28.9444
+  },
+  {
+   "name": "三清山神仙谷",
+   "businessId": 69555931,
+   "level": "4A",
+   "coveredBy": "s228d07be",
+   "lon": 118.01004,
+   "lat": 28.88201
+  },
+  {
+   "name": "灵山风景区",
+   "businessId": 70711,
+   "level": "4A",
+   "coveredBy": "sbc33fbae",
+   "lon": 117.82717,
+   "lat": 28.54845
+  }
+ ]
+}

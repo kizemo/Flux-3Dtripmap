@@ -1,26 +1,28 @@
 ﻿# -*- coding: utf-8 -*-
-"""生成东侧海域的「近岸浅蓝 → 深海深蓝」渐变场（供地形片元着色器使用）。
+"""生成 (1) 海域闸门场 build/assets/sea.png  (2) 5 小时范围遮罩 build/assets/mask.png
 
-背景（2026-12-15 用户需求）：地图东侧海域靠近海岸线的区域要显示为浅蓝色，
-与岛屿 / 海岸形成明显对比，并逐渐过渡到与「5 小时范围外」深蓝遮罩一致的深蓝，
-避免海域与遮罩之间出现硬边。
+2026-12-16 用户需求：
+  1. 海域不要浅蓝色，改用与「5 小时范围外」遮罩**完全相同**的深蓝（有 / 无遮罩时颜色一致）；
+  2. 海岸、海岛边界细致处理：海岸线清晰、不混入浅蓝海色；靠近海岸的海岛 / 公路完整显示，不被遮罩盖掉；
+  3. 范围外的湖、河流等不要显示。
 
 做法：
-  1. 从地图模式底图 atlas_clean.jpg 按**与着色器完全一致**的蓝色判据取水面；
-  2. 连通域分析：只保留与图幅边缘连通的水面（即外海 + 与之连通的江口 / 大河），
-     内陆湖库（太湖、巢湖等）不参与，保持原有水色；
-  3. 距离变换得到 d_coast（到最近陆地的距离，单位 km）；
-  4. field = clip(1 - d_coast / D_COAST_KM) ∈ [0,1]（近岸浅蓝、离岸渐深）；
-     另算「开放水域」权重：外海核心（局部水面宽于 D_OPEN_KM）+ 近岸浅滩 = 1，
-     窄河道（长江上游等）平滑降到 0。
-  5. 海域可见度 vis：范围内 = 1；范围外按「到 5 小时范围边界的距离」线性淡出
-     （D_FADE_KM 内降到 0）⇒ 浅蓝海域溶进遮罩深蓝，边界处连续、没有硬边。
-  6. 输出 1/4 分辨率 RGB PNG：R = 海域标记（0/255，轻微抗锯齿），
-     G = field * 255，B = vis * 255。由 build_html.py 以 window.__SEA 注入。
-     着色器：颜色 = mix(深蓝, 浅蓝, smoothstep(G))；alpha = B
-     ⇒ 海域在圈外按离边界距离淡出，溶进画布深蓝背景，没有硬边。
+  * 海域 = 「开放水域核心」∪ 核心周围 D_SEA_KM 内的水面。
+      核心 = 水面离岸距离 > D_OPEN_KM 的连通块，且面积 ≥ 最大块的 CORE_MIN_FRAC。
+      东海 / 黄海 / 杭州湾 / 长江口拿得到核心；太湖、巢湖、鄱阳湖、洪泽湖与长江上游
+      拿不到核心（面积太小或根本不连通）⇒ 不算海，保持底图水色。
+      （旧口径「与图幅边缘连通的水面」会把太湖 / 巢湖 / 鄱阳湖 / 洪泽湖 / 长江全部算进海，已弃用。）
+  * 着色器里海域**不涂色，直接 alpha=0**，与遮罩区逐像素一样透出页面背景渐变
+    ⇒ 需求 1 天然成立，且海域 / 遮罩之间没有任何硬边。
+  * 岸线由**全分辨率**底图水色判据 wat 决定（1 texel ≈ 0.12 km），
+    1/4 降采样的海闸门只负责「是不是海」，不再负责岸线
+    ⇒ 海岸线是底图原始精度，不会把浅蓝渗到陆地（这正是上一轮 alpha=30 残留与海岸蓝线的成因）。
+  * 遮罩 = 行政区并集 ∪ 填洞 ∪ 海岸带陆地救援
+      （圈外**陆地** ∧ 距圈内 ≤ RESCUE_IN_KM ∧ 离海 ≤ RESCUE_SEA_KM）
+    ⇒ 近岸海岛 / 公路不被遮罩盖掉（需求 2）；
+    圈外**水面**（湖、河流）一律不救援 ⇒ 边界外的湖、河流不显示（需求 3）。
 
-输出：build/assets/sea.png 与 build/assets/sea.json（统计与参数）。
+输出：build/assets/sea.png（R = 海域闸门）、sea.json、mask.png（255 = 范围外）、mask.json
 """
 import json
 import os
@@ -32,23 +34,67 @@ from scipy import ndimage
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A = os.path.join(ROOT, "build", "assets")
 
-D_COAST_KM = 180.0    # 离岸多远完全变成深蓝（颜色带；第 13 组再加宽 20%，应用户「浅蓝过渡带增宽」）
-D_FLAT_KM = 15.0     # （已弃用：第 8 组起 alpha 淡出改为单段线性）
-D_FADE_KM = 300.0     # 离岸多远海域可见度降到 0（alpha 淡出带 ≈ 650 px；第 13 组加长）
-EDGE_FADE_KM = 25.0   # 图幅东缘收边：海面在东边界前这么多 km 就溶进画布背景（alpha→0）
-D_BOUND_KM = 120.0    # （已弃用：第 10 组起颜色/可见度统一由离岸距离场驱动）
-                      # 2026-12-15：距离场此前在 1/4 降采样网格上算却按全分辨率像素给 sampling
-                      #           ⇒ 所有 km 距离被低估 4 倍，已修正（sampling 乘 DOWN）
-VIS_GAMMA = 1.0      # 淡出曲线幂指数（平台段之后用线性即可；γ=2 用于无平台的旧方案）
-D_OPEN_KM = 2.5       # 「到岸距离」超过该值才算开放水域核心（外海核心）；窄河道没有核心
-D_OPEN_NEAR_KM = 4.0  # 离开放水域核心多近仍算「海」（近岸浅滩属于海）
-D_OPEN_FAR_KM = 12.0  # 离核心更远就逐渐判定为窄河道，圈外不再显示蓝线
-DOWN = 4              # 距离场降采样倍数（1/4 分辨率足够平滑）
+DOWN = 4                 # 海域闸门场的降采样倍数（1/4 网格：1408 x 1664，约 0.52 km/px）
+MASK_N = 4096            # 遮罩边长（与旧 buildMaskTexture 的 2048 同 UV 口径，分辨率翻倍）
+D_OPEN_KM = 4.0          # 水面离岸距离 > 该值才算「开放水域核心」：窄河道 / 小湖拿不到核心
+CORE_MIN_FRAC = 0.02     # 核心块面积 ≥ 最大块的该比例才保留（太湖 / 巢湖 / 鄱阳湖 / 洪泽湖都低于此）
+D_SEA_KM = 14.0          # 核心向周围水面生长多远仍算海（覆盖全部近岸水域与长江口）
+GATE_DILATE_PX = 2       # 闸门向外膨胀几格（≈1 km），保证全分辨率水面像素都拿得到 gate=1
+RESCUE_IN_KM = 12.0       # 圈外陆地距圈内 ≤ 该值才救援（2026-12-16 用户需求 2：原来 None=不限，
+                          # 救援带会一路铺到图幅底边，被底边水平切断 ⇒ 温州南界成一条直线）。
+                          # 现限 12 km：只保留「贴着范围的近岸陆地 / 海岛」，范围边界重新由县域边界决定。
+RESCUE_SEA_KM = 30.0     # 离海 ≤ 该值才救援（内陆圈外陆地保持遮罩）
+
+# 2026-12-16 需求 2：窄海湾沿水面测地生长
+D_WIDE_KM = 0.0          # 测地生长穿过全部水面。
+                          # 2026-12-16 实测：设成 1.2 km（只穿宽水面）会把宁海湾 / 象山港湾顶 / 三门湾
+                          # 这些**本身就窄**的海湾整条挡住 ⇒ 目标点仍是浅蓝（gate=0）。
+                          # 放开后安全性由实测保证：太湖 / 巢湖 / 洪泽湖 / 鄱阳湖 / 长江南京段
+                          # 在 1/4 网格上与海**不连通**（测地距离 INF），不会被吞进海。
+D_GEO_KM = 60.0          # 测地距离上限（实测：象山港 / 宁海湾连通块上限 55.5 km，乐清湾 51.4 km）
+GEO_FILL_PX = 4          # 抵达后把 4 格（≈2 km）内的水面一并并入（岸线贴边的窄水带）
+GEO_MAX_ITERS = 800      # chamfer 传播轮数上限（每 4 轮查一次收敛，提前停）
+
+# 2026-12-16 需求 5：海 → 内陆河流的过渡色带（渐变通道 G）
+D_GRAD_LO = 45.0          # 过渡带起点：沿水面测地距离 45 km 以内仍算「海域」（透明）
+D_GRAD_HI = 130.0         # 过渡带终点：130 km 处水面完全不透明（内陆河湖）
+                          # 旧口径是 60 km 硬切（闸门到头突然变实色），现拉长到 85 km 的平滑带。
+
+# 2026-12-16 需求 3：跨海公路救援
+ROAD_RESCUE_KM = 150.0   # 跨海公路离范围内陆地 ≤ 该值才救援（且所在折线必须与范围内陆地相连）
+ROAD_DILATE_PX = 3       # 公路栅格膨胀 3 px，保证 ribbon 整体落在可见区内
 
 
 def smoothstep(e0, e1, x):
     t = np.clip((x - e0) / (e1 - e0), 0.0, 1.0)
     return t * t * (3 - 2 * t)
+
+
+def merc_y(lat):
+    return np.log(np.tan(np.pi / 4 + lat * np.pi / 360))
+
+
+def _geodesic(src, passable, kx, ky, cap_km):
+    """沿 passable 掩膜的 chamfer 测地距离（km），从 src 出发，上限 cap_km。"""
+    kd = float(np.hypot(kx, ky))
+    d = np.where(src, 0.0, np.inf).astype(np.float32)
+    P = np.pad(d, 1, constant_values=np.inf)
+    for it in range(GEO_MAX_ITERS):
+        cur = P[1:-1, 1:-1]
+        m = cur.copy()
+        m = np.minimum(m, P[:-2, 1:-1] + ky)
+        m = np.minimum(m, P[2:, 1:-1] + ky)
+        m = np.minimum(m, P[1:-1, :-2] + kx)
+        m = np.minimum(m, P[1:-1, 2:] + kx)
+        m = np.minimum(m, P[:-2, :-2] + kd)
+        m = np.minimum(m, P[:-2, 2:] + kd)
+        m = np.minimum(m, P[2:, :-2] + kd)
+        m = np.minimum(m, P[2:, 2:] + kd)
+        m = np.where(passable | src, np.minimum(m, cap_km + 1.0), np.inf)
+        if it % 4 == 3 and np.array_equal(m, cur):
+            break
+        P[1:-1, 1:-1] = m
+    return P[1:-1, 1:-1]
 
 
 def main():
@@ -59,24 +105,12 @@ def main():
     a = np.asarray(img, dtype=np.uint8)
     r = a[:, :, 0].astype(np.int16)
     b = a[:, :, 2].astype(np.int16)
-    blue = (b - r)                       # 着色器里是 (base.b - base.r) * 255
-    wat = smoothstep(6.0, 26.0, blue.astype(np.float32)) * smoothstep(0.50, 0.66, b.astype(np.float32) / 255.0)
+    blue = (b - r).astype(np.float32)
+    # 与着色器完全一致的蓝色判据：(base.b - base.r) * 255 与 base.b
+    wat = smoothstep(6.0, 26.0, blue) * smoothstep(0.50, 0.66, b.astype(np.float32) / 255.0)
     water = wat > 0.5
+    del a, r, b, blue, wat
     print("atlas %dx%d  water frac %.4f" % (W, H, water.mean()))
-
-    # ---- 海域 = 与图幅边缘连通的水面 ----
-    lab, n = ndimage.label(water)
-    edge = np.unique(np.concatenate([lab[0, :], lab[-1, :], lab[:, 0], lab[:, -1]]))
-    edge = edge[edge > 0]
-    sea = np.isin(lab, edge)
-    del lab
-    print("components %d  sea-touching %d  sea frac %.4f" % (n, len(edge), sea.mean()))
-
-    # ---- 5 小时范围遮罩（与 app.js buildMaskTexture 同一套投影）----
-    R_EARTH = 6371.0
-
-    def merc_y(lat):
-        return np.log(np.tan(np.pi / 4 + lat * np.pi / 360))
 
     lon0, lon1 = elev["lon_left"], elev["lon_right"]
     lat_top, lat_bot = elev["lat_top"], elev["lat_bot"]
@@ -84,154 +118,268 @@ def main():
     v0 = 0.5 - merc_y(lat_top) / (2 * np.pi)
     v1 = 0.5 - merc_y(lat_bot) / (2 * np.pi)
     w, h = W // DOWN, H // DOWN
-    m = Image.new("L", (w, h), 0)
-    dr = ImageDraw.Draw(m)
-    for u in region["units"]:
-        for ring in u.get("polygons", []):
-            pts = [(((p[0] + 180) / 360 - u0) / (u1 - u0) * w,
-                    (0.5 - merc_y(p[1]) / (2 * np.pi) - v0) / (v1 - v0) * h) for p in ring]
-            if len(pts) >= 3:
-                dr.polygon(pts, fill=255)
-    inside = np.asarray(m, dtype=np.uint8) > 127
-    print("region inside frac (1/%d res) %.4f" % (DOWN, inside.mean()))
-
-    # ---- 降采样到 1/4，再做距离变换 ----
-    sea_s = sea.reshape(h, DOWN, w, DOWN).mean(axis=(1, 3)) > 0.5
-    # 每像素地面距离（km）：经度方向随纬度收缩，取图幅中线纬度
     mid_lat = (lat_top + lat_bot) / 2
-    km_per_deg_lat = 111.32
-    km_per_deg_lon = 111.32 * np.cos(np.radians(mid_lat))
-    px_lon_km = (lon1 - lon0) * km_per_deg_lon / w
-    px_lat_km = (lat_top - lat_bot) * km_per_deg_lat / h
-    print("km per px (FULL res): lon %.5f  lat %.5f  | dist-grid step = %d full px" % (px_lon_km, px_lat_km, DOWN))
-    print("grid w,h = %d x %d ; lon %.3f..%.3f lat %.3f..%.3f" % (w, h, lon0, lon1, lat_bot, lat_top))
-    # 各向异性距离变换：先按经纬像素比缩放
-    d_coast_px = ndimage.distance_transform_edt(sea_s, sampling=(px_lat_km * DOWN, px_lon_km * DOWN))
-    # 2026-12-15：灰度开运算 —— 消除「海上小岛」造成的离岸距离局部极小值，
-    # 否则舟山岛链一带海面会冒出浅蓝斑块，与相邻深蓝形成台阶（探针 Δ=113）。
-    d_coast_px = ndimage.grey_opening(d_coast_px, size=5)
-    d_out_px = ndimage.distance_transform_edt(inside, sampling=(px_lat_km * DOWN, px_lon_km * DOWN))
-    d_coast = np.where(sea_s, d_coast_px, 0.0)
-    d_out = np.where(sea_s, d_out_px, 0.0)
+    # 注意：这两个值是 **1/4 网格**每格多少 km（旧版把它当成全分辨率又乘了 DOWN ⇒ 距离被放大 4 倍）
+    px_lon_km = (lon1 - lon0) * 111.32 * np.cos(np.radians(mid_lat)) / w
+    px_lat_km = (lat_top - lat_bot) * 111.32 / h
+    print("grid %dx%d  km/px lon %.4f lat %.4f" % (w, h, px_lon_km, px_lat_km))
 
-    # 浅蓝程度 L：只按离岸距离。
-    # 2026-12-15：原来 L = min(1 - d_coast/60, d_out/14)，d_out 是「到 5 小时范围边界的距离」，
-    # 而范围边界只离岸约 15 km ⇒ 圈外整片海域 L=0，海域只剩岸边一条 15 km 的浅蓝细带，
-    # 紧跟着就是遮罩硬切边（这正是用户看到的生硬边界）。现在 L 只看离岸距离，
-    # 「出圈」交给着色器按 L 做 alpha 淡出 ⇒ 浅蓝 → 深蓝 → 画布背景，逐级过渡。
-    # 「到 5 小时范围边界的距离」（圈内 = 0；出圈后按真实 km 增长）
-    d_outside = ndimage.distance_transform_edt(~inside, sampling=(px_lat_km * DOWN, px_lon_km * DOWN))
-    # 浅蓝程度 L = 离岸层次 × 边界渐变因子：
-    #   离岸层次：近岸最浅、远海渐深（D_COAST_KM，真实 km）
-    #   边界渐变：出圈后随「到 5 小时范围边界的距离」线性降到 0
-    #            ⇒ 浅蓝连续溶进遮罩深蓝，没有一刀切的硬边
-    light = np.clip(1.0 - d_coast / D_COAST_KM, 0.0, 1.0)
-    field = light
-    # 轻微平滑，避免等值线出现台阶
-    field = ndimage.gaussian_filter(field, sigma=1.2)
-    # 2026-12-15：海标记只在海侧羽化，陆地侧强制 0 ——
-    # 否则陆地边缘残留海标记，海域 alpha 不再依赖 wat 后圈外陆地片元 alpha≠0（撞 mask_south A1）。
-    # 2026-12-15 第 14 组：海标记改成「离岸距离斜坡」，不再用高斯模糊 ——
-    # 高斯模糊的尾巴会漫到陆地块（降采样网格里「一半水一半陆」的格子整体判成海，
-    # 模糊再把 0.2~0.5 的海标记染到相邻陆地）⇒ 圈外沿海陆地片元 alpha≠0
-    # ⇒ 门禁「outside region renders transparent」自 run10 起一直判红（alpha=67），
-    # 视觉上就是海岸线上残留一条蓝色细线。
-    # 现在：陆地块 d_coast=0 ⇒ flag 严格为 0；海侧约 5 km 内线性升到 1。
-    _px_km_grid = px_lat_km * DOWN
-    flag = np.where(sea_s, np.clip(d_coast / (2.5 * _px_km_grid), 0.0, 1.0), 0.0)
-    # 开放水域权重（诊断量，不参与 alpha）：外海核心 = 1，窄河道 → 0。
-    # 2026-12-15 实测：把它乘进 vis 会在舟山岛链一带把「范围边界」重新切成硬边
-    # （探针 y=540/620 过渡带只有 24px），因此 vis 只按「到范围边界的距离」淡出。
-    core = sea_s & (d_coast > D_OPEN_KM)
-    d_core = ndimage.distance_transform_edt(~core, sampling=(px_lat_km * DOWN, px_lon_km * DOWN))
-    openw = np.clip((D_OPEN_FAR_KM - d_core) / (D_OPEN_FAR_KM - D_OPEN_NEAR_KM), 0.0, 1.0)
-    # 海域可见度：范围内 = 1；范围外按「到 5 小时范围边界的距离」线性淡出（D_FADE_KM）。
-    # 边界处 vis = 1 ⇒ 与范围内的海面完全连续；边界外逐步降到 0 ⇒ 浅蓝溶进遮罩深蓝。
-    # d_outside 已在上面（field 的边界渐变因子）算过
-    # 海域可见度：范围内 = 1；范围外先用「平台段」保持不透明（近岸浅蓝海面完整可读），
-    # 再用一段长线性渐变溶进画布背景。平台 + 渐变两段式（2026-12-15 四轮）：
-    # 单靠幂律/线性都会让「浅蓝带」被压窄或被图幅东缘切断。
-    t = np.clip(1.0 - d_coast / D_FADE_KM, 0.0, 1.0)
-    # 2026-12-15 第 13 组：淡出曲线由线性改成 smoothstep —— 两端斜率为 0，
-    # 近岸（原先最陡处）变平，台阶被摊进整条带里（探针 maxStep 93 → 目标 <80）。
-    vis = np.where(sea_s, smoothstep(0.0, 1.0, t) ** VIS_GAMMA, 0.0)
-    # 图幅东缘收边：按「到图幅东缘的距离」再乘一条曲线 ⇒ 海面在边界前溶进画布背景，
-    # 杜绝「海岸离图幅边界只有 2 km 的窄行，浅蓝海面被图幅边界一刀切」的硬边。
-    _xw = np.arange(w, dtype=np.float32)
-    _d_edge_km = (w - 1 - _xw) * (px_lon_km * DOWN)
-    _edge_fade = smoothstep(0.0, EDGE_FADE_KM, _d_edge_km)[None, :]
-    vis = vis * _edge_fade
-    vis = ndimage.gaussian_filter(vis, sigma=1.2)
-    # ---- 真实尺度诊断（2026-12-15 修正 4 倍单位错配后）----
-    _sd = d_coast[sea_s]
-    print('d_coast(km) in sea: p50=%.1f p90=%.1f p99=%.1f max=%.1f' % (
-        np.percentile(_sd, 50), np.percentile(_sd, 90), np.percentile(_sd, 99), _sd.max()))
-    _os = (~inside) & sea_s
-    if _os.any():
-        print('d_outside(km) outside-sea: p50=%.1f p90=%.1f max=%.1f' % (
-            np.percentile(d_outside[_os], 50), np.percentile(d_outside[_os], 90), d_outside[_os].max()))
-    else:
-        print('d_outside: no sea outside region')
+    # ---------------- 海域 ----------------
+    water_s = water.reshape(h, DOWN, w, DOWN).mean(axis=(1, 3)) > 0.5
+    d_coast = ndimage.distance_transform_edt(water_s, sampling=(px_lat_km, px_lon_km))
+    core = water_s & (d_coast > D_OPEN_KM)
+    lab, n = ndimage.label(core)
+    if n == 0:
+        raise SystemExit("!! 没有开放水域核心，检查 D_OPEN_KM")
+    sizes = ndimage.sum(core, lab, range(1, n + 1))
+    big = float(sizes.max())
+    keep_ids = [i + 1 for i in range(n) if sizes[i] >= CORE_MIN_FRAC * big]
+    core_big = np.isin(lab, keep_ids)
+    print("core comps %d  kept %d  largest px %d  core frac %.4f"
+          % (n, len(keep_ids), int(big), core_big.mean()))
+    del lab
+    d_core = ndimage.distance_transform_edt(~core_big, sampling=(px_lat_km, px_lon_km))
+    sea_s = water_s & (d_core <= D_SEA_KM)
+    # 只保留与核心连通的部分（防止隔着一段陆地跳到别处的水面）
+    lab2, n2 = ndimage.label(sea_s)
+    keep2 = np.unique(lab2[core_big])
+    keep2 = keep2[keep2 > 0]
+    sea_s = np.isin(lab2, keep2)
+    del lab2
+    # 2026-12-16 需求 2：窄海湾（象山港 / 宁海湾 / 乐清湾）离核心的**欧氏**距离 > D_SEA_KM，
+    # 虽与海连通却拿不到闸门 ⇒ 水面按底图水色画成浅蓝。补一条「沿水面测地生长」：
+    #   · 穿过全部水面（D_WIDE_KM=0；曾试过「只穿宽水面」会把窄海湾整条挡住，已放开）；
+    #   · 测地上限 D_GEO_KM（实测：象山港 / 宁海湾连通块上限 55.5 km，乐清湾 51.4 km；
+    #     太湖 / 巢湖 / 洪泽湖 / 鄱阳湖 / 长江南京段在 1/4 网格上与海不连通 ⇒ 天然排除）；
+    #   · 抵达后把 GEO_FILL_PX 格内的水面一并并入（岸线贴边的窄水带）。
+    wide = water_s & (d_coast > D_WIDE_KM)
+    # 2026-12-16 需求 5：测地传播上限提到 D_GRAD_HI，用来算「海 → 内陆」渐变档（下面的 grad 通道）；
+    # D_GEO_KM 仍只决定「哪些窄海湾算海」，口径不变。
+    geod = _geodesic(core_big, wide, px_lon_km, px_lat_km, D_GRAD_HI)
+    reached = wide & (geod <= D_GEO_KM)
+    near = ndimage.binary_dilation(reached, iterations=GEO_FILL_PX) & water_s
+    _added = int((near & ~sea_s).sum())
+    sea_s = sea_s | near
+    print("geodesic sea: reached px %d  added px %d  sea frac %.4f"
+          % (int(reached.sum()), _added, sea_s.mean()))
+    gate = ndimage.binary_dilation(sea_s, iterations=GATE_DILATE_PX)
+    print("sea frac %.4f  gate frac %.4f  (water frac %.4f)"
+          % (sea_s.mean(), gate.mean(), water_s.mean()))
+    _dc = d_coast[sea_s]
+    print("d_coast(km) in sea: p50 %.1f p90 %.1f max %.1f"
+          % (np.percentile(_dc, 50), np.percentile(_dc, 90), _dc.max()))
+    # 海域里有没有被误吞的内陆大湖：列出「海」中离核心最远的水面
+    _far = np.where(sea_s, d_core, 0.0)
+    print("max d_core in sea = %.1f km (应 ≈ D_SEA_KM)" % _far.max())
 
-    # ---- 逐列海面几何诊断（2026-12-15，参数标定用）----
-    print("col-diag (full-res x): sea_px  d_outside[min,max]  d_coast[min,max]")
-    _sw = sea_s.shape[1]
-    for _i in range(0, _sw, 16):
-        _col = sea_s[:, _i]
-        _n = int(_col.sum())
-        if _n == 0:
-            print("  x=%4d sea=0" % (_i * DOWN))
-            continue
-        _do = d_outside[_col, _i]
-        _dc = d_coast[_col, _i]
-        print("  x=%4d sea=%4d d_outside %5.0f..%5.0f d_coast %5.0f..%5.0f" % (
-            _i * DOWN, _n, _do.min(), _do.max(), _dc.min(), _dc.max()))
+    # 2026-12-16 需求 5：G 通道 = 「海 → 内陆」渐变档（沿水面测地距离归一化）。
+    #   0 = 开放海域核心；1 = 内陆河湖（与海不连通 ⇒ 满档，着色器里完全不透明）。
+    #   着色器在 D_GRAD_LO(45 km) → D_GRAD_HI(130 km) 之间做平滑过渡 ⇒ 过渡色带变长、颜色过渡更自然。
+    grad = np.zeros((h, w), dtype=np.float32)
+    fin = np.isfinite(geod)
+    g_w = water_s & fin
+    grad[g_w] = np.clip(geod[g_w] / D_GRAD_HI, 0.0, 1.0)
+    grad[water_s & ~fin] = 1.0
+    if water_s.any():
+        print("grad: water frac %.4f  mean %.3f  p50 %.3f p90 %.3f"
+              % (float((grad > 0).mean()), float(grad[water_s].mean()),
+                 float(np.percentile(grad[water_s], 50)), float(np.percentile(grad[water_s], 90))))
     out = np.zeros((h, w, 3), dtype=np.uint8)
-    out[:, :, 0] = np.clip(flag * 255, 0, 255).astype(np.uint8)
-    out[:, :, 1] = np.clip(field * 255, 0, 255).astype(np.uint8)
-    out[:, :, 2] = np.clip(vis * 255, 0, 255).astype(np.uint8)
+    out[:, :, 0] = np.where(gate, 255, 0)
+    out[:, :, 1] = (grad * 255.0 + 0.5).astype(np.uint8)
     dst = os.path.join(A, "sea.png")
     Image.fromarray(out, "RGB").save(dst, optimize=True)
 
-    sea_in = sea_s & inside
-    if sea_in.any():
-        lv = field[sea_in]
-        print("L in sea∩region: mean %.3f  p10 %.3f  p50 %.3f  p90 %.3f  frac>0.5 %.3f"
-              % (lv.mean(), np.percentile(lv, 10), np.percentile(lv, 50), np.percentile(lv, 90),
-                 float((lv > 0.5).mean())))
-        dc = d_coast[sea_in]
-        do = d_out[sea_in]
-        print("d_coast km in sea∩region: p50 %.1f p90 %.1f max %.1f | d_out km: p50 %.1f p90 %.1f max %.1f"
-              % (np.percentile(dc, 50), np.percentile(dc, 90), dc.max(),
-                 np.percentile(do, 50), np.percentile(do, 90), do.max()))
-    sea_out = sea_s & (~inside)
-    if sea_out.any():
-        print("sea outside region: frac %.4f | d_outside km p50 %.1f p90 %.1f max %.1f | vis p50 %.3f p90 %.3f"
-              % (float(sea_out.mean()), np.percentile(d_outside[sea_out], 50),
-                 np.percentile(d_outside[sea_out], 90), d_outside[sea_out].max(),
-                 np.percentile(vis[sea_out], 50), np.percentile(vis[sea_out], 90)))
-        print("vis in sea∩region: p10 %.3f p50 %.3f | openw in sea∩region p10 %.3f p50 %.3f"
-              % (np.percentile(vis[sea_in], 10), np.percentile(vis[sea_in], 50),
-                 np.percentile(openw[sea_in], 10), np.percentile(openw[sea_in], 50)))
+    # ---------------- 遮罩 ----------------
+    N = MASK_N
+    m = Image.new("L", (N, N), 0)
+    dr = ImageDraw.Draw(m)
+    for u in region["units"]:
+        for ring in u.get("polygons", []):
+            pts = [(((p[0] + 180) / 360 - u0) / (u1 - u0) * N,
+                    (0.5 - merc_y(p[1]) / (2 * np.pi) - v0) / (v1 - v0) * N) for p in ring]
+            if len(pts) >= 3:
+                dr.polygon(pts, fill=255)
+    inside = np.asarray(m, dtype=np.uint8) > 127
+    # 边界内空洞回填：被范围完全包围的飞地一律算作范围内（与 app.js fillEnclosedHoles 同口径）
+    lab3, n3 = ndimage.label(~inside)
+    border = np.unique(np.concatenate([lab3[0, :], lab3[-1, :], lab3[:, 0], lab3[:, -1]]))
+    border = border[border > 0]
+    outside = np.isin(lab3, border)
+    hole_filled = int((~inside & ~outside).sum())
+    inside2 = ~outside
+    del lab3
+    print("mask %dx%d  inside frac %.4f  holeFilled px %d" % (N, N, inside2.mean(), hole_filled))
+
+    # 海岸带陆地救援（在 1/4 网格上算距离场，再放大回遮罩分辨率）
+    ins_s = np.asarray(Image.fromarray((inside2 * 255).astype(np.uint8))
+                       .resize((w, h), Image.BILINEAR)) > 127
+    land_s = ~water_s
+    d_in = ndimage.distance_transform_edt(~ins_s, sampling=(px_lat_km, px_lon_km))
+    d_sea = ndimage.distance_transform_edt(~sea_s, sampling=(px_lat_km, px_lon_km))
+    out_land = (~ins_s) & land_s
+    print("圈外陆地 (1/4 grid) px %d  frac %.4f" % (int(out_land.sum()), out_land.mean()))
+    for _din in (15.0, 40.0, None):
+        for _dsea in (15.0, 30.0, 50.0):
+            _m = out_land & (d_sea <= _dsea)
+            if _din is not None:
+                _m &= (d_in <= _din)
+            print("  rescue d_in<=%-4s d_sea<=%4.0f : px %7d  frac %.4f"
+                  % (str(_din), _dsea, int(_m.sum()), _m.mean()))
+    rescue_s = out_land & (d_sea <= RESCUE_SEA_KM)
+    if RESCUE_IN_KM is not None:
+        rescue_s &= (d_in <= RESCUE_IN_KM)
+    print("rescue (1/4 grid) px %d  frac %.4f" % (int(rescue_s.sum()), rescue_s.mean()))
+    _ys, _xs = np.nonzero(rescue_s)
+    if len(_xs):
+        print("rescue bbox: x %d..%d (%.2f..%.2f E)  y %d..%d (%.2f..%.2f N)" % (
+            _xs.min(), _xs.max(), lon0 + _xs.min() / w * (lon1 - lon0), lon0 + _xs.max() / w * (lon1 - lon0),
+            _ys.min(), _ys.max(), lat_top - _ys.min() / h * (lat_top - lat_bot),
+            lat_top - _ys.max() / h * (lat_top - lat_bot)))
+    rescue_up = np.asarray(Image.fromarray((rescue_s * 255).astype(np.uint8))
+                           .resize((N, N), Image.BILINEAR)) > 127
+    # 救援区再与「全分辨率陆地」取交集：放大后的救援带不能把圈外的湖 / 河流带出来（需求 3）
+    land_n = np.asarray(Image.fromarray((~water).astype(np.uint8) * 255)
+                        .resize((N, N), Image.BILINEAR)) > 127
+    # 救援带不得把范围推到图幅边缘：否则范围会被图幅边水平切断
+    # （2026-12-16 实测：救援带填满了底边最后 5px，_probe_mask_south B2 从 8/8 掉到 7/8）
+    BORDER_MARGIN_PX = 16      # ≈3 km（遮罩 4096 px 覆盖 7.8° ≈ 0.19 km/px）
+    rescue_up[:BORDER_MARGIN_PX, :] = False
+    rescue_up[-BORDER_MARGIN_PX:, :] = False
+    rescue_up[:, :BORDER_MARGIN_PX] = False
+    rescue_up[:, -BORDER_MARGIN_PX:] = False
+    rescue_up &= land_n & (~inside2)
+    final_inside = inside2 | rescue_up
+    # 2026-12-16：把「海岸救援带」与「界内飞地」两段单独出图，供门禁判定「圈外但可见」是否合法。
+    #   rescue.png = 255：该像素属于海岸带救援（圈外陆地 ∧ 离海 ≤ RESCUE_SEA_KM）
+    #   hole.png   = 255：该像素属于界内飞地（被区域完全包围的空洞，make_sea.py:207 的 holeFilled）
+    #   两个文件只给门禁用：build_html.py 按文件名取资产、不扫目录 ⇒ 不会内嵌进 HTML。
+    Image.fromarray(np.where(rescue_up, 255, 0).astype(np.uint8), "L").save(
+        os.path.join(A, "rescue.png"), optimize=True)
+    hole_band = inside2 & ~inside
+    Image.fromarray(np.where(hole_band, 255, 0).astype(np.uint8), "L").save(
+        os.path.join(A, "hole.png"), optimize=True)
+    print("rescue band px %d  hole band px %d" % (int(rescue_up.sum()), int(hole_band.sum())))
+    outm = np.where(final_inside, 0, 255).astype(np.uint8)   # 255 = 范围外（与旧 buildMaskTexture 一致）
+    dstm = os.path.join(A, "mask.png")
+    Image.fromarray(outm, "L").save(dstm, optimize=True)
+    ratio = float((outm == 255).mean())
+    print("mask written: outside ratio %.4f  bytes %d" % (ratio, os.path.getsize(dstm)))
+
+    # ---------------- 道路专用遮罩 roadmask.png ----------------
+    # 2026-12-16 需求 3：连接大陆与海岛、海岛之间的公路必须完整显示。
+    # 根因：道路片元着色器按 uMask 裁剪，而跨海桥 / 堤所在海面属「范围外」(mask=255) ⇒ 整段被裁掉。
+    # 做法：另出一张**只给道路层**用的遮罩 —— 范围内陆地照旧可见，另外把
+    #   「压在海闸门水面 ∧ 所在折线至少有一个顶点落在范围内陆地 ∧ 离范围内陆地 ≤ ROAD_RESCUE_KM」
+    # 的公路栅格置为可见。不动 mask.png ⇒ 圈外陆地 / 湖河不会被带出来。
+    roads_p = os.path.join(A, "roads.json")
+    rm_stats = {"polylines": 0, "connected": 0, "rescuePx": 0}
+    if os.path.exists(roads_p):
+        import base64
+        import struct
+        rj = json.load(open(roads_p, encoding="utf-8"))
+        raw = base64.b64decode(rj["data"])
+        q = float(rj["meta"].get("quant", 10000))
+        allimg = Image.new("L", (N, N), 0)
+        conimg = Image.new("L", (N, N), 0)
+        da = ImageDraw.Draw(allimg)
+        dc = ImageDraw.Draw(conimg)
+        p = 0
+        nb = len(raw)
+        n_poly = 0
+        n_conn = 0
+        while p + 12 <= nb:
+            ci, cnt = struct.unpack_from("<HH", raw, p)
+            qx, qy = struct.unpack_from("<ii", raw, p + 4)
+            p += 12
+            lons = [qx / q]
+            lats = [qy / q]
+            for _ in range(1, cnt):
+                if p + 4 > nb:
+                    break
+                dx, dy = struct.unpack_from("<hh", raw, p)
+                p += 4
+                qx += dx
+                qy += dy
+                lons.append(qx / q)
+                lats.append(qy / q)
+            if len(lons) < 2:
+                continue
+            xs = (np.asarray(lons) + 180.0) / 360.0
+            xs = (xs - u0) / (u1 - u0) * N
+            ys = (0.5 - merc_y(np.asarray(lats)) / (2 * np.pi) - v0) / (v1 - v0) * N
+            xs = np.clip(xs, 0, N - 1)
+            ys = np.clip(ys, 0, N - 1)
+            px = list(zip(xs.tolist(), ys.tolist()))
+            da.line(px, fill=255, width=1)
+            n_poly += 1
+            ix = np.clip(xs.astype(np.int64), 0, N - 1)
+            iy = np.clip(ys.astype(np.int64), 0, N - 1)
+            if bool(final_inside[iy, ix].any()):
+                dc.line(px, fill=255, width=1)
+                n_conn += 1
+        road_all = np.asarray(allimg, dtype=np.uint8) > 127
+        road_con = np.asarray(conimg, dtype=np.uint8) > 127
+        gate_up = np.asarray(Image.fromarray((gate * 255).astype(np.uint8))
+                             .resize((N, N), Image.BILINEAR)) > 127
+        ins_s2 = np.asarray(Image.fromarray((final_inside * 255).astype(np.uint8))
+                            .resize((w, h), Image.BILINEAR)) > 127
+        d_land = ndimage.distance_transform_edt(~ins_s2, sampling=(px_lat_km, px_lon_km))
+        near_land_up = np.asarray(Image.fromarray(((d_land <= ROAD_RESCUE_KM) * 255).astype(np.uint8))
+                                  .resize((N, N), Image.BILINEAR)) > 127
+        # 2026-12-16 修正：最初用「所在折线至少有一个顶点落在范围内陆地」做连通性判据，
+        # 实测只救出 7538 px —— 跨海大桥整条折线的顶点全在水面上，会被整条漏掉（东海大桥即如此）。
+        # 改为只按「压在海闸门水面 ∧ 离范围内陆地 ≤ ROAD_RESCUE_KM」救援；
+        # 圈外**陆地**上的公路不在 gate 里，天然不会被带出来。
+        rescue_road = road_all & gate_up & near_land_up & (~final_inside)
+        print("road over sea (connected only) px %d" % int((road_con & gate_up & ~final_inside).sum()))
+        rescue_road = ndimage.binary_dilation(rescue_road, iterations=ROAD_DILATE_PX)
+        rm_visible = final_inside | rescue_road
+        rm_stats = {"polylines": n_poly, "connected": n_conn, "rescuePx": int(rescue_road.sum())}
+        print("roadmask: polylines %d  connected %d  rescue px %d"
+              % (n_poly, n_conn, int(rescue_road.sum())))
+    else:
+        print("!! 缺 roads.json：roadmask 退化为 mask（跨海公路仍会被裁）")
+        rm_visible = final_inside
+    outr = np.where(rm_visible, 0, 255).astype(np.uint8)
+    dstr = os.path.join(A, "roadmask.png")
+    Image.fromarray(outr, "L").save(dstr, optimize=True)
+    print("roadmask written: hidden ratio %.4f  bytes %d"
+          % (float((outr == 255).mean()), os.path.getsize(dstr)))
+    json.dump({"built": "make_sea.py", "size": [N, N],
+               "rescueKm": ROAD_RESCUE_KM, "dilatePx": ROAD_DILATE_PX,
+               "bytes": os.path.getsize(dstr), **rm_stats},
+              open(os.path.join(A, "roadmask.json"), "w", encoding="utf-8"),
+              ensure_ascii=False, indent=1)
+
     meta = {
-        "built": "make_sea.py",
-        "size": [w, h],
-        "down": DOWN,
-        "dCoastKm": D_COAST_KM,
-        "dOpenKm": D_OPEN_KM,
-        "dFadeKm": D_FADE_KM,
-        "dOpenNearKm": D_OPEN_NEAR_KM,
-        "dOpenFarKm": D_OPEN_FAR_KM,
-        "openFrac": round(float((sea_s & (d_coast > D_OPEN_KM)).mean()), 4),
+        "built": "make_sea.py (2026-12-16 海域透明化 + 海岸带陆地救援)",
+        "size": [w, h], "down": DOWN,
+        "dOpenKm": D_OPEN_KM, "dSeaKm": D_SEA_KM, "coreMinFrac": CORE_MIN_FRAC,
+        "gradLoKm": D_GRAD_LO, "gradHiKm": D_GRAD_HI,
+        "gateDilatePx": GATE_DILATE_PX,
+        "rescueInKm": RESCUE_IN_KM, "rescueSeaKm": RESCUE_SEA_KM,
         "kmPerPx": [round(px_lon_km, 4), round(px_lat_km, 4)],
+        "waterFrac": round(float(water_s.mean()), 4),
         "seaFrac": round(float(sea_s.mean()), 4),
-        "seaInsideRegionFrac": round(float(sea_in.mean()), 4),
-        "fieldMeanInSea": round(float(field[sea_s].mean()), 4) if sea_s.any() else 0,
-        "fieldMeanSeaInRegion": round(float(field[sea_in].mean()), 4) if sea_in.any() else 0,
+        "gateFrac": round(float(gate.mean()), 4),
+        "coreFrac": round(float(core_big.mean()), 4),
+        "coreComps": int(n), "coreKept": len(keep_ids),
         "bytes": os.path.getsize(dst),
     }
-    json.dump(meta, open(os.path.join(A, "sea.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    print(json.dumps(meta, ensure_ascii=False))
+    json.dump(meta, open(os.path.join(A, "sea.json"), "w", encoding="utf-8"),
+              ensure_ascii=False, indent=1)
+    mmeta = {
+        "built": "make_sea.py", "size": [N, N],
+        "holeFilled": hole_filled,
+        "outsideRatio": round(ratio, 4),
+        "rescuePx": int(rescue_up.sum()),
+        "rescueInKm": RESCUE_IN_KM, "rescueSeaKm": RESCUE_SEA_KM,
+        "bytes": os.path.getsize(dstm),
+    }
+    json.dump(mmeta, open(os.path.join(A, "mask.json"), "w", encoding="utf-8"),
+              ensure_ascii=False, indent=1)
+    print(json.dumps(mmeta, ensure_ascii=False))
 
 
 if __name__ == "__main__":

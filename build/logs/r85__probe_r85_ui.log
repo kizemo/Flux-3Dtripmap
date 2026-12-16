@@ -1,0 +1,17 @@
+PASS ① 侧栏有等级筛选 chip（5A/4A/3A/2A/未评级）  {"n":5,"keys":["5A","4A","3A","2A","无"],"off":0}
+PASS ① 只看 5A：图钉、导览顺序、计数同步收窄  {"lv5A":160,"items":150,"cnt":"160 站","hiddenPins":845,"shownPins":160,"order":160,"allLv5A":true}
+PASS ① 取消筛选后全部恢复  {"hiddenPins":0,"cnt":"1005 站"}
+PASS ① 图例等级行可点（只看 4A），且与侧栏 chip 同步  {"off":4,"chipOff":false,"chipOn":false,"after":0}
+PASS ② 清单可滚动（否则 1005 条只看得到第一屏）  {"sh":8626,"ch":684}
+FAIL ② 列表首屏只渲染 150 条，滚动续载  {"first":150,"second":300,"third":300,"geo":{"sh":8626,"ch":684},"total":1005}
+PASS ③ 搜「古镇」命中标签/简介里的古镇景点  {"hit":45,"items":45}
+PASS ④ 清空搜索后回到全部  1005
+PASS ⑤ 详情面板列出最近 5 处周边景点  {"n":5,"first":"s4f91c650","before":"pearl","after":"s4f91c650","texts":["4A金茂大厦88层观光厅 上海 · 0.3 km","4A中心大厦 上海 · 0.4 km"],"dup":false}
+PASS ⑤ 周边推荐不重复列出同名近邻  ["4A金茂大厦88层观光厅 上海 · 0.3 km","4A中心大厦 上海 · 0.4 km"]
+PASS ⑤ 点击周边景点可跳转  {"n":5,"first":"s4f91c650","before":"pearl","after":"s4f91c650","texts":["4A金茂大厦88层观光厅 上海 · 0.3 km","4A中心大厦 上海 · 0.4 km"],"dup":false}
+PASS ⑥ 无照片景点详情有占位卡（不再是空白图框）  {"id":"sf05ca964","has":true,"name":"中共一大纪念馆","h":233.328125}
+PASS ⑦ 选中景点后地址栏写入 #id  {"hash":"#sf05ca964","active":"sf05ca964"}
+PASS ⑦ 带 #id 打开直接落到该景点  {"active":"sf05ca964","camLon":121.47138,"spotLon":121.47138}
+PASS ⑧ 全程无 pageerror  []
+PASS ⑧ 全程无 console.error  []
+R85_CHECKS=16 FAILS=1 errs=[] cerrs=[]

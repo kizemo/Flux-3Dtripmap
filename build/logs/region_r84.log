@@ -1,0 +1,28 @@
+!! 未映射省份，跳过: 上海
+县级单元: 永嘉县 330324 features = 1
+县级单元: 乐清市 330382 features = 1
+县级单元: 婺源县 361130 features = 1
+县级单元: 玉山县 361123 features = 1
+县级单元: 德兴市 361181 features = 1
+县级单元: 铅山县 361124 features = 1
+县级单元: 弋阳县 361126 features = 1
+县级单元: 广丰区 361103 features = 1
+县级单元: 信州区 361102 features = 1
+县级单元: 横峰县 361125 features = 1
+县级单元: 广信区 361104 features = 1
+县级单元: 鹿城区 330302 features = 1
+县级单元: 瓯海区 330304 features = 1
+县级单元: 龙湾区 330303 features = 1
+县级单元: 瑞安市 330381 features = 1
+县级单元: 洞头区 330305 features = 1
+units: 45  rings: 105  raw points: 23876  simplified: 3519  holes(ignored): 3
+spots inside region: 1000 / 1005
+   !! outside: dongping 崇明东平国家森林公园 上海 121.5083 31.5067
+   !! outside: putuo 舟山普陀山 舟山 122.37 29.97
+   !! outside: zhujiajian 舟山朱家尖 舟山 122.24 29.93
+   !! outside: s359e25a1 大陈岛旅游度假区 台州 121.88146 28.47149
+   !! outside: sfb5181dc 大鹿岛 台州 121.40361 28.09134
+map extent: lon 115.664..123.398  lat 27.372..35.174
+region bbox: lon 116.652..122.836  lat 27.421..35.123
+after buffer: spots outside = 0 []
+written: G:\SH_tripmap\build\assets\region.json 77934 bytes

@@ -1,0 +1,185 @@
+=== rebuild ===
+!! 缺照片: ['sf05ca964', 's39380ec0', 's4167eae1', 's01bf2c01', 's126e3ae5', 's148ac1f5', 's5ba03db1', 'sf2623b46', 'sad4f0ca3', 's39b50aa5', 'sb4967920', 's8760f987', 's72d3ef2a', 's0a370431', 's4313fe73', 's917620c2', 's504493ca', 's60887fe3', 's1a1ae72c', 'sa4d0fa43', 's51dc03cb', 'sec28f3bc', 'sa234263c', 'sf745253b', 's10b00c75', 'sef6184d3', 'safa398b1', 's1e767f7e', 's799164db', 's5247c299', 's00bb5f99', 'sb71e9dae', 's111ff7a2', 's7ac59954', 'sf3de730d', 's547414fa', 's632f772a', 'sc0ef364e', 'sa242de5c', 'sdd9d5e28', 'sd308ba4a', 's67dc5cc1', 's5d0be607', 'scde02f09', 'sb12e5064', 's2c05d5a2', 's0f49e98e', 'sa1c4fea1', 'sd47a39d9', 's2e2c720e', 'sc2fd49e1', 'sbe1e15b8', 'sfc23b458', 's2194d975', 's765fb839', 's86ca60f9', 's8760fc3a', 's782e9721', 'sd34e36eb', 's29600236', 's25472420', 's4a052316', 'sb3223140', 's2ae3060d', 'sec4caea3', 's14b5d221', 'sc948f42d', 's80bb4212', 'sc7bf5f97', 's36a0a275', 's15917db3', 'sf1e87c1f', 'sfbbd6d47', 'sab4e06bb', 's94a292bc', 'see73e47c', 's72e0d98c', 's90c5a359', 's024c5c44', 'saa92d1a5', 's6718a2b6', 's00b8e1b2', 'sd7d65e14', 's249e1d45', 's4439ff15', 'sa7ac57bf', 's5d3e3459', 's03897643', 's1266e4c1', 'sc12d2da9', 's12e560fe', 'sab32559d', 'sfbcacb36', 's4f91c650', 's0e1b9cad', 's33e4f213', 's95e779eb', 's505f3f56', 'saf51c5ca', 'saf35cdde', 'sc1cc939d', 'sf59c1823', 's57d99126', 's214d9068', 's3417c33d', 's0ab446d5', 'se07a8ad9', 'sbfd6454e', 's406117e3', 's3a88ab35', 's238087be', 's0b43dab2', 's12de891b', 's6b6579f8', 'sc36c8908', 's8941c6ec', 'se1bb9ed4', 'sdaf56827', 's1d286879', 's38cafaf8', 'sbcec8678', 'sb420e855', 's98c0590e', 's7c579e7c', 's13985e86', 'sc09c4d6b', 'sd13192dc', 's78ea017b', 'sb6f3e423', 's32de6e17', 's0c46de15', 's1d2d1b43', 's9be8209c', 'se7f7c3f7', 'sf5980920', 'sa1093cef', 's07a797e0', 's6568f592', 's867f3960', 'sf71b3336', 's7bd06c7e', 'sdf6d970f', 's9f244880', 's5694eb09', 's1011cf4f', 's5def96c9', 's0666e210', 'se68fe732', 'sd7bc485e', 's30cb91df', 'sf04468ba', 's8be87a3f', 's8fdc612a', 's2c5e63c7', 's413cfe81', 'sce3630c6', 's0dda1b31', 'sb86214f8', 's91dc5b08', 'sc925335c', 'se11f8b75', 's9db545ab', 's1e4a9a8c', 's15d113fa', 'sdd13f00e', 's66e52250', 'sb4ee3fe4', 'sf26477e1', 's1c17b0d1', 's82d932bf', 's8b614bbd', 'sb8c1f896', 's207004fe', 's20e5b6f8', 'sfc060568', 'sde0fba5c', 'sece3ddd0', 's775fa8db', 's91a31d6c', 'sb659b710', 'sf1478ccf', 's90570ecc', 's26fcf519', 'sa56e81d2', 's9cfe01ec', 's9db3aaed', 'scc28e7e1', 'seda9f672', 's7890ac30', 'sb0bab65f', 's3cba3e05', 'sd6690e56', 's82689de6', 'sbfce5350', 's285b2009', 'sa87d4db3', 'sc25ab525', 's55e71c41', 's69cdf65d', 'sf0ef7086', 's486c070a', 's8294696e', 'sdfd765ff', 's747d743c', 's7a2ef513', 'sc4eef16a', 'sf82ae9c2', 'se39a20b7', 'sf276d825', 'sddb36a21', 's6bf835f8', 's92c6405c', 'sb795e8aa', 'se896d419', 's959e0bd9', 's9a9001db', 'sb6854203', 's5e1a433d', 's328b1a77', 's4d5e0fbc', 's38f49dc2', 's98fe1575', 's651854c1', 's4e47d322', 's864c9139', 's8e638166', 'saa07958f', 's7835d244', 's85b60d99', 's3cd22db9', 's3d935f66', 'sa81bded7', 'sc1a97da5', 's41900ce5', 's59603bd4', 's729b97ff', 's93a2aa87', 's512a715e', 's1ca3af6c', 's3ecae2eb', 's4ad083fc', 's342fe2ec', 'sa7e67610', 'sa8b7f667', 'sa220d678', 'sa13a1e3f', 's044a6695', 's7300f217', 's88a57b67', 'sa55f9ee8', 's6ada1172', 'sf03685e6', 's72b71d31', 's591e1764', 'sbdd8095c', 'sda759663', 'sa7ea9298', 's92ee5753', 'sae46af24', 'sa26ddc96', 's1ee047cc', 's3d5dfdff', 'sd8d54d77', 'sb2e9f7be', 's1fdc7e7e', 's48813e93', 's1fb1766f', 'sef699b1d', 's87be7aa6', 's25e60bc5', 'sf6d263ad', 's28e55e55', 's91e35913', 'sc88a5847', 's0230c5f3', 'sbb030e57', 's73cebe00', 's14e760f0', 's1d1d3ed7', 's38f068e3', 'sfc78114d', 's54b344fa', 's072f038c', 'sa8778812', 'sa2d7195f', 's588b66ea', 'se2f120aa', 's4b7217d5', 's3653df77', 's489c7875', 'sd0085fef', 's6331cc23', 'sc245be2f', 's21a1ca1a', 's2228c3bd', 's2e1e2434', 's63f29435', 's7c3b23e2', 'sf9401660', 'se77dc6e4', 's85c1c76b', 'sea2070d1', 's8719670f', 's030577d1', 'sf04fcfd9', 's1158cc03', 'sa1a6db31', 's7def393c', 'sa2f6b5ab', 's989f49c1', 's4c663d8d', 'sc9de79c8', 'se9ec293c', 's45bb2a83', 's48d59f0b', 's061df5b6', 's7491c4ec', 's6fdbd658', 'sf51ef75b', 'sa67942d5', 'se4a600c0', 'sfc6986fc', 'sa46b15d0', 's67cb32b9', 's1ac0f595', 's52e8e386', 's9eed9853', 's92513daa', 'sd4462661', 'sf5928afc', 'secdca732', 's96324f94', 'sa100d84a', 's3ff22916', 's05bd4914', 'see1d5f33', 's0f052d38', 's7c7d9c66', 'sf935e702', 'sa4d2c84d', 's71118cab', 's915c7f7e', 's77765d47', 's62bcae81', 's75f66f70', 's62107a70', 's7584af99', 's0060175b', 's3d5f5de9', 's2bfff994', 'sa91f5cd8', 's02299689', 's692c9eb9', 's6122eb09', 's2760d334', 's5a24220a', 'sb6bcf500', 's786c5029', 'sd586cd81', 'sedea6e8c', 's9ddcb0c9', 's4950642f', 's69390f12', 's762a43f4', 'sfa22d3d4', 'sa8b1b29b', 's870c861f', 'sb8ca7dc3', 's40f90f95', 'scec9e14d', 's0c0090ae', 'saf5d5f7e', 'sedce4604', 'se4b345ae', 's79c67c58', 'se5773958', 's931dd32d', 'sa122296d', 's4e868da1', 's4be90039', 's7155405d', 's43e53b5a', 's1e8b9fae', 's3166388a', 'sc614d6d0', 'sfdf54f61', 's5bcac2c7', 's3e0aeb7a', 's7fb405ab', 'sb07a7035', 'sfbd1da7a', 'se75e4421', 's98724a49', 'sb4e738ce', 's5fc5a0f0', 's6ce8e356', 's114110f3', 's93062d76', 's750dfc55', 'sd61f5fb5', 's0b252d7d', 's9ca3281e', 's1b1f9eff', 's59ce68dc', 's0f18392e', 's0f18392e1', 's528ede6f', 'sd1436c26', 'seff913d9', 'sf762addb', 'sd8ee97ba', 'sad94fd5b', 's356d3516', 'sa6876c97', 'sa6bc2b72', 's4497c721', 's991d265c', 'sdc772b92', 'scf259073', 's0d1db9ec', 's4380e1a6', 's40f559e5', 's7e94a48f', 's2ffa04f6', 's40523194', 's0336540c', 's8c77cb53', 'sa1e69f46', 's17a1f828', 's5da04907', 'sc837bde3', 's258cfe99', 's6f684353', 's38b427fb', 's71b8d531', 's0f3c5fce', 's9c39c22f', 's39520006', 's7171a11f', 's8be9353a', 's45ea9ef1', 'sc4648454', 's19efd1bd', 'sa32c053e', 'se685fa7c', 's5431f039', 'sf2723af7', 'se190b109', 's64725976', 'sa1dd35a9', 'sb40c2c83', 's8b1cadb6', 'sc99b8dec', 's3e45b91e', 's228de04c', 's8810c65e', 's38d03a65', 'sab2d5161', 's673b78a7', 's2f7bd1d3', 'sd6903198', 'sa231a11e', 's39c47eb4', 's6dce67b4', 's3c203896', 'se4131621', 's63b9517f', 'secf82282', 's620accb1', 'sbe8ce723', 'sd6881450', 'sc894ee44', 's951c5ac0', 's93ef5b4b', 'sdec50f88', 's7b3585d0', 's6c7c2958', 'sde8ff6c7', 's117330ac', 's0ad828a4', 's140ab6f2', 's559ee36e', 's2e792782', 's0a34b013', 's0ee83457', 's20f451cf', 's331750b3', 'sb869fffe', 's12f2e1d6', 'sf75ac23d', 's5079a060', 's0548fbb9', 'sc162e77b', 's1e9dfda9', 'sc9ac90af', 'sd5bcdf3a', 's6e6d38d3', 'sdeb53364', 's12313774', 'sab44e53c', 'sbb89a7d0', 's9a8b190b', 's0f280f13', 'sa47fa252', 'sac919d45', 's0fc1bbd8', 'sb66c1bbb', 'sa81cd61f', 's4927f65f', 's9930bf2c', 'sd11d31d9', 's7932043c', 's3474d9f2', 's582f6f4b', 's0533a460', 's8ace624d', 'sc3028fe9', 'sc7f97f1b', 'sfdc96d46', 's7315d492', 's8b505d3d', 'sede9a7c2', 's9102a154', 's98523038', 's87b67046', 's2414c53d', 's9ce84a84', 'sae6909c3', 'sc168cc76', 's23a2e617', 'saf01e175', 's521ab711', 's50f99d98', 's00e3034c', 'sa68eceed', 'sf6ba331d', 's7a478b5d', 'sab7626d2', 's7a727425', 'sbe0655b0', 'sa49f636c', 's54770df4', 'sbc33fbae', 's35c3f431', 'sc3c8d1f4', 's45749d76', 'sd52e8b7a', 'sa9861cd1', 's768955b8', 's90d78f7f', 'sdd6a3639', 's46ec4d3d', 's36948ad4', 's9084203c', 's57868f73', 's00514b78', 's0c0e2f3e', 'sa20f7222', 's363ea669', 's980766c3', 's03bd8c90', 's41302d12', 'scd9cf3df', 's65026d73', 's6f627301', 'sa9a60d69', 'sabc917c1', 'sfe4b8008', 'sa41d6e08', 's5b2cb167', 's6a31a22c', 's1270ad20', 's28a89b4b', 'saf3b443e', 's76288e1e', 's5cd7fc7c', 's5fb88842', 's9e28bd65', 's0bde67d4', 'sdbbf47e0', 's2034c474', 'sd00f445f', 'sdc472a3c', 'sa247d3fb', 's1621691e', 's42edb303', 'se21c551f', 's51fc985d', 's6bdbb275', 's9cbc2e96', 'scfdd21e4', 's1376812f', 's24771ab9', 's60601e89', 's5c0640c7', 's63a25886', 's9d7ba975', 's085cad99', 's7afe9af5', 's8dc139a3', 's115e17ab', 's8157737a', 's28017fbe', 'sa5a12845', 's9397acb3', 's48a3be4c', 's7a8da7c0', 'se1f2cd48', 'sf22cf698', 's3f7351f3', 'sf1a616be', 's4c92c36f', 's7841a91b', 'sd250b0a1', 'sbc00ec8e', 's048e6293', 'see8b2923', 's2d05825f', 'sebacd3ef', 'sd17f8b0f', 's0595ddbf', 's5e93508d', 's57a44f7c', 's227e7d9c', 's3303bdaf', 's89708e79', 's76585b9d', 's493cc4c3', 's7c0023ec', 's7f721d8f', 's53f6b740', 's3b8e1491', 's3b6c109a', 's51a1f2c0', 's10179d3a', 's9f33c746', 's29d3165f', 's487a8f2d', 'sd5ad720d', 's9be2719b', 'se7951aad', 's34b9f57a', 's9ea88501', 'sa1b02804', 's1bb0f9be', 's80680683', 's54ef23f3', 's93c54774', 's44390a72', 'scbf77927', 's2a276368', 's54496def', 'scc949d59', 's262f0882', 's2bd8a039', 's95826d44', 's931ab812', 's9f55f894', 's0db0d6c4', 'sf6c1a0f3', 's6cdf8e2c', 's66d4ad5b', 's4352cc08', 's3d177933', 's8f2e7973', 'sc7a4d31c', 's659d0a54', 'sd519c811', 's7c0f42e3', 'sad35121c', 'sfe0d2fb1', 's47130dc3', 's2cd5064e', 'sb2b152f8', 's4a530faf', 'sa9a777ac', 'sed4f2bda', 's61f6bf49', 's475b5bab', 's586ec4e8', 'sbac7a9bf', 's8161d47e', 's1248a34d', 'se93d07a2', 'sb837235e', 's09697656', 'sa3f28d5f', 'sfd439f4f', 's6a87b5ab', 'sea718c15', 'sd83bbf9b', 's70cdf9aa', 'sef472fbe', 'se1f53da5', 's186163dc', 's32133614', 'scc5d5bcf', 'sdbe7f2dd', 's7095d6fb', 's3b322e31', 's017a2a1f', 's6afacb82', 's4e1e2956', 's6c4addf4', 'sd7f8dc72', 'sd9fd88d0', 's315e8842', 'sd1153c40', 'se00bc42d', 's191c538c', 's8ff21be3', 's8aa7e695', 'sa0e048b0', 's9ab302a7', 's9519bdb9', 's8574c034', 's2e4e1b72', 's50e8b96c', 'scd05cee1', 'sb440fd3a', 's06de9661', 's8a2a002b', 'sfdef862e', 's6cb35b18', 's03f82e97', 'sa9d51f9f', 's7d7b0af8', 's36246fd7', 'sfd05948b', 's1d63ecf6', 's90563254', 's88312cbc', 'sa5415f6c', 'see3aa1b4', 's53bf98eb', 'sd0713cee', 's1b0ede80', 's4de0e93d', 's34b53f3f', 's35df6a17', 's0f4a5667', 's6f5203aa', 'sf35166c8', 'sdf6a7646', 's3f0c3618', 's0653c9cb', 's7791e944', 'sb2d5cee8', 'sb7d6f285', 'sba563670', 's5cf4cdbe', 's7087b4df', 's27dbfb5d', 'sab1ac710', 's257a70b6', 's5e441e06', 's98be7b14', 's537369a3', 's27462b71', 's143058e9', 'scb2df7b3', 'sba5a668c', 'sa96a7daa', 'scb97fd84', 's63911b14', 's3437df6e', 'see73fe63', 's12ec39ac', 's71cc57fc', 's3d99670d', 's5a6f2396', 'sd68239cd', 'se3113169', 'sfcfc5509', 's680fc48c', 'sd3ca4ec8', 's4a8c514a', 's5903e6e9', 's9e58bc7a', 's5cbab095', 's5762648c', 's83d86323', 'sfcb2c239', 's113de674', 'sc993028b', 's98cff14e', 's786fdddd', 's678202e9', 's751e843c', 'sf2e3abd9', 's52b1551c', 's52a3d6ec', 's42b3bbbe', 's1e373ee3', 'sbf7869bc', 's397986f9', 's5701dca9', 's23f236b7', 's21f9b91d', 's53e1d0f3', 'sddc1854f', 's44c6d789', 's01f41cb7', 'sf905b688', 's297b13c6', 'sc54502d8', 'sf580df53', 'sc6b704da', 's12279f13', 's235a1a8e', 's8ee0d2f5', 's1c5e3e78', 'se672ad9e', 's94dd7cdd', 's0a847214', 's738e013e', 's209e57cf', 's418e54bd', 's73834721', 'sa2079f4d', 's4c11407d', 's2cd6f800', 's00147237', 's0c721812', 'sb1923cc6', 's9309e408', 's228d07be', 's95519e50', 's65b708f8', 'se080cc80', 'sc0155661', 's83241c28', 's6b9f91a1', 's9dc89405', 'sca8084a6', 's9e474eb6', 's55dc9128', 's1b1894cf', 'sbf7ccbc2', 's6a16ed49', 's658245ed', 's0f4fe6cd', 'sdb2ba351', 'sdcafc8fa', 's375e3628', 's80ff6a6f', 'sa3175318', 's412b30ae', 'sc73d59de', 's29323e49', 's3df81f6f', 'scbb2f593', 's24e86d6c', 's05c4139c', 'se06a8f80', 's3e5b93d9', 'sd0b99aee', 's63c5c248', 'sce000bbe', 's2329ff65', 's55a8a05d', 's78a0dfa2', 's2d5d19fb', 'sbde47f28', 'sc8c49de0', 's0f088b37', 's6a1d9404', 's3c0ccff6', 'se6f84193', 's5e0cc8e6', 's9dcd658e', 'sf8549504', 's4c744993', 's1be9b749', 'sa63703fa', 's3c97c9e9', 's0ff651b4', 's7c20bf8c', 's6607ac0b', 's43f790c3', 'se721c92b', 's3611f3c3', 's550c4d42', 'sdaba4a8d', 's78ce6f6c', 's50c2645d', 's0832488d', 'sb7cece78', 'se5bebabe', 's446918cc', 'sf8b7ae6b', 's2efcf0bb', 'sdaac3917', 's359e25a1', 's035423eb', 'sff25a05e', 'safa49d0d', 's183a3937', 's7b3c1a7a', 'sc4afa2a8', 'sf1d00ba4', 's69380fae', 's5c141e2c', 's50091be6', 's1d8d8ba9', 's90a36253', 'scd31e795', 'sfb5181dc', 's6752a2d7', 's04a3c89a', 'sdddfdaad', 's4fa90665', 's9c24bb00', 'sffa1af73', 'sc8302d3d', 'se8a00b2c', 'sa9e46c06', 'sc64cce1d', 's9a38e7b4', 's11b39272', 's56496cac', 's4fa27089', 's414b01e2', 'sa31cd836', 's37980744', 's84ee1cd2', 'sa27af8a3', 's718886ef', 's7d0e6798']
+written: G:\SH_tripmap\SH_tripmap.html 27.18 MB | spots 1005 | photos 76 | base 2.87 MB | elev 0.24 MB
+BUILD_EXIT=0
+HTML bytes=27178665 mtime=2026-12-16T16:28:25
+=== _probe_r80_ui.mjs ===
+PASS ① 顶栏已无导览按钮  []
+PASS ① 导览条含 prev/play/next/speed  ["playBtn","prevBtn","nextBtn","speedBtn"]
+PASS ① 旧重复导览按钮已删除  []
+PASS ① 导览条无重复向右按钮  ["▶ 导览","⏭"]
+PASS ② 标签层 z-index < 顶栏/清单/图层/详情  {"labels":10,"topbar":30,"sidebar":25,"legend":24,"detail":26,"isolation":"isolate"}
+PASS ② 标签层独立 stacking context  "isolate"
+PASS ③ 图层栏可折叠（正文隐藏）  {"before":"block","collapsed":true,"hidden":true,"txt":"展开","back":true}
+PASS ③ 再次点击可展开  {"before":"block","collapsed":true,"hidden":true,"txt":"展开","back":true}
+PASS ③ 全部显示：公路网/底图/路名/地名(镇) 全开  {"roadAll":true,"base":true,"roadName":true,"lv4on":true,"placeLv":4}
+PASS ④ 详情标题 = 景点全名  {"name":"佘山国家森林公园","h2":"佘山国家森林公园","links":["https://you.ctrip.com/sight/shanghai2/111265.html?poiType=3&scene=onlinesearch"],"hasPoi":true,"poiUrl":"https://you.ctrip.com/sight/shanghai2/111265.html?poiType=3&scene=onlinesearch"}
+PASS ④ 携程链接指向景点详情页（/数字.html）  ["https://you.ctrip.com/sight/shanghai2/111265.html?poiType=3&scene=onlinesearch"]
+PASS ④ 链接与 __CTRIPPOI 一致  {"detailLink":"https://you.ctrip.com/sight/shanghai2/111265.html?poiType=3&scene=onlinesearch","poiUrl":"https://you.ctrip.com/sight/shanghai2/111265.html?poiType=3&scene=onlinesearch"}
+PASS ⑤ 找到画布真空白点（离所有图钉 > 90 px）  {"x":965,"y":180,"pinsVisible":404}
+PASS ⑤ 空白处拖动 ⇒ 取消选中  {"beforeActive":"bund","after":{"active":null,"hidden":true}}
+PASS ⑤ 标签上拖动不误选（未激活被拖景点）  {"lbl":"5A同里古镇","lblId":"tongli","preActive":null,"st":{"active":null,"hidden":true}}
+DIAG_PAN {"pt":{"x":905,"y":200},"clientH":950,"curDist":699.9999999999998,"pitch":0.85,"bearing":0.2,"ppk":1.6382163458960293,"expWx":-95.054716234318,"expWy":38.76366968624009,"expKm":102.655,"gotKm":102.655,"ratio":1,"dBearing":0,"dDist":2.2737367544323206e-13,"camLon":118.74515238681681,"camLat":31.697083926599777}
+PASS 附 左键平移位移 = 像素位移对应的地面距离（km 同量纲）  {"pt":{"x":905,"y":200},"clientH":950,"curDist":699.9999999999998,"pitch":0.85,"bearing":0.2,"ppk":1.6382163458960293,"expWx":-95.054716234318,"expWy":38.76366968624009,"expKm":102.655,"gotKm":102.655,"ratio":1,"dBearing":0,"dDist":2.2737367544323206e-13,"camLon":118.74515238681681,"camLat":31.697083926599777}
+DIAG_MASK4 {"r":[{"n":"大陈岛旅游度假区","id":"s359e25a1","lat":28.47149,"lon":121.88146,"tier":"C","driveMin":252.5,"mask":0,"sea":1},{"n":"大鹿岛","id":"sfb5181dc","lat":28.09134,"lon":121.40361,"tier":"D","driveMin":279,"mask":0,"sea":1},{"n":"泽雅景区","id":"sffa1af73","lat":28.03259,"lon":120.43276,"tier":"D","driveMin":292.7,"mask":0,"sea":0},{"n":"印象南塘","id":"s414b01e2","lat":27.99775,"lon":120.66486,"tier":"D","driveMin":291.5,"mask":0,"sea":1}],"hasSeaFn":true}
+R80_CHECKS=16 FAILS=0 errs=[] cerrs=[]
+PROBE_DONE
+EXIT__probe_r80_ui.mjs=0
+=== verify_iso.mjs ===
+PASS  no page errors  pageErrors=0
+PASS  no console errors  consoleErrors=0
+PASS  region present  units=40 rings=101
+PASS  region = 设区市并集 (units>=20)  units=40
+PASS  peak labels present  labels=67
+PASS  no orange boundary ribbon / wall in scene  orangeMeshes=0
+PASS  no boundary edge labels  edgeLabels=0
+PASS  all 1005 spots inside boundary (mask=0)  violations=0
+PASS  atlas orientation / water probes  太湖(应水):水 洪泽湖(应水):水 巢湖(应水):水 东海(应水):水 崇明岛(应陆):陆 舟山本岛(应陆):陆 黄山(应陆):陆 苏州城区(应陆):陆
+LEAK_SAMPLES [{"lon":118.74,"lat":35.064,"mask":0,"blue":false,"dRegionKm":12},{"lon":118.74,"lat":34.844,"mask":0,"blue":false,"dRegionKm":2.6},{"lon":119.971,"lat":27.729,"mask":0,"blue":false,"dRegionKm":19.7},{"lon":120.146,"lat":27.729,"mask":0,"blue":false,"dRegionKm":23.9},{"lon":120.322,"lat":27.729,"mask":0,"blue":false,"dRegionKm":24.3},{"lon":120.498,"lat":27.729,"mask":0,"blue":false,"dRegionKm":17.8},{"lon":119.971,"lat":27.491,"mask":0,"blue":false,"dRegionKm":38.5},{"lon":120.146,"lat":27.491,"mask":0,"blue":false,"dRegionKm":49.2},{"lon":120.322,"lat":27.491,"mask":0,"blue":false,"dRegionKm":49.4},{"lon":120.498,"lat":27.491,"mask":0,"blue":false,"dRegionKm":41.7}]
+LEAK_CLASS [{"lon":118.74,"lat":35.064,"dRegionKm":12,"rescue":true,"hole":false,"dSeaKm":18},{"lon":118.74,"lat":34.844,"dRegionKm":2.6,"rescue":true,"hole":false,"dSeaKm":22},{"lon":119.971,"lat":27.729,"dRegionKm":19.7,"rescue":true,"hole":false,"dSeaKm":28},{"lon":120.146,"lat":27.729,"dRegionKm":23.9,"rescue":true,"hole":false,"dSeaKm":16},{"lon":120.322,"lat":27.729,"dRegionKm":24.3,"rescue":true,"hole":false,"dSeaKm":10},{"lon":120.498,"lat":27.729,"dRegionKm":17.8,"rescue":true,"hole":false,"dSeaKm":6},{"lon":119.971,"lat":27.491,"dRegionKm":38.5,"rescue":true,"hole":false,"dSeaKm":22},{"lon":120.146,"lat":27.491,"dRegionKm":49.2,"rescue":true,"hole":false,"dSeaKm":8},{"lon":120.322,"lat":27.491,"dRegionKm":49.4,"rescue":true,"hole":false,"dSeaKm":2},{"lon":120.498,"lat":27.491,"dRegionKm":41.7,"rescue":true,"hole":false,"dSeaKm":4}]
+PASS  mask == 区域 ∪ 界内飞地 ∪ 海岸救援带（无真泄漏）  samples=1496 edgeSkipped=50 insideMasked=0 outsideNotMasked=17 leakRaw=10 realLeak=0 class=[{"lon":118.74,"lat":35.064,"dRegionKm":12,"rescue":true,"hole":false,"dSeaKm":18},{"lon":118.74,"lat":34.844,"dRegionKm":2.6,"rescue":true,"hole":false,"dSeaKm":22},{"lon":119.971,"lat":27.729,"dRegionKm":19.7,"rescue":true,"hole":false,"dSeaKm":28},{"lon":120.146,"lat":27.729,"dRegionKm":23.9,"rescue":true,"hole":false,"dSeaKm":16},{"lon":120.322,"lat":27.729,"dRegionKm":24.3,"rescue":true,"hole":false,"dSeaKm":10},{"lon":120.498,"lat":27.729,"dRegionKm":17.8,"rescue":true,"hole":false,"dSeaKm":6},{"lon":119.971,"lat":27.491,"dRegionKm":38.5,"rescue":true,"hole":false,"dSeaKm":22},{"lon":120.146,"lat":27.491,"dRegionKm":49.2,"rescue":true,"hole":false,"dSeaKm":8},{"lon":120.322,"lat":27.491,"dRegionKm":49.4,"rescue":true,"hole":false,"dSeaKm":2},{"lon":120.498,"lat":27.491,"dRegionKm":41.7,"rescue":true,"hole":false,"dSeaKm":4}]
+PASS  inside region is not dark (lum>=40)  cand=12 n=12 minLum=111
+PASS  outside region renders transparent (alpha中位数=0, 透出画布背景)  cand=12 n=12 alphaMed=[0 0 0 0 0 0] alphaMax=[0 0 0 0 0 0] bad=0 badDetail=[]
+PASS  terrain has vertical relief  zSpan=1.96 km ( exag 24× )
+PASS  exaggeration >= 10x  uVex=24
+PASS  contour lines enabled  uContour=100 m
+PASS  mask uniform on  uMaskOn=1
+PASS  elevation readout: huangshan > 800 m  黄山=1434 m
+PASS  elevation readout: shanghai < 60 m  外滩=0 m
+PASS  3D elevation affects projection (12x vs 1x)  Δy=37.1px  camDist=409  vexNow=12
+PASS  high terrain uses warm elevation bands  n=2025 warm=68% green=11%
+PASS  plain uses the green lowland band  n=2025 green=74% warm=19%
+PASS  level badges on labels  chips=987 rated=987
+PASS  level rings on pins  rings=987 rated=987
+PASS  5A pins have double ring  ring2=160 5A=160
+PASS  level legend rows  rows=5
+PASS  left-drag pans (bearing unchanged)  dLon=-0.430 dLat=0.557 dBearing=0.0000 diag={"curDist":600,"curPitch":0.9,"curBearing":-0.42,"clientH":950,"ppk":0.7916666666666669}
+PASS  ctrl+left-drag rotates heading  dBearing=-0.5880 dLon=0.0000 dLat=0.0000 pd=[{"ctrl":true,"button":0,"type":"mouse"}]
+PASS  right-drag rotates heading  dBearing=-0.5880 dLon=0.0000
+
+==== 28/28 PASS, 0 FAIL ====
+EXIT_verify_iso.mjs=0
+=== verify_layers.mjs ===
+PASS  no page errors  pageErrors=0
+PASS  no console errors  consoleErrors=0
+PASS  roads layer present  segments=120408 points=467286 tol=0.0006
+PASS  roads default ON  on=true
+PASS  roads 4 class meshes, all visible  secondary:241752tri motorway:140606tri primary:186724tri trunk:124674tri
+PASS  roads triangle count = (points - segments) * 2  tris=693756 expect=693756
+PASS  road legend has 4 class checkboxes  cls=[motorway,trunk,primary,secondary] btn=true text="高速28528 段国道/快速路26036 段省道/主干道30810 段县道35034 段默认只画高速；放大后依次显示国道 / 省道 / 县道"
+PASS  LOD default view (dist 760) draws motorway only  vis=[motorway] fade={"secondary":0,"motorway":1,"primary":0,"trunk":0}
+PASS  LOD dist 600 adds trunk, still no primary/secondary  vis=[motorway,trunk] fade={"secondary":0,"motorway":1,"primary":0,"trunk":0.75}
+PASS  LOD dist 430 adds primary, still no secondary  vis=[motorway,primary,trunk] fade={"secondary":0,"motorway":1,"primary":0.5714285714285731,"trunk":1}
+PASS  LOD dist 260 draws all four classes  vis=[secondary,motorway,primary,trunk] fade={"secondary":1,"motorway":1,"primary":1,"trunk":1}
+PASS  legend controls are topmost and reachable  {"cx":361,"cy":124,"inView":true,"topTag":"INPUT","isLegend":true,"overlapTourbar":false,"overlapSidebar":false}
+PASS  legend overlaps neither sidebar nor tour bar  tourbar=false sidebar=false
+INFO  frame ms  roadsON=908  roadsOFF=536  settle={"d":0,"ms":0}
+PASS  frame time stays usable with roads on (software GL)  on=908ms off=536ms
+PASS  motorway pixels present when ON  cand=65/295 best={"lon":119.1814,"lat":30.9408,"x":348,"y":835,"hit":216}
+PASS  motorway pixels absent when OFF (坏侧)  cand=65 best={"lon":118.3795,"lat":32.3876,"x":208,"y":202,"hit":0}
+PASS  primary pixels present (等级配色可区分)  cand=98 best={"lon":120.7633,"lat":31.3329,"x":1264,"y":602,"hit":333}
+PASS  roadBtn click hides layer  {"on":false,"cls":false}
+PASS  roadBtn click shows layer again  {"on":true,"cls":true}
+PASS  uncheck motorway hides only that class  visible=false cand=65 best={"lon":118.3795,"lat":32.3876,"x":208,"y":202,"hit":0}
+PASS  other classes stay visible after unchecking motorway  cand=98 best={"lon":120.7633,"lat":31.3329,"x":1264,"y":602,"hit":333}
+PASS  re-check motorway restores it  visible=true
+PASS  places layer present, 4666 items  total=4666 counts={"1":9,"2":48,"3":359,"4":4250}
+PASS  places split 省9 / 市48 / 县359 / 镇4250  {"1":9,"2":48,"3":359,"4":4250}
+PASS  places default level = 市(2)  lv=2 seg=0,1,2*,3,4
+PASS  dataset has places outside 5h range (判据非空)  maskedOut=1838
+PASS  map mode: road labels share the text canvas (places lv=0 -> ink>0 with labels, 0 without)  ink_on=13121 ink_off=0 drawn=0
+PASS  lv=0 draws nothing  drawn=0 ink=0
+PASS  lv=1 only provinces  drawn=1 byLv={"1":1,"2":0,"3":0,"4":0}
+PASS  lv=2 provinces+cities only  drawn=5 byLv={"1":1,"2":4,"3":0,"4":0}
+PASS  lv=3 adds counties, still no towns  drawn=21 byLv={"1":1,"2":4,"3":16,"4":0}
+PASS  lv=4 adds towns  drawn=110 byLv={"1":1,"2":4,"3":16,"4":89}
+PASS  drawn count strictly increases with level  lv0=0 lv1=1 lv2=5 lv3=21 lv4=110
+PASS  geo canvas ink increases with level  lv0=0 lv1=969 lv2=3673 lv3=12048 lv4=48114
+PASS  no place name drawn outside 5h range  drawn=110 outside=0 maskedOutTotal=1838
+PASS  place labels never overlap each other (lv=4)  boxes=110/110 pairs=5995 overlap=0
+PASS  placeSeg button sets level 4  {"lv":4,"on":true}
+PASS  placeSeg button turns names off  {"lv":0,"drawn":0}
+PASS  base imagery default ON  on=true
+PASS  uncheck base imagery -> pure hypsometric tint (more saturated)  sat_on=0.3142(n=117901) sat_off=0.4469(n=117456)
+PASS  re-check base imagery restores it  on=true
+
+==== verify_layers: 41/41 PASS ====
+EXIT_verify_layers.mjs=0
+=== _probe_mask_south.mjs ===
+loading overlay: {"present":true,"ok":true,"ms":1667,"cls":"hide"}
+=== _probe_mask_south ===
+extent lon 115.6640625..123.3984375  lat 27.371767300523036..35.17380831799958
+default view dist=1200 pitch=0.74 lat=30.672787809261308 lon=119.53125
+region outsideRatio=0.5669991970062256 holeFilled=114445 units=40
+south profile: 118.4:28.272 118.5:28.282 118.6:28.262 118.7:28.312 118.8:27.932 118.9:27.472 119:27.502 119.1:27.482 119.2:27.432 119.3:27.472 119.4:27.542 119.5:27.642 119.6:27.672 119.7:27.752 119.8:27.912 119.9:27.432 120:27.412 120.1:27.412 120.2:27.412 120.3:27.412 120.4:27.412 120.5:27.412 120.6:27.412 120.7:27.722 120.8:27.782 120.9:27.952 121:27.902 121.1:27.822 121.2:27.982 121.3:28.072 121.4:28.062 121.5:28.302 121.6:28.252 121.7:28.802 121.8:28.692 121.9:28.442 122:29.232 122.1:29.692 122.2:29.422
+PASS: A1 范围外陆地片元 alpha=0（透出画布背景）；海域按需求3 有意淡出，豁免 :: 118,27.5 mask=1 rgba=0/0/0/0 | 116.6,30 mask=1 rgba=0/0/0/0 | 116,32 mask=1 rgba=0/0/0/0 | 116.2,33 mask=1 rgba=0/0/0/0 | 116,28 mask=1 rgba=0/0/0/0 || 海域(豁免): 122.5,28 rgba=0/0/0/0 | 123,34.5 rgba=0/0/0/0 | 121,27.45 rgba=0/0/0/0 | 122.9,31 rgba=0/0/0/0 | 123.2,30 rgba=0/0/0/0 | 123.3,29 rgba=0/0/0/0 | 120.9,27.45 rgba=0/0/0/0 | 122,27.5 rgba=0/0/0/0
+PASS: A2 范围内片元不透明（alpha=255） :: 121.47,31.23 mask=0 rgba=102/144/100/255 | 119.92,28.45 mask=0 rgba=100/133/90/255 | 121.3,28.6 mask=0 rgba=100/142/96/255
+PASS: A3 遮罩区陆地合成颜色 = 画布背景渐变（逐像素差 ≤ 3，仅取不被 UI 覆盖处）；海域豁免 :: 陆地样本 n=0  || 海域(豁免): 122.5,28@1123,842 diff=0 | 123,34.5@1044,290 diff=1 | 122.9,31@1092,536 diff=0 | 123.2,30@1138,635 diff=0 | 123.3,29@1171,741 diff=0（本视口内遮罩样本全是海域，无陆地样本可判 ⇒ 真空通过；透明性由 A1 保证）
+PASS: A4 范围内合成颜色与背景明显不同（地形确实画出来了） :: 121.47,31.23 comp=114/112/89 diff=98 | 119.92,28.45 comp=100/133/90 diff=110 | 121.3,28.6 comp=100/142/96 diff=120
+PASS: B1 丽水 / 台州南缘在 5 小时范围内（实测南界以北 0.03°） :: 丽水 南界 27.432 → 取样 27.462 mask=0 | 台州 南界 28.072 → 取样 28.102 mask=0
+PASS: B2 图幅底边一行范围内像素 = 0（范围不被底边水平切断） :: samples=385 inRange=0
+PASS: B3 南界不是水平线（最南纬度极差 ≥ 0.5°） :: min=27.412 max=29.692 n=39
+PASS: B4 默认全景视角下范围最南点在视口内 :: 119.95,27.412 → x=859 y=861 dist=1200
+CHECKS=8 FAILS=0 errs=[] cerrs=[]
+EXIT__probe_mask_south.mjs=0
+=== _probe_road_lod.mjs ===
+PASS [default760] visible set = motorway  vis=[motorway] fade={"secondary":0,"motorway":1,"primary":0,"trunk":0}
+PASS [default760] ink matches visibility  ink={"noise":0,"motorway":102582,"trunk":0,"primary":0,"secondary":0}
+PASS [default760] 测量自稳（状态不变两帧墨迹差 = 0）  noise=0
+PASS [default760] motorway continuity hit2 >= 0.97  {"cls":"motorway","seg":44509,"hit0":0.942,"hit2":0.9985,"longestGapPx":5.7,"centerPx":63511}
+PASS [d600] visible set = motorway+trunk  vis=[motorway,trunk] fade={"secondary":0,"motorway":1,"primary":0,"trunk":0.75}
+PASS [d600] ink matches visibility  ink={"noise":0,"motorway":131962,"trunk":72355,"primary":0,"secondary":0}
+PASS [d600] 测量自稳（状态不变两帧墨迹差 = 0）  noise=0
+PASS [d430] visible set = motorway+trunk+primary  vis=[motorway,primary,trunk] fade={"secondary":0,"motorway":1,"primary":0.5714285714285731,"trunk":1}
+PASS [d430] ink matches visibility  ink={"noise":0,"motorway":147656,"trunk":81031,"primary":122692,"secondary":0}
+PASS [d430] 测量自稳（状态不变两帧墨迹差 = 0）  noise=0
+PASS [d260] visible set = motorway+trunk+primary+secondary  vis=[secondary,motorway,primary,trunk] fade={"secondary":1,"motorway":1,"primary":1,"trunk":1}
+PASS [d260] ink matches visibility  ink={"noise":0,"motorway":142408,"trunk":76990,"primary":125417,"secondary":138795}
+PASS [d260] 测量自稳（状态不变两帧墨迹差 = 0）  noise=0
+PASS LOD off => all four classes drawn at default view  vis=[secondary,motorway,primary,trunk]
+LOD_CHECKS=14 FAILS=0 errs=[] cerrs=[]
+PROBE_DONE
+EXIT__probe_road_lod.mjs=0
+=== verify_basemap.mjs ===
+PASS  页面无 pageError / console.error  pageErrors=0 consoleErrors=0 
+PASS  默认底图模式 = 地图（map），纹理 = clean，uSat = 0，干净底图已内联  {"mode":"map","kind":"clean","sat":0,"roadOn":true,"clean":true,"satAsset":true}
+PASS  资产：干净底图尺寸 = 5632×6656（与高程 / 范围同网格）  5632×6656
+PASS  资产级：底图不含任何深色像素（文字与道路描边都是深色）  最暗像素亮度=178.7 深色像素(<150)=0 水体占比=0.3661
+PASS  资产级：底图不含 OSM 栅格公路色像素（占比 < 0.05%）  公路色像素=1036 占比=0.0028%
+PASS  点击「卫星」后 mode=sat / 纹理=sat / uSat=1  {"mode":"sat","kind":"sat","sat":1,"roadOn":true,"clean":true,"satAsset":true}
+PASS  卫星模式画面与地图模式明显不同（亮度差 > 0.05）  map lum=0.3146 sat=0.2359 | map sat=0.2423 sat=0.2991
+PASS  卫星模式关公路网：底图仍为 sat（不再有抹除版），矢量层隐藏时画面几乎不变（窗口改动 < 2%）  开=sat 关=sat 窗口差分 0/159936 = 0 cand=204 | 全画面大幅改动=0
+PASS  卫星模式开/关公路网（矢量层可见）：公路抽样窗口内画面大面积改变（> 8%，路来自矢量层）  窗口差分 89688/159936 = 0.56077 cand=204
+PASS  切回地图模式：底图 = clean（无路无字）  kind=clean
+PASS  地图模式关公路网：底图不换（仍为 clean），矢量层隐藏时画面几乎不变（窗口改动 < 2%）  kind=clean 窗口差分 0/159936 = 0 cand=204 | 全画面大幅改动=0
+PASS  地图模式开/关公路网（矢量层可见）：公路抽样窗口内画面大面积改变（> 8%，路只来自矢量层）  窗口差分 90206/159936 = 0.56401 cand=204
+PASS  地名文本图层默认画出 > 0 条  drawn=29
+PASS  「地名」切到「关」：drawn 归零，且 WebGL 画面不变（文本不在图片里）、底图纹理不变  drawn=0 全画面大幅改动=0 kind=clean
+PASS  「地名」切回「市」后恢复（drawn > 0）  drawn=29
+PASS  存在山区景区名标签（⛰ 开头）且不含海拔数字  mountains=59 named=59 alt=8 例：⛰ 狼山 / ⛰ 天目山 / ⛰ 莫干山 / ⛰ 金山寺 / ⛰ 茅山 / ⛰ 普陀山 / ⛰ 黄山 / ⛰ 齐云山
+PASS  山区景区附近不再出现海拔标签（海拔标签数 < 景区名标签数）  alt=8 named=59 例：▲ 2016 m / ▲ 1888 m / ▲ 1776 m / ▲ 1744 m / ▲ 1728 m
+PASS  主要山区景区都有名字标签  缺：无
+PASS  全景视角下山区景区名标签可见  可见=48
+PASS  收尾：仍无 pageError / console.error  pageErrors=0 consoleErrors=0
+
+20/20 PASS
+EXIT_verify_basemap.mjs=0
+=== verify_roadlabels.mjs ===
+PASS  页面无 pageError / console.error  pageErrors=0 consoleErrors=0
+PASS  路名标注资产已内联且非空  present=true total=491
+PASS  地图模式也画路名标注（底图不再烘焙路名）  mode=map active=true cand=164 drawn=33
+PASS  点击「卫星」后路名标注生效（active=true 且实际画出 > 0 条）  mode=sat active=true cand=164 drawn=33
+PASS  画出的标注文字非空且格式合理（编号 G/S+数字 或 中文路名）  例：G1512 / G1512 / G1523 / G25 / G25 / G3 / G3 / G35 / G36 / G3611
+PASS  标注位置在叠加画布上确有文字像素（抽样窗口内不透明像素 > 20）  命中 31/33，累计像素 14490
+PASS  关掉「路名标注」后 drawn 归零（机制可逆）  on=false active=false drawn=0
+PASS  重新打开后标注恢复（drawn 回到 > 0）  drawn=33
+PASS  卫星模式关公路网后路名标注一并关闭  roadOn=false active=false drawn=0
+PASS  重新打开公路网后标注恢复  drawn=33
+PASS  路名标注不与地名标签重叠  drawn=33 重叠=0
+PASS  5 小时范围外（深蓝区）不画路名标注  drawn=33 越界=0
+PASS  资产包含主要干线编号（G2 / G60 / G15）  共 491 条，缺：无
+PASS  收尾：仍无 pageError / console.error  pageErrors=0 consoleErrors=0
+
+14/14 PASS
+EXIT_verify_roadlabels.mjs=0
+ALLDONE 2026-12-16T16:38:20.1130854+08:00

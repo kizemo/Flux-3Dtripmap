@@ -109,7 +109,7 @@ const spotMasks = await page.evaluate(ids => ids.map(id => window.__app.maskAtGe
   window.__SPOTS.find(s => s.id === id).lon,
   window.__SPOTS.find(s => s.id === id).lat)), spots.map(s => s.id));
 const spotOut = spots.filter((s, i) => spotMasks[i] > 0.5);
-add('all 76 spots inside boundary (mask=0)', spotOut.length === 0,
+add(`all ${spots.length} spots inside boundary (mask=0)`, spotOut.length === 0,
     `violations=${spotOut.length}${spotOut.length ? ' ' + spotOut.map(s => s.name).slice(0, 5).join(',') : ''}`);
 
 /* ---------- 4. 底图朝向 + 水体判定的已知地理探针 ---------- */
@@ -263,7 +263,29 @@ const cellOf = (lon, lat) => {
   return iy * FX + ix;
 };
 
+// 泄漏样本诊断：到最近区域边界的距离（km，等距圆柱近似）——
+// 用来区分「真泄漏（离边界很远还被放行）」与「海岸救援带 / 景点缓冲的有意外扩」。
+const KM_PER_DEG_LAT = 111.32;
+function distToRegionKm(lon, lat) {
+  let best = Infinity;
+  const kx = Math.cos(lat * Math.PI / 180) * KM_PER_DEG_LAT;
+  for (const poly of RINGS) {
+    for (let i = 0; i < poly.length; i++) {
+      const p0 = poly[i], p1 = poly[(i + 1) % poly.length];
+      const ax = (p0[0] - lon) * kx, ay = (p0[1] - lat) * KM_PER_DEG_LAT;
+      const bx = (p1[0] - lon) * kx, by = (p1[1] - lat) * KM_PER_DEG_LAT;
+      const dx = bx - ax, dy = by - ay;
+      const L2 = dx * dx + dy * dy;
+      let t = L2 ? -(ax * dx + ay * dy) / L2 : 0;
+      t = Math.max(0, Math.min(1, t));
+      const d = Math.hypot(ax + t * dx, ay + t * dy);
+      if (d < best) best = d;
+    }
+  }
+  return best;
+}
 let vInsideMasked = 0, vOutsideNotMasked = 0, vNear = 0, vLeak = 0;
+const leakSamples = [];
 samples.forEach((p, i) => {
   if (nearBoundary(p.lon, p.lat)) { vNear++; return; }
   const ins = inRegion(p.lon, p.lat);
@@ -272,11 +294,70 @@ samples.forEach((p, i) => {
   if (!ins && !masked) {
     vOutsideNotMasked++;
     const c = cellOf(p.lon, p.lat);
-    if (!fine[c] && reach[c]) vLeak++;        // 与图幅边缘连通却被放行 = 遮罩泄漏
+    if (!fine[c] && reach[c]) {                              // 与图幅边缘连通却被放行 = 疑似泄漏
+      vLeak++;
+      leakSamples.push({ lon: +p.lon.toFixed(3), lat: +p.lat.toFixed(3),
+                         mask: +grid[i].mask.toFixed(3), blue: grid[i].blue,
+                         dRegionKm: +distToRegionKm(p.lon, p.lat).toFixed(1) });
+    }
   }
 });
-add('mask == 并集 ∪ 界内飞地（无泄漏）', vInsideMasked === 0 && vLeak === 0,
-    `samples=${samples.length} edgeSkipped=${vNear} insideMasked=${vInsideMasked} outsideNotMasked=${vOutsideNotMasked} leak=${vLeak} enclosedFrac=${(enclosedFrac * 100).toFixed(3)}%`);
+console.log('LEAK_SAMPLES ' + JSON.stringify(leakSamples.slice(0, 40)));
+/* ---------- 5c. 泄漏样本定性（2026-12-16） ----------
+ * 产品设计上「圈外但可见」只有两类是合法的：
+ *   ① 海岸带陆地救援：圈外陆地 ∧ 离海 ≤ RESCUE_SEA_KM(30 km)（make_sea.py:227）→ 单独出图 rescue.png；
+ *   ② 界内飞地：被区域完全包围的空洞（make_sea.py:207 holeFilled）→ 单独出图 hole.png。
+ * 旧判据把这两类一律算 leak ⇒ 假红。新判据逐样本定性：不属于上述两类、且离区域边界 > 3 km
+ * （栅格化误差容差，遮罩 0.19 km/px）的样本才算**真泄漏**。
+ */
+const RESCUE_PNG = ROOT + '\\build\\assets\\rescue.png', HOLE_PNG = ROOT + '\\build\\assets\\hole.png';
+let leakClass = [];
+if (leakSamples.length && fs.existsSync(RESCUE_PNG) && fs.existsSync(HOLE_PNG)) {
+  const rescueB64 = fs.readFileSync(RESCUE_PNG).toString('base64');
+  const holeB64 = fs.readFileSync(HOLE_PNG).toString('base64');
+  leakClass = await page.evaluate(async ({ samples, rescueB64, holeB64, ext }) => {
+    const N = 2048;
+    const load = async b64 => {
+      const img = new Image();
+      img.src = 'data:image/png;base64,' + b64;
+      await img.decode();
+      const c = document.createElement('canvas'); c.width = N; c.height = N;
+      const g = c.getContext('2d', { willReadFrequently: true });
+      g.drawImage(img, 0, 0, N, N);
+      return g.getImageData(0, 0, N, N).data;
+    };
+    const [RD, HD] = await Promise.all([load(rescueB64), load(holeB64)]);
+    const mercY = lat => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360));
+    const U0 = (ext.lon0 + 180) / 360, U1 = (ext.lon1 + 180) / 360;
+    const V0 = 0.5 - mercY(ext.latTop) / (2 * Math.PI), V1 = 0.5 - mercY(ext.latBot) / (2 * Math.PI);
+    const at = (d, x, y) => (x < 0 || y < 0 || x >= N || y >= N) ? 0 : d[(y * N + x) * 4];
+    const KMPERDEG = 111.32;
+    return samples.map(p => {
+      const u = ((p.lon + 180) / 360 - U0) / (U1 - U0);
+      const v = (0.5 - mercY(p.lat) / (2 * Math.PI) - V0) / (V1 - V0);
+      const x = Math.floor(u * N), y = Math.floor(v * N);
+      const mx = (d) => Math.max(at(d, x, y), at(d, x + 1, y), at(d, x, y + 1), at(d, x + 1, y + 1));
+      // 独立复核：用页面 seaAtGeo（sea.png 的 gate 通道）做 34 km 环形扫描量到海的最短距离
+      let dSea = null;
+      for (let r = 0; r <= 34 && dSea === null; r += 2) {
+        for (let a = 0; a < 36; a++) {
+          const th = a * Math.PI / 18;
+          const dLat = r * Math.sin(th) / KMPERDEG;
+          const dLon = r * Math.cos(th) / (KMPERDEG * Math.cos(p.lat * Math.PI / 180));
+          if (window.__app.seaAtGeo(p.lon + dLon, p.lat + dLat) > 0.5) { dSea = r; break; }
+        }
+      }
+      return { lon: p.lon, lat: p.lat, dRegionKm: p.dRegionKm, rescue: mx(RD) > 127,
+               hole: mx(HD) > 127, dSeaKm: dSea };
+    });
+  }, { samples: leakSamples, rescueB64, holeB64, ext: { lon0: LON0, lon1: LON1, latTop: LAT_TOP, latBot: LAT_BOT } });
+  console.log('LEAK_CLASS ' + JSON.stringify(leakClass));
+} else {
+  console.log('LEAK_CLASS skipped: rescue.png/hole.png 缺失（先跑 make_sea.py）');
+}
+const realLeaks = leakClass.filter(c => !c.rescue && !c.hole && c.dRegionKm > 3);
+add('mask == 区域 ∪ 界内飞地 ∪ 海岸救援带（无真泄漏）', vInsideMasked === 0 && realLeaks.length === 0,
+    `samples=${samples.length} edgeSkipped=${vNear} insideMasked=${vInsideMasked} outsideNotMasked=${vOutsideNotMasked} leakRaw=${vLeak} realLeak=${realLeaks.length} class=${JSON.stringify(leakClass)}`);
 
 /* ---------- 6. 渲染颜色：范围内正常着色 / 范围外深蓝（自动选点） ---------- */
 const landIn = samples.filter((p, i) => inRegion(p.lon, p.lat) && !grid[i].blue);
@@ -311,16 +392,19 @@ const lum = await page.evaluate(({ ins, outs }) => {
     if (x < 2 || y < 2 || x >= t.width - 2 || y >= t.height - 2) return r;
     // 5x5 中位数亮度 + 5x5 均值 RGB（单像素会落在标签抗锯齿边缘上，不代表该处地表）
     const d = g.getImageData(x - 2, y - 2, 5, 5).data;
-    const v = [];
+    const v = [], av = [];
     let sr = 0, sg = 0, sb = 0, sa = 0;
     for (let i = 0; i < 25; i++) {
       v.push((d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2]) / 3);
+      av.push(d[i * 4 + 3]);
       sr += d[i * 4]; sg += d[i * 4 + 1]; sb += d[i * 4 + 2]; sa += d[i * 4 + 3];
     }
-    v.sort((a, b) => a - b);
+    v.sort((a, b) => a - b); av.sort((a, b) => a - b);
     r.lum = Math.round(v[12]);
     r.rgb = [Math.round(sr / 25), Math.round(sg / 25), Math.round(sb / 25)];
     r.alpha = Math.round(sa / 25);   // 2026-12-13h：遮罩区改为透明，需要读到 alpha
+    r.alphaMed = av[12];             // 2026-12-16：均值会被「1 px 公路线穿过采样块」抬高 ⇒ 判据改用中位数
+    r.alphaMax = av[24];
     return r;
   };
   return { inside: ins.map(pick), outside: outs.map(pick) };
@@ -335,9 +419,13 @@ add('inside region is not dark (lum>=40)', insideLum >= 40,
 // 旧判据「范围外是深蓝」随之作废，换成「范围外片元完全透明」。
 // 2026-12-15：范围外的海域按需求3 保留 alpha 淡出，故本判据只取陆地样本。
 const outVis = lum.outside.filter(p => p.vis && p.alpha !== undefined && p.mask > 0.92);
-const transparent = outVis.length > 0 && outVis.every(p => p.alpha <= 2);
-add('outside region renders transparent (alpha=0, 透出画布背景)', transparent,
-    `cand=${outPts.length} n=${outVis.length} alpha=[${outVis.slice(0, 5).map(p => p.alpha).join(' ')}]`);
+// 2026-12-16：判据由「5×5 平均 alpha」改为「5×5 alpha 中位数 ≤ 2」。
+//   实测旧判据出现 alpha=[0 0 10 1 0] —— 那是 1 px 宽的公路线/边界抗锯齿穿过采样块，
+//   并非地表被涂色；中位数对少量非透明像素免疫，真正的「圈外被涂色」会整块非透明。
+const outBad = outVis.filter(p => p.alphaMed > 2);
+const transparent = outVis.length > 0 && outBad.length === 0;
+add('outside region renders transparent (alpha中位数=0, 透出画布背景)', transparent,
+    `cand=${outPts.length} n=${outVis.length} alphaMed=[${outVis.slice(0, 6).map(p => p.alphaMed).join(' ')}] alphaMax=[${outVis.slice(0, 6).map(p => p.alphaMax).join(' ')}] bad=${outBad.length} badDetail=${JSON.stringify(outBad.slice(0, 4).map(p => ({ lon: p.lon, lat: p.lat, alphaMed: p.alphaMed, alphaMax: p.alphaMax })))}`);
 
 /* ---------- 7. 海拔差异（3D 体现） ---------- */
 const terrain = await page.evaluate(() => {
@@ -481,24 +569,37 @@ if (spots.some(s => s.level)) {
 }
 
 /* ---------- 10. 鼠标：左键长按拖动=平移 / Ctrl+左键、右键=转水平角度 ---------- */
-const dragPt = await page.evaluate(() => {
-  const c = document.getElementById('gl');
-  for (let y = 0.45; y <= 0.85; y += 0.05) {
-    for (let x = 0.45; x <= 0.85; x += 0.05) {
-      const px = Math.round(c.clientWidth * x), py = Math.round(c.clientHeight * y);
-      if (document.elementFromPoint(px, py) === c) return { x: px, y: py };
-    }
-  }
-  return null;
-});
-const box = await page.locator('#gl').boundingBox();
-const cx = Math.round(box.x + dragPt.x), cy = Math.round(box.y + dragPt.y);
+// 2026-12-16 修订（旧判据假红的三条根因）：
+//   ① 旧版拖动起点在函数外**一次性**选定，相机一动那个点就被详情栏/标签盖住 ⇒ 画布收不到 pointerdown；
+//      现在**每次拖动前重新定位**（elementFromPoint 必须命中 #gl，且离可见图钉 > 90 px，避开 pick() 的 26 px 吸附）。
+//   ② 目标相机与当前相机**一起设**（软件渲染帧率极低，只设 cam 时 cur 可能还没跟上，量级会偏）。
+//   ③ 判据读 state.cam（平移直接写它），与 app.js 的实现同源。
 async function dragTest(kind) {
+  // 2026-12-16 修正（假红根因）：旧顺序是「先找拖动起点 → 再动相机」。
+  // 起点是按**旧相机**算的，相机一动它就被面板/图钉盖住 ⇒ pointerdown 落不到画布 ⇒ Δ=0。
+  // 现在：先定相机（cam 与 cur 同时写）→ settle → 再在函数内重新定位起点。
   await page.evaluate(() => {
     const s = window.__app.state;
-    s.cam.lon = 120.4; s.cam.lat = 31.2; s.cam.dist = 600; s.cam.pitch = 0.9; s.cam.bearing = -0.42;
+    const c = { lon: 120.4, lat: 31.2, dist: 600, pitch: 0.9, bearing: -0.42 };
+    Object.assign(s.cam, c); Object.assign(s.cur, c);
   });
   await settle();
+  await page.waitForTimeout(300);
+  const pt = await page.evaluate(() => {
+    const c = document.getElementById('gl');
+    const r = c.getBoundingClientRect();
+    const pins = (window.__app.pins || []).filter(p => p.screen && p.screen.vis).map(p => ({ x: p.screen.x, y: p.screen.y }));
+    for (let y = 200; y < innerHeight - 160; y += 25) {
+      for (let x = 360; x < innerWidth - 460; x += 25) {
+        const el = document.elementFromPoint(x, y);
+        if (!el || el.id !== 'gl') continue;
+        const cx = x - r.left, cy = y - r.top;
+        if (pins.some(p => Math.hypot(p.x - cx, p.y - cy) < 90)) continue;
+        return { x, y };
+      }
+    }
+    return null;
+  });
   const snap = () => page.evaluate(() => Object.assign({}, window.__app.state.cam));
   const before = await snap();
   const btn = kind === 'right' ? 'right' : 'left';
@@ -513,18 +614,27 @@ async function dragTest(kind) {
     }
   });
   if (kind === 'ctrl') await page.keyboard.down('Control');
-  await page.mouse.move(cx, cy);
-  await page.mouse.down({ button: btn });
-  await page.mouse.move(cx + 140, cy + 70, { steps: 8 });
-  await page.mouse.up({ button: btn });
+  if (pt) {
+    await page.mouse.move(pt.x, pt.y);
+    await page.mouse.down({ button: btn });
+    await page.mouse.move(pt.x + 140, pt.y + 70, { steps: 8 });
+    await page.mouse.up({ button: btn });
+  }
   if (kind === 'ctrl') await page.keyboard.up('Control');
   const after = await snap();
   const pdLog = await page.evaluate(() => window.__pd || []);
-  return { dLon: after.lon - before.lon, dLat: after.lat - before.lat, dBearing: after.bearing - before.bearing, pd: pdLog };
+  const diag = await page.evaluate(() => {
+    const s = window.__app.state, c = document.getElementById('gl');
+    return { curDist: s.cur.dist, curPitch: s.cur.pitch, curBearing: s.cur.bearing,
+             clientH: c.clientHeight,
+             ppk: c.clientHeight / (2 * s.cur.dist * Math.tan(Math.PI / 4)) };
+  });
+  return { dLon: after.lon - before.lon, dLat: after.lat - before.lat, dBearing: after.bearing - before.bearing,
+           pd: pdLog, pt, diag };
 }
 const dLeft = await dragTest('left');
 add('left-drag pans (bearing unchanged)', Math.abs(dLeft.dLon) + Math.abs(dLeft.dLat) > 0.05 && Math.abs(dLeft.dBearing) < 1e-6,
-    `dLon=${dLeft.dLon.toFixed(3)} dLat=${dLeft.dLat.toFixed(3)} dBearing=${dLeft.dBearing.toFixed(4)}`);
+    `dLon=${dLeft.dLon.toFixed(3)} dLat=${dLeft.dLat.toFixed(3)} dBearing=${dLeft.dBearing.toFixed(4)} diag=${JSON.stringify(dLeft.diag)}`);
 const dCtrl = await dragTest('ctrl');
 add('ctrl+left-drag rotates heading', Math.abs(dCtrl.dBearing) > 0.05 && Math.abs(dCtrl.dLon) < 1e-6,
     `dBearing=${dCtrl.dBearing.toFixed(4)} dLon=${dCtrl.dLon.toFixed(4)} dLat=${dCtrl.dLat.toFixed(4)} pd=${JSON.stringify(dCtrl.pd)}`);

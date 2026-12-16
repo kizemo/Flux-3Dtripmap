@@ -1,0 +1,34 @@
+=== verify_iso.mjs (current file) ===
+PASS  no page errors  pageErrors=0
+PASS  no console errors  consoleErrors=0
+PASS  region present  units=40 rings=101
+PASS  region = 设区市并集 (units>=20)  units=40
+PASS  peak labels present  labels=67
+PASS  no orange boundary ribbon / wall in scene  orangeMeshes=0
+PASS  no boundary edge labels  edgeLabels=0
+PASS  all 1005 spots inside boundary (mask=0)  violations=0
+PASS  atlas orientation / water probes  太湖(应水):水 洪泽湖(应水):水 巢湖(应水):水 东海(应水):水 崇明岛(应陆):陆 舟山本岛(应陆):陆 黄山(应陆):陆 苏州城区(应陆):陆
+LEAK_SAMPLES [{"lon":118.74,"lat":35.064,"mask":0,"blue":false,"dRegionKm":12},{"lon":118.74,"lat":34.844,"mask":0,"blue":false,"dRegionKm":2.6},{"lon":119.971,"lat":27.729,"mask":0,"blue":false,"dRegionKm":19.7},{"lon":120.146,"lat":27.729,"mask":0,"blue":false,"dRegionKm":23.9},{"lon":120.322,"lat":27.729,"mask":0,"blue":false,"dRegionKm":24.3},{"lon":120.498,"lat":27.729,"mask":0,"blue":false,"dRegionKm":17.8},{"lon":119.971,"lat":27.491,"mask":0,"blue":false,"dRegionKm":38.5},{"lon":120.146,"lat":27.491,"mask":0,"blue":false,"dRegionKm":49.2},{"lon":120.322,"lat":27.491,"mask":0,"blue":false,"dRegionKm":49.4},{"lon":120.498,"lat":27.491,"mask":0,"blue":false,"dRegionKm":41.7}]
+LEAK_CLASS [{"lon":118.74,"lat":35.064,"dRegionKm":12,"rescue":true,"hole":false,"dSeaKm":18},{"lon":118.74,"lat":34.844,"dRegionKm":2.6,"rescue":true,"hole":false,"dSeaKm":22},{"lon":119.971,"lat":27.729,"dRegionKm":19.7,"rescue":true,"hole":false,"dSeaKm":28},{"lon":120.146,"lat":27.729,"dRegionKm":23.9,"rescue":true,"hole":false,"dSeaKm":16},{"lon":120.322,"lat":27.729,"dRegionKm":24.3,"rescue":true,"hole":false,"dSeaKm":10},{"lon":120.498,"lat":27.729,"dRegionKm":17.8,"rescue":true,"hole":false,"dSeaKm":6},{"lon":119.971,"lat":27.491,"dRegionKm":38.5,"rescue":true,"hole":false,"dSeaKm":22},{"lon":120.146,"lat":27.491,"dRegionKm":49.2,"rescue":true,"hole":false,"dSeaKm":8},{"lon":120.322,"lat":27.491,"dRegionKm":49.4,"rescue":true,"hole":false,"dSeaKm":2},{"lon":120.498,"lat":27.491,"dRegionKm":41.7,"rescue":true,"hole":false,"dSeaKm":4}]
+PASS  mask == 区域 ∪ 界内飞地 ∪ 海岸救援带（无真泄漏）  samples=1496 edgeSkipped=50 insideMasked=0 outsideNotMasked=17 leakRaw=10 realLeak=0 class=[{"lon":118.74,"lat":35.064,"dRegionKm":12,"rescue":true,"hole":false,"dSeaKm":18},{"lon":118.74,"lat":34.844,"dRegionKm":2.6,"rescue":true,"hole":false,"dSeaKm":22},{"lon":119.971,"lat":27.729,"dRegionKm":19.7,"rescue":true,"hole":false,"dSeaKm":28},{"lon":120.146,"lat":27.729,"dRegionKm":23.9,"rescue":true,"hole":false,"dSeaKm":16},{"lon":120.322,"lat":27.729,"dRegionKm":24.3,"rescue":true,"hole":false,"dSeaKm":10},{"lon":120.498,"lat":27.729,"dRegionKm":17.8,"rescue":true,"hole":false,"dSeaKm":6},{"lon":119.971,"lat":27.491,"dRegionKm":38.5,"rescue":true,"hole":false,"dSeaKm":22},{"lon":120.146,"lat":27.491,"dRegionKm":49.2,"rescue":true,"hole":false,"dSeaKm":8},{"lon":120.322,"lat":27.491,"dRegionKm":49.4,"rescue":true,"hole":false,"dSeaKm":2},{"lon":120.498,"lat":27.491,"dRegionKm":41.7,"rescue":true,"hole":false,"dSeaKm":4}]
+PASS  inside region is not dark (lum>=40)  cand=12 n=12 minLum=111
+PASS  outside region renders transparent (alpha中位数=0, 透出画布背景)  cand=12 n=12 alphaMed=[0 0 0 0 0 0] alphaMax=[0 0 0 0 0 0] bad=0 badDetail=[]
+PASS  terrain has vertical relief  zSpan=1.96 km ( exag 24× )
+PASS  exaggeration >= 10x  uVex=24
+PASS  contour lines enabled  uContour=100 m
+PASS  mask uniform on  uMaskOn=1
+PASS  elevation readout: huangshan > 800 m  黄山=1434 m
+PASS  elevation readout: shanghai < 60 m  外滩=0 m
+PASS  3D elevation affects projection (12x vs 1x)  Δy=34.2px  camDist=417  vexNow=12
+PASS  high terrain uses warm elevation bands  n=2025 warm=68% green=11%
+PASS  plain uses the green lowland band  n=2025 green=75% warm=18%
+PASS  level badges on labels  chips=987 rated=987
+PASS  level rings on pins  rings=987 rated=987
+PASS  5A pins have double ring  ring2=160 5A=160
+PASS  level legend rows  rows=5
+PASS  left-drag pans (bearing unchanged)  dLon=-0.430 dLat=0.557 dBearing=0.0000 diag={"curDist":600,"curPitch":0.9,"curBearing":-0.42,"clientH":950,"ppk":0.7916666666666669}
+PASS  ctrl+left-drag rotates heading  dBearing=-0.5880 dLon=0.0000 dLat=0.0000 pd=[{"ctrl":true,"button":0,"type":"mouse"}]
+PASS  right-drag rotates heading  dBearing=-0.5880 dLon=0.0000
+
+==== 28/28 PASS, 0 FAIL ====
+ISO_EXIT=0

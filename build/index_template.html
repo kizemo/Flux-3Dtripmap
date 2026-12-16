@@ -16,10 +16,6 @@
   <div id="topbar">
     <div class="brand"><b>上海周边 · 3D 旅行地图</b><span id="stat">加载中…</span></div>
     <div class="sep"></div>
-    <button class="tbtn primary" id="playBtn">▶ 自动导览</button>
-    <button class="tbtn" id="prevBtn">◀</button>
-    <button class="tbtn" id="nextBtn">▶</button>
-    <button class="tbtn" id="speedBtn" title="自动导览播放速度（1× / 2× / 0.5×）">导览 1×</button>
     <button class="tbtn" id="zoomBtn" title="地图缩放倍数（1× = 默认视角）。点击逐级放大，Ctrl/Shift+点击逐级缩小">缩放 1×</button>
     <div class="sep"></div>
     <button class="tbtn" id="viewAll">全景</button>
@@ -54,7 +50,14 @@
       <div class="chip" data-tier="A"><i style="background:#f4a261"></i>近程 ≤1.5h</div>
       <div class="chip" data-tier="B"><i style="background:#2a9d8f"></i>中程 1.5–3h</div>
       <div class="chip" data-tier="C"><i style="background:#4d8fce"></i>远程 3–4.5h</div>
-      <div class="chip" data-tier="D"><i style="background:#9a6fb8"></i>极限 4.5–5h</div>
+      <div class="chip" data-tier="D"><i style="background:#9a6fb8"></i>极限 4.5h+</div>
+    </div>
+    <div class="chips lvchips">
+      <div class="chip lvchip" data-lv="5A" title="只看 / 取消 5A 级景区"><i class="lv lv5">5A</i></div>
+      <div class="chip lvchip" data-lv="4A" title="只看 / 取消 4A 级景区"><i class="lv lv4">4A</i></div>
+      <div class="chip lvchip" data-lv="3A" title="只看 / 取消 3A 级景区"><i class="lv lv3">3A</i></div>
+      <div class="chip lvchip" data-lv="2A" title="只看 / 取消 2A 级景区"><i class="lv lv2">2A</i></div>
+      <div class="chip lvchip" data-lv="无" title="只看 / 取消未评级景点">未评级</div>
     </div>
     <div id="list"></div>
   </aside>
@@ -63,7 +66,10 @@
   <aside id="detail" class="hidden"></aside>
 
   <div id="legend">
-    <h5>图层</h5>
+    <div id="lgHead"><h5>图层</h5><div id="lgBtns">
+      <button id="lgFold" title="折叠 / 展开图层栏">折叠</button>
+      <button id="lgAll" title="显示全部图层（公路网 / 地名 / 底图 / 路名）">全部显示</button>
+    </div></div>
     <div id="roadCls"></div>
     <div class="ly-row"><span>地名</span>
       <div class="seg" id="placeSeg">
@@ -77,7 +83,7 @@
     <div class="lg-row"><span class="lg-bar" style="background:#f4a261"></span>近程 · ≤1.5h · 图钉最高</div>
     <div class="lg-row"><span class="lg-bar" style="background:#2a9d8f"></span>中程 · 1.5–3h</div>
     <div class="lg-row"><span class="lg-bar" style="background:#4d8fce"></span>远程 · 3–4.5h</div>
-    <div class="lg-row"><span class="lg-bar" style="background:#9a6fb8"></span>极限 · 4.5–5h · 图钉最矮</div>
+    <div class="lg-row"><span class="lg-bar" style="background:#9a6fb8"></span>极限 · 4.5h+ · 图钉最矮</div>
     <h5 style="margin-top:11px">景区等级（A 级旅游景区）</h5>
     <div id="lvLegend"></div>
     <h5 style="margin-top:11px">海拔分档设色（米）</h5>
@@ -98,9 +104,10 @@
   </div>
 
   <div id="tourbar">
-    <button class="tbtn" id="tourPrev">◀</button>
-    <button class="tbtn" id="tourPlay">▶</button>
-    <button class="tbtn" id="tourNext">▶</button>
+    <button class="tbtn" id="prevBtn" title="上一站">◀</button>
+    <button class="tbtn primary" id="playBtn" title="开始 / 暂停自动导览">▶ 导览</button>
+    <button class="tbtn" id="nextBtn" title="下一站">⏭</button>
+    <button class="tbtn" id="speedBtn" title="自动导览播放速度（1× / 2× / 0.5×）">导览 1×</button>
     <div id="tourNow">共 0 站</div>
     <div id="prog"><i></i></div>
   </div>
@@ -113,8 +120,9 @@
       <p><b>地形/底图</b>：地图模式底图由 OpenFreeMap 矢量瓦片在构建期渲染（© OpenStreetMap contributors，ODbL；本地缓存）；卫星模式底图 © Esri World Imagery（本地缓存瓦片）；高程 © AWS terrain-tiles / Mapzen terrarium（CC-BY）。</p>
       <p><b>公路与文字</b>：公路网图层来自 OpenFreeMap 矢量瓦片（© OpenStreetMap contributors，ODbL），仅 motorway / trunk / primary / secondary 四级，运行时按屏幕空间等宽绘制。地图模式底图由同一批矢量瓦片在构建期重新渲染（水体 / 水道 / 地表覆盖 / 土地利用 / 公园），<b>不含任何道路与文字</b>；地名（省 / 市 / 县 / 镇）与<b>路名标注</b>（G2 / G60 等编号与路名，来自 transportation_name 层）都是独立的文本图层，可单独关闭。卫星模式底图为未经修补的卫星影像，关掉公路网只是不叠加矢量公路。</p>
       <p><b>山区景区标注</b>：山区景区在图上标「⛰ 景区名」，不再标海拔数字；无主山峰仍标「▲ 海拔」。</p>
-      <p><b>5 小时范围</b>：范围 = 76 个景点所覆盖的各设区市，<b>外加按「上海直线距离 → 车程」估算 5 小时内可达、但没有景点的金华、丽水、淮安、铜陵四市</b>的行政区划边界并集（数据源：阿里云 DataV GeoAtlas），<b>不画边界线</b>，范围之外统一渲染为深蓝色。它属于<b>行政区划近似</b>，不是真实路网等时圈；被范围完全包围的飞地（如马鞍山市）一并算作范围内，边界内不再出现深蓝空洞。</p>
-      <p><b>景点照片</b>：每站均由网络图片检索获取的实拍照片，图钉详情底部逐张标注来源站点与原文链接，版权归原作者与来源平台所有，仅用于个人旅行规划参考。</p>
+      <p><b>5 小时范围</b>：范围 = 全部景点所覆盖的各设区市，<b>外加按「上海直线距离 → 车程」估算 5 小时内可达、但没有景点的金华、丽水、淮安、铜陵四市</b>，<b>以及上饶片区（婺源县 / 玉山县 / 德兴市 / 铅山县 / 弋阳县 / 广丰区，覆盖三清山、婺源篁岭等）</b>的行政区划边界并集（数据源：阿里云 DataV GeoAtlas），<b>不画边界线</b>，范围之外统一渲染为深蓝色。它属于<b>行政区划近似</b>，不是真实路网等时圈；被范围完全包围的飞地（如马鞍山市）一并算作范围内，边界内不再出现深蓝空洞。</p>
+      <p><b>景点照片</b>：带照片的站点由网络图片检索获取实拍照片，图钉详情底部逐张标注来源站点与原文链接，版权归原作者与来源平台所有，仅用于个人旅行规划参考；由公开名录批量导入的景点暂未配图。</p>
+      <p><b>携程外链</b>：景点详情里的携程链接指向<b>景点详情页</b>（形如 <code>you.ctrip.com/sight/城市/poiId.html</code>），不是搜索页；少数未匹配到详情页的景点退回该城市景点列表页并附带关键词。</p>
       <p><b>坐标</b>：各景点经纬度用于在地图上定位；车程为按高速里程折算的估算值（含拥堵缓冲），非实时路况。</p>
       <p><b>交互</b>：纯前端单文件实现（WebGL 地形 + DOM 标签），无外部依赖，离线可双击打开。</p>
       <button class="tbtn" id="aboutClose" style="margin-top:10px">关闭</button>
@@ -131,12 +139,8 @@
   if(a&&b){a.addEventListener('click',function(){b.style.display='flex'});
   c.addEventListener('click',function(){b.style.display='none'});
   b.addEventListener('click',function(e){if(e.target===b)b.style.display='none'});}
-  var tp=document.getElementById('tourPrev'), tn=document.getElementById('tourNext'), tk=document.getElementById('tourPlay');
-  window.addEventListener('load',function(){
-    if(tp)tp.addEventListener('click',function(){window.__tour&&window.__tour.step(-1)});
-    if(tn)tn.addEventListener('click',function(){window.__tour&&window.__tour.step(1)});
-    if(tk)tk.addEventListener('click',function(){document.getElementById('playBtn').click()});
-  });
+  // 需求 3：导览相关按钮已并入底部导览条（prevBtn / playBtn / nextBtn / speedBtn 由 app.js bindUI 绑定）；
+  // 原导览条里重复的 tourPrev / tourPlay / tourNext 三个按钮已删除，避免双触发。
 })();
 </script>
 </body>

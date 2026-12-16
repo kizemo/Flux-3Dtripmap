@@ -1,0 +1,203 @@
+[
+ {
+  "city": "上海",
+  "cands": [
+   "shanghai2",
+   "yichun743",
+   "beijing1"
+  ],
+  "chosen": "shanghai2",
+  "tried": [
+   {
+    "slug": "shanghai2",
+    "st": 200,
+    "title": "上海旅游景点攻略_上海打卡/必去景点大全/排名/推荐【携程攻略】",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "city": "苏州",
+  "cands": [
+   "suzhou11"
+  ],
+  "chosen": "suzhou11",
+  "tried": [
+   {
+    "slug": "suzhou11",
+    "st": 200,
+    "title": "苏州旅游景点攻略_苏州打卡/必去景点大全/排名/推荐【携程攻略】",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "city": "常州",
+  "cands": [
+   "changzhou206"
+  ],
+  "chosen": "changzhou206",
+  "tried": [
+   {
+    "slug": "changzhou206",
+    "st": 200,
+    "title": "常州旅游景点攻略_常州打卡/必去景点大全/排名/推荐【携程攻略】",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "city": "扬州",
+  "cands": [
+   "youyouctripstar12"
+  ],
+  "chosen": null,
+  "tried": [
+   {
+    "slug": "youyouctripstar12",
+    "st": 200,
+    "title": "扬州旅游景点攻略_扬州打卡/必去景点大全/排名/推荐【携程攻略】",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "city": "泰州",
+  "cands": [
+   "taizhou494"
+  ],
+  "chosen": "taizhou494",
+  "tried": [
+   {
+    "slug": "taizhou494",
+    "st": 200,
+    "title": "泰州旅游景点攻略_泰州打卡/必去景点大全/排名/推荐【携程攻略】",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "city": "镇江",
+  "cands": [
+   "zhenjiang13"
+  ],
+  "chosen": "zhenjiang13",
+  "tried": [
+   {
+    "slug": "zhenjiang13",
+    "st": 200,
+    "title": "镇江旅游景点攻略_镇江打卡/必去景点大全/排名/推荐【携程攻略】",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "city": "台州",
+  "cands": [
+   "taizhou402",
+   "yichun743",
+   "dachenislandtaizhouarchipelago2033342"
+  ],
+  "chosen": "taizhou402",
+  "tried": [
+   {
+    "slug": "taizhou402",
+    "st": 200,
+    "title": "台州旅游景点攻略_台州打卡/必去景点大全/排名/推荐【携程攻略】",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "city": "滁州",
+  "cands": [
+   "chuzhou228"
+  ],
+  "chosen": "chuzhou228",
+  "tried": [
+   {
+    "slug": "chuzhou228",
+    "st": 200,
+    "title": "滁州旅游景点攻略_滁州打卡/必去景点大全/排名/推荐【携程攻略】",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "city": "连云港",
+  "cands": [
+   "lianyungang238"
+  ],
+  "chosen": "lianyungang238",
+  "tried": [
+   {
+    "slug": "lianyungang238",
+    "st": 200,
+    "title": "连云港旅游景点攻略_连云港打卡/必去景点大全/排名/推荐【携程攻略】",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "city": "盐城",
+  "cands": [
+   "yancheng493"
+  ],
+  "chosen": "yancheng493",
+  "tried": [
+   {
+    "slug": "yancheng493",
+    "st": 200,
+    "title": "盐城旅游景点攻略_盐城打卡/必去景点大全/排名/推荐【携程攻略】",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "city": "金华",
+  "cands": [
+   "jinhua219",
+   "yichun743"
+  ],
+  "chosen": "jinhua219",
+  "tried": [
+   {
+    "slug": "jinhua219",
+    "st": 200,
+    "title": "金华旅游景点攻略_金华打卡/必去景点大全/排名/推荐【携程攻略】",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "city": "温州",
+  "cands": [
+   "wenzhou153",
+   "ouhaidistrict2015079"
+  ],
+  "chosen": "wenzhou153",
+  "tried": [
+   {
+    "slug": "wenzhou153",
+    "st": 200,
+    "title": "温州旅游景点攻略_温州打卡/必去景点大全/排名/推荐【携程攻略】",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "city": "铜陵",
+  "cands": [
+   "tongling472"
+  ],
+  "chosen": "tongling472",
+  "tried": [
+   {
+    "slug": "tongling472",
+    "st": 200,
+    "title": "铜陵旅游景点攻略_铜陵打卡/必去景点大全/排名/推荐【携程攻略】",
+    "ok": true
+   }
+  ]
+ }
+]
