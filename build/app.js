@@ -1604,7 +1604,7 @@ function renderDetail(s) {
         <span class="km">${o.city} · ${km < 10 ? km.toFixed(1) : Math.round(km)} km</span>
       </button>`).join('');
   detail.innerHTML = `
-    <button class="d-close" id="closeDetail" title="关闭详情">✕</button>
+    <button class="fold-btn d-close" id="closeDetail" title="关闭详情" aria-label="关闭详情">✕</button>
     <div class="d-photo">${phBody}</div>
     <div class="d-body">
       <div class="d-hd">
@@ -1720,8 +1720,10 @@ function bindUI() {
     });
     syncZoomBtn();
   }
-  document.getElementById('sideToggle').addEventListener('click', () => {
-    sidebar.classList.toggle('collapsed');
+  const sideToggle = document.getElementById('sideToggle');
+  sideToggle.addEventListener('click', () => {
+    const col = sidebar.classList.toggle('collapsed');
+    sideToggle.textContent = col ? '›' : '‹';          // 2026-12-17：与图层栏 / 详情统一成圆形箭头按钮
     setTimeout(onResize, 340);
   });
   const isoBtn = document.getElementById('isoBtn');
@@ -1827,8 +1829,7 @@ function bindUI() {
   if (legend && lgFold) {
     lgFold.addEventListener('click', () => {
       const col = legend.classList.toggle('collapsed');
-      lgFold.textContent = col ? '展开' : '折叠';
-      lgFold.classList.toggle('on', col);
+      lgFold.textContent = col ? '▾' : '▴';             // 2026-12-17：与侧栏 / 详情统一成圆形箭头按钮
     });
   }
   const lgAll = document.getElementById('lgAll');

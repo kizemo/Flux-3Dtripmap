@@ -48,7 +48,6 @@ canvas#gl,#labels,#labels .lbl,#labels .lbl *{user-select:none;-webkit-user-sele
   backdrop-filter:blur(14px);border-right:1px solid var(--line);display:flex;flex-direction:column;
   transition:transform .32s cubic-bezier(.4,0,.2,1);z-index:25}
 #sidebar.collapsed{transform:translateX(-100%)}
-#sidebar.collapsed #sideToggle{left:12px}
 .sb-head{padding:13px 14px 10px;border-bottom:1px solid var(--line)}
 .sb-title{display:flex;align-items:center;justify-content:space-between;font-size:14.5px;font-weight:700}
 .sb-sub{font-size:11px;color:var(--txt3);margin-top:3px}
@@ -94,10 +93,14 @@ canvas#gl,#labels,#labels .lbl,#labels .lbl *{user-select:none;-webkit-user-sele
 #detail.hidden{opacity:0;transform:translateX(18px);pointer-events:none}
 #detail::-webkit-scrollbar{width:7px}
 #detail::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:4px}
-.d-close{position:absolute;top:9px;right:9px;z-index:3;width:26px;height:26px;border-radius:50%;
-  background:rgba(6,14,22,.72);border:1px solid rgba(255,255,255,.22);color:#dce9f5;font-size:13px;
-  line-height:1;cursor:pointer;backdrop-filter:blur(6px);transition:background .18s,transform .18s}
-.d-close:hover{background:rgba(255,120,110,.85);transform:scale(1.08)}
+/* 2026-12-17：浮动面板的收起 / 展开按钮统一成一套外观（侧栏 #sideToggle、图层栏 #lgFold、详情 #closeDetail）
+   —— 26px 圆形、同一底色与描边、同一悬停反馈；图形统一用箭头族（‹ › ▴ ▾），关闭用 ✕。 */
+.fold-btn{width:26px;height:26px;border-radius:50%;background:rgba(6,14,22,.72);
+  border:1px solid rgba(255,255,255,.22);color:#dce9f5;font-size:13px;line-height:1;cursor:pointer;
+  backdrop-filter:blur(6px);display:inline-flex;align-items:center;justify-content:center;padding:0;
+  transition:background .18s,transform .18s,border-color .18s}
+.fold-btn:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.45);transform:scale(1.08)}
+.d-close{position:absolute;top:9px;right:9px;z-index:3}
 .d-photo{position:relative;width:100%;aspect-ratio:3/2;background:#0d1b2a;overflow:hidden;border-radius:13px 13px 0 0}
 .d-photo img{width:100%;height:100%;object-fit:cover;display:block}
 .d-cap{position:absolute;left:0;right:0;bottom:0;padding:16px 10px 7px;font-size:10px;color:#d7e3ee;
@@ -161,7 +164,7 @@ canvas#gl,#labels,#labels .lbl,#labels .lbl *{user-select:none;-webkit-user-sele
    bottom 抬到 66px 避开底部居中的导览条；侧栏收起时回到左下角。 */
 #legend{position:absolute;left:340px;bottom:66px;background:var(--panel);backdrop-filter:blur(12px);
   border:1px solid var(--line);border-radius:12px;padding:11px 13px;z-index:24;font-size:11px;max-width:280px;
-  max-height:calc(100% - 140px);overflow-y:auto}
+  max-height:calc(100% - 160px);overflow-y:auto}
 #sidebar.collapsed ~ #legend{left:14px}
 #legend::-webkit-scrollbar{width:6px}
 #legend::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:3px}
@@ -174,6 +177,10 @@ canvas#gl,#labels,#labels .lbl,#labels .lbl *{user-select:none;-webkit-user-sele
   background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--txt2);cursor:pointer}
 #lgBtns button:hover{background:rgba(255,255,255,.17);color:var(--txt)}
 #lgBtns button.on{background:rgba(244,162,97,.92);color:#1a1005;border-color:rgba(255,217,174,.65)}
+/* 折叠按钮改用统一的圆形 .fold-btn，覆盖上面 #lgBtns button 的胶囊样式 */
+#lgBtns button.fold-btn{width:26px;height:26px;padding:0;border-radius:50%;font-size:13px;
+  background:rgba(6,14,22,.72);border:1px solid rgba(255,255,255,.22);color:#dce9f5}
+#lgBtns button.fold-btn:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.45);color:#dce9f5}
 #legend.collapsed{max-height:none;overflow:visible;padding-bottom:9px}
 #legend.collapsed>*:not(#lgHead){display:none}
 .lg-row{display:flex;align-items:center;gap:8px;margin:4px 0;color:var(--txt2)}
@@ -189,10 +196,11 @@ canvas#gl,#labels,#labels .lbl,#labels .lbl *{user-select:none;-webkit-user-sele
 .lbl.peakname{font-size:12px;font-weight:700;color:#eaffd8;background:rgba(10,32,18,.82);border-color:rgba(160,230,150,.55);padding:2px 8px;letter-spacing:.5px}
 .lbl.edge{font-size:10.5px;font-weight:700;color:#241505;background:rgba(255,179,71,.95);
   border-color:#ffd9ae;box-shadow:0 0 14px rgba(255,179,71,.65);z-index:4}
-#sideToggle{position:absolute;left:338px;top:66px;z-index:27;width:30px;height:44px;
-  background:var(--panel);border:1px solid var(--line);border-left:none;border-radius:0 10px 10px 0;
-  color:var(--txt);cursor:pointer;font-size:13px;transition:left .32s cubic-bezier(.4,0,.2,1)}
-#sideToggle:hover{background:rgba(255,255,255,.12)}
+/* 2026-12-17：侧栏收起按钮与图层栏 / 详情统一成圆形 .fold-btn；
+   收起后回到左边缘（原来的 `#sidebar.collapsed #sideToggle` 是后代选择器，按钮其实是兄弟节点，规则从未生效）。 */
+#sideToggle{position:absolute;left:338px;top:66px;z-index:27;
+  transition:left .32s cubic-bezier(.4,0,.2,1)}
+#sidebar.collapsed ~ #sideToggle{left:12px}
 #tourbar{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;display:flex;align-items:center;gap:9px;
   background:var(--panel);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:30px;
   padding:8px 13px;z-index:26;box-shadow:var(--shadow)}

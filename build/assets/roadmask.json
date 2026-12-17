@@ -6,8 +6,12 @@
  ],
  "rescueKm": 150.0,
  "dilatePx": 3,
- "bytes": 49633,
+ "bytes": 45067,
  "polylines": 120408,
- "connected": 92702,
- "rescuePx": 10653
+ "connected": 92035,
+ "rescuePx": 114,
+ "stretches": 153,
+ "keptStretches": 1,
+ "droppedHiddenLand": 127,
+ "droppedSingleAnchor": 25
 }

@@ -1,16 +1,16 @@
 {
-  "built": "2026-12-16T16:19:55.693Z",
+  "built": "2026-12-17T07:17:15.722Z",
   "region": {
     "units": 46,
     "rings": 110,
     "labels": 67,
-    "outsideRatio": 0.5650196671485901
+    "outsideRatio": 0.5685111284255981
   },
   "grid": {
     "samples": 1496,
     "edgeSkipped": 48,
     "vInsideMasked": 0,
-    "vOutsideNotMasked": 9
+    "vOutsideNotMasked": 7
   },
   "luminance": {
     "inside": [
@@ -439,7 +439,7 @@
       "hs": 1434,
       "wt": 0
     },
-    "projDeltaY": 37.06552583909394
+    "projDeltaY": 35.827646366003535
   },
   "interaction": {
     "left": {
@@ -568,7 +568,7 @@
     {
       "name": "mask == 区域 ∪ 界内飞地 ∪ 海岸救援带（无真泄漏）",
       "ok": true,
-      "detail": "samples=1496 edgeSkipped=48 insideMasked=0 outsideNotMasked=9 leakRaw=2 realLeak=0 class=[{\"lon\":118.74,\"lat\":34.844,\"dRegionKm\":2.6,\"rescue\":true,\"hole\":false,\"dSeaKm\":22},{\"lon\":120.146,\"lat\":27.729,\"dRegionKm\":7.9,\"rescue\":true,\"hole\":false,\"dSeaKm\":16}]"
+      "detail": "samples=1496 edgeSkipped=48 insideMasked=0 outsideNotMasked=7 leakRaw=0 realLeak=0 class=[]"
     },
     {
       "name": "inside region is not dark (lum>=40)",
@@ -613,12 +613,12 @@
     {
       "name": "3D elevation affects projection (12x vs 1x)",
       "ok": true,
-      "detail": "Δy=37.1px  camDist=409  vexNow=12"
+      "detail": "Δy=35.8px  camDist=412  vexNow=12"
     },
     {
       "name": "high terrain uses warm elevation bands",
       "ok": true,
-      "detail": "n=2025 warm=69% green=10%"
+      "detail": "n=2025 warm=69% green=12%"
     },
     {
       "name": "plain uses the green lowland band",

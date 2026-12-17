@@ -218,6 +218,31 @@ def main():
     d_in = ndimage.distance_transform_edt(~ins_s, sampling=(px_lat_km, px_lon_km))
     d_sea = ndimage.distance_transform_edt(~sea_s, sampling=(px_lat_km, px_lon_km))
     out_land = (~ins_s) & land_s
+    # 2026-12-17：救援带只保留**海岛**。
+    # 根因：原口径「圈外陆地 ∧ 离海 ≤30 km ∧ 距圈内 ≤12 km」会把温州以南的福建海岸整条带出来
+    # （= 遮罩区里的飞地，连带上面的公路网）。圈外陆地只要和大陆连成一片就不是海岛，一律不救援。
+    # 大陆 / 海岛判定（在全分辨率上判，避免 1/4 网格把窄水道糊死）。
+    # 直接 label 会把被江河切碎的大陆块误判成海岛（r86 实测 island frac 0.3529，
+    # 结果连云港一带 1.4 万 px 的大陆延伸被当成海岛放出来）。
+    # 所以先按 BRIDGE_PX 做一次「膨胀连通」把窄水道桥接掉，再取连通块：
+    # 桥接后最大的块、以及任何 > MAIN_MIN_PX 的块算大陆，其余才算海岛。
+    BRIDGE_PX = 10          # ≈1.3 km，桥接宽度 ≤ 2.6 km 的江面 / 河道
+    MAIN_MIN_PX = 150000    # ≈2500 km²，超过即视为大陆（舟山岛 ≈3 万 px，仍算海岛）
+    land_full = ~water
+    # 注意：EDT(land) 给出的是「离水多近」＝腐蚀；要用 EDT(water) 才能得到膨胀（陆地外扩 BRIDGE_PX）。
+    bridge = land_full | (ndimage.distance_transform_edt(water) <= BRIDGE_PX)
+    lab_l, n_l = ndimage.label(bridge)
+    main_mask = np.zeros(n_l + 1, dtype=bool)
+    if n_l > 0:
+        sizes_l = np.bincount(lab_l.ravel())[1:]
+        main_mask[1:] = sizes_l > MAIN_MIN_PX
+        main_mask[1 + int(np.argmax(sizes_l))] = True
+    island_full = land_full & ~main_mask[lab_l]
+    island_s = island_full.reshape(h, DOWN, w, DOWN).mean(axis=(1, 3)) > 0.5
+    print("land comps %d  main land frac %.4f  island frac %.4f  (bridge %d px, main>=%d px)"
+          % (n_l, float(land_full.mean() - island_full.mean()), float(island_full.mean()),
+             BRIDGE_PX, MAIN_MIN_PX))
+    del island_full, land_full, bridge, lab_l, main_mask
     print("圈外陆地 (1/4 grid) px %d  frac %.4f" % (int(out_land.sum()), out_land.mean()))
     for _din in (15.0, 40.0, None):
         for _dsea in (15.0, 30.0, 50.0):
@@ -226,10 +251,11 @@ def main():
                 _m &= (d_in <= _din)
             print("  rescue d_in<=%-4s d_sea<=%4.0f : px %7d  frac %.4f"
                   % (str(_din), _dsea, int(_m.sum()), _m.mean()))
-    rescue_s = out_land & (d_sea <= RESCUE_SEA_KM)
+    rescue_s = out_land & island_s & (d_sea <= RESCUE_SEA_KM)
     if RESCUE_IN_KM is not None:
         rescue_s &= (d_in <= RESCUE_IN_KM)
-    print("rescue (1/4 grid) px %d  frac %.4f" % (int(rescue_s.sum()), rescue_s.mean()))
+    print("rescue (1/4 grid) px %d  frac %.4f  [仅海岛；大陆延伸已剔除 %d px]"
+          % (int(rescue_s.sum()), rescue_s.mean(), int((out_land & ~island_s & (d_sea <= RESCUE_SEA_KM)).sum())))
     _ys, _xs = np.nonzero(rescue_s)
     if len(_xs):
         print("rescue bbox: x %d..%d (%.2f..%.2f E)  y %d..%d (%.2f..%.2f N)" % (
@@ -322,20 +348,45 @@ def main():
         road_con = np.asarray(conimg, dtype=np.uint8) > 127
         gate_up = np.asarray(Image.fromarray((gate * 255).astype(np.uint8))
                              .resize((N, N), Image.BILINEAR)) > 127
-        ins_s2 = np.asarray(Image.fromarray((final_inside * 255).astype(np.uint8))
-                            .resize((w, h), Image.BILINEAR)) > 127
-        d_land = ndimage.distance_transform_edt(~ins_s2, sampling=(px_lat_km, px_lon_km))
-        near_land_up = np.asarray(Image.fromarray(((d_land <= ROAD_RESCUE_KM) * 255).astype(np.uint8))
-                                  .resize((N, N), Image.BILINEAR)) > 127
-        # 2026-12-16 修正：最初用「所在折线至少有一个顶点落在范围内陆地」做连通性判据，
-        # 实测只救出 7538 px —— 跨海大桥整条折线的顶点全在水面上，会被整条漏掉（东海大桥即如此）。
-        # 改为只按「压在海闸门水面 ∧ 离范围内陆地 ≤ ROAD_RESCUE_KM」救援；
-        # 圈外**陆地**上的公路不在 gate 里，天然不会被带出来。
-        rescue_road = road_all & gate_up & near_land_up & (~final_inside)
+        # 2026-12-17：跨海公路只保留「两端都落在可见陆地上、且全程不碰被遮罩陆地」的段。
+        # 根因：原口径「压海面 ∧ 离范围内陆地 ≤ ROAD_RESCUE_KM(150 km)」会把通向被遮罩陆地的沿海公路
+        # 整段放出来（温州南部遮罩区里那一片公路网就是这么来的）。改为按**连通段**判定：
+        #   候选 = 落在可见区之外的公路栅格（压海面，或压在被遮罩的陆地上）
+        #   丢弃：段的外圈碰到被遮罩陆地（这条路通向 / 沿着看不见的陆地）
+        #   保留：段的外圈在 ≥2 个互不相连的位置碰到可见陆地（= 海岛 ↔ 大陆 / 海岛 ↔ 海岛）
+        vis_land = final_inside & land_n
+        hid_land = (~final_inside) & land_n
+        cand = road_all & (~final_inside)
+        st3 = np.ones((3, 3), dtype=bool)
+        lab_r, n_r = ndimage.label(cand, structure=st3)
+        keep_r = np.zeros_like(cand)
+        n_hidden = n_single = n_keep = 0
+        for i, sl in enumerate(ndimage.find_objects(lab_r), start=1):
+            if sl is None:
+                continue
+            ys, xs = sl
+            y0, y1 = max(0, ys.start - 3), min(N, ys.stop + 3)
+            x0, x1 = max(0, xs.start - 3), min(N, xs.stop + 3)
+            m = lab_r[y0:y1, x0:x1] == i
+            ring = ndimage.binary_dilation(m, structure=st3, iterations=2) & ~m
+            if (ring & hid_land[y0:y1, x0:x1]).any():
+                n_hidden += 1
+                continue
+            _, nv = ndimage.label(ring & vis_land[y0:y1, x0:x1], structure=st3)
+            if nv >= 2:
+                keep_r[y0:y1, x0:x1] |= m
+                n_keep += 1
+            else:
+                n_single += 1
+        del lab_r
+        print("road stretches outside range: %d  kept(两端可见陆地) %d  dropped(通向被遮陆地) %d  dropped(单端/悬空) %d"
+              % (n_r, n_keep, n_hidden, n_single))
         print("road over sea (connected only) px %d" % int((road_con & gate_up & ~final_inside).sum()))
-        rescue_road = ndimage.binary_dilation(rescue_road, iterations=ROAD_DILATE_PX)
+        rescue_road = ndimage.binary_dilation(keep_r, iterations=ROAD_DILATE_PX)
         rm_visible = final_inside | rescue_road
-        rm_stats = {"polylines": n_poly, "connected": n_conn, "rescuePx": int(rescue_road.sum())}
+        rm_stats = {"polylines": n_poly, "connected": n_conn, "rescuePx": int(rescue_road.sum()),
+                    "stretches": int(n_r), "keptStretches": int(n_keep),
+                    "droppedHiddenLand": int(n_hidden), "droppedSingleAnchor": int(n_single)}
         print("roadmask: polylines %d  connected %d  rescue px %d"
               % (n_poly, n_conn, int(rescue_road.sum())))
     else:
