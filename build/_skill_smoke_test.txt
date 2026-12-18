@@ -1,0 +1,15 @@
+=== tripmap 冒烟探针 (probe_smoke) ===
+地图 HTML: file:///G:/SH_tripmap/SH_tripmap.html
+视口: 1600x950 | 关键词: 旅行地图 / 景区等级
+
+[PASS] 页面加载成功且 window.__READY === true  | READY=true
+[PASS] 页面无 JS 运行时异常与 console error  | pageErrors=0 consoleErrors=0
+[PASS] 存在图层面板（lyBase/lyRoadName/lyWaterName/lyPeakName 四个开关）  | 找到 4/4: lyBase,lyRoadName,lyWaterName,lyPeakName
+[PASS] 存在景区等级图例容器 #lvLegend，且每个 .lvrow 都带 .lvchk 勾选框  | #lvLegend=true rows=6 带勾选框=6 勾选框总数=6
+默认相机: lon=119.53125 lat=31.09819 dist=1200 bearing=-0.35 pitch=1.5707963267948966
+[PASS] 默认相机参数可读（lon/lat/dist/bearing/pitch）  | cam 字段齐全
+[PASS] 页面可交互（projectGeo 对若干景点投影成功）  | 投影成功 5/5 样本=1008.1701885702868,457.4261558015986
+[PASS] 页面正文包含全部关键词  | 命中 2/2
+
+==== 判据合计: PASS 7 / FAIL 0 ====
+==== ALL PASS ====

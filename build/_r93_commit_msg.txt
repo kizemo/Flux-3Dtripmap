@@ -1,0 +1,9 @@
+feat(r93): keep 保护区 in scenic short names, trim legend copy, default to top-down panorama, ship tripmap skill
+
+- 景区简称：剥离「景区 / 风景区 / 自然风景区」，保留「保护区」；规则同步到 app.js、dedupe_spots_pass2.py、merge_spots_r91.py 与 skill 校验脚本；数据层未重跑（2578 条不变）。
+- 图层面板：删除「底图与文本分离…」与「勾选框 = 该等级是否显示…」两段说明，图例结构与开关行为不变。
+- 新开页面默认「俯视 + 全景」：defaultView() = 图幅经度中点 119.53125 + 内容纬度中点 31.09819 + dist 1200 + bearing -0.35 + pitch π/2，topLock 默认开启；「全景」按钮行为不变。
+- 新增 skill-tripmap/（SKILL.md + 4 篇 references + 3 个 scripts），已部署到 minimax code 的 skills/tripmap，lint 通过。
+- 门禁：16 步链 291 项判据 / 0 FAIL（ALLDONE 2026-12-19T01:49:54）。
+- 线上：https://www.aiec.fun/tripmap/ 已更新，剔除服务器注入后与本地 sha256 一致。
+- handoff：docs/handoff-2026-12-18g.md（含 §4.7 / §4.8 门禁红项定性）。

@@ -1,0 +1,12 @@
+Linting skill at: D:\Users\Duanyi\.minimax\skills\tripmap
+
+[OK]   SKILL.md exists
+[OK]   frontmatter parsed
+[OK]   name "tripmap" is valid kebab-case and matches directory
+[OK]   description contains trigger hint
+[OK]   no forbidden frontmatter keys
+[OK]   body is 151 lines (limit 500)
+[OK]   no forbidden files in skill directory
+[OK]   all 4 references/*.md links resolve
+
+✓ All checks passed
