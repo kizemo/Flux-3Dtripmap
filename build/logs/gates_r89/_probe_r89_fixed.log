@@ -11,7 +11,7 @@ PASS  需求3 DOM 水系标签挂在 #labels 标签层内  {"inHost":true}
 PASS  需求3 已显示的水系名由 DOM 定位（transform）  {"domVisible":2,"withTf":2}
 PASS  需求3 DOM 标签数与 stats.drawn 一致  {"domVisible":2,"statsDrawn":2}
 PASS  需求3 与山峰名同属一个标签层（#labels）  {"peakLabels":147,"water":465}
-PASS  需求2 遮罩开启时没有圈外水系名  {"drawn":17,"cand":107,"outCount":0,"out":[]}
-PASS  需求2 关掉遮罩后圈外水系名会出现（证明遮罩确实在起作用）  {"drawn":29,"cand":122,"outCount":15,"out":[{"kind":0,"lon":116.53404,"lat":29.01707,"name":"大鸣湖","rank":0,"outside":true},{"kind":1,"lon":116.58164,"lat":29.37889,"name":"西河","rank":0,"outside":true},{"kind":1,"lon":116.95877,"lat":29.06928,"name":"昌江","rank":0,"outside":true},{"kind":1,"lon":116.92132,"lat":28.14965,"name":"白塔河","rank":0,"outside":true},{"kind":1,"lon":117.91985,"lat":27.85315,"name":"西溪","rank":1,"outside":true},{"kind":1,"lon":116.88135,"lat":29.35726,"name":"潼津河","rank":1,"outside":true}]}
+PASS  需求2 遮罩开启时没有圈外水系名  {"drawn":16,"cand":107,"outCount":0,"out":[]}
+PASS  需求2 关掉遮罩后圈外水系名会出现（证明遮罩确实在起作用）  {"drawn":28,"cand":122,"outCount":15,"out":[{"kind":0,"lon":116.53404,"lat":29.01707,"name":"大鸣湖","rank":0,"outside":true},{"kind":1,"lon":116.58164,"lat":29.37889,"name":"西河","rank":0,"outside":true},{"kind":1,"lon":116.95877,"lat":29.06928,"name":"昌江","rank":0,"outside":true},{"kind":1,"lon":116.92132,"lat":28.14965,"name":"白塔河","rank":0,"outside":true},{"kind":1,"lon":117.91985,"lat":27.85315,"name":"西溪","rank":1,"outside":true},{"kind":1,"lon":116.88135,"lat":29.35726,"name":"潼津河","rank":1,"outside":true}]}
 PASS  页面无 JS 异常  {"errs":[]}
 == r89 需求验收：16 条判据，0 条失败 ==
