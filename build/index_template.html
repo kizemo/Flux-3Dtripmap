@@ -79,13 +79,15 @@
     <label class="ly-row"><input type="checkbox" id="lyBase" checked><span>底图影像（关掉后只剩地形设色 + 公路网 + 地名）</span></label>
     <label class="ly-row"><input type="checkbox" id="lyRoadName" checked><span>路名标注（文本图层：G2 / G60 等公路编号与路名）</span></label>
     <label class="ly-row"><input type="checkbox" id="lyWaterName" checked><span>水系名称（标签图层：太湖 / 长江 等湖泊与河流名称，与山峰名同级）</span></label>
-    <div class="hint" style="margin-top:6px"><b>底图与文本分离：</b>底图里<b>没有任何道路和文字</b>——🗺 地图 = 矢量渲染的无路无字底图，🛰 卫星 = 卫星影像 + 强晕渲。公路全部来自「🛣 公路网」矢量图层（清晰、可单独开关），地名与路名来自文本图层（「地名」分段、「路名标注」开关）；水系名是 DOM 标签图层（「水系名称」开关），与山峰名同级。关掉公路网后图上不再有任何公路，也不会有抹除痕迹。</div>
+    <label class="ly-row"><input type="checkbox" id="lyPeakName" checked><span>山名标签（标签图层：黄山 / 三清山 等真山名称；只认名字以「山 / 峰」等结尾的）</span></label>
+    <div class="hint" style="margin-top:6px"><b>底图与文本分离：</b>底图里<b>没有任何道路和文字</b>——🗺 地图 = 矢量渲染的无路无字底图，🛰 卫星 = 卫星影像 + 强晕渲。公路全部来自「🛣 公路网」矢量图层（清晰、可单独开关），地名与路名来自文本图层（「地名」分段、「路名标注」开关）；水系名是 DOM 标签图层（「水系名称」开关），与山峰名同级；「山名标签」开关只管山峰名称层，海拔数字标签与景区图钉不受它影响。关掉公路网后图上不再有任何公路，也不会有抹除痕迹。</div>
     <h5 style="margin-top:11px">图钉层级（高度与颜色）</h5>
     <div class="lg-row"><span class="lg-bar" style="background:#f4a261"></span>近程 · ≤1.5h · 图钉最高</div>
     <div class="lg-row"><span class="lg-bar" style="background:#2a9d8f"></span>中程 · 1.5–3h</div>
     <div class="lg-row"><span class="lg-bar" style="background:#4d8fce"></span>远程 · 3–4.5h</div>
     <div class="lg-row"><span class="lg-bar" style="background:#9a6fb8"></span>极限 · 4.5h+ · 图钉最矮</div>
     <h5 style="margin-top:11px">景区等级（A 级旅游景区）</h5>
+    <div class="hint" style="margin:0 0 6px;padding-top:0;border-top:0">勾选框 = 该等级是否显示（不勾即整级隐藏）；点等级文字 = 只看这一档</div>
     <div id="lvLegend"></div>
     <h5 style="margin-top:11px">海拔分档设色（米）</h5>
     <div class="lg-bands">

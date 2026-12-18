@@ -88,7 +88,7 @@ const camera = new THREE.PerspectiveCamera(45, 1, 1.5, 9000);
 
 const state = {
   vex: 24.0, sunAz: 315, tint: 0.80, shade: 1.0, maskOn: true, bias: -0.85,
-  baseOn: true, roadOn: true, roadNameOn: true, waterNameOn: true, placeLv: 2, mapMode: 'map',
+  baseOn: true, roadOn: true, roadNameOn: true, waterNameOn: true, peakNameOn: true, placeLv: 2, mapMode: 'map',
   topLock: false,        // 2026-12-18 需求 2：俯视锁定（见 setTopDown）
   cam: { lon: 120.4, lat: 31.15, dist: 760, bearing: -0.42, pitch: 0.92 },
   cur: null, active: null, hover: null, playing: false, speed: 1,
@@ -1012,6 +1012,12 @@ function setWaterName(on) {
   const cb = document.getElementById('lyWaterName');
   if (cb) cb.checked = state.waterNameOn;
 }
+/* 2026-12-18 需求 2（r91）：山名标签开关（只管山峰名称层，不动海拔标签与景区图钉） */
+function setPeakName(on) {
+  state.peakNameOn = !!on;
+  const cb = document.getElementById('lyPeakName');
+  if (cb) cb.checked = state.peakNameOn;
+}
 
 function setRoadName(on) {
   state.roadNameOn = !!on;
@@ -1140,14 +1146,15 @@ function addIsoLabel(kind, text, u, v, icon) {
   isoLabels.push({ el, world: w, kind });
 }
 /* 山区景区：标签显示「景区名」而不是海拔。
-   判定：标签含 名山 / 森林公园 / 丹霞 / 山岳，或名字带「山/岭/峰」且所在地海拔 ≥ 150 m。 */
-const MOUNTAIN_TAG = /名山|森林公园|丹霞|山岳|地质公园/;
-const MOUNTAIN_NAME = /[山岭峰]/;
+   2026-12-18 需求 3（r91）：判据从「名字**含**山/岭/峰 且当地海拔 ≥150 m，或 tag 命中
+   名山 / 森林公园 / 丹霞 / 山岳 / 地质公园」改成「**最终显示名以山/峰/岭/岗/崖/尖/嶂/崮/岫结尾**」。
+   旧判据把「径山寺」「莫干山北野萤火虫」「寒山湖」这类只是名字里带「山」的非山景点
+   也当成山区景区，挂上山形图标 + 山名标签。
+   现在只认**真正显示出去的那个名字**的结尾
+   （shortName = cleanName，已剥掉「风景区 / 景区 / 国家森林公园」等通用后缀）。 */
+const MOUNTAIN_SUFFIX = /[山峰岭岗崖尖嶂崮岫]$/;
 function elevOfSpot(s) { const [u, v] = uvOfSpot(s); return elevAtU(u, v); }
-function isMountainSpot(s) {
-  if (MOUNTAIN_TAG.test(s.tag || '')) return true;
-  return MOUNTAIN_NAME.test(s.name || '') && elevOfSpot(s) >= 150;
-}
+function isMountainSpot(s) { return MOUNTAIN_SUFFIX.test(shortName(s)); }
 /* 景区名精简（2026-12-16 需求 4，补丁 c 修订）：去掉行政区前缀与通用后缀，**只用于显示**；
    搜索与携程 query 仍用原始 s.name。
    · 带行政后缀的完整行政名（*省 / *市 / *区 / *县）无条件剥离；
@@ -1327,18 +1334,37 @@ function buildLevelLegend() {
   let html = '';
   ['5A', '4A', '3A', '2A', '1A'].forEach(k => {
     if (!cnt[k]) return;
-    html += `<div class="lg-row lvrow" data-lv="${k}" title="点击只看 / 取消 ${k} 级景区"><i class="lv lv${k.charAt(0)}">${k}</i>${k} 级景区 · ${cnt[k]} 处${k === '5A' ? ' · 双环' : ''}</div>`;
+    html += `<div class="lg-row lvrow" data-lv="${k}" title="勾选框：该等级显示 / 隐藏；点文字：只看 / 取消 ${k} 级景区"><input type="checkbox" class="lvchk" data-lv="${k}" checked><i class="lv lv${k.charAt(0)}">${k}</i>${k} 级景区 · ${cnt[k]} 处${k === '5A' ? ' · 双环' : ''}</div>`;
   });
-  html += `<div class="lg-row lvrow" data-lv="无" title="点击只看 / 取消未评级景点"><span class="lg-bar" style="background:transparent;border:1px dashed rgba(255,255,255,.35)"></span>未评级 · ${cnt['无'] || 0} 处</div>`;
+  html += `<div class="lg-row lvrow" data-lv="无" title="勾选框：未评级景点显示 / 隐藏；点文字：只看 / 取消未评级景点"><input type="checkbox" class="lvchk" data-lv="无" checked><span class="lg-bar" style="background:transparent;border:1px solid rgba(255,255,255,.35)"></span>未评级 · ${cnt['无'] || 0} 处</div>`;
   host.innerHTML = html;
   host.querySelectorAll('.lvrow').forEach(r => {
-    r.addEventListener('click', () => toggleLv(r.dataset.lv));
+    r.addEventListener('click', e => {
+      if (e.target.closest('input,label')) return;      // 勾选框自己处理，不触发「只看这一档」
+      toggleLv(r.dataset.lv);
+    });
   });
+  // 2026-12-18 需求 1（r91）：景区等级勾选框 —— 只有勾选的等级才显示（地图图钉 + 侧栏列表）
+  host.querySelectorAll('.lvchk').forEach(cb => {
+    cb.addEventListener('click', e => e.stopPropagation());
+    cb.addEventListener('change', () => setLvChecked(cb.dataset.lv, cb.checked));
+  });
+  syncLvChips();
 }
-/* 侧栏等级 chip 与图例等级行保持同一份状态 */
+/* 只勾选的等级才显示：改 lvFilter ⇒ 图钉 / 侧栏列表 / 导览顺序一起跟上
+   （缩放闸门 LV_GATE / NAME_GATE 不动 —— 勾选与「推近才显名」是两件事） */
+function setLvChecked(k, on) {
+  if (!(k in state.lvFilter)) return;
+  state.lvFilter[k] = !!on;
+  syncLvChips();
+  state.listLimit = 150;
+  applyFilters();
+}
+/* 侧栏等级 chip、图例等级行与等级勾选框保持同一份状态 */
 function syncLvChips() {
   document.querySelectorAll('.lvchip').forEach(ch => ch.classList.toggle('off', !state.lvFilter[ch.dataset.lv]));
   document.querySelectorAll('.lvrow').forEach(r => r.classList.toggle('off', !state.lvFilter[r.dataset.lv]));
+  document.querySelectorAll('.lvchk').forEach(cb => { cb.checked = !!state.lvFilter[cb.dataset.lv]; });
 }
 /* 点等级 = 「只看这一档」：全开时点谁就只留谁；已经是独留时再点一次恢复全部；其余情况按开关叠加 */
 function toggleLv(k) {
@@ -2007,6 +2033,12 @@ function bindUI() {
     wnCb.checked = state.waterNameOn;
     wnCb.addEventListener('change', () => setWaterName(wnCb.checked));
   }
+  // 2026-12-18 需求 2（r91）：山名标签勾选框
+  const pnCb = document.getElementById('lyPeakName');
+  if (pnCb) {
+    pnCb.checked = state.peakNameOn;
+    pnCb.addEventListener('change', () => setPeakName(pnCb.checked));
+  }
   setPlaceLv(state.placeLv);
 
   // 2026-12-16 需求 4：图层栏「折叠」与「全部显示」
@@ -2029,6 +2061,13 @@ function bindUI() {
       if (rcb) { rcb.checked = true; setRoadName(true); }
       const wcb = document.getElementById('lyWaterName');
       if (wcb) { wcb.checked = true; setWaterName(true); }
+      const pcb = document.getElementById('lyPeakName');
+      if (pcb) { pcb.checked = true; setPeakName(true); }
+      // 2026-12-18 需求 1（r91）：景区等级勾选框全开
+      Object.keys(state.lvFilter).forEach(k => { state.lvFilter[k] = true; });
+      syncLvChips();
+      state.listLimit = 150;
+      applyFilters();
       setRoad(true);
     });
   }
@@ -2086,7 +2125,9 @@ function tick() {
   isoLabels.forEach(l => {
     const wp = l.world;
     const s = screenOf({ x: wp.x, y: wp.y, z: wp.z * state.vex + 0.4 });
-    const vis = s.z < 1 && s.x > -70 && s.x < w + 70 && s.y > -30 && s.y < h + 30;
+    let vis = s.z < 1 && s.x > -70 && s.x < w + 70 && s.y > -30 && s.y < h + 30;
+    // 2026-12-18 需求 2（r91）：山名标签可单独关掉（海拔标签 lbl.peak 不受影响）
+    if (l.kind === 'peakname' && !state.peakNameOn) vis = false;
     l.sx = s.x; l.sy = s.y; l.vis = vis;
     if (vis) {
       l.el.style.display = 'block'; placeLabel(l.el, s.x, s.y - 12);
@@ -2387,6 +2428,7 @@ async function boot() {
         settle: async () => { await applyBaseTexture(false); return baseTex.kind; }
       },
       peaks: { stats: () => Object.assign({}, peakLabelStats),
+               on: () => state.peakNameOn, set: setPeakName,
                labels: () => isoLabels.map(l => ({ kind: l.kind, text: l.el.textContent })) }
     },
     setMask: on => {

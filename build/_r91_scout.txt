@@ -1,0 +1,98 @@
+rosters_v3 type=<class 'dict'>
+  keys: ['rosters', 'with_coord', 'no_coord']
+  -> list key rosters n=1142
+  sample: {"name": "浙江省台州市神仙居景区", "level": 5, "city": "台州", "district": "台州市", "address": "", "src": "zj_taizhou+zj_people798+zj_people798+zj_people798+zj_people798+zj_people798+zj_people798+js_zhenjiang_xhby+js_nanjing+js_changzhou+js_lyg+js_nantong+ah_xuancheng+ah_huangshan_ahgov", "url": "https://www.zjtz.gov.cn/art/2020/6/3/art_1229200586_56680142.html", "lon": null, "lat": null}
+  with_coord=0 no_coord=1142
+  no_coord by city: {'台州': 120, '杭州': 81, '舟山': 35, '绍兴': 65, '宁波': 57, '衢州': 81, '金华': 52, '嘉兴': 64, '湖州': 54, '丽水': 42, '温州': 56, '镇江': 28, '南京': 40, '常州': 41, '连云港': 32, '南通': 45, '上海': 129, '宣城': 48, '芜湖': 29, '黄山': 43}
+  no_coord 命中目标关键词: 47
+     浙江省台州市神仙居景区                    city=台州     level=5 addr=
+     温岭长屿硐天                         city=台州     level=4 addr=
+     玉环县大鹿岛景区                       city=台州     level=4 addr=
+     台州市海洋世界                        city=台州     level=4 addr=
+     台州市玉环漩门湾农业观光园景区                city=台州     level=4 addr=
+     台州市三门蛇蟠岛景区                     city=台州     level=4 addr=
+     台州温岭方山景区                       city=台州     level=4 addr=
+     台州天台后岸乡居旅游景区                   city=台州     level=4 addr=
+     台州仙居永安溪休闲绿道                    city=台州     level=4 addr=
+     玉环漩门湾湿地景区                      city=台州     level=4 addr=
+     温岭市素质教育实践基地                    city=台州     level=3 addr=
+     台州大岩头农业观光园                     city=台州     level=3 addr=
+     台州仙居皤滩古镇                       city=台州     level=3 addr=
+     台州仙居永安溪漂流景区                    city=台州     level=3 addr=
+     台州仙居响石山景区                      city=台州     level=3 addr=
+     台州市吴子熊玻璃艺术馆                    city=台州     level=3 addr=
+     玉环县龙溪动漫花谷景区                    city=台州     level=3 addr=
+     玉环县鸡山岛景区                       city=台州     level=3 addr=
+     玉环东沙渔村景区                       city=台州     level=3 addr=
+     台州湾野生动物园                       city=台州     level=3 addr=
+     台州无人机航空小镇                      city=台州     level=3 addr=
+     玉环百丈岩景区                        city=台州     level=3 addr=
+     玉环时尚家居小镇                       city=台州     level=3 addr=
+     浙江省台州市奥特莱斯风情小镇景区               city=台州     level=3 addr=
+     景宁畲族自治县 云中大漈景区                 city=丽水     level=4 addr=
+
+roam_attractions type=<class 'dict'>
+  keys: ['schemaVersion', 'generatedAt', 'coordSystem', 'coverage', 'items']
+  -> list key items n=3045
+  sample: {"id": "mct-5a-35014-point-seven-stars", "name": "七星岩景区", "lng": 112.472091, "lat": 23.074182, "province": "广东省", "city": "肇庆市", "district": "端州区", "adcode": "441202", "address": "七星路1号", "level": 5, "levelSource": "official", "tags": ["5A景区组成部分"], "source": {"name": "文化和旅游部", "url": "https://sjfw.mct.gov.cn/site/dataservice/culdetails?id=35014&curId=10", "publishedAt": ""}}
+  fields: ['id', 'name', 'lng', 'lat', 'province', 'city', 'district', 'adcode', 'address', 'level', 'levelSource', 'tags', 'source']
+    丽水     命中 11
+    景宁     命中 1
+    龙泉     命中 10
+    庆元     命中 1
+    台州     命中 11
+    温岭     命中 2
+    铅山     命中 2
+    玉山     命中 4
+    婺源     命中 8
+    合肥     命中 1
+
+ctrip_harvest keys: ['districts', 'total', 'inRegion', 'items']
+  districts=163 total=4954 inRegion=3840 items=3840
+  sample: {"name": "无锡市太湖鼋头渚风景区", "businessId": 1775, "poiId": 75725, "districtId": "10", "districtName": "无锡", "zoneName": "太湖鼋头渚风景区/蠡园风景区", "level": "5A", "poiType": 3, "tags": ["海滨玩水", "遛娃宝藏地"], "commentCount": 44554, "coverImageUrl": "https://dimg04.c-ctrip.com/images/1lo3s12000qdys52rBAF6.jpg", "detailUr
+  fields: ['name', 'businessId', 'poiId', 'districtId', 'districtName', 'zoneName', 'level', 'poiType', 'tags', 'commentCount', 'coverImageUrl', 'detailUrl', 'lon', 'lat']
+  目标关键词命中（按名称含关键词）: {'婺源': 29, '台州': 13, '玉环': 4, '温岭': 3, '丽水': 8, '瑞安': 1, '玉山': 6, '合肥': 34, '凤阳': 5, '龙泉': 4, '景宁': 2, '盱眙': 6, '定远': 1}
+    婺源     婺源篁岭景区                       lon=118.11489 lat=29.32132 city=None
+    婺源     婺源晒秋                         lon=118.1147 lat=29.32508 city=None
+    婺源     婺源赏红叶                        lon=118.11479 lat=29.32517 city=None
+    婺源     婺源赏油菜花                       lon=118.11479 lat=29.32517 city=None
+    玉山     玉山看云海                        lon=118.06518 lat=28.90812 city=None
+    玉山     玉山看日出                        lon=118.06833 lat=28.90937 city=None
+    玉山     玉山看日落                        lon=117.9705 lat=28.89003 city=None
+    玉山     怀玉山                          lon=117.96783 lat=28.88751 city=None
+    合肥     合肥 · 王嘉尔 JACKSON WANG MAGICMAN 2 WORLD TOUR演唱会 lon=117.35271 lat=31.95033 city=None
+    合肥     合肥融创乐园                       lon=117.29946 lat=31.69876 city=None
+    合肥     合肥海洋世界                       lon=117.20979 lat=31.78281 city=None
+    合肥     合肥小洱海                        lon=117.50534 lat=31.58465 city=None
+    定远     定远古城                         lon=117.71178 lat=32.54172 city=None
+    凤阳     滁州市凤阳县小岗村乡村旅游区               lon=117.77007 lat=32.83973 city=None
+    凤阳     凤阳历代帝王庙                      lon=117.52997 lat=32.86732 city=None
+    凤阳     凤阳县钟楼广场                      lon=117.52607 lat=32.86687 city=None
+    凤阳     凤阳县博物馆                       lon=117.52706 lat=32.8732 city=None
+    盱眙     盱眙象山国家矿山公园                   lon=118.50349 lat=33.0311 city=None
+    盱眙     盱眙龙虾博物馆                      lon=118.56431 lat=33.00912 city=None
+    盱眙     中国盱眙国际龙虾节广场                  lon=118.50141 lat=32.99963 city=None
+    盱眙     盱眙县大云山汉王陵博物馆                 lon=118.84202 lat=32.97704 city=None
+    龙泉     龙泉青瓷博物馆                      lon=119.128 lat=28.05808 city=None
+    龙泉     龙泉宝剑小镇                       lon=119.10926 lat=28.06125 city=None
+    龙泉     皖南之心·龙泉洞                     lon=118.99313 lat=30.82507 city=None
+    龙泉     龙泉沙滩                         lon=122.77037 lat=30.71103 city=None
+    景宁     景宁中国畲乡之窗景区                   lon=119.55922 lat=27.95431 city=None
+    景宁     景宁畲银博物馆                      lon=119.62897 lat=27.98896 city=None
+
+unrated_candidates type=<class 'list'>
+  sample: {"name": "梅里古镇", "businessId": 1832450, "poiId": 24651630, "districtId": "10", "districtName": "无锡", "zoneName": "高新开发区/梅里古镇", "level": null, "poiType": 3, "tags": ["赏花胜地", "古镇古村"], "commentCount": 134, "coverImageUrl": "https://dimg04.c-ctrip.com/images/0100412000ksjsv3wC173.jpg", "detailUrl": "ctrip://wireless/h5?type=5&url=L3JuX2Rlc3RpbmF0aW9uX3
+  fields: ['name', 'businessId', 'poiId', 'districtId', 'districtName', 'zoneName', 'level', 'poiType', 'tags', 'commentCount', 'coverImageUrl', 'detailUrl', 'lon', 'lat']
+    丽水     命中 9
+    景宁     命中 5
+    龙泉     命中 4
+    瑞安     命中 1
+    台州     命中 8
+    玉环     命中 2
+    玉山     命中 12
+    婺源     命中 23
+    合肥     命中 15
+    庐江     命中 5
+    定远     命中 1
+    凤阳     命中 8
+    盱眙     命中 9
