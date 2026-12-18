@@ -1,15 +1,15 @@
 PASS  页面无 pageError / console.error  pageErrors=0 consoleErrors=0
 PASS  路名标注资产已内联且非空  present=true total=491
-PASS  地图模式也画路名标注（底图不再烘焙路名）  mode=map active=true cand=164 drawn=22
-PASS  点击「卫星」后路名标注生效（active=true 且实际画出 > 0 条）  mode=sat active=true cand=164 drawn=22
-PASS  画出的标注文字非空且格式合理（编号 G/S+数字 或 中文路名）  例：G25 / G25 / G3 / G3 / G35 / G36 / G3611 / G40 / G4012 / G4231
-PASS  标注位置在叠加画布上确有文字像素（抽样窗口内不透明像素 > 20）  命中 22/22，累计像素 9881
+PASS  地图模式也画路名标注（底图不再烘焙路名）  mode=map active=true cand=164 drawn=23
+PASS  点击「卫星」后路名标注生效（active=true 且实际画出 > 0 条）  mode=sat active=true cand=164 drawn=23
+PASS  画出的标注文字非空且格式合理（编号 G/S+数字 或 中文路名）  例：G25 / G25 / G3 / G3 / G35 / G36 / G3611 / G40 / G4012 / G4012
+PASS  标注位置在叠加画布上确有文字像素（抽样窗口内不透明像素 > 20）  命中 23/23，累计像素 10213
 PASS  关掉「路名标注」后 drawn 归零（机制可逆）  on=false active=false drawn=0
-PASS  重新打开后标注恢复（drawn 回到 > 0）  drawn=22
+PASS  重新打开后标注恢复（drawn 回到 > 0）  drawn=23
 PASS  卫星模式关公路网后路名标注一并关闭  roadOn=false active=false drawn=0
-PASS  重新打开公路网后标注恢复  drawn=22
-PASS  路名标注不与地名标签重叠  drawn=22 重叠=0
-PASS  5 小时范围外（深蓝区）不画路名标注  drawn=22 越界=0
+PASS  重新打开公路网后标注恢复  drawn=23
+PASS  路名标注不与地名标签重叠  drawn=23 重叠=0
+PASS  5 小时范围外（深蓝区）不画路名标注  drawn=23 越界=0
 PASS  资产包含主要干线编号（G2 / G60 / G15）  共 491 条，缺：无
 PASS  收尾：仍无 pageError / console.error  pageErrors=0 consoleErrors=0
 
