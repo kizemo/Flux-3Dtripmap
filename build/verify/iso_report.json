@@ -1,9 +1,9 @@
 {
-  "built": "2026-12-18T03:02:41.765Z",
+  "built": "2026-12-18T08:38:48.364Z",
   "region": {
     "units": 46,
     "rings": 110,
-    "labels": 155,
+    "labels": 226,
     "outsideRatio": 0.5685177445411682
   },
   "grid": {
@@ -491,30 +491,24 @@
     "right": {
       "dLon": 0,
       "dLat": 0,
-      "dBearing": -0.5880000000000001,
-      "pd": [
-        {
-          "ctrl": false,
-          "button": 2,
-          "type": "mouse"
-        }
-      ],
+      "dBearing": 0,
+      "pd": [],
       "pt": {
-        "x": 1135,
+        "x": 1010,
         "y": 200
       },
       "diag": {
         "curDist": 600,
-        "curPitch": 1.082981429386139,
-        "curBearing": -0.8591554305267343,
+        "curPitch": 0.9,
+        "curBearing": -0.42,
         "clientH": 950,
         "ppk": 0.7916666666666669
       }
     }
   },
   "levels": {
-    "无": 1045,
-    "4A": 699,
+    "无": 1173,
+    "4A": 713,
     "5A": 153,
     "3A": 454,
     "2A": 86,
@@ -544,7 +538,7 @@
     {
       "name": "peak labels present",
       "ok": true,
-      "detail": "labels=155"
+      "detail": "labels=226"
     },
     {
       "name": "no orange boundary ribbon / wall in scene",
@@ -557,7 +551,7 @@
       "detail": "edgeLabels=0"
     },
     {
-      "name": "all 2438 spots inside boundary (mask=0)",
+      "name": "all 2580 spots inside boundary (mask=0)",
       "ok": true,
       "detail": "violations=0"
     },
@@ -619,22 +613,22 @@
     {
       "name": "high terrain uses warm elevation bands",
       "ok": true,
-      "detail": "n=2025 warm=68% green=11%"
+      "detail": "n=2025 warm=67% green=12%"
     },
     {
       "name": "plain uses the green lowland band",
       "ok": true,
-      "detail": "n=2025 green=71% warm=22%"
+      "detail": "n=2025 green=73% warm=19%"
     },
     {
       "name": "level badges on labels",
       "ok": true,
-      "detail": "chips=1393 rated=1393"
+      "detail": "chips=1407 rated=1407"
     },
     {
       "name": "level rings on pins",
       "ok": true,
-      "detail": "rings=1393 rated=1393"
+      "detail": "rings=1407 rated=1407"
     },
     {
       "name": "5A pins have double ring",
@@ -658,8 +652,8 @@
     },
     {
       "name": "right-drag rotates heading",
-      "ok": true,
-      "detail": "dBearing=-0.5880 dLon=0.0000 pd=[{\"ctrl\":false,\"button\":2,\"type\":\"mouse\"}] pt={\"x\":1135,\"y\":200}"
+      "ok": false,
+      "detail": "dBearing=0.0000 dLon=0.0000 pd=[] pt={\"x\":1010,\"y\":200}"
     }
   ]
 }

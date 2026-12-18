@@ -28,8 +28,11 @@ print('lvchk 勾选框类      =', s.count('lvchk'))
 print('lyPeakName 山名开关 =', s.count('lyPeakName'))
 print('peakNameOn 状态位   =', s.count('peakNameOn'))
 print('peakname 样式类     =', s.count('lbl peakname'))
-print('山名底色 rgba(6,26,14 =', s.count('rgba(6, 26, 14'))
-print('水系底色 rgba(16,104,152 =', s.count('rgba(16, 104, 152'))
+# 注意：build/app.css 里的字面量是**无空格**形式（rgba(6,26,14,.92)），
+# 浏览器 getComputedStyle 才补空格成 'rgba(6, 26, 14, 0.92)'。这里必须按源码形式匹配。
+print('山名底色 rgba(6,26,14   =', s.count('rgba(6,26,14'))
+print('水系底色 rgba(16,104,152=', s.count('rgba(16,104,152'))
+print('河道底色 rgba(12,74,130 =', s.count('rgba(12,74,130'))
 print('--- 数据量标记 ---')
 print('window.__SPOTS 出现 =', s.count('window.__SPOTS'))
 print('敕木山 / 怀玉山 / 圣井山 =', s.count('敕木山'), s.count('怀玉山'), s.count('圣井山'))

@@ -1,0 +1,22 @@
+﻿=== _probe_r87_fold ===
+-- 初始 --
+{"id":"sideToggle","cls":"fold-btn","text":"‹","title":"收起 / 展开侧栏","aria":"收起 / 展开侧栏","w":26,"h":26,"radius":"50%","bg":"rgba(6, 14, 22, 0.72)","border":"1px rgba(255, 255, 255, 0.22)","color":"rgb(220, 233, 245)","font":"13px","display":"flex","visible":true}
+{"id":"closeDetail","cls":"fold-btn d-close","text":"✕","title":"关闭详情","aria":"关闭详情","w":26,"h":26,"radius":"50%","bg":"rgba(6, 14, 22, 0.72)","border":"1px rgba(255, 255, 255, 0.22)","color":"rgb(220, 233, 245)","font":"13px","display":"flex","visible":true}
+{"id":"lgFold","cls":"fold-btn","text":"▴","title":"收起 / 展开图层栏","aria":"收起 / 展开图层栏","w":26,"h":26,"radius":"50%","bg":"rgba(6, 14, 22, 0.72)","border":"1px rgba(255, 255, 255, 0.22)","color":"rgb(220, 233, 245)","font":"13px","display":"flex","visible":true}
+-- 侧栏收起后 --
+{"id":"sideToggle","cls":"fold-btn","text":"›","title":"收起 / 展开侧栏","aria":"收起 / 展开侧栏","w":28,"h":28,"radius":"50%","bg":"rgba(255, 255, 255, 0.18)","border":"1px rgba(255, 255, 255, 0.45)","color":"rgb(220, 233, 245)","font":"13px","display":"flex","visible":true}
+{"id":"closeDetail","cls":"fold-btn d-close","text":"✕","title":"关闭详情","aria":"关闭详情","w":26,"h":26,"radius":"50%","bg":"rgba(6, 14, 22, 0.72)","border":"1px rgba(255, 255, 255, 0.22)","color":"rgb(220, 233, 245)","font":"13px","display":"flex","visible":true}
+{"id":"lgFold","cls":"fold-btn","text":"▴","title":"收起 / 展开图层栏","aria":"收起 / 展开图层栏","w":26,"h":26,"radius":"50%","bg":"rgba(6, 14, 22, 0.72)","border":"1px rgba(255, 255, 255, 0.22)","color":"rgb(220, 233, 245)","font":"13px","display":"flex","visible":true}
+-- 图层栏收起后 --
+{"id":"sideToggle","cls":"fold-btn","text":"‹","title":"收起 / 展开侧栏","aria":"收起 / 展开侧栏","w":26,"h":26,"radius":"50%","bg":"rgba(6, 14, 22, 0.72)","border":"1px rgba(255, 255, 255, 0.22)","color":"rgb(220, 233, 245)","font":"13px","display":"flex","visible":true}
+{"id":"closeDetail","cls":"fold-btn d-close","text":"✕","title":"关闭详情","aria":"关闭详情","w":26,"h":26,"radius":"50%","bg":"rgba(6, 14, 22, 0.72)","border":"1px rgba(255, 255, 255, 0.22)","color":"rgb(220, 233, 245)","font":"13px","display":"flex","visible":true}
+{"id":"lgFold","cls":"fold-btn","text":"▾","title":"收起 / 展开图层栏","aria":"收起 / 展开图层栏","w":26,"h":26,"radius":"50%","bg":"rgba(6, 14, 22, 0.72)","border":"1px rgba(255, 255, 255, 0.22)","color":"rgb(220, 233, 245)","font":"13px","display":"flex","visible":true}
+-- 判据 --
+PASS: 可见 .fold-btn 数量 >= 2
+PASS: 尺寸/圆角/底色/描边/字号完全一致
+PASS: 字形全部来自箭头族 ‹ › ▴ ▾ ✕
+PASS: 侧栏按钮点击后字形切换
+PASS: 图层栏按钮点击后字形切换
+PASS: 侧栏收起后按钮仍可见且在视口内
+CHECKS=6 FAILS=0
+variant: 26|26|50%|rgba(6, 14, 22, 0.72)|1px rgba(255, 255, 255, 0.22)|13px|rgb(220, 233, 245)
