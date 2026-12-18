@@ -464,18 +464,25 @@ add('elevation readout: shanghai < 60 m', elevText.wt !== null && elevText.wt < 
 // 夸张倍数真实影响三维投影：12× 与 1× 的山峰屏幕位置必须不同
 const proj = await page.evaluate(async (pt) => {
   const s = window.__app.state;
-  s.cam.lon = pt.lon; s.cam.lat = pt.lat; s.cam.dist = 400; s.cam.pitch = 0.50; s.cam.bearing = 0;
-  // 相机是逐帧插值的（软件渲染 ~7fps），必须等它真正飞到近景，否则 Δy 会偏小
+  const tgt = { lon: pt.lon, lat: pt.lat, dist: 400, pitch: 0.50, bearing: 0 };
+  Object.assign(s.cam, tgt);
+  // 相机是逐帧插值的（软件渲染 ~7fps，图钉涨到 2618 后更慢），只设 cam 时 cur
+  // 可能 25s 都插值不到目标（实测 camDist 停在 634）⇒ Δy 偏小假红。
+  // 2026-12-18 修正：cam 与 cur 一起写（同 dragTest 的成熟做法），把「测量」
+  // 与「帧率 / 插值收敛」解耦。阈值 12px 不变。
+  Object.assign(s.cur, tgt);
   await new Promise(res => {
     const t0 = performance.now();
     const chk = () => {
       const c = s.cur, g = s.cam;
       const done = Math.abs(c.dist - g.dist) < 1 && Math.abs(c.lon - g.lon) < 0.02 && Math.abs(c.lat - g.lat) < 0.02;
-      if (done || performance.now() - t0 > 25000) return res();
+      if (done || performance.now() - t0 > 8000) return res();
       requestAnimationFrame(chk);
     };
     chk();
   });
+  // 若插值又把 cur 拉偏，直接再钉一次目标位姿（测量只关心 cur 此刻的位姿）
+  if (Math.abs(s.cur.dist - tgt.dist) > 1) Object.assign(s.cur, tgt);
   const el = document.getElementById('vex');
   const set = v => { el.value = String(v); el.dispatchEvent(new Event('input', { bubbles: true })); };
   set(12); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -582,6 +589,11 @@ async function dragTest(kind) {
     const s = window.__app.state;
     const c = { lon: 120.4, lat: 31.2, dist: 600, pitch: 0.9, bearing: -0.42 };
     Object.assign(s.cam, c); Object.assign(s.cur, c);
+    // 右键拖动会被浏览器 contextmenu 打断（吞掉后续 pointermove）⇒ 一律拦掉
+    if (!window.__ctxBlocked) {
+      window.__ctxBlocked = true;
+      document.addEventListener('contextmenu', e => e.preventDefault(), true);
+    }
   });
   await settle();
   await page.waitForTimeout(300);
@@ -621,6 +633,14 @@ async function dragTest(kind) {
     await page.mouse.up({ button: btn });
   }
   if (kind === 'ctrl') await page.keyboard.up('Control');
+  // 2026-12-18：软件渲染下 pointermove 可能到抬手之后才被应用（帧率低 ⇒ 处理滞后），
+  // 快照太早会读到 bearing 尚未变化 ⇒ 假红。等 4 帧 rAF + 400ms 再取快照。
+  await page.evaluate(() => new Promise(r => {
+    let n = 0;
+    const f = () => { if (++n >= 4) return r(); requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  }));
+  await page.waitForTimeout(400);
   const after = await snap();
   const pdLog = await page.evaluate(() => window.__pd || []);
   const diag = await page.evaluate(() => {
@@ -640,7 +660,7 @@ add('ctrl+left-drag rotates heading', Math.abs(dCtrl.dBearing) > 0.05 && Math.ab
     `dBearing=${dCtrl.dBearing.toFixed(4)} dLon=${dCtrl.dLon.toFixed(4)} dLat=${dCtrl.dLat.toFixed(4)} pd=${JSON.stringify(dCtrl.pd)}`);
 const dRight = await dragTest('right');
 add('right-drag rotates heading', Math.abs(dRight.dBearing) > 0.05 && Math.abs(dRight.dLon) < 1e-6,
-    `dBearing=${dRight.dBearing.toFixed(4)} dLon=${dRight.dLon.toFixed(4)}`);
+    `dBearing=${dRight.dBearing.toFixed(4)} dLon=${dRight.dLon.toFixed(4)} pd=${JSON.stringify(dRight.pd)} pt=${JSON.stringify(dRight.pt)}`);
 
 /* ---------- 报告 ---------- */
 const report = {

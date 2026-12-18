@@ -117,6 +117,23 @@ if (det.hasPoi) check('④ 链接与 __CTRIPPOI 一致', detailLink === det.poiU
 // 图钉与「空白点」坐标在动画中漂移，拖动就落到图钉/标签上，判据必然假红。
 await page.evaluate(() => { window.__app.select(window.__SPOTS[0].id, false); });
 await page.waitForTimeout(300);
+// 2026-12-18 修正（第二轮根因）：④ 的 select(id, true) 启动了飞镜头动画，只等 300ms 时镜头仍在飞，
+// 图钉屏幕坐标持续漂移 ⇒ 搜到的「空白点」到 pointerdown 时可能已被图钉盖住，
+// app.js 的 pick() 命中图钉 ⇒ dragStartPin=true ⇒ endDrag 按设计**不**走 clearSelection() ⇒ 假红。
+// 修法：搜空白点之前先等「图钉屏幕坐标稳定」（等价于相机收敛），再用同一时刻的坐标搜点。
+const camSettled = await page.evaluate(async () => {
+  const snap = () => (window.__app.pins || [])
+    .filter(p => p.screen && p.screen.vis)
+    .map(p => p.screen.x.toFixed(2) + ',' + p.screen.y.toFixed(2)).join(';');
+  for (let i = 0; i < 120; i++) {
+    const a = snap();
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const b = snap();
+    if (a.length > 0 && a === b) return { settled: true, rounds: i, pins: a.split(';').length };
+  }
+  return { settled: false, rounds: 120, pins: 0 };
+});
+check('⑤ 相机已收敛（空白点坐标不再漂移）', camSettled.settled, camSettled);
 const beforeActive = await page.evaluate(() => window.__app.state.active);
 // 空白点在**拖动前一刻**重新定位：离任一可见图钉 > 90 px（避开 pick() 的 26 px 吸附半径）
 const blank = await page.evaluate(() => {
@@ -143,17 +160,43 @@ if (!blank) {
   check('⑤ 找到画布真空白点（离所有图钉 > 90 px）', false, null);
 } else {
   check('⑤ 找到画布真空白点（离所有图钉 > 90 px）', true, blank);
+  // pointerdown 之前再复核一次「此刻仍是真空白」：40px 内无可见图钉，且命中的是 #gl 画布
+  const stillBlank = await page.evaluate((b) => {
+    const cv = document.getElementById('gl');
+    const r = cv.getBoundingClientRect();
+    const cx = b.x - r.left, cy = b.y - r.top;
+    let near = 0;
+    (window.__app.pins || []).forEach(p => {
+      if (!p.screen || !p.screen.vis) return;
+      if (Math.hypot(p.screen.x - cx, p.screen.y - cy) < 40) near++;
+    });
+    const el = document.elementFromPoint(b.x, b.y);
+    return { near, elId: el ? el.id : null, x: b.x, y: b.y };
+  }, blank);
+  check('⑤ pointerdown 前复核：该点仍是真空白', stillBlank.near === 0 && stillBlank.elId === 'gl', stillBlank);
   await page.mouse.move(blank.x, blank.y);
   await page.mouse.down();
   await page.mouse.move(blank.x + 70, blank.y + 45, { steps: 8 });
   await page.mouse.up();
-  await page.waitForTimeout(250);
+  // 2026-12-18 修正（两轮）：① 先把固定 250ms 改成轮询等「选中被清掉」（上限 3s）——不够，真因不在等待时长；
+  // ② 真因是④的 select(id, true) 飞镜头动画尚未结束，图钉屏幕坐标持续漂移，pointerdown 时那个
+  //    「空白点」已被图钉盖住 ⇒ app.js pick() 命中图钉 ⇒ dragStartPin=true ⇒ 按设计**不**取消选中。
+  //    已加：搜点前等「相机收敛（图钉屏幕坐标稳定）」+ pointerdown 前复核该点仍为真空白。
+  //    判据语义不变：空白处拖动后必须取消选中。
+  // 旁证：build/logs/_probe_r80_sel.log（独立取证探针：镜头静止时同一动作 after.active=null / detail hidden ⇒ 产品行为正确）。
+  const cleared = await page.evaluate(async () => {
+    for (let i = 0; i < 60; i++) {
+      if (window.__app.state.active === null && document.getElementById('detail').classList.contains('hidden')) return true;
+      await new Promise(r => setTimeout(r, 50));
+    }
+    return false;
+  });
   const after = await page.evaluate(() => ({
     active: window.__app.state.active,
     hidden: document.getElementById('detail').classList.contains('hidden')
   }));
-  check('⑤ 空白处拖动 ⇒ 取消选中', beforeActive !== null && after.active === null && after.hidden,
-    { beforeActive, after });
+  check('⑤ 空白处拖动 ⇒ 取消选中', beforeActive !== null && cleared && after.active === null && after.hidden,
+    { beforeActive, after, cleared });
 
   // 标签上拖动 > 6 px ⇒ 不得激活被拖标签对应的景点。
   // 前置：此时选中态必须已是 null（由上一条保证），否则该判据无法区分「误选」与「保持」。

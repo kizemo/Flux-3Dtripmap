@@ -1,0 +1,3 @@
+DEDUPE_FINAL before=2440 after=2438 merged=2 dropped=2 photos=76 ctrip=1679 selfCheck=OK
+   0.000km  保留 s493cc4c3「浙江省杭州市萧山区杭州乐园景区」← 删 sa26ddc96「杭州乐园」
+   0.000km  保留 s5cb6ce48「浙江省衢州市龙游县龙游民居苑景区」← 删 s84ee1cd2「龙游民居苑」

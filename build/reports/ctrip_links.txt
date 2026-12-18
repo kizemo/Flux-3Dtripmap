@@ -1,0 +1,197 @@
+========================================================================
+携程外链纠错报告（景点详情页口径）  2026-12-18 09:16:49
+========================================================================
+
+URL 形态： https://you.ctrip.com/sight/{分区拼音}{分区id}/{businessId}.html   （不带查询串）
+
+【总览】
+  spot 总数        : 2604
+  命中             : 1702
+  未命中           : 902
+  命中率           : 65.36%  (1702 / 2604)
+  旧口径命中数     : 876（2026-12-18 覆盖前实测基线）
+  差值             : +826
+  本次运行前文件条数: 1682
+
+【候选池】
+  harvest (reports/ctrip_harvest.json items) : 3840
+  harvest_raw (cache/ctrip_harvest/*.json)    : 17927
+  kw (cache/ctrip_kw.json)                   : 0   [文件存在=False]
+  去重后候选卡片总数                          : 4954
+  命中来源分布                                : {'harvest': 1700, 'harvest_raw': 2}
+  平均候选数/spot                            : 58.9
+
+【自查】
+  [PASS] 安吉龙王山(s30c86dbf) URL 精确等于预期
+         https://you.ctrip.com/sight/anji686/55798.html
+  [PASS] 全部命中 URL 形如 /sight/{拼音}{分区id}/{businessId}.html
+         不匹配 0 条 []
+  [PASS] 全部命中 URL 不含查询串
+         含查询串 0 条 []
+  [PASS] 全部 businessId 来自候选卡片
+         异常 0 条 []
+  [PASS] 命中条目数 ≥ 旧口径 876
+         新 1702 / 旧基线 876（运行前文件条数 1682）
+  [PASS] 36 条已知城市 slug 拼音一致
+         不一致 0 条 []
+
+【36 条已知城市 slug 拼音一致性核对】
+  上海     did=2       known=shanghai     computed=shanghai     OK
+  南京     did=9       known=nanjing      computed=nanjing      OK
+  无锡     did=10      known=wuxi         computed=wuxi         OK
+  苏州     did=11      known=suzhou       computed=suzhou       OK
+  扬州     did=12      known=yangzhou     computed=yangzhou     OK
+  镇江     did=13      known=zhenjiang    computed=zhenjiang    OK
+  杭州     did=14      known=hangzhou     computed=hangzhou     OK
+  绍兴     did=18      known=shaoxing     computed=shaoxing     OK
+  黄山     did=19      known=huangshan    computed=huangshan    OK
+  湖州     did=68      known=huzhou       computed=huzhou       OK
+  宁波     did=83      known=ningbo       computed=ningbo       OK
+  南通     did=85      known=nantong      computed=nantong      OK
+  温州     did=153     known=wenzhou      computed=wenzhou      OK
+  衢州     did=174     known=quzhou       computed=quzhou       OK
+  合肥     did=196     known=hefei        computed=hefei        OK
+  常州     did=206     known=changzhou    computed=changzhou    OK
+  金华     did=219     known=jinhua       computed=jinhua       OK
+  宜兴     did=227     known=yixing       computed=yixing       OK
+  滁州     did=228     known=chuzhou      computed=chuzhou      OK
+  连云港    did=238     known=lianyungang  computed=lianyungang  OK
+  嘉兴     did=272     known=jiaxing      computed=jiaxing      OK
+  淮安     did=351     known=huaian       computed=huaian       OK
+  台州     did=402     known=taizhou      computed=taizhou      OK
+  丽水     did=441     known=lishui       computed=lishui       OK
+  婺源     did=446     known=wuyuan       computed=wuyuan       OK
+  芜湖     did=457     known=wuhu         computed=wuhu         OK
+  铜陵     did=472     known=tongling     computed=tongling     OK
+  舟山     did=479     known=zhoushan     computed=zhoushan     OK
+  盐城     did=493     known=yancheng     computed=yancheng     OK
+  泰州     did=494     known=taizhou      computed=taizhou      OK
+  宣城     did=504     known=xuancheng    computed=xuancheng    OK
+  上饶     did=547     known=shangrao     computed=shangrao     OK
+  池州     did=825     known=chizhou      computed=chizhou      OK
+  玉山     did=1013    known=yushan       computed=yushan       OK
+  德兴     did=1558    known=dexing       computed=dexing       OK
+  铅山     did=2389    known=qianshan     computed=qianshan     OK
+  不一致数：0
+
+【命中里用到的、已知 slug 表中不存在的分区（无法离线交叉校验）】
+  ['75', '77', '82', '86', '98', '101', '187', '189', '203', '220', '235', '255', '368', '527', '528', '529', '533', '543', '544', '546', '553', '562', '598', '608', '611', '686', '687', '688', '689', '690', '691', '723', '785', '812', '817', '916', '997', '998', '999', '1001', '1002', '1004', '1005', '1006', '1011', '1019', '1021', '1022', '1038', '1167', '1172', '1372', '1431', '1542', '1548', '1563', '1739', '1832', '1939', '1946', '2028', '2075', '2100', '2247', '2249', '2250', '2605', '2613', '2616', '2617', '2618', '2619', '2620', '2625', '2627', '2629', '2631', '2632', '3074', '3076', '3077', '3081', '3085', '3086', '120061', '1445965', '1445966', '1445976']
+【命中里用到的、分区 id ≥ 100000 的（携程 API 新分区 id，非城市 slug）】
+  ['120061', '1445965', '1445966', '1445976']
+
+【抽样 10 条命中（按城市分层）】
+  se4a600c0    绩溪县徽杭古道景区                宣城     https://you.ctrip.com/sight/jixi2627/55304.html
+               携程卡名=徽杭古道                   match=100.0  score=112.0  km=0.0    src=harvest
+  sc6b704da    桐乡市博物馆景区                 嘉兴     https://you.ctrip.com/sight/tongxiang220/1509903.html
+               携程卡名=桐乡市博物馆                 match=100.0  score=112.0  km=0.0    src=harvest
+  s228d07be    三清山风景区                   上饶     https://you.ctrip.com/sight/yushan1013/127445.html
+               携程卡名=三清山风景区                 match=100.0  score=112.0  km=0.0    src=harvest
+  s658245ed    旺山景区                     苏州     https://you.ctrip.com/sight/suzhou11/115591.html
+               携程卡名=旺山景区                   match=100.0  score=112.0  km=0.0    src=harvest
+  sdb2ba351    三山风景名胜区                  镇江     https://you.ctrip.com/sight/zhenjiang13/148687481.html
+               携程卡名=三山风景名胜区                match=100.0  score=112.0  km=0.0    src=harvest
+  sdcafc8fa    广富林文化遗址                  上海     https://you.ctrip.com/sight/shanghai2/111500.html
+               携程卡名=广富林文化遗址                match=100.0  score=112.0  km=0.0    src=harvest
+  s29323e49    杭州湾国家湿地公园                宁波     https://you.ctrip.com/sight/cixi543/117314.html
+               携程卡名=杭州湾国家湿地公园              match=100.0  score=112.0  km=0.0    src=harvest
+  s3df81f6f    嵊泗列岛风景名胜区                舟山     https://you.ctrip.com/sight/shengsi82/69579264.html
+               携程卡名=嵊泗列岛风景名胜区              match=100.0  score=112.0  km=0.0    src=harvest
+  scbb2f593    南禅寺                      无锡     https://you.ctrip.com/sight/wuxi10/45920.html
+               携程卡名=南禅寺                    match=100.0  score=112.0  km=0.0    src=harvest
+  s05c4139c    西山漾湿地景区                  湖州     https://you.ctrip.com/sight/huzhou68/69223639.html
+               携程卡名=西山漾湿地景区                match=100.0  score=112.0  km=0.0    src=harvest
+
+【未命中按城市分布（前 15）】
+  上海       100
+  台州       61
+  杭州       45
+  南京       43
+  南通       25
+  嘉兴       24
+  宁波       23
+  衢州       23
+  金华       22
+  绍兴       21
+  常州       20
+  无锡       17
+  镇江       16
+  湖州       14
+  苏州       14
+
+【低置信命中（nameScore < 60，共 19 条，前 25）——建议人工复核】
+  sc321de6d    复兴公园•INS乐园旅游景区         -> INS LAND新乐园              ns=42   km=0.13   https://you.ctrip.com/sight/shanghai2/143174242.html
+  s4950642f    金华子城                   -> 古子城                      ns=42   km=0.2    https://you.ctrip.com/sight/jinhua219/5713240.html
+  sf14f4fff    临安区湍口温泉旅游景区            -> 湍口众安氡温泉                  ns=42   km=0.46   https://you.ctrip.com/sight/hangzhou14/143286.html
+  s493cc4c3    浙江省杭州市萧山区杭州乐园景区        -> 杭州烂苹果乐园                  ns=42   km=0.56   https://you.ctrip.com/sight/hangzhou14/135703.html
+  s9a339e6e    萧山区杭州乐园景区              -> 杭州森泊水乐园                  ns=42   km=0.85   https://you.ctrip.com/sight/hangzhou14/5251405.html
+  s39639f24    海宁盐官观潮景区               -> 海宁观潮                     ns=42   km=4.18   https://you.ctrip.com/sight/haining86/149675621.html
+  s5d4543c6    泾县月亮湾水上乐园              -> TULUM图卢姆·墨西哥乐园           ns=42   km=4.66   https://you.ctrip.com/sight/jingxian2616/156422461.html
+  sa7c66e8c    定海区远洋渔业小镇景区            -> 舟山市蓝白小镇                  ns=42   km=7.53   https://you.ctrip.com/sight/daishan999/134080149.html
+  s71b8d531    上海佛罗伦萨小镇景区             -> 迪士尼小镇                    ns=42   km=11.62  https://you.ctrip.com/sight/shanghai2/1936675.html
+  s75f69512    千岛秘境景区                 -> 千岛湖揽月秘境                  ns=42   km=13.29  https://you.ctrip.com/sight/chunan2249/151241823.html
+  sf2e67233    诸暨市米果果小镇景区             -> 塔间春风十里小镇                 ns=42   km=14.68  https://you.ctrip.com/sight/zhuji690/112366242.html
+  sf75ac23d    上渚山奇幻谷                 -> 下渚湖·奇幻谷                  ns=43   km=0.2    https://you.ctrip.com/sight/deqing1011/5705127.html
+  s586ec4e8    南京中国近代史遗址博物馆（总统府景区）    -> 南京 · 沉浸式情景杂技剧《红旗插上总统府》   ns=43   km=0.39   https://you.ctrip.com/sight/nanjing9/156455158.html
+  shcenter     上海中心大厦观光厅              -> 上海环球金融中心观光厅              ns=43   km=0.58   https://you.ctrip.com/sight/shanghai2/69138739.html
+  s66d4ad5b    扬州市中国雕版印刷博物馆/扬州博物馆     -> 汉广陵王墓博物馆                 ns=43   km=6.72   https://you.ctrip.com/sight/yangzhou12/142005.html
+  sf22cf698    无锡动物园•太湖欢乐园            -> 无锡动物园（太湖欢乐园）             ns=45   km=0.29   https://you.ctrip.com/sight/wuxi10/116372.html
+  sc7381d5a    开沙岛房车露营地               -> 南通开沙岛途居房车露营地             ns=45   km=0.82   https://you.ctrip.com/sight/nantong85/5537342.html
+  s92ee5753    浙江省杭州市上城区清河坊历史文化街区     -> 小河直街历史文化街区               ns=46   km=8.27   https://you.ctrip.com/sight/hangzhou14/144033.html
+  sfc78114d    浙江省湖州市安吉县杭州HelloKitty乐园 -> 安吉Hello Kitty乐园          ns=52   km=0.06   https://you.ctrip.com/sight/anji686/1487514.html
+
+【被精度闸门剔除的候选（nameScore≥40 但判为错配，共 744 条，前 20）】
+  disney       上海迪士尼乐园                -> INS LAND新乐园              ns=42   km=20.06   clean=上海迪士尼乐园/INSLAND新乐园
+  chen山        辰山植物园                  -> 上海动物园                    ns=42   km=20.05   clean=辰山植物园/上海动物园
+  chen山        辰山植物园                  -> 上海植物园                    ns=43   km=25.12   clean=辰山植物园/上海植物园
+  tongli       同里古镇                   -> 甪直古镇                     ns=42   km=19.59   clean=同里古镇/甪直古镇
+  tongli       同里古镇                   -> 千灯古镇                     ns=42   km=29.82   clean=同里古镇/千灯古镇
+  tongli       同里古镇                   -> 芦墟古镇                     ns=42   km=19.99   clean=同里古镇/芦墟古镇
+  tongli       同里古镇                   -> 黎里古镇                     ns=43   km=18.34   clean=同里古镇/黎里古镇
+  tongli       同里古镇                   -> 锦溪古镇                     ns=42   km=17.73   clean=同里古镇/锦溪古镇
+  tongli       同里古镇                   -> 西塘古镇                     ns=42   km=28.67   clean=同里古镇/西塘古镇
+  tongli       同里古镇                   -> 木渎古镇                     ns=42   km=22.36   clean=同里古镇/木渎古镇
+  tongli       同里古镇                   -> 苏州逛园林古镇                  ns=42   km=20.7    clean=同里古镇/苏州逛园林古镇
+  luzhi        甪直古镇                   -> 千灯古镇                     ns=42   km=20.46   clean=甪直古镇/千灯古镇
+  luzhi        甪直古镇                   -> 芦墟古镇                     ns=42   km=28.76   clean=甪直古镇/芦墟古镇
+  luzhi        甪直古镇                   -> 歇马桥古镇                    ns=42   km=26.12   clean=甪直古镇/歇马桥古镇
+  luzhi        甪直古镇                   -> 朱家角古镇景区                  ns=42   km=29.98   clean=甪直古镇/朱家角古镇
+  luzhi        甪直古镇                   -> 木渎古镇                     ns=42   km=26.16   clean=甪直古镇/木渎古镇
+  luzhi        甪直古镇                   -> 苏州逛园林古镇                  ns=42   km=16.5    clean=甪直古镇/苏州逛园林古镇
+  zhouzhuang   周庄古镇                   -> 甪直古镇                     ns=42   km=17.44   clean=周庄古镇/甪直古镇
+  zhouzhuang   周庄古镇                   -> 千灯古镇                     ns=42   km=22.0    clean=周庄古镇/千灯古镇
+  zhouzhuang   周庄古镇                   -> 周庄古镇景区-沈万三故居             ns=60   km=0.3     clean=周庄古镇/周庄古镇景区沈万三故居
+
+【未命中样例（前 30 条，共 902 条）】
+  sb420e855    七宝镇                        上海
+  sa6bc2b72    上海M50创意园                   上海
+  s6568f592    上海云堡未来市艺术文创景区              上海
+  sa32c053e    上海云间粮仓文创园                  上海
+  sb40c2c83    上海亭林遗址公园                   上海
+  sa231a11e    上海光明田原景区                   上海
+  s8c77cb53    上海半岛1919文创园                上海
+  sc4648454    上海南汇桃花村                    上海
+  s38d03a65    上海南社纪念馆                    上海
+  sd13192dc    上海南翔景区                     上海
+  sb6f3e423    上海召稼楼景区                    上海
+  sab2d5161    上海吕巷水果公园                   上海
+  s17a1f828    上海周浦花海景区                   上海
+  s991d265c    上海和平公园                     上海
+  s620accb1    上海喜时尚工业旅游景区                上海
+  s867f3960    上海嘉定州桥                     上海
+  s3a88ab35    上海国际时尚中心                   上海
+  s9c39c22f    上海地质科普馆                    上海
+  s5d3e3459    上海城市规划展示馆                  上海
+  scf259073    上海大宁公园                     上海
+  s38b427fb    上海宏泰园                      上海
+  s98c0590e    上海宝山国际民间艺术博览馆景区            上海
+  sc99b8dec    上海崇明学宫景区                   上海
+  s6dce67b4    上海崇明荷花博览园                  上海
+  s673b78a7    上海崇明虹桥花乡风景区                上海
+  s19efd1bd    上海市嘉定区安亭老街                 上海
+  s39520006    上海市嘉定区菊园百果园                上海
+  s3e45b91e    上海市崇明区源怡花园                 上海
+  s91dc5b08    上海市金山区漕泾水窠景区               上海
+  s3417c33d    上海市龙华烈士陵园                  上海
+
+产物： G:\SH_tripmap\build\assets\ctrip_poi.json / G:\SH_tripmap\build\reports\ctrip_links.txt / G:\SH_tripmap\build\reports\ctrip_links.json
+耗时： 1.0s

@@ -1,0 +1,3 @@
+MASK_ON  {"drawn":2,"cand":34,"names":[{"name":"淮河","rank":0,"lon":117.63645,"lat":32.9149,"outside":false},{"name":"西河","rank":0,"lon":116.78115,"lat":29.59204,"outside":false}],"domVisible":["淮河","西河"]}
+MASK_OFF {"drawn":2,"cand":34,"names":[{"name":"淮河","rank":0,"lon":117.63645,"lat":32.9149,"outside":false},{"name":"西河","rank":0,"lon":116.78115,"lat":29.59204,"outside":false}],"domVisible":["淮河","西河"]}
+MASK_BACK {"drawn":2,"cand":34,"names":[{"name":"淮河","rank":0,"lon":117.63645,"lat":32.9149,"outside":false},{"name":"西河","rank":0,"lon":116.78115,"lat":29.59204,"outside":false}],"domVisible":["淮河","西河"]}

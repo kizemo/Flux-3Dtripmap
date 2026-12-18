@@ -194,6 +194,12 @@ canvas#gl,#labels,#labels .lbl,#labels .lbl *{user-select:none;-webkit-user-sele
 .lg-scale{display:flex;justify-content:space-between;font-size:9px;color:var(--txt3);margin-bottom:7px}
 .lbl.peak{font-size:10px;color:#ffd9ae;background:rgba(26,16,6,.74);border-color:rgba(255,200,140,.45);padding:1px 6px}
 .lbl.peakname{font-size:12px;font-weight:700;color:#eaffd8;background:rgba(10,32,18,.82);border-color:rgba(160,230,150,.55);padding:2px 8px;letter-spacing:.5px}
+/* 2026-12-18 需求 3：水系名称与「河山（山峰）名称」同一级别 ——
+   同属 DOM 标签层、同样式规格（描边深底 + 圆角），不再是文本画布上的斜体字 */
+.lbl.watername{font-size:12px;font-weight:700;letter-spacing:.5px;padding:2px 8px;
+  pointer-events:none;cursor:default}
+.lbl.watername.lake{color:#d8f3ff;background:rgba(10,38,58,.82);border-color:rgba(140,210,255,.55)}
+.lbl.watername.river{color:#c6ecff;background:rgba(9,32,50,.78);border-color:rgba(110,190,240,.5)}
 .lbl.edge{font-size:10.5px;font-weight:700;color:#241505;background:rgba(255,179,71,.95);
   border-color:#ffd9ae;box-shadow:0 0 14px rgba(255,179,71,.65);z-index:4}
 /* 2026-12-17：侧栏收起按钮与图层栏 / 详情统一成圆形 .fold-btn；

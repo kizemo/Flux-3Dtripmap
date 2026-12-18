@@ -1,0 +1,40 @@
+SPOTS_TOTAL=2453
+SPOTS_META={"origin": {"name": "上海市中心（人民广场）", "lat": 31.2304, "lon": 121.4737}, "note": "driveMin 为上海市中心出发、单程自驾的估算分钟数（按高速里程/均速折算，含拥堵与换乘缓冲）。", "merge": {"generatedBy": "build/merge_expanded.py", "added": 1613, "upgraded": 3, "total": 2618, "driveModel": {"a": 46.358, "b": 0.6666, "r2": 0.9815, "n": 1005}, "sources": ["ctrip_unrated", "prov_上海", "prov_安徽", "prov_江苏", "prov_浙江"], "note": "3A/2A/1A 来自政府官方 A 级景区名
+HTML_BYTES=28188628
+HTML_SHA256=ac01cea4704916cc5aa87a305c12b8cc641200dbebcd29ae25f8283f88106dfa
+CTRIP_POI_KEYS=1681
+CTRIP_POI_KINDS={"?": 1681}
+CTRIP_WITH_QUERY=0
+CTRIP_SAMPLE=se4a600c0 -> {'url': 'https://you.ctrip.com/sight/jixi2627/55304.html', 'poiId': 85277, 'businessId': 55304, 'districtId': '2627', 'name': '徽杭古道', 'level': '4A', 'match': 100.0, 'score': 112.0, 'nameScore': 100, 'districtBonus': 12.0, 'km': 0.0, 'src': 'harvest', 'districtName': '绩溪'}
+CTRIP_COVERED=0  PCT=0.0
+CTRIP_MISS_SAMPLE=['bund', 'yuyuan', 'pearl', 'shcenter', 'tianzifang', 'wukang', 'disney', 'sheshan']
+WATER_LABELS=2
+WATER_REGION=19
+WATER_REGION_SAMPLE=[[0, "洪泽湖", 118.58741, 33.28462], [0, "高塘湖", 117.16945, 32.6591], [0, "青草沙水库", 121.65281, 31.43152], [1, "长江", 117.24463, 30.57992]]
+PHOTO_KEYS=76
+PHOTO_ORPHAN=0 []
+CTRIP_ORPHAN=0 []
+CITY_COUNT=31
+TOP_CITIES=[('上海', 227), ('苏州', 178), ('杭州', 147), ('台州', 131), ('宁波', 130), ('湖州', 119), ('嘉兴', 117), ('金华', 107)]
+LEVELS={"high": 978, "low": 1036, "medium": 439}
+REPORT_dedupe2_report.json=keys["mode", "applied", "before", "ruleA", "ruleB2", "after", "mergedGroups", "droppedRecords", "merged", "dropped", "photos", "ctrip", "selfCheck"]
+  dedupe2_report.json.mode=B2
+  dedupe2_report.json.applied=True
+  dedupe2_report.json.before=2604
+  dedupe2_report.json.ruleA=list(len=151)
+  dedupe2_report.json.ruleB2=list(len=11)
+  dedupe2_report.json.after=2453
+  dedupe2_report.json.mergedGroups=140
+  dedupe2_report.json.droppedRecords=151
+  dedupe2_report.json.merged=list(len=140)
+  dedupe2_report.json.dropped=list(len=151)
+REPORT_dedupe_report.json=keys["generatedBy", "generatedAt", "rules", "summary", "mergesRun", "merges", "keptSeparate", "photos", "residualNearDuplicates", "selfCheck", "backup", "runs"]
+  dedupe_report.json.generatedBy=build/dedupe_spots.py
+  dedupe_report.json.generatedAt=2026-12-18 09:12:54
+  dedupe_report.json.mergesRun=1
+  dedupe_report.json.merges=list(len=13)
+  dedupe_report.json.keptSeparate=list(len=14)
+  dedupe_report.json.backup=备份已存在，未覆盖：data\spots.backup-dedupe.json；本次无合并且照片无变化，未重写 spots.json / photos.json
+  dedupe_report.json.runs=list(len=2)
+GIT_HEAD=9183ca4
+GIT_DIRTY_FILES=212

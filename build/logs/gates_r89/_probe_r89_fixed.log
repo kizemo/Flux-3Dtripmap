@@ -1,0 +1,17 @@
+PASS  需求4 齐云山只留 1 条景点  [{"id":"s0f18392e1","name":"齐云山风景区","city":"黄山","lon":118.03267,"lat":29.80841,"level":"4A"}]
+PASS  需求4 同位置同名重复 = 0  {"dupCount":0,"samples":[]}
+PASS  需求4 剩余同名条目均为异地同名  {"nameDup":[["静安寺",2],["大洋山",2],["能仁寺",2],["宜园",2],["国清寺",2],["法华寺",2],["文昌阁",2],["高邮湖",2]]}
+PASS  需求5 安吉龙王山 = https://you.ctrip.com/sight/anji686/55798.html  {"id":"s30c86dbf","name":"安吉龙王山风景区","url":"https://you.ctrip.com/sight/anji686/55798.html"}
+PASS  需求5 无 ?keyword= 搜索页链接  {"withKeyword":0}
+PASS  需求5 全部链接为纯详情页形态  {"badCount":0,"bad":[]}
+PASS  需求5 外链表无孤儿键  {"orphanKeys":0}
+PASS  需求5 详情页覆盖率 ≥ 60%  {"covered":1679,"total":2438,"pct":68.9}
+PASS  需求3 水系名是 DOM 标签（.lbl.watername）  {"domAll":465}
+PASS  需求3 DOM 水系标签挂在 #labels 标签层内  {"inHost":true}
+PASS  需求3 已显示的水系名由 DOM 定位（transform）  {"domVisible":2,"withTf":2}
+PASS  需求3 DOM 标签数与 stats.drawn 一致  {"domVisible":2,"statsDrawn":2}
+PASS  需求3 与山峰名同属一个标签层（#labels）  {"peakLabels":147,"water":465}
+PASS  需求2 遮罩开启时没有圈外水系名  {"drawn":17,"cand":107,"outCount":0,"out":[]}
+PASS  需求2 关掉遮罩后圈外水系名会出现（证明遮罩确实在起作用）  {"drawn":29,"cand":122,"outCount":15,"out":[{"kind":0,"lon":116.53404,"lat":29.01707,"name":"大鸣湖","rank":0,"outside":true},{"kind":1,"lon":116.58164,"lat":29.37889,"name":"西河","rank":0,"outside":true},{"kind":1,"lon":116.95877,"lat":29.06928,"name":"昌江","rank":0,"outside":true},{"kind":1,"lon":116.92132,"lat":28.14965,"name":"白塔河","rank":0,"outside":true},{"kind":1,"lon":117.91985,"lat":27.85315,"name":"西溪","rank":1,"outside":true},{"kind":1,"lon":116.88135,"lat":29.35726,"name":"潼津河","rank":1,"outside":true}]}
+PASS  页面无 JS 异常  {"errs":[]}
+== r89 需求验收：16 条判据，0 条失败 ==

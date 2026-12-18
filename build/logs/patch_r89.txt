@@ -1,0 +1,12 @@
+patch_r89 OK
+app.js 水系段落                  替换 2532 字符
+app.js tick 调用               命中 1 次
+app.js boot 顺序               命中 1 次
+app.js 携程外链段                 替换 681 字符
+app.css watername            插入 409 字符
+build_html 读 water_region    命中 1 次
+build_html 注入 __WATERREGION  命中 1 次
+tpl 图层栏水系行                   命中 1 次
+tpl 底图文本说明                   命中 1 次
+tpl 携程外链说明                   命中 1 次
+verify_layers 注释             命中 1 次

@@ -29,6 +29,15 @@ def main():
     places = json.load(open(places_p, encoding="utf-8")) if os.path.exists(places_p) else None
     rlab_p = os.path.join(A, "road_labels.json")
     road_labels = json.load(open(rlab_p, encoding="utf-8")) if os.path.exists(rlab_p) else None
+    wlab_p = os.path.join(A, "water_labels.json")
+    water_labels = json.load(open(wlab_p, encoding="utf-8")) if os.path.exists(wlab_p) else None
+    if water_labels is None:
+        print("!! 缺 water_labels.json：湖泊 / 河流名称不显示（先跑 python build\\make_water_labels.py）")
+    # 2026-12-18 需求 2：水系名锚点在 5h 圈外时，改用该水体在圈内的代表点重投影
+    wreg_p = os.path.join(A, "water_region.json")
+    water_region = json.load(open(wreg_p, encoding="utf-8")) if os.path.exists(wreg_p) else None
+    if water_region is None:
+        print("!! 缺 water_region.json：圈外水系名无法重投影到圈内（先跑 python build\\make_water_region.py）")
     atlas_path = os.path.join(A, "atlas.jpg")
     clean_path = os.path.join(A, "atlas_clean.jpg")
     sat_path = os.path.join(A, "atlas_sat.jpg")
@@ -114,6 +123,8 @@ def main():
         "window.__ROADS=" + json.dumps(roads, ensure_ascii=False, separators=(",", ":")) + ";\n"
         "window.__PLACES=" + json.dumps(places, ensure_ascii=False, separators=(",", ":")) + ";\n"
         "window.__ROADLABELS=" + json.dumps(road_labels, ensure_ascii=False, separators=(",", ":")) + ";\n"
+        "window.__WATERLABELS=" + json.dumps(water_labels, ensure_ascii=False, separators=(",", ":")) + ";\n"
+        "window.__WATERREGION=" + json.dumps(water_region, ensure_ascii=False, separators=(",", ":")) + ";\n"
         + sea_js + mask_js + roadmask_js + ctrip_js + ctrip_poi_js + extra
     )
 

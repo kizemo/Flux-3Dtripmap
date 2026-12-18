@@ -11,7 +11,7 @@ PASS  LOD dist 430 adds primary, still no secondary  vis=[motorway,primary,trunk
 PASS  LOD dist 260 draws all four classes  vis=[secondary,motorway,primary,trunk] fade={"secondary":1,"motorway":1,"primary":1,"trunk":1}
 PASS  legend controls are topmost and reachable  {"cx":361,"cy":148,"inView":true,"topTag":"INPUT","isLegend":true,"overlapTourbar":false,"overlapSidebar":false}
 PASS  legend overlaps neither sidebar nor tour bar  tourbar=false sidebar=false
-PASS  frame time stays usable with roads on (software GL)  on=1090ms off=722ms
+PASS  frame time stays usable with roads on (software GL)  on=897ms off=600ms
 PASS  motorway pixels present when ON  cand=65/295 best={"lon":119.1814,"lat":30.9408,"x":348,"y":835,"hit":216}
 PASS  motorway pixels absent when OFF (坏侧)  cand=65 best={"lon":118.3795,"lat":32.3876,"x":208,"y":202,"hit":0}
 PASS  primary pixels present (等级配色可区分)  cand=98 best={"lon":120.7633,"lat":31.3329,"x":1264,"y":602,"hit":333}
@@ -24,18 +24,18 @@ PASS  places layer present, 4666 items  total=4666 counts={"1":9,"2":48,"3":359,
 PASS  places split 省9 / 市48 / 县359 / 镇4250  {"1":9,"2":48,"3":359,"4":4250}
 PASS  places default level = 市(2)  lv=2 seg=0,1,2*,3,4
 PASS  dataset has places outside 5h range (判据非空)  maskedOut=1849
-PASS  map mode: road labels share the text canvas (places lv=0 -> ink>0 with labels, 0 without)  ink_on=14006 ink_off=0 drawn=0
+PASS  map mode: road labels share the text canvas (places lv=0 -> ink>0 with labels, 0 without)  ink_on=12085 ink_off=0 drawn=0
 PASS  lv=0 draws nothing  drawn=0 ink=0
 PASS  lv=1 only provinces  drawn=1 byLv={"1":1,"2":0,"3":0,"4":0}
-PASS  lv=2 provinces+cities only  drawn=6 byLv={"1":1,"2":5,"3":0,"4":0}
-PASS  lv=3 adds counties, still no towns  drawn=21 byLv={"1":1,"2":5,"3":15,"4":0}
-PASS  lv=4 adds towns  drawn=114 byLv={"1":1,"2":5,"3":15,"4":93}
-PASS  drawn count strictly increases with level  lv0=0 lv1=1 lv2=6 lv3=21 lv4=114
-PASS  geo canvas ink increases with level  lv0=0 lv1=969 lv2=4298 lv3=12181 lv4=49879
-PASS  no place name drawn outside 5h range  drawn=114 outside=0 maskedOutTotal=1849
-PASS  place labels never overlap each other (lv=4)  boxes=114/114 pairs=6441 overlap=0
+PASS  lv=2 provinces+cities only  drawn=5 byLv={"1":1,"2":4,"3":0,"4":0}
+PASS  lv=3 adds counties, still no towns  drawn=19 byLv={"1":1,"2":4,"3":14,"4":0}
+PASS  lv=4 adds towns  drawn=78 byLv={"1":1,"2":4,"3":14,"4":59}
+PASS  drawn count strictly increases with level  lv0=0 lv1=1 lv2=5 lv3=19 lv4=78
+PASS  geo canvas ink increases with level  lv0=0 lv1=969 lv2=3671 lv3=10961 lv4=35167
+PASS  no place name drawn outside 5h range  drawn=78 outside=0 maskedOutTotal=1849
+PASS  place labels never overlap each other (lv=4)  boxes=78/78 pairs=3003 overlap=0
 PASS  placeSeg button sets level 4  {"lv":4,"on":true}
 PASS  placeSeg button turns names off  {"lv":0,"drawn":0}
 PASS  base imagery default ON  on=true
-PASS  uncheck base imagery -> pure hypsometric tint (more saturated)  sat_on=0.3141(n=117901) sat_off=0.4467(n=117456)
+PASS  uncheck base imagery -> pure hypsometric tint (more saturated)  sat_on=0.314(n=118135) sat_off=0.4457(n=117697)
 PASS  re-check base imagery restores it  on=true

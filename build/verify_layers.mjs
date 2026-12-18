@@ -258,6 +258,10 @@ const byLv = {};
 // 底图改成「无路无字」后，路名标注在地图模式也会画到同一块文本画布（#geo）上。
 // 量地名级别墨迹前先关掉路名标注，量完再打开，避免把路名墨迹算成地名墨迹。
 await page.evaluate(() => window.__app.layers.places.set(0));
+// 2026-12-18 起水系名（湖泊 / 河流）已改成 DOM 标签层（.lbl.watername，与山峰名同级），
+// 不再画在 #geo 文本画布上。下面这两次开关是为兼容旧口径保留的隔离：理论上已不影响墨迹，
+// 仍然保留，万一水系名回退到画布实现时这条判据不会被打破。
+await page.evaluate(() => window.__app.layers.waterLabels.set(false));
 await frames(3);
 const rlOnLv0 = await geoStats();
 await page.evaluate(() => window.__app.layers.roadLabels.set(false));
@@ -272,6 +276,7 @@ for (const lv of [0, 1, 2, 3, 4]) {
   byLv[lv] = await geoStats();
 }
 await page.evaluate(() => window.__app.layers.roadLabels.set(true));
+await page.evaluate(() => window.__app.layers.waterLabels.set(true));   // 量完墨迹把水系标注恢复
 await frames(3);
 add('lv=0 draws nothing', byLv[0].drawn === 0 && byLv[0].ink === 0, `drawn=${byLv[0].drawn} ink=${byLv[0].ink}`);
 add('lv=1 only provinces', byLv[1].drawn > 0 && byLv[1].byLv[1] > 0 && byLv[1].byLv[2] === 0 && byLv[1].byLv[3] === 0 && byLv[1].byLv[4] === 0,

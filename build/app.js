@@ -14,6 +14,7 @@ const ROADS = window.__ROADS || null;    // 公路网图层（make_layers.py：O
 const PLACES = window.__PLACES || null;  // 地名图层：省/市/县（DataV）+ 镇（矢量瓦片 place=town）
 const SAT_URL = window.__ATLAS_SAT || null;        // 卫星影像图集（make_basemaps.py：Esri World Imagery）
 const ROADLABELS = window.__ROADLABELS || null;    // 公路名称标注（make_road_labels.py：transportation_name 层的 ref / name）
+const WATERLABELS = window.__WATERLABELS || null;  // 水系标注（make_water_labels.py：OSM natural=water / waterway=river|canal 的名称）
 const WATER_MAX = 1.5;                   // 高程 ≤ 该值视为水面（仅用于山峰标注时排除水面）
 
 const R_EARTH = 6371.0, EARTH_CIRC = 40030.173;   // km
@@ -87,7 +88,8 @@ const camera = new THREE.PerspectiveCamera(45, 1, 1.5, 9000);
 
 const state = {
   vex: 24.0, sunAz: 315, tint: 0.80, shade: 1.0, maskOn: true, bias: -0.85,
-  baseOn: true, roadOn: true, roadNameOn: true, placeLv: 2, mapMode: 'map',
+  baseOn: true, roadOn: true, roadNameOn: true, waterNameOn: true, placeLv: 2, mapMode: 'map',
+  topLock: false,        // 2026-12-18 需求 2：俯视锁定（见 setTopDown）
   cam: { lon: 120.4, lat: 31.15, dist: 760, bearing: -0.42, pitch: 0.92 },
   cur: null, active: null, hover: null, playing: false, speed: 1,
   order: [], tierFilter: { A: true, B: true, C: true, D: true }, query: '', sortBy: 'drive',
@@ -866,6 +868,144 @@ function drawRoadLabels(w, h) {
   }
 }
 
+/* ---------- 水系标注（湖泊 / 河流名称） ----------
+   2026-12-18 需求 2 + 3：
+   · 需求 3（标签级别）：湖 / 河名称改成与「河山（山峰）名称」**同一级别**的标签 ——
+     即 DOM 标签 .lbl.watername，与 .lbl.peakname 同属标签层、进同一套避让体系；
+     不再画在地名共用的文本画布 #geo 上（否则两种标签形制不同、层级也没法统一）。
+   · 需求 2（遮罩联动）：5h 遮罩对**全部等级**生效。此前 rank0（长江 / 太湖这类地标）
+     被硬编码豁免，圈外的湖河名照样显示；现在锚点在圈外时改用「该水体在圈内的代表点」
+     重投影（make_water_region.py 产出，注入 window.__WATERREGION），落在圈内才显示；
+     没有代表点的整条隐藏。 */
+const WL = (WATERLABELS && WATERLABELS.items ? WATERLABELS.items : []).map(it => {
+  const uv = uvOfLonLat(it[1], it[2]);
+  const w = worldOfUV(uv[0], uv[1]);
+  // 注意：rank=0 是「地标级」（长江 / 太湖），不能用 `it[4] || 2` —— 0 会被当成假值降级成 rank2，
+  // 远景（只放 rank0）就一条水系名都画不出来。
+  const rk = (it[4] === undefined || it[4] === null) ? 2 : it[4];
+  return { kind: it[0], lon: it[1], lat: it[2], name: it[3], rank: rk,
+           u: uv[0], v: uv[1], x: w.x, y: w.y, z: w.z,
+           el: null, sx: 0, sy: 0, usedRep: false, drawn: false };
+});
+// 圈内代表点：{items:[[kind, name, lon, lat], …]}（build/make_water_region.py 产出）
+const WATER_REP = (function () {
+  const m = new Map();
+  const items = (window.__WATERREGION && window.__WATERREGION.items) || [];
+  items.forEach(it => {
+    if (!it) return;
+    const a = Array.isArray(it) ? it : [it.kind, it.name, it.lon, it.lat];
+    if (a.length < 4) return;
+    m.set(a[0] + '|' + a[1], [a[2], a[3]]);
+  });
+  return m;
+})();
+const waterLabelStats = { total: WL.length, cand: 0, drawn: 0, names: [], boxes: [], dom: 0, rep: 0 };
+// 缩放分级：远景只画 rank0（长江 / 太湖这一级别的），推近后逐级放出 rank1 / rank2
+function waterRankLimit(dist) {
+  if (dist > 620) return 0;
+  if (dist > 260) return 1;
+  return 2;
+}
+// 代表点查询：先按「类型|名称」精确匹配，再退回「名称」匹配
+function waterRepOf(x) {
+  return WATER_REP.get(x.kind + '|' + x.name) || WATER_REP.get(x.name) || null;
+}
+// 需求 3：建 DOM 标签（与山峰名同一套标签体系）
+function buildWaterLabels() {
+  WL.forEach(x => {
+    const el = document.createElement('div');
+    el.className = 'lbl watername ' + (x.kind === 0 ? 'lake' : 'river');
+    el.textContent = x.name;
+    el.style.display = 'none';
+    el.style.zIndex = '1';                    // 低于图钉标签（LV_Z 100+），高于山峰名
+    labelHost.appendChild(el);
+    x.el = el;
+  });
+  waterLabelStats.dom = WL.length;
+}
+/* 需求 3：水系名改成 DOM 标签后，每帧重新排版：
+   ① 候选筛选（缩放限级 + 遮罩全等级生效 + 在屏幕内）
+   ② 避让（地名 / 图钉 / 边界·山峰标签）
+   ③ placeLabel 定位 DOM 标签 */
+function layoutWaterLabels(w, h) {
+  waterLabelStats.cand = 0; waterLabelStats.drawn = 0; waterLabelStats.names = []; waterLabelStats.boxes = [];
+  waterLabelStats.rep = 0;
+  // 先把上一帧上场的标签撤下来（只撤真正显示过的，避免每帧写 465 次 style）
+  for (let i = 0; i < WL.length; i++) {
+    const x = WL[i];
+    if (x.drawn && x.el) hideLabel(x.el);
+    x.drawn = false; x.usedRep = false;
+  }
+  if (!WL.length || !state.waterNameOn) return;
+  const boxes = (placeStats.boxes || []).slice();               // 地名优先占位
+  pins.forEach(p => {
+    const el = p.label;
+    if (!el || el.style.display === 'none' || !el._w || !p.screen.vis || !p.lbox) return;
+    boxes.push(p.lbox);
+  });
+  isoLabels.forEach(l => {
+    if (!l.vis) return;
+    const hw = l.kind === 'peakname' ? 46 : 34;
+    boxes.push([l.sx - hw, l.sy - 28, l.sx + hw, l.sy - 4]);
+  });
+  const lim = waterRankLimit(state.cur.dist);
+  const cand = [];
+  for (let i = 0; i < WL.length; i++) {
+    const x = WL[i];
+    if (x.rank > lim) continue;                                // 远景不放次要水系
+    let lon = x.lon, lat = x.lat, u = x.u, v = x.v;
+    // 需求 2：5 小时遮罩对**全等级**生效（此前 rank0 被硬编码豁免，圈外的湖河名照样显示）。
+    // 锚点在圈外 ⇒ 改用「该水体在圈内的代表点」重投影（make_water_region.py 产出）；
+    // 没有代表点 ⇒ 整条隐藏，不再给地标级开口子。
+    if (state.maskOn && maskAt(u, v) > 0.5) {
+      const rep = waterRepOf(x);
+      if (!rep) continue;
+      const ruv = uvOfLonLat(rep[0], rep[1]);
+      if (maskAt(ruv[0], ruv[1]) > 0.5) continue;
+      lon = rep[0]; lat = rep[1]; u = ruv[0]; v = ruv[1];
+      x.usedRep = true; waterLabelStats.rep++;
+    }
+    const wp = worldOfUV(u, v);
+    const s = screenOf({ x: wp.x, y: wp.y, z: wp.z * state.vex + 0.2 });
+    if (!(s.z < 1 && s.x > -40 && s.x < w + 40 && s.y > 70 && s.y < h + 20)) continue;
+    x.sx = s.x; x.sy = s.y; x._lon = lon; x._lat = lat;
+    cand.push(x);
+  }
+  waterLabelStats.cand = cand.length;
+  cand.sort((a, b) => a.rank - b.rank);                         // rank0 先占位
+  for (let i = 0; i < cand.length; i++) {
+    const x = cand[i], el = x.el;
+    if (!el) continue;
+    if (el.style.display === 'none') el.style.display = 'block';
+    if (el._dirty || el._cls !== el.className) {
+      el._cls = el.className; el._dirty = false;
+      el._w = el.offsetWidth; el._h = el.offsetHeight;
+    }
+    const hw = (el._w || 48) / 2 + 3;
+    const hh = el._h || 18;
+    const px = x.sx, py = x.sy;
+    const top = py - hh - 2, bot = py + 4;
+    let hit = false;
+    for (let k = 0; k < boxes.length; k++) {
+      const b = boxes[k];
+      if (px + hw > b[0] && px - hw < b[2] && bot > b[1] && top < b[3]) { hit = true; break; }
+    }
+    if (hit) { hideLabel(el); continue; }
+    boxes.push([px - hw, top, px + hw, bot]);
+    if (waterLabelStats.boxes.length < 800) waterLabelStats.boxes.push([px - hw, top, px + hw, bot]);
+    placeLabel(el, px, py);
+    x.drawn = true;
+    waterLabelStats.drawn++;
+    if (waterLabelStats.names.length < 800) waterLabelStats.names.push([x.kind, x._lon, x._lat, x.name, x.rank, Math.round(px), Math.round(py)]);
+  }
+}
+
+function setWaterName(on) {
+  state.waterNameOn = !!on;
+  const cb = document.getElementById('lyWaterName');
+  if (cb) cb.checked = state.waterNameOn;
+}
+
 function setRoadName(on) {
   state.roadNameOn = !!on;
   const cb = document.getElementById('lyRoadName');
@@ -1317,10 +1457,21 @@ const TOP_PITCH = Math.PI / 2;                 // 1.5708 rad = 90°，相机位�
 const TOP_EPS = 0.02;
 let pitchBeforeTop = null;
 const isTopDown = () => state.cam.pitch >= TOP_PITCH - TOP_EPS;
+/* 2026-12-18 需求 2：按下「俯视」后要**保持**正上方。
+   旧行为：点图钉（focusSpot 把 pitch 写成 0.95）或右键拖动（pointermove 改 pitch）
+   都会把俯视「带跑」—— 用户明明选了俯视，却看到有角度的斜视图。
+   现在用 state.topLock 锁住：① focusSpot 不动 pitch；② 右键拖动只改水平角、不改俯仰。
+   其它显式改视角的入口（viewAll / viewSH / 全景照片）主动清锁（clearTopLock）。 */
+const topLocked = () => state.topLock === true;
+function clearTopLock() {
+  if (!state.topLock) return;
+  state.topLock = false;
+  pitchBeforeTop = null;
+}
 function syncTopBtn() {
   const b = document.getElementById('topBtn');
   if (!b) return;
-  const on = isTopDown();
+  const on = topLocked();
   if (b._on === on) return;
   b._on = on;
   b.classList.toggle('on', on);
@@ -1330,12 +1481,14 @@ function setTopDown(on) {
   if (on) {
     if (!isTopDown()) pitchBeforeTop = state.cam.pitch;      // 记住原角度，恢复时用
     state.cam.pitch = TOP_PITCH;
+    state.topLock = true;
   } else {
     state.cam.pitch = pitchBeforeTop != null ? pitchBeforeTop : 0.74;
     pitchBeforeTop = null;
+    state.topLock = false;
   }
   syncTopBtn();
-  return isTopDown();
+  return topLocked();
 }
 
 /* ---------- 拾取 ---------- */
@@ -1378,7 +1531,8 @@ canvas.addEventListener('pointermove', e => {
   lastX = e.clientX; lastY = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
   if (dragMode === 1) {
     state.cam.bearing -= dx * 0.0042;
-    state.cam.pitch = clamp(state.cam.pitch + dy * 0.0035, 0.16, TOP_PITCH);
+    // 俯视锁定时只转水平角、不动俯仰（否则右键拖一下就变回有角度的斜视图）
+    if (!topLocked()) state.cam.pitch = clamp(state.cam.pitch + dy * 0.0035, 0.16, TOP_PITCH);
   } else {
     // 平移：屏幕位移 → 地面位移。考虑方位角与俯仰造成的纵向压缩，
     // 保证「抓住的那块地面」跟着鼠标走（旧实现忽略方位角，转过视角就平移跑偏）。
@@ -1569,18 +1723,19 @@ function nearbySpots(s) {
 }
 
 /* ---------- 详情面板 ---------- */
-// 携程外链（2026-12-16 需求 8）：必须指向**景点详情页**，不是搜索页。
-// 旧口径（需求 7）：城市景点列表页 + ?keyword=xxx ⇒ 实际落到携程**搜索界面**（用户实测）。
-// 新口径：window.__CTRIPPOI[spotId].url（build/make_ctrip_poi.py 逐景点查携程 REST 生成）
-//   例：天目山 → https://you.ctrip.com/sight/hangzhou14/74700.html?poiType=3&scene=onlinesearch
-//   URL 里的数字 = 携程 businessId，前缀 = {城市拼音}{分区 id}。
-// 查不到时退回旧口径（城市列表页 + keyword），保证链接不为空。
+// 携程外链（2026-12-18 需求 5）：必须指向**景点详情页**，不是搜索页。
+//   正确形态：https://you.ctrip.com/sight/{分区拼音}{分区id}/{businessId}.html
+//   例：安吉龙王山 → https://you.ctrip.com/sight/anji686/55798.html
+//   URL 里的数字 = 携程 businessId；前缀 = {分区拼音}{分区 id}。
+// 数据源：window.__CTRIPPOI[spotId].url（build/make_ctrip_links.py 用
+//   build/reports/ctrip_harvest.json 的 3840 条区域卡片离线匹配生成）。
+// 未匹配到详情页 ⇒ 退回该城市的「景点列表页」（不带 keyword）；
+//   旧口径「城市页 + ?keyword=xxx」实际落到携程**搜索页**（用户实测），已废弃。
 function ctripUrl(s) {
   const db = window.__CTRIPPOI || {};
   const hit = db[s.id];
   if (hit && hit.url) return hit.url;
-  const base = (window.__CTRIP || {})[s.city] || 'https://you.ctrip.com/sight/shanghai2.html';
-  return base + '?keyword=' + encodeURIComponent(cleanName(s));
+  return (window.__CTRIP || {})[s.city] || 'https://you.ctrip.com/sight/shanghai2.html';
 }
 function renderDetail(s) {
   const ph = PHOTOS[s.id];
@@ -1666,7 +1821,7 @@ function focusSpot(id) {
   const tier = TIERS[s.tier];
   state.cam.lon = s.lon; state.cam.lat = s.lat;
   state.cam.dist = { A: 62, B: 92, C: 128, D: 168 }[s.tier];
-  state.cam.pitch = 0.95;
+  state.cam.pitch = topLocked() ? TOP_PITCH : 0.95;   // 俯视锁定 ⇒ 点图钉也不切回有角度的视图
 }
 function step(dir) {
   const n = state.order.length;
@@ -1740,14 +1895,18 @@ function bindUI() {
   });
   document.getElementById('viewAll').addEventListener('click', () => {
     const pv = panoramaView();
+    clearTopLock();                        // 显式换视角 ⇒ 解除俯视锁定（否则按钮状态与实际视角不符）
     state.cam.lon = pv.lon; state.cam.lat = pv.lat; state.cam.dist = pv.dist; state.cam.pitch = pv.pitch;
     state.cam.bearing = -0.35;
+    syncTopBtn();
   });
   document.getElementById('viewSH').addEventListener('click', () => {
+    clearTopLock();
     state.cam.lon = 121.47; state.cam.lat = 31.23; state.cam.dist = 78; state.cam.pitch = 1.02;
+    syncTopBtn();
   });
   const topBtn = document.getElementById('topBtn');
-  if (topBtn) topBtn.addEventListener('click', () => setTopDown(!isTopDown()));
+  if (topBtn) topBtn.addEventListener('click', () => setTopDown(!topLocked()));
   syncTopBtn();
   const vex = document.getElementById('vex'), sunAz = document.getElementById('sunaz');
   vex.addEventListener('input', e => {
@@ -1821,6 +1980,11 @@ function bindUI() {
     rnCb.checked = state.roadNameOn;
     rnCb.addEventListener('change', () => setRoadName(rnCb.checked));
   }
+  const wnCb = document.getElementById('lyWaterName');
+  if (wnCb) {
+    wnCb.checked = state.waterNameOn;
+    wnCb.addEventListener('change', () => setWaterName(wnCb.checked));
+  }
   setPlaceLv(state.placeLv);
 
   // 2026-12-16 需求 4：图层栏「折叠」与「全部显示」
@@ -1841,6 +2005,8 @@ function bindUI() {
       if (bcb) { bcb.checked = true; setBase(true); }
       const rcb = document.getElementById('lyRoadName');
       if (rcb) { rcb.checked = true; setRoadName(true); }
+      const wcb = document.getElementById('lyWaterName');
+      if (wcb) { wcb.checked = true; setWaterName(true); }
       setRoad(true);
     });
   }
@@ -2028,6 +2194,7 @@ function tick() {
     u.uDouble.value = st.double ? clamp((w * roadPx - 1.7) / 0.5, 0, 1) : 0;
   });
   drawPlaces(w, h);
+  layoutWaterLabels(w, h);
   drawRoadLabels(w, h);
   renderer.render(scene, camera);
 }
@@ -2094,6 +2261,7 @@ async function boot() {
   buildLabels();
   const maskInfo = (await loadMask()) || buildMaskTexture();
   buildPeakLabels();
+  buildWaterLabels();
   buildLevelLegend();
   buildRoads();
   buildRoadLegend();
@@ -2124,7 +2292,7 @@ async function boot() {
     state, pins, camera, scene, renderer,
     select: selectSpot, focus: focusSpot, step,
     screenOf, worldOfSpot,
-    view: { topPitch: TOP_PITCH, isTopDown, setTopDown,
+    view: { topPitch: TOP_PITCH, isTopDown, setTopDown, locked: topLocked, clearLock: clearTopLock,
             pitch: () => ({ target: state.cam.pitch, cur: state.cur.pitch }) },
     pinScreen: id => { const p = pins.find(x => x.spot.id === id); return p ? { x: p.screen.x, y: p.screen.y, vis: p.screen.vis } : null; },
     glow: id => { const p = pins.find(x => x.spot.id === id); return p ? p.halo.material.opacity : -1; },
@@ -2180,6 +2348,13 @@ async function boot() {
         stats: () => ({ total: roadLabelStats.total, cand: roadLabelStats.cand,
                         drawn: roadLabelStats.drawn, names: roadLabelStats.names.slice(),
                         boxes: roadLabelStats.boxes.slice() })
+      },
+      waterLabels: {
+        present: !!WATERLABELS, total: WL.length,
+        on: () => state.waterNameOn, set: setWaterName,
+        stats: () => ({ total: waterLabelStats.total, cand: waterLabelStats.cand,
+                        drawn: waterLabelStats.drawn, names: waterLabelStats.names.slice(),
+                        boxes: waterLabelStats.boxes.slice() })
       },
       base: {
         on: () => state.baseOn, set: setBase,

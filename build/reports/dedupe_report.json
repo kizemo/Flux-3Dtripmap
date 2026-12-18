@@ -1,0 +1,1551 @@
+{
+  "generatedBy": "build/dedupe_spots.py",
+  "generatedAt": "2026-12-18 09:12:54",
+  "rules": {
+    "normName": "复用 build/merge_spots.py 的 norm_name（剥景区类后缀 + 去空白标点）",
+    "sameSpot": "同归一化名分组内，距离 <15km 判同；city 相同也判同；跨 city 且 >=15km 保持独立",
+    "representative": "src 以 prov_ 开头 > 等级更高(5A>4A>3A>2A>1A>无) > 描述文本更长 > 原顺序",
+    "fieldMerge": "spot/tips 取更长者；tag 取更有个性的更长者(S2)；q 取并集去重；代表记录为空的字段由组内非空值补齐",
+    "srcHandling": "src 保留代表记录原值（不与被丢弃条目并接，避免误标来源）；被丢弃条目的来源见 merges[].dropped[].src",
+    "supplementary": {
+      "S1": "坐标仲裁：组内互证 > 同 area 区县级邻域证据(<=15km) > 组内带照片条目 > 保留代表坐标并标记存疑",
+      "S2": "tag：模板等级标签与手写标签冲突时保留手写标签"
+    }
+  },
+  "summary": {
+    "before": 2618,
+    "after": 2604,
+    "mergeGroups": 13,
+    "droppedRecords": 14,
+    "photoMigrated": 0,
+    "photosRemoved": 0,
+    "thisRun": {
+      "run": 2,
+      "time": "2026-12-18 09:12:54",
+      "mode": "write",
+      "before": 2604,
+      "after": 2604,
+      "mergeGroups": 0,
+      "droppedRecords": 0,
+      "photoMigrated": 0,
+      "spotsHashBefore": "a5cec8c6b79f0bd18761e81cb86d50ce40f3c2caea1e09718a2496ec6a13b4aa",
+      "spotsHashAfter": "a5cec8c6b79f0bd18761e81cb86d50ce40f3c2caea1e09718a2496ec6a13b4aa",
+      "spotsChanged": false
+    }
+  },
+  "mergesRun": 1,
+  "merges": [
+    {
+      "group": "南浔古镇",
+      "name": "南浔古镇",
+      "kept": {
+        "id": "nanxun",
+        "name": "南浔古镇",
+        "city": "湖州",
+        "area": "湖州市南浔古镇景区",
+        "level": "5A",
+        "src": null,
+        "lon": 120.42631,
+        "lat": 30.87193,
+        "spotSrc": null
+      },
+      "dropped": [
+        {
+          "id": "s51dc03cb",
+          "name": "南浔古镇",
+          "city": "湖州",
+          "area": "湖州南浔区",
+          "level": "5A",
+          "src": "roam",
+          "lon": 120.42631,
+          "lat": 30.87193,
+          "distanceKm": 18.498,
+          "hasPhoto": false
+        }
+      ],
+      "distanceKm": {
+        "s51dc03cb": 18.498
+      },
+      "reason": "归一化名相同（南浔古镇）+ 同 city(湖州)；代表记录按「官方名录 prov_* > 等级 > 描述更长」选出 nanxun",
+      "coordinate": {
+        "source": "s51dc03cb",
+        "basis": "S1.2 同 area 邻域证据(d_area=0.000km, area=湖州南浔区)",
+        "confidence": "area-evidence",
+        "lon": 120.42631,
+        "lat": 30.87193,
+        "candidates": [
+          {
+            "id": "nanxun",
+            "lon": 120.415,
+            "lat": 31.038,
+            "dAreaKm": null
+          },
+          {
+            "id": "s51dc03cb",
+            "lon": 120.42631,
+            "lat": 30.87193,
+            "dAreaKm": 0.0
+          }
+        ]
+      },
+      "coordinateReview": [],
+      "fieldMigration": {
+        "q": "并集 4 条（原 3 条）",
+        "lon/lat": "s51dc03cb"
+      },
+      "fieldMigrationDetail": {},
+      "fieldMigrated": true
+    },
+    {
+      "group": "杭州西湖",
+      "name": "杭州西湖景区",
+      "kept": {
+        "id": "s16c667f6",
+        "name": "杭州西湖景区",
+        "city": "杭州",
+        "area": "杭州",
+        "level": "5A",
+        "src": "prov_浙江",
+        "lon": 120.149,
+        "lat": 30.259,
+        "spotSrc": "prov_浙江"
+      },
+      "dropped": [
+        {
+          "id": "xihu",
+          "name": "杭州西湖",
+          "city": "杭州",
+          "area": "杭州西湖风景名胜区",
+          "level": "5A",
+          "src": null,
+          "lon": 120.149,
+          "lat": 30.259,
+          "distanceKm": 19.38,
+          "hasPhoto": true
+        }
+      ],
+      "distanceKm": {
+        "xihu": 19.38
+      },
+      "reason": "归一化名相同（杭州西湖）+ 同 city(杭州)；代表记录按「官方名录 prov_* > 等级 > 描述更长」选出 s16c667f6",
+      "coordinate": {
+        "source": "xihu",
+        "basis": "S1.3 组内带照片条目(人工核定锚点)",
+        "confidence": "photo",
+        "lon": 120.149,
+        "lat": 30.259,
+        "candidates": [
+          {
+            "id": "xihu",
+            "lon": 120.149,
+            "lat": 30.259,
+            "dAreaKm": null
+          },
+          {
+            "id": "s16c667f6",
+            "lon": 120.03095,
+            "lat": 30.11771,
+            "dAreaKm": 0.0
+          }
+        ]
+      },
+      "coordinateReview": [],
+      "fieldMigration": {
+        "spot": "xihu",
+        "tips": "xihu",
+        "tag": "xihu",
+        "q": "并集 4 条（原 1 条）",
+        "en": "xihu",
+        "lon/lat": "xihu"
+      },
+      "fieldMigrationDetail": {
+        "spot": "xihu",
+        "tips": "xihu",
+        "tag": "xihu",
+        "en": "xihu"
+      },
+      "fieldMigrated": true
+    },
+    {
+      "group": "齐云山",
+      "name": "齐云山风景区",
+      "kept": {
+        "id": "s0f18392e1",
+        "name": "齐云山风景区",
+        "city": "黄山",
+        "area": "黄山休宁县",
+        "level": "4A",
+        "src": "prov_anhui",
+        "lon": 118.03267,
+        "lat": 29.80841,
+        "spotSrc": "prov_anhui"
+      },
+      "dropped": [
+        {
+          "id": "qiyunshan",
+          "name": "齐云山",
+          "city": "黄山",
+          "area": "齐云山风景区",
+          "level": "4A",
+          "src": null,
+          "lon": 118.132,
+          "lat": 29.948,
+          "distanceKm": 18.238,
+          "hasPhoto": true
+        },
+        {
+          "id": "s0f18392e",
+          "name": "齐云山风景区",
+          "city": "黄山",
+          "area": "黄山",
+          "level": "4A",
+          "src": "atlas",
+          "lon": 118.03266,
+          "lat": 29.80839,
+          "distanceKm": 0.002,
+          "hasPhoto": false
+        }
+      ],
+      "distanceKm": {
+        "qiyunshan": 18.238,
+        "s0f18392e": 0.002
+      },
+      "reason": "归一化名相同（齐云山）+ 同 city(黄山)；代表记录按「官方名录 prov_* > 等级 > 描述更长」选出 s0f18392e1",
+      "coordinate": {
+        "source": "s0f18392e1",
+        "basis": "S1.1 代表坐标被组内成员印证(0.002km)",
+        "confidence": "corroborated",
+        "lon": 118.03267,
+        "lat": 29.80841,
+        "candidates": [
+          {
+            "id": "qiyunshan",
+            "lon": 118.132,
+            "lat": 29.948,
+            "dAreaKm": null
+          },
+          {
+            "id": "s0f18392e",
+            "lon": 118.03266,
+            "lat": 29.80839,
+            "dAreaKm": 11.566
+          },
+          {
+            "id": "s0f18392e1",
+            "lon": 118.03267,
+            "lat": 29.80841,
+            "dAreaKm": null
+          }
+        ]
+      },
+      "coordinateReview": [
+        {
+          "id": "qiyunshan",
+          "name": "齐云山",
+          "src": null,
+          "lon": 118.132,
+          "lat": 29.948,
+          "distanceKm": 18.238,
+          "note": "该条坐标与最终采用坐标相差 18.24km，供人工复核"
+        }
+      ],
+      "fieldMigration": {
+        "spot": "qiyunshan",
+        "tips": "qiyunshan",
+        "tag": "qiyunshan",
+        "q": "并集 4 条（原 1 条）",
+        "en": "qiyunshan",
+        "lon/lat": "代表记录"
+      },
+      "fieldMigrationDetail": {
+        "spot": "qiyunshan",
+        "tips": "qiyunshan",
+        "tag": "qiyunshan",
+        "en": "qiyunshan"
+      },
+      "fieldMigrated": true
+    },
+    {
+      "group": "九华山",
+      "name": "九华山风景区",
+      "kept": {
+        "id": "sd7d65e14",
+        "name": "九华山风景区",
+        "city": "池州",
+        "area": "池州九华山风景区管委会",
+        "level": "5A",
+        "src": "prov_anhui",
+        "lon": 117.87,
+        "lat": 30.183,
+        "spotSrc": "prov_anhui"
+      },
+      "dropped": [
+        {
+          "id": "jiuhuashan",
+          "name": "九华山",
+          "city": "池州",
+          "area": "九华山风景区",
+          "level": "5A",
+          "src": null,
+          "lon": 117.87,
+          "lat": 30.183,
+          "distanceKm": 35.333,
+          "hasPhoto": true
+        }
+      ],
+      "distanceKm": {
+        "jiuhuashan": 35.333
+      },
+      "reason": "归一化名相同（九华山）+ 同 city(池州)；代表记录按「官方名录 prov_* > 等级 > 描述更长」选出 sd7d65e14",
+      "coordinate": {
+        "source": "jiuhuashan",
+        "basis": "S1.3 组内带照片条目(人工核定锚点)",
+        "confidence": "photo",
+        "lon": 117.87,
+        "lat": 30.183,
+        "candidates": [
+          {
+            "id": "jiuhuashan",
+            "lon": 117.87,
+            "lat": 30.183,
+            "dAreaKm": null
+          },
+          {
+            "id": "sd7d65e14",
+            "lon": 117.80425,
+            "lat": 30.49565,
+            "dAreaKm": null
+          }
+        ]
+      },
+      "coordinateReview": [],
+      "fieldMigration": {
+        "spot": "jiuhuashan",
+        "tips": "jiuhuashan",
+        "tag": "jiuhuashan",
+        "q": "并集 4 条（原 1 条）",
+        "en": "jiuhuashan",
+        "lon/lat": "jiuhuashan"
+      },
+      "fieldMigrationDetail": {
+        "spot": "jiuhuashan",
+        "tips": "jiuhuashan",
+        "tag": "jiuhuashan",
+        "en": "jiuhuashan"
+      },
+      "fieldMigrated": true
+    },
+    {
+      "group": "上海长兴岛郊野公园",
+      "name": "上海长兴岛郊野公园",
+      "kept": {
+        "id": "s7bbf6693",
+        "name": "上海长兴岛郊野公园",
+        "city": "上海",
+        "area": "上海",
+        "level": "4A",
+        "src": "prov_上海",
+        "lon": 121.70541,
+        "lat": 31.40417,
+        "spotSrc": "prov_上海"
+      },
+      "dropped": [
+        {
+          "id": "s5694eb09",
+          "name": "上海长兴岛郊野公园",
+          "city": "上海",
+          "area": "上海崇明区",
+          "level": "4A",
+          "src": "roam",
+          "lon": 121.70541,
+          "lat": 31.40417,
+          "distanceKm": 38.117,
+          "hasPhoto": false
+        }
+      ],
+      "distanceKm": {
+        "s5694eb09": 38.117
+      },
+      "reason": "归一化名相同（上海长兴岛郊野公园）+ 同 city(上海)；代表记录按「官方名录 prov_* > 等级 > 描述更长」选出 s7bbf6693",
+      "coordinate": {
+        "source": "s5694eb09",
+        "basis": "S1.2 同 area 邻域证据(d_area=14.762km, area=上海崇明区)",
+        "confidence": "area-evidence",
+        "lon": 121.70541,
+        "lat": 31.40417,
+        "candidates": [
+          {
+            "id": "s5694eb09",
+            "lon": 121.70541,
+            "lat": 31.40417,
+            "dAreaKm": 14.762
+          },
+          {
+            "id": "s7bbf6693",
+            "lon": 121.47612,
+            "lat": 31.68582,
+            "dAreaKm": 1.116
+          }
+        ]
+      },
+      "coordinateReview": [],
+      "fieldMigration": {
+        "spot": "s5694eb09",
+        "lon/lat": "s5694eb09"
+      },
+      "fieldMigrationDetail": {
+        "spot": "s5694eb09"
+      },
+      "fieldMigrated": true
+    },
+    {
+      "group": "上海方塔园",
+      "name": "上海方塔园",
+      "kept": {
+        "id": "sb5cb6a85",
+        "name": "上海方塔园",
+        "city": "上海",
+        "area": "上海",
+        "level": "4A",
+        "src": "prov_上海",
+        "lon": 121.24209,
+        "lat": 31.00642,
+        "spotSrc": "prov_上海"
+      },
+      "dropped": [
+        {
+          "id": "sd7bc485e",
+          "name": "上海方塔园",
+          "city": "上海",
+          "area": "上海松江区",
+          "level": "4A",
+          "src": "roam",
+          "lon": 121.24209,
+          "lat": 31.00642,
+          "distanceKm": 85.558,
+          "hasPhoto": false
+        }
+      ],
+      "distanceKm": {
+        "sd7bc485e": 85.558
+      },
+      "reason": "归一化名相同（上海方塔园）+ 同 city(上海)；代表记录按「官方名录 prov_* > 等级 > 描述更长」选出 sb5cb6a85",
+      "coordinate": {
+        "source": "sd7bc485e",
+        "basis": "S1.2 同 area 邻域证据(d_area=0.553km, area=上海松江区)",
+        "confidence": "area-evidence",
+        "lon": 121.24209,
+        "lat": 31.00642,
+        "candidates": [
+          {
+            "id": "sd7bc485e",
+            "lon": 121.24209,
+            "lat": 31.00642,
+            "dAreaKm": 0.553
+          },
+          {
+            "id": "sb5cb6a85",
+            "lon": 120.74383,
+            "lat": 31.64743,
+            "dAreaKm": 53.398
+          }
+        ]
+      },
+      "coordinateReview": [],
+      "fieldMigration": {
+        "spot": "sd7bc485e",
+        "lon/lat": "sd7bc485e"
+      },
+      "fieldMigrationDetail": {
+        "spot": "sd7bc485e"
+      },
+      "fieldMigrated": true
+    },
+    {
+      "group": "宁波博物馆",
+      "name": "宁波博物馆景区",
+      "kept": {
+        "id": "seca9cf8e",
+        "name": "宁波博物馆景区",
+        "city": "宁波",
+        "area": "宁波",
+        "level": "4A",
+        "src": "prov_浙江",
+        "lon": 121.41052,
+        "lat": 29.67397,
+        "spotSrc": "prov_浙江"
+      },
+      "dropped": [
+        {
+          "id": "sa55f9ee8",
+          "name": "宁波博物馆",
+          "city": "宁波",
+          "area": "宁波",
+          "level": "4A",
+          "src": "atlas",
+          "lon": 121.54083,
+          "lat": 29.81758,
+          "distanceKm": 20.329,
+          "hasPhoto": false
+        }
+      ],
+      "distanceKm": {
+        "sa55f9ee8": 20.329
+      },
+      "reason": "归一化名相同（宁波博物馆）+ 同 city(宁波)；代表记录按「官方名录 prov_* > 等级 > 描述更长」选出 seca9cf8e",
+      "coordinate": {
+        "source": "seca9cf8e",
+        "basis": "S1.4 无其它证据，保留代表记录坐标",
+        "confidence": "unresolved",
+        "lon": 121.41052,
+        "lat": 29.67397,
+        "candidates": [
+          {
+            "id": "sa55f9ee8",
+            "lon": 121.54083,
+            "lat": 29.81758,
+            "dAreaKm": 0.728
+          },
+          {
+            "id": "seca9cf8e",
+            "lon": 121.41052,
+            "lat": 29.67397,
+            "dAreaKm": 0.037
+          }
+        ]
+      },
+      "coordinateReview": [
+        {
+          "id": "sa55f9ee8",
+          "name": "宁波博物馆",
+          "src": "atlas",
+          "lon": 121.54083,
+          "lat": 29.81758,
+          "distanceKm": 20.329,
+          "note": "该条坐标与最终采用坐标相差 20.33km，供人工复核"
+        }
+      ],
+      "fieldMigration": {
+        "q": "并集 2 条（原 1 条）",
+        "lon/lat": "代表记录"
+      },
+      "fieldMigrationDetail": {},
+      "fieldMigrated": true
+    },
+    {
+      "group": "奉化博物馆",
+      "name": "奉化博物馆景区",
+      "kept": {
+        "id": "s25e60bc5",
+        "name": "奉化博物馆景区",
+        "city": "宁波",
+        "area": "宁波奉化区",
+        "level": "4A",
+        "src": "roam",
+        "lon": 121.25235,
+        "lat": 29.69112,
+        "spotSrc": "roam"
+      },
+      "dropped": [
+        {
+          "id": "sc88a5847",
+          "name": "奉化博物馆",
+          "city": "宁波",
+          "area": "宁波",
+          "level": "4A",
+          "src": "atlas",
+          "lon": 121.41048,
+          "lat": 29.6743,
+          "distanceKm": 15.39,
+          "hasPhoto": false
+        }
+      ],
+      "distanceKm": {
+        "sc88a5847": 15.39
+      },
+      "reason": "归一化名相同（奉化博物馆）+ 同 city(宁波)；代表记录按「官方名录 prov_* > 等级 > 描述更长」选出 s25e60bc5",
+      "coordinate": {
+        "source": "s25e60bc5",
+        "basis": "S1.2 同 area 邻域证据(d_area=0.347km, area=宁波奉化区)",
+        "confidence": "area-evidence",
+        "lon": 121.25235,
+        "lat": 29.69112,
+        "candidates": [
+          {
+            "id": "s25e60bc5",
+            "lon": 121.25235,
+            "lat": 29.69112,
+            "dAreaKm": 0.347
+          },
+          {
+            "id": "sc88a5847",
+            "lon": 121.41048,
+            "lat": 29.6743,
+            "dAreaKm": 0.037
+          }
+        ]
+      },
+      "coordinateReview": [
+        {
+          "id": "sc88a5847",
+          "name": "奉化博物馆",
+          "src": "atlas",
+          "lon": 121.41048,
+          "lat": 29.6743,
+          "distanceKm": 15.39,
+          "note": "该条坐标与最终采用坐标相差 15.39km，供人工复核"
+        }
+      ],
+      "fieldMigration": {
+        "q": "并集 2 条（原 1 条）",
+        "lon/lat": "代表记录"
+      },
+      "fieldMigrationDetail": {},
+      "fieldMigrated": true
+    },
+    {
+      "group": "绩溪县徽杭古道",
+      "name": "绩溪县徽杭古道景区",
+      "kept": {
+        "id": "se4a600c0",
+        "name": "绩溪县徽杭古道景区",
+        "city": "宣城",
+        "area": "宣城绩溪县",
+        "level": "4A",
+        "src": "prov_anhui",
+        "lon": 118.81906,
+        "lat": 30.15074,
+        "spotSrc": "prov_anhui"
+      },
+      "dropped": [
+        {
+          "id": "s831c5b12",
+          "name": "绩溪县徽杭古道景区",
+          "city": "宣城",
+          "area": "宣城绩溪县",
+          "level": "4A",
+          "src": "prov_安徽",
+          "lon": 118.81906,
+          "lat": 30.15074,
+          "distanceKm": 77.726,
+          "hasPhoto": false
+        }
+      ],
+      "distanceKm": {
+        "s831c5b12": 77.726
+      },
+      "reason": "归一化名相同（绩溪县徽杭古道）+ 同 city(宣城)；代表记录按「官方名录 prov_* > 等级 > 描述更长」选出 se4a600c0",
+      "coordinate": {
+        "source": "s831c5b12",
+        "basis": "S1.2 同 area 邻域证据(d_area=7.827km, area=宣城绩溪县)",
+        "confidence": "area-evidence",
+        "lon": 118.81906,
+        "lat": 30.15074,
+        "candidates": [
+          {
+            "id": "se4a600c0",
+            "lon": 119.04471,
+            "lat": 30.82216,
+            "dAreaKm": 84.679
+          },
+          {
+            "id": "s831c5b12",
+            "lon": 118.81906,
+            "lat": 30.15074,
+            "dAreaKm": 7.827
+          }
+        ]
+      },
+      "coordinateReview": [],
+      "fieldMigration": {
+        "lon/lat": "s831c5b12"
+      },
+      "fieldMigrationDetail": {},
+      "fieldMigrated": false
+    },
+    {
+      "group": "上海香朵开心农场",
+      "name": "上海香朵开心农场景区",
+      "kept": {
+        "id": "sa8924799",
+        "name": "上海香朵开心农场景区",
+        "city": "上海",
+        "area": "上海",
+        "level": "3A",
+        "src": "prov_上海",
+        "lon": 121.3495,
+        "lat": 31.74517,
+        "spotSrc": "prov_上海"
+      },
+      "dropped": [
+        {
+          "id": "s39c47eb4",
+          "name": "上海香朵开心农场景区",
+          "city": "上海",
+          "area": "上海崇明区",
+          "level": "3A",
+          "src": "roam",
+          "lon": 121.3495,
+          "lat": 31.74517,
+          "distanceKm": 341.515,
+          "hasPhoto": false
+        }
+      ],
+      "distanceKm": {
+        "s39c47eb4": 341.515
+      },
+      "reason": "归一化名相同（上海香朵开心农场）+ 同 city(上海)；代表记录按「官方名录 prov_* > 等级 > 描述更长」选出 sa8924799",
+      "coordinate": {
+        "source": "s39c47eb4",
+        "basis": "S1.2 同 area 邻域证据(d_area=3.117km, area=上海崇明区)",
+        "confidence": "area-evidence",
+        "lon": 121.3495,
+        "lat": 31.74517,
+        "candidates": [
+          {
+            "id": "s39c47eb4",
+            "lon": 121.3495,
+            "lat": 31.74517,
+            "dAreaKm": 3.117
+          },
+          {
+            "id": "sa8924799",
+            "lon": 120.05849,
+            "lat": 28.8831,
+            "dAreaKm": 236.209
+          }
+        ]
+      },
+      "coordinateReview": [],
+      "fieldMigration": {
+        "spot": "s39c47eb4",
+        "lon/lat": "s39c47eb4"
+      },
+      "fieldMigrationDetail": {
+        "spot": "s39c47eb4"
+      },
+      "fieldMigrated": true
+    },
+    {
+      "group": "溪口滕头",
+      "name": "溪口-滕头景区",
+      "kept": {
+        "id": "s90d78f7f",
+        "name": "溪口-滕头景区",
+        "city": "宁波",
+        "area": "宁波奉化区",
+        "level": "5A",
+        "src": "prov_zhejiang",
+        "lon": 121.38331,
+        "lat": 29.70442,
+        "spotSrc": "prov_zhejiang"
+      },
+      "dropped": [
+        {
+          "id": "s767157e2",
+          "name": "溪口—滕头景区",
+          "city": "宁波",
+          "area": "宁波",
+          "level": "5A",
+          "src": "prov_浙江",
+          "lon": 121.2081,
+          "lat": 29.68281,
+          "distanceKm": 17.094,
+          "hasPhoto": false
+        }
+      ],
+      "distanceKm": {
+        "s767157e2": 17.094
+      },
+      "reason": "归一化名相同（溪口滕头）+ 同 city(宁波)；代表记录按「官方名录 prov_* > 等级 > 描述更长」选出 s90d78f7f",
+      "coordinate": {
+        "source": "s90d78f7f",
+        "basis": "S1.2 同 area 邻域证据(d_area=0.369km, area=宁波奉化区)",
+        "confidence": "area-evidence",
+        "lon": 121.38331,
+        "lat": 29.70442,
+        "candidates": [
+          {
+            "id": "s90d78f7f",
+            "lon": 121.38331,
+            "lat": 29.70442,
+            "dAreaKm": 0.369
+          },
+          {
+            "id": "s767157e2",
+            "lon": 121.2081,
+            "lat": 29.68281,
+            "dAreaKm": 4.204
+          }
+        ]
+      },
+      "coordinateReview": [
+        {
+          "id": "s767157e2",
+          "name": "溪口—滕头景区",
+          "src": "prov_浙江",
+          "lon": 121.2081,
+          "lat": 29.68281,
+          "distanceKm": 17.094,
+          "note": "该条坐标与最终采用坐标相差 17.09km，供人工复核"
+        }
+      ],
+      "fieldMigration": {
+        "q": "并集 2 条（原 1 条）",
+        "lon/lat": "代表记录"
+      },
+      "fieldMigrationDetail": {},
+      "fieldMigrated": true
+    },
+    {
+      "group": "龙门秘境",
+      "name": "龙门秘境",
+      "kept": {
+        "id": "s12ec39ac",
+        "name": "龙门秘境",
+        "city": "杭州",
+        "area": "杭州临安区",
+        "level": "3A",
+        "src": "prov_zhejiang",
+        "lon": 119.94718,
+        "lat": 29.90215,
+        "spotSrc": "prov_zhejiang"
+      },
+      "dropped": [
+        {
+          "id": "s2d5b73d3",
+          "name": "龙门秘境",
+          "city": "杭州",
+          "area": "杭州",
+          "level": "3A",
+          "src": "prov_浙江",
+          "lon": 119.64496,
+          "lat": 30.38188,
+          "distanceKm": 60.746,
+          "hasPhoto": false
+        }
+      ],
+      "distanceKm": {
+        "s2d5b73d3": 60.746
+      },
+      "reason": "归一化名相同（龙门秘境）+ 同 city(杭州)；代表记录按「官方名录 prov_* > 等级 > 描述更长」选出 s12ec39ac",
+      "coordinate": {
+        "source": "s12ec39ac",
+        "basis": "S1.4 无其它证据，保留代表记录坐标",
+        "confidence": "unresolved",
+        "lon": 119.94718,
+        "lat": 29.90215,
+        "candidates": [
+          {
+            "id": "s12ec39ac",
+            "lon": 119.94718,
+            "lat": 29.90215,
+            "dAreaKm": 41.15
+          },
+          {
+            "id": "s2d5b73d3",
+            "lon": 119.64496,
+            "lat": 30.38188,
+            "dAreaKm": 6.925
+          }
+        ]
+      },
+      "coordinateReview": [
+        {
+          "id": "s2d5b73d3",
+          "name": "龙门秘境",
+          "src": "prov_浙江",
+          "lon": 119.64496,
+          "lat": 30.38188,
+          "distanceKm": 60.746,
+          "note": "该条坐标与最终采用坐标相差 60.75km，供人工复核"
+        }
+      ],
+      "fieldMigration": {
+        "lon/lat": "代表记录"
+      },
+      "fieldMigrationDetail": {},
+      "fieldMigrated": false
+    },
+    {
+      "group": "桐乡市博物馆",
+      "name": "桐乡市博物馆景区",
+      "kept": {
+        "id": "sc6b704da",
+        "name": "桐乡市博物馆景区",
+        "city": "嘉兴",
+        "area": "嘉兴桐乡市",
+        "level": "2A",
+        "src": "prov_zhejiang",
+        "lon": 120.58168,
+        "lat": 30.63644,
+        "spotSrc": "prov_zhejiang"
+      },
+      "dropped": [
+        {
+          "id": "s7fe99e26",
+          "name": "桐乡市博物馆",
+          "city": "嘉兴",
+          "area": "嘉兴桐乡",
+          "level": null,
+          "src": "ctrip_unrated",
+          "lon": 120.58168,
+          "lat": 30.63644,
+          "distanceKm": 45.577,
+          "hasPhoto": false
+        }
+      ],
+      "distanceKm": {
+        "s7fe99e26": 45.577
+      },
+      "reason": "归一化名相同（桐乡市博物馆）+ 同 city(嘉兴)；代表记录按「官方名录 prov_* > 等级 > 描述更长」选出 sc6b704da",
+      "coordinate": {
+        "source": "s7fe99e26",
+        "basis": "S1.2 同 area 邻域证据(d_area=1.059km, area=嘉兴桐乡)",
+        "confidence": "area-evidence",
+        "lon": 120.58168,
+        "lat": 30.63644,
+        "candidates": [
+          {
+            "id": "sc6b704da",
+            "lon": 120.8901,
+            "lat": 30.94919,
+            "dAreaKm": 44.761
+          },
+          {
+            "id": "s7fe99e26",
+            "lon": 120.58168,
+            "lat": 30.63644,
+            "dAreaKm": 1.059
+          }
+        ]
+      },
+      "coordinateReview": [],
+      "fieldMigration": {
+        "q": "并集 2 条（原 1 条）",
+        "lon/lat": "s7fe99e26"
+      },
+      "fieldMigrationDetail": {},
+      "fieldMigrated": true
+    }
+  ],
+  "keptSeparate": [
+    {
+      "normName": "周恩来纪念馆",
+      "a": {
+        "id": "sab4e06bb",
+        "name": "周恩来纪念馆",
+        "city": "淮安"
+      },
+      "b": {
+        "id": "s0548fbb9",
+        "name": "周恩来纪念馆景区",
+        "city": "绍兴"
+      },
+      "distanceKm": 413.558,
+      "reason": "同名但跨 city 且相距 413.56km >= 15km，按规则 b 保持独立"
+    },
+    {
+      "normName": "南湖",
+      "a": {
+        "id": "sab7626d2",
+        "name": "南湖旅游区",
+        "city": "嘉兴"
+      },
+      "b": {
+        "id": "sf566ea23",
+        "name": "南湖",
+        "city": "黄山"
+      },
+      "distanceKm": 278.07,
+      "reason": "同名但跨 city 且相距 278.07km >= 15km，按规则 b 保持独立"
+    },
+    {
+      "normName": "城隍庙",
+      "a": {
+        "id": "sd8127484",
+        "name": "城隍庙旅游区",
+        "city": "上海"
+      },
+      "b": {
+        "id": "sc9b26100",
+        "name": "城隍庙",
+        "city": "南通"
+      },
+      "distanceKm": 106.619,
+      "reason": "同名但跨 city 且相距 106.62km >= 15km，按规则 b 保持独立"
+    },
+    {
+      "normName": "静安寺",
+      "a": {
+        "id": "sc2b15bf7",
+        "name": "静安寺",
+        "city": "上海"
+      },
+      "b": {
+        "id": "sb0921ed7",
+        "name": "静安寺",
+        "city": "绍兴"
+      },
+      "distanceKm": 163.061,
+      "reason": "同名但跨 city 且相距 163.06km >= 15km，按规则 b 保持独立"
+    },
+    {
+      "normName": "九龙山",
+      "a": {
+        "id": "s6e20bc89",
+        "name": "九龙山国家森林公园",
+        "city": "嘉兴"
+      },
+      "b": {
+        "id": "s9beff716",
+        "name": "九龙山风景区",
+        "city": "金华"
+      },
+      "distanceKm": 176.208,
+      "reason": "同名但跨 city 且相距 176.21km >= 15km，按规则 b 保持独立"
+    },
+    {
+      "normName": "大洋山",
+      "a": {
+        "id": "s5ccf81ea",
+        "name": "大洋山",
+        "city": "舟山"
+      },
+      "b": {
+        "id": "sb4a5f6d3",
+        "name": "大洋山",
+        "city": "丽水"
+      },
+      "distanceKm": 291.564,
+      "reason": "同名但跨 city 且相距 291.56km >= 15km，按规则 b 保持独立"
+    },
+    {
+      "normName": "能仁寺",
+      "a": {
+        "id": "s739009ec",
+        "name": "能仁寺",
+        "city": "嘉兴"
+      },
+      "b": {
+        "id": "sf304d47d",
+        "name": "能仁寺",
+        "city": "温州"
+      },
+      "distanceKm": 276.539,
+      "reason": "同名但跨 city 且相距 276.54km >= 15km，按规则 b 保持独立"
+    },
+    {
+      "normName": "宜园",
+      "a": {
+        "id": "s6a53ba26",
+        "name": "宜园",
+        "city": "湖州"
+      },
+      "b": {
+        "id": "s6e6cb56f",
+        "name": "宜园",
+        "city": "镇江"
+      },
+      "distanceKm": 166.837,
+      "reason": "同名但跨 city 且相距 166.84km >= 15km，按规则 b 保持独立"
+    },
+    {
+      "normName": "国清寺",
+      "a": {
+        "id": "s9cbc0dc2",
+        "name": "国清寺",
+        "city": "南通"
+      },
+      "b": {
+        "id": "sa0540f16",
+        "name": "国清寺",
+        "city": "台州"
+      },
+      "distanceKm": 347.312,
+      "reason": "同名但跨 city 且相距 347.31km >= 15km，按规则 b 保持独立"
+    },
+    {
+      "normName": "法华寺",
+      "a": {
+        "id": "sb38d8008",
+        "name": "法华寺",
+        "city": "湖州"
+      },
+      "b": {
+        "id": "sca6c0590",
+        "name": "法华寺",
+        "city": "温州"
+      },
+      "distanceKm": 316.883,
+      "reason": "同名但跨 city 且相距 316.88km >= 15km，按规则 b 保持独立"
+    },
+    {
+      "normName": "文昌阁",
+      "a": {
+        "id": "s01865a0b",
+        "name": "文昌阁",
+        "city": "宁波"
+      },
+      "b": {
+        "id": "s2ce3c8f9",
+        "name": "文昌阁",
+        "city": "扬州"
+      },
+      "distanceKm": 349.307,
+      "reason": "同名但跨 city 且相距 349.31km >= 15km，按规则 b 保持独立"
+    },
+    {
+      "normName": "高邮湖",
+      "a": {
+        "id": "sc973bee4",
+        "name": "高邮湖",
+        "city": "扬州"
+      },
+      "b": {
+        "id": "sae77da24",
+        "name": "高邮湖",
+        "city": "淮安"
+      },
+      "distanceKm": 15.345,
+      "reason": "同名但跨 city 且相距 15.34km >= 15km，按规则 b 保持独立"
+    },
+    {
+      "normName": "月亮湾",
+      "a": {
+        "id": "s75caad36",
+        "name": "月亮湾风景区",
+        "city": "宣城"
+      },
+      "b": {
+        "id": "scd28660d",
+        "name": "月亮湾景区",
+        "city": "盐城"
+      },
+      "distanceKm": 428.901,
+      "reason": "同名但跨 city 且相距 428.90km >= 15km，按规则 b 保持独立"
+    },
+    {
+      "normName": "天门山",
+      "a": {
+        "id": "s53202605",
+        "name": "天门山景区",
+        "city": "芜湖"
+      },
+      "b": {
+        "id": "s8f2d0653",
+        "name": "天门山",
+        "city": "铜陵"
+      },
+      "distanceKm": 87.115,
+      "reason": "同名但跨 city 且相距 87.11km >= 15km，按规则 b 保持独立"
+    }
+  ],
+  "photos": {
+    "migrated": [],
+    "conflicts": [],
+    "orphanKeysBefore": [],
+    "orphanKeysAfter": [],
+    "keysBefore": 76,
+    "keysAfter": 76
+  },
+  "residualNearDuplicates": {
+    "note": "归一化名不同但坐标相距 <=1.0km 的残余重复（本脚本按题面「同名」规则未处理，供后续决策）",
+    "count": 2046,
+    "samples": [
+      {
+        "distanceKm": 0.0,
+        "a": {
+          "id": "nanxun",
+          "name": "南浔古镇"
+        },
+        "b": {
+          "id": "s7a727425",
+          "name": "湖州市南浔古镇景区"
+        }
+      },
+      {
+        "distanceKm": 0.0,
+        "a": {
+          "id": "s00514b78",
+          "name": "浙江省金华市东阳市横店影视城"
+        },
+        "b": {
+          "id": "secdca732",
+          "name": "横店影视城"
+        }
+      },
+      {
+        "distanceKm": 0.0,
+        "a": {
+          "id": "s0178b216",
+          "name": "越城区中国黄酒博物馆"
+        },
+        "b": {
+          "id": "s45ecad26",
+          "name": "中国黄酒博物馆"
+        }
+      },
+      {
+        "distanceKm": 0.0,
+        "a": {
+          "id": "s035423eb",
+          "name": "马仁奇峰风景区"
+        },
+        "b": {
+          "id": "sf5ab2914",
+          "name": "芜湖市马仁奇峰森林风景旅游区"
+        }
+      },
+      {
+        "distanceKm": 0.0,
+        "a": {
+          "id": "s035d9b2e",
+          "name": "台州天台后岸乡居旅游景区"
+        },
+        "b": {
+          "id": "se689e49e",
+          "name": "天台县后岸乡居旅游"
+        }
+      },
+      {
+        "distanceKm": 0.0,
+        "a": {
+          "id": "s03bd8c90",
+          "name": "神仙居景区"
+        },
+        "b": {
+          "id": "s4a052316",
+          "name": "台州市神仙居景区"
+        }
+      },
+      {
+        "distanceKm": 0.0,
+        "a": {
+          "id": "s03eb2d02",
+          "name": "霞山古村景区"
+        },
+        "b": {
+          "id": "s16f68287",
+          "name": "霞山古村落景区"
+        }
+      },
+      {
+        "distanceKm": 0.0,
+        "a": {
+          "id": "s03eb2d02",
+          "name": "霞山古村景区"
+        },
+        "b": {
+          "id": "s8fb581f1",
+          "name": "浙江省衢州市开化县霞山古村落景区"
+        }
+      },
+      {
+        "distanceKm": 0.0,
+        "a": {
+          "id": "s047ba2b4",
+          "name": "玉环市漩门湾 观光农业园景区"
+        },
+        "b": {
+          "id": "s0f3d2a20",
+          "name": "玉环漩门湾湿地景区"
+        }
+      },
+      {
+        "distanceKm": 0.0,
+        "a": {
+          "id": "s05b249c4",
+          "name": "三门县潘家小镇风景旅游区"
+        },
+        "b": {
+          "id": "s33d14252",
+          "name": "三门横渡潘家小镇"
+        }
+      },
+      {
+        "distanceKm": 0.0,
+        "a": {
+          "id": "s0634992e",
+          "name": "嵊州市崇仁古镇"
+        },
+        "b": {
+          "id": "s44583c40",
+          "name": "崇仁古镇"
+        }
+      },
+      {
+        "distanceKm": 0.0,
+        "a": {
+          "id": "s06b51418",
+          "name": "天台县南屏乡旅游景区"
+        },
+        "b": {
+          "id": "s763ab573",
+          "name": "天台南屏旅游景区"
+        }
+      },
+      {
+        "distanceKm": 0.0,
+        "a": {
+          "id": "s0743819c",
+          "name": "余姚市四明山森林公园"
+        },
+        "b": {
+          "id": "s41d9e0dd",
+          "name": "嵊州市四明山主峰· 红佛寺景区"
+        }
+      },
+      {
+        "distanceKm": 0.0,
+        "a": {
+          "id": "s0743819c",
+          "name": "余姚市四明山森林公园"
+        },
+        "b": {
+          "id": "sab72fe8c",
+          "name": "余姚市四明山省级地质公园"
+        }
+      },
+      {
+        "distanceKm": 0.0,
+        "a": {
+          "id": "s0743819c",
+          "name": "余姚市四明山森林公园"
+        },
+        "b": {
+          "id": "sccbc53e3",
+          "name": "四明山国家森林公园"
+        }
+      },
+      {
+        "distanceKm": 0.0,
+        "a": {
+          "id": "s0832488d",
+          "name": "鄣山大峡谷"
+        },
+        "b": {
+          "id": "s9da352ad",
+          "name": "绩溪县鄣山大峡谷景区"
+        }
+      },
+      {
+        "distanceKm": 0.0,
+        "a": {
+          "id": "s086f4614",
+          "name": "桐庐县大奇山森林公园景区"
+        },
+        "b": {
+          "id": "sc9518ea7",
+          "name": "大奇山国家森林公园"
+        }
+      },
+      {
+        "distanceKm": 0.0,
+        "a": {
+          "id": "s0ad828a4",
+          "name": "菰城村景区"
+        },
+        "b": {
+          "id": "s34b53f3f",
+          "name": "城村景区"
+        }
+      },
+      {
+        "distanceKm": 0.0,
+        "a": {
+          "id": "s0c310da7",
+          "name": "嵩溪古村景区"
+        },
+        "b": {
+          "id": "s99dab044",
+          "name": "浦江县嵩溪古村旅游景区"
+        }
+      },
+      {
+        "distanceKm": 0.0,
+        "a": {
+          "id": "s0dda1b31",
+          "name": "朱家角古镇"
+        },
+        "b": {
+          "id": "sb86214f8",
+          "name": "朱家角镇"
+        }
+      },
+      {
+        "distanceKm": 0.0,
+        "a": {
+          "id": "s0ff67cc0",
+          "name": "仙居竺梅枕文化博物馆旅游区"
+        },
+        "b": {
+          "id": "s6498d50a",
+          "name": "竺梅枕文化博物馆旅游区"
+        }
+      },
+      {
+        "distanceKm": 0.0,
+        "a": {
+          "id": "s10e76f8c",
+          "name": "黄岩布袋山景区"
+        },
+        "b": {
+          "id": "s738fa72d",
+          "name": "黄岩区布袋山风景区"
+        }
+      },
+      {
+        "distanceKm": 0.0,
+        "a": {
+          "id": "s14b5d221",
+          "name": "丽水市缙云仙都景区"
+        },
+        "b": {
+          "id": "s41302d12",
+          "name": "仙都景区"
+        }
+      },
+      {
+        "distanceKm": 0.0,
+        "a": {
+          "id": "s1654f009",
+          "name": "泾县王稼祥故居纪念馆"
+        },
+        "b": {
+          "id": "s1cfc83a4",
+          "name": "王稼祥故居纪念馆"
+        }
+      },
+      {
+        "distanceKm": 0.0,
+        "a": {
+          "id": "s16dedd83",
+          "name": "龙津公园"
+        },
+        "b": {
+          "id": "s3736f9a1",
+          "name": "夜游太鹤湖"
+        }
+      },
+      {
+        "distanceKm": 0.0,
+        "a": {
+          "id": "s16f68287",
+          "name": "霞山古村落景区"
+        },
+        "b": {
+          "id": "s8fb581f1",
+          "name": "浙江省衢州市开化县霞山古村落景区"
+        }
+      },
+      {
+        "distanceKm": 0.0,
+        "a": {
+          "id": "s185c982c",
+          "name": "烂柯山"
+        },
+        "b": {
+          "id": "s1ab15043",
+          "name": "衢州市烂柯山风景区"
+        }
+      },
+      {
+        "distanceKm": 0.0,
+        "a": {
+          "id": "s1d1d3ed7",
+          "name": "太极洞"
+        },
+        "b": {
+          "id": "s38f068e3",
+          "name": "广德市太极洞景区"
+        }
+      },
+      {
+        "distanceKm": 0.0,
+        "a": {
+          "id": "s1dad655c",
+          "name": "北仑区九峰山旅游区"
+        },
+        "b": {
+          "id": "sf08d07b1",
+          "name": "九峰山风景区"
+        }
+      },
+      {
+        "distanceKm": 0.0,
+        "a": {
+          "id": "s1f5c9ed3",
+          "name": "白塔湖国家湿地公园"
+        },
+        "b": {
+          "id": "s3f21fc80",
+          "name": "白塔湖湿地公园景区"
+        }
+      }
+    ]
+  },
+  "selfCheck": {
+    "齐云山组只剩 1 条且坐标来自官方名录条目": {
+      "result": "通过",
+      "pass": true,
+      "detail": "剩余 id=s0f18392e1 坐标=(118.03267, 29.80841)，官方名录条目 id=s0f18392e1 坐标=(118.03267, 29.80841)，一致=True"
+    },
+    "不存在 city 相同且归一化名相同的两条记录": {
+      "result": "通过",
+      "pass": true,
+      "violations": 0,
+      "samples": []
+    },
+    "不存在归一化名相同且距离 <15km 的两条记录": {
+      "result": "通过",
+      "pass": true,
+      "violations": 0,
+      "samples": []
+    },
+    "脚本幂等（本次运行未改动 spots.json）": {
+      "result": "通过",
+      "pass": true,
+      "detail": "本次合并组数=0（重跑空跑），hash 前=a5cec8c6b79f0bd1 后=a5cec8c6b79f0bd1",
+      "hashBefore": "a5cec8c6b79f0bd18761e81cb86d50ce40f3c2caea1e09718a2496ec6a13b4aa",
+      "hashAfter": "a5cec8c6b79f0bd18761e81cb86d50ce40f3c2caea1e09718a2496ec6a13b4aa"
+    },
+    "JSON 合法 / meta·tiers 结构不变 / 每条含 id·name·lon·lat": {
+      "result": "通过",
+      "pass": true,
+      "detail": "meta keys=['merge', 'note', 'origin']，tiers=4 项，spots=2604 条，重复 id=0",
+      "problems": []
+    }
+  },
+  "backup": "备份已存在，未覆盖：data\\spots.backup-dedupe.json；本次无合并且照片无变化，未重写 spots.json / photos.json",
+  "runs": [
+    {
+      "run": 1,
+      "time": "2026-12-18 09:12:54",
+      "mode": "write",
+      "before": 2618,
+      "after": 2604,
+      "mergeGroups": 13,
+      "droppedRecords": 14,
+      "photoMigrated": 3,
+      "spotsHashBefore": "5f27768775c4680949592d47f54ef07582bc4e1386444683596ef21fffce12c3",
+      "spotsHashAfter": "a5cec8c6b79f0bd18761e81cb86d50ce40f3c2caea1e09718a2496ec6a13b4aa",
+      "spotsChanged": true,
+      "selfCheckPass": true
+    },
+    {
+      "run": 2,
+      "time": "2026-12-18 09:12:54",
+      "mode": "write",
+      "before": 2604,
+      "after": 2604,
+      "mergeGroups": 0,
+      "droppedRecords": 0,
+      "photoMigrated": 0,
+      "spotsHashBefore": "a5cec8c6b79f0bd18761e81cb86d50ce40f3c2caea1e09718a2496ec6a13b4aa",
+      "spotsHashAfter": "a5cec8c6b79f0bd18761e81cb86d50ce40f3c2caea1e09718a2496ec6a13b4aa",
+      "spotsChanged": false,
+      "selfCheckPass": true
+    }
+  ]
+}

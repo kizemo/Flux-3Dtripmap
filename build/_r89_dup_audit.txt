@@ -1,0 +1,9 @@
+PAIRS_LE_030 = 4
+PAIRS_LE_020 = 4
+PAIRS_020_025 = 0
+--- 逐对明细 ---
+0.000km | A=s5e441e06 浙江省杭州市淳安县博物馆景区 | B=s537369a3 浙江省杭州市临安区博物馆景区 | cn=博物馆 | city=杭州/杭州 | lv=3A/3A | area=杭州淳安县/杭州临安区 | gen=True | tier=B/B
+0.000km | A=sd3ca4ec8 浙江省台州市温岭市博物馆景区 | B=s4a8c514a 浙江省台州市路桥区博物馆景区 | cn=博物馆 | city=台州/台州 | lv=3A/3A | area=台州温岭市/台州路桥区 | gen=True | tier=C/C
+0.000km | A=sd3ca4ec8 浙江省台州市温岭市博物馆景区 | B=s9e58bc7a 台州市博物馆景区 | cn=博物馆 | city=台州/台州 | lv=3A/3A | area=台州温岭市/台州椒江区 | gen=True | tier=C/C
+0.000km | A=s4a8c514a 浙江省台州市路桥区博物馆景区 | B=s9e58bc7a 台州市博物馆景区 | cn=博物馆 | city=台州/台州 | lv=3A/3A | area=台州路桥区/台州椒江区 | gen=True | tier=C/C
+EXACT_SAME_NAME_GROUPS = 8

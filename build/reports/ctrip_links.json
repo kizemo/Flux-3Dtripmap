@@ -1,0 +1,4515 @@
+{
+ "generatedAt": "2026-12-18 09:16:49",
+ "urlForm": "https://you.ctrip.com/sight/{pinyin}{districtId}/{businessId}.html",
+ "totals": {
+  "spots": 2604,
+  "hits": 1702,
+  "misses": 902,
+  "hitRate": 65.36,
+  "legacyHits": 876,
+  "prevFileEntries": 1682,
+  "noUrlSkipped": 0
+ },
+ "pool": {
+  "harvest": 3840,
+  "harvest_raw": 17927,
+  "kw": 0,
+  "kwCachePresent": false,
+  "uniqueCards": 4954,
+  "dupDropped": 16813
+ },
+ "matchStats": {
+  "candidate_pairs": 3600,
+  "avg_candidates_per_spot": 58.9,
+  "max_candidates_for_spot": 503,
+  "dropped_by_quality_gate": 744
+ },
+ "droppedByQualityGate": [
+  {
+   "id": "disney",
+   "spotName": "上海迪士尼乐园",
+   "ctripName": "INS LAND新乐园",
+   "nameScore": 42,
+   "km": 20.06,
+   "clean": [
+    "上海迪士尼乐园",
+    "INSLAND新乐园"
+   ],
+   "bigrams": [
+    "乐园"
+   ]
+  },
+  {
+   "id": "chen山",
+   "spotName": "辰山植物园",
+   "ctripName": "上海动物园",
+   "nameScore": 42,
+   "km": 20.05,
+   "clean": [
+    "辰山植物园",
+    "上海动物园"
+   ],
+   "bigrams": [
+    "物园"
+   ]
+  },
+  {
+   "id": "chen山",
+   "spotName": "辰山植物园",
+   "ctripName": "上海植物园",
+   "nameScore": 43,
+   "km": 25.12,
+   "clean": [
+    "辰山植物园",
+    "上海植物园"
+   ],
+   "bigrams": [
+    "植物",
+    "物园"
+   ]
+  },
+  {
+   "id": "tongli",
+   "spotName": "同里古镇",
+   "ctripName": "甪直古镇",
+   "nameScore": 42,
+   "km": 19.59,
+   "clean": [
+    "同里古镇",
+    "甪直古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "tongli",
+   "spotName": "同里古镇",
+   "ctripName": "千灯古镇",
+   "nameScore": 42,
+   "km": 29.82,
+   "clean": [
+    "同里古镇",
+    "千灯古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "tongli",
+   "spotName": "同里古镇",
+   "ctripName": "芦墟古镇",
+   "nameScore": 42,
+   "km": 19.99,
+   "clean": [
+    "同里古镇",
+    "芦墟古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "tongli",
+   "spotName": "同里古镇",
+   "ctripName": "黎里古镇",
+   "nameScore": 43,
+   "km": 18.34,
+   "clean": [
+    "同里古镇",
+    "黎里古镇"
+   ],
+   "bigrams": [
+    "古镇",
+    "里古"
+   ]
+  },
+  {
+   "id": "tongli",
+   "spotName": "同里古镇",
+   "ctripName": "锦溪古镇",
+   "nameScore": 42,
+   "km": 17.73,
+   "clean": [
+    "同里古镇",
+    "锦溪古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "tongli",
+   "spotName": "同里古镇",
+   "ctripName": "西塘古镇",
+   "nameScore": 42,
+   "km": 28.67,
+   "clean": [
+    "同里古镇",
+    "西塘古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "tongli",
+   "spotName": "同里古镇",
+   "ctripName": "木渎古镇",
+   "nameScore": 42,
+   "km": 22.36,
+   "clean": [
+    "同里古镇",
+    "木渎古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "tongli",
+   "spotName": "同里古镇",
+   "ctripName": "苏州逛园林古镇",
+   "nameScore": 42,
+   "km": 20.7,
+   "clean": [
+    "同里古镇",
+    "苏州逛园林古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "luzhi",
+   "spotName": "甪直古镇",
+   "ctripName": "千灯古镇",
+   "nameScore": 42,
+   "km": 20.46,
+   "clean": [
+    "甪直古镇",
+    "千灯古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "luzhi",
+   "spotName": "甪直古镇",
+   "ctripName": "芦墟古镇",
+   "nameScore": 42,
+   "km": 28.76,
+   "clean": [
+    "甪直古镇",
+    "芦墟古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "luzhi",
+   "spotName": "甪直古镇",
+   "ctripName": "歇马桥古镇",
+   "nameScore": 42,
+   "km": 26.12,
+   "clean": [
+    "甪直古镇",
+    "歇马桥古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "luzhi",
+   "spotName": "甪直古镇",
+   "ctripName": "朱家角古镇景区",
+   "nameScore": 42,
+   "km": 29.98,
+   "clean": [
+    "甪直古镇",
+    "朱家角古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "luzhi",
+   "spotName": "甪直古镇",
+   "ctripName": "木渎古镇",
+   "nameScore": 42,
+   "km": 26.16,
+   "clean": [
+    "甪直古镇",
+    "木渎古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "luzhi",
+   "spotName": "甪直古镇",
+   "ctripName": "苏州逛园林古镇",
+   "nameScore": 42,
+   "km": 16.5,
+   "clean": [
+    "甪直古镇",
+    "苏州逛园林古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "zhouzhuang",
+   "spotName": "周庄古镇",
+   "ctripName": "甪直古镇",
+   "nameScore": 42,
+   "km": 17.44,
+   "clean": [
+    "周庄古镇",
+    "甪直古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "zhouzhuang",
+   "spotName": "周庄古镇",
+   "ctripName": "千灯古镇",
+   "nameScore": 42,
+   "km": 22.0,
+   "clean": [
+    "周庄古镇",
+    "千灯古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "zhouzhuang",
+   "spotName": "周庄古镇",
+   "ctripName": "周庄古镇景区-沈万三故居",
+   "nameScore": 60,
+   "km": 0.3,
+   "clean": [
+    "周庄古镇",
+    "周庄古镇景区沈万三故居"
+   ],
+   "bigrams": [
+    "古镇",
+    "周庄",
+    "庄古"
+   ]
+  },
+  {
+   "id": "zhouzhuang",
+   "spotName": "周庄古镇",
+   "ctripName": "歇马桥古镇",
+   "nameScore": 42,
+   "km": 22.9,
+   "clean": [
+    "周庄古镇",
+    "歇马桥古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "zhouzhuang",
+   "spotName": "周庄古镇",
+   "ctripName": "枫泾古镇",
+   "nameScore": 42,
+   "km": 29.48,
+   "clean": [
+    "周庄古镇",
+    "枫泾古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "zhouzhuang",
+   "spotName": "周庄古镇",
+   "ctripName": "黎里古镇",
+   "nameScore": 42,
+   "km": 19.4,
+   "clean": [
+    "周庄古镇",
+    "黎里古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "zhouzhuang",
+   "spotName": "周庄古镇",
+   "ctripName": "朱家角古镇景区",
+   "nameScore": 42,
+   "km": 18.61,
+   "clean": [
+    "周庄古镇",
+    "朱家角古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "zhouzhuang",
+   "spotName": "周庄古镇",
+   "ctripName": "西塘古镇",
+   "nameScore": 42,
+   "km": 19.01,
+   "clean": [
+    "周庄古镇",
+    "西塘古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "jinji",
+   "spotName": "苏州金鸡湖·苏州中心",
+   "ctripName": "苏州国际博览中心",
+   "nameScore": 42,
+   "km": 2.74,
+   "clean": [
+    "苏州金鸡湖苏州中心",
+    "苏州国际博览中心"
+   ],
+   "bigrams": [
+    "中心",
+    "苏州"
+   ]
+  },
+  {
+   "id": "jinji",
+   "spotName": "苏州金鸡湖·苏州中心",
+   "ctripName": "苏州奥林匹克体育中心",
+   "nameScore": 42,
+   "km": 6.51,
+   "clean": [
+    "苏州金鸡湖苏州中心",
+    "苏州奥林匹克体育中心"
+   ],
+   "bigrams": [
+    "中心",
+    "苏州"
+   ]
+  },
+  {
+   "id": "yuantouzhu",
+   "spotName": "无锡鼋头渚",
+   "ctripName": "龙头渚风景区",
+   "nameScore": 42,
+   "km": 23.96,
+   "clean": [
+    "无锡鼋头渚",
+    "龙头渚"
+   ],
+   "bigrams": [
+    "头渚"
+   ]
+  },
+  {
+   "id": "huishan",
+   "spotName": "无锡惠山古镇",
+   "ctripName": "梅里古镇",
+   "nameScore": 42,
+   "km": 15.73,
+   "clean": [
+    "无锡惠山古镇",
+    "梅里古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "huishan",
+   "spotName": "无锡惠山古镇",
+   "ctripName": "荡口古镇景区",
+   "nameScore": 42,
+   "km": 27.01,
+   "clean": [
+    "无锡惠山古镇",
+    "荡口古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "huishan",
+   "spotName": "无锡惠山古镇",
+   "ctripName": "焦溪古镇",
+   "nameScore": 42,
+   "km": 28.64,
+   "clean": [
+    "无锡惠山古镇",
+    "焦溪古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "nanxun",
+   "spotName": "南浔古镇",
+   "ctripName": "黎里古镇",
+   "nameScore": 42,
+   "km": 29.84,
+   "clean": [
+    "南浔古镇",
+    "黎里古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "nanxun",
+   "spotName": "南浔古镇",
+   "ctripName": "新塍古镇",
+   "nameScore": 42,
+   "km": 19.16,
+   "clean": [
+    "南浔古镇",
+    "新塍古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "nanxun",
+   "spotName": "南浔古镇",
+   "ctripName": "濮院时尚古镇",
+   "nameScore": 42,
+   "km": 28.47,
+   "clean": [
+    "南浔古镇",
+    "濮院时尚古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "nanxun",
+   "spotName": "南浔古镇",
+   "ctripName": "南浔古镇-辑里湖丝馆",
+   "nameScore": 60,
+   "km": 0.49,
+   "clean": [
+    "南浔古镇",
+    "南浔古镇辑里湖丝馆"
+   ],
+   "bigrams": [
+    "南浔",
+    "古镇",
+    "浔古"
+   ]
+  },
+  {
+   "id": "nanxun",
+   "spotName": "南浔古镇",
+   "ctripName": "南浔古镇-自助售票中心",
+   "nameScore": 60,
+   "km": 0.07,
+   "clean": [
+    "南浔古镇",
+    "南浔古镇自助售票中心"
+   ],
+   "bigrams": [
+    "南浔",
+    "古镇",
+    "浔古"
+   ]
+  },
+  {
+   "id": "nanxun",
+   "spotName": "南浔古镇",
+   "ctripName": "练市古镇",
+   "nameScore": 42,
+   "km": 18.56,
+   "clean": [
+    "南浔古镇",
+    "练市古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "nanxun",
+   "spotName": "南浔古镇",
+   "ctripName": "南浔古镇书场(丝业会馆店)",
+   "nameScore": 60,
+   "km": 0.6,
+   "clean": [
+    "南浔古镇",
+    "南浔古镇书场丝业会馆店"
+   ],
+   "bigrams": [
+    "南浔",
+    "古镇",
+    "浔古"
+   ]
+  },
+  {
+   "id": "nanxun",
+   "spotName": "南浔古镇",
+   "ctripName": "菱湖古镇景区",
+   "nameScore": 42,
+   "km": 29.64,
+   "clean": [
+    "南浔古镇",
+    "菱湖古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "xitang",
+   "spotName": "西塘古镇",
+   "ctripName": "黎里古镇",
+   "nameScore": 42,
+   "km": 17.74,
+   "clean": [
+    "西塘古镇",
+    "黎里古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "xitang",
+   "spotName": "西塘古镇",
+   "ctripName": "锦溪古镇",
+   "nameScore": 42,
+   "km": 27.5,
+   "clean": [
+    "西塘古镇",
+    "锦溪古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "xitang",
+   "spotName": "西塘古镇",
+   "ctripName": "朱家角古镇景区",
+   "nameScore": 42,
+   "km": 25.99,
+   "clean": [
+    "西塘古镇",
+    "朱家角古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "xitang",
+   "spotName": "西塘古镇",
+   "ctripName": "新塍古镇",
+   "nameScore": 42,
+   "km": 29.75,
+   "clean": [
+    "西塘古镇",
+    "新塍古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "xitang",
+   "spotName": "西塘古镇",
+   "ctripName": "同里古镇",
+   "nameScore": 42,
+   "km": 29.65,
+   "clean": [
+    "西塘古镇",
+    "同里古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "liangzhu",
+   "spotName": "良渚古城遗址",
+   "ctripName": "德寿宫遗址",
+   "nameScore": 42,
+   "km": 23.76,
+   "clean": [
+    "良渚古城遗址",
+    "德寿宫遗址"
+   ],
+   "bigrams": [
+    "遗址"
+   ]
+  },
+  {
+   "id": "luxun",
+   "spotName": "绍兴鲁迅故里",
+   "ctripName": "绍兴阳明故里",
+   "nameScore": 42,
+   "km": 2.85,
+   "clean": [
+    "绍兴鲁迅故里",
+    "绍兴阳明故里"
+   ],
+   "bigrams": [
+    "故里",
+    "绍兴"
+   ]
+  },
+  {
+   "id": "luxun",
+   "spotName": "绍兴鲁迅故里",
+   "ctripName": "书圣故里",
+   "nameScore": 42,
+   "km": 2.52,
+   "clean": [
+    "绍兴鲁迅故里",
+    "书圣故里"
+   ],
+   "bigrams": [
+    "故里"
+   ]
+  },
+  {
+   "id": "luxun",
+   "spotName": "绍兴鲁迅故里",
+   "ctripName": "陆游故里",
+   "nameScore": 42,
+   "km": 6.36,
+   "clean": [
+    "绍兴鲁迅故里",
+    "陆游故里"
+   ],
+   "bigrams": [
+    "故里"
+   ]
+  },
+  {
+   "id": "s148ac1f5",
+   "spotName": "上海野生动物园",
+   "ctripName": "上海植物园",
+   "nameScore": 42,
+   "km": 28.39,
+   "clean": [
+    "上海野生动物园",
+    "上海植物园"
+   ],
+   "bigrams": [
+    "上海",
+    "物园"
+   ]
+  },
+  {
+   "id": "sad4f0ca3",
+   "spotName": "苏州市周庄古镇景区",
+   "ctripName": "甪直古镇",
+   "nameScore": 42,
+   "km": 17.26,
+   "clean": [
+    "周庄古镇",
+    "甪直古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "sad4f0ca3",
+   "spotName": "苏州市周庄古镇景区",
+   "ctripName": "千灯古镇",
+   "nameScore": 42,
+   "km": 22.03,
+   "clean": [
+    "周庄古镇",
+    "千灯古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "sad4f0ca3",
+   "spotName": "苏州市周庄古镇景区",
+   "ctripName": "周庄古镇景区-沈万三故居",
+   "nameScore": 60,
+   "km": 0.66,
+   "clean": [
+    "周庄古镇",
+    "周庄古镇景区沈万三故居"
+   ],
+   "bigrams": [
+    "古镇",
+    "周庄",
+    "庄古"
+   ]
+  },
+  {
+   "id": "sad4f0ca3",
+   "spotName": "苏州市周庄古镇景区",
+   "ctripName": "歇马桥古镇",
+   "nameScore": 42,
+   "km": 23.05,
+   "clean": [
+    "周庄古镇",
+    "歇马桥古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "sad4f0ca3",
+   "spotName": "苏州市周庄古镇景区",
+   "ctripName": "枫泾古镇",
+   "nameScore": 42,
+   "km": 29.83,
+   "clean": [
+    "周庄古镇",
+    "枫泾古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "sad4f0ca3",
+   "spotName": "苏州市周庄古镇景区",
+   "ctripName": "黎里古镇",
+   "nameScore": 42,
+   "km": 19.34,
+   "clean": [
+    "周庄古镇",
+    "黎里古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "sad4f0ca3",
+   "spotName": "苏州市周庄古镇景区",
+   "ctripName": "朱家角古镇景区",
+   "nameScore": 42,
+   "km": 18.92,
+   "clean": [
+    "周庄古镇",
+    "朱家角古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "sad4f0ca3",
+   "spotName": "苏州市周庄古镇景区",
+   "ctripName": "西塘古镇",
+   "nameScore": 42,
+   "km": 19.29,
+   "clean": [
+    "周庄古镇",
+    "西塘古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "s39b50aa5",
+   "spotName": "嘉兴市西塘古镇旅游景区",
+   "ctripName": "黎里古镇",
+   "nameScore": 42,
+   "km": 18.17,
+   "clean": [
+    "西塘古镇",
+    "黎里古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "s39b50aa5",
+   "spotName": "嘉兴市西塘古镇旅游景区",
+   "ctripName": "锦溪古镇",
+   "nameScore": 42,
+   "km": 25.86,
+   "clean": [
+    "西塘古镇",
+    "锦溪古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  },
+  {
+   "id": "s39b50aa5",
+   "spotName": "嘉兴市西塘古镇旅游景区",
+   "ctripName": "朱家角古镇景区",
+   "nameScore": 42,
+   "km": 24.11,
+   "clean": [
+    "西塘古镇",
+    "朱家角古镇"
+   ],
+   "bigrams": [
+    "古镇"
+   ]
+  }
+ ],
+ "srcDistribution": {
+  "harvest": 1700,
+  "harvest_raw": 2
+ },
+ "checks": [
+  {
+   "name": "安吉龙王山(s30c86dbf) URL 精确等于预期",
+   "ok": true,
+   "detail": "https://you.ctrip.com/sight/anji686/55798.html"
+  },
+  {
+   "name": "全部命中 URL 形如 /sight/{拼音}{分区id}/{businessId}.html",
+   "ok": true,
+   "detail": "不匹配 0 条 []"
+  },
+  {
+   "name": "全部命中 URL 不含查询串",
+   "ok": true,
+   "detail": "含查询串 0 条 []"
+  },
+  {
+   "name": "全部 businessId 来自候选卡片",
+   "ok": true,
+   "detail": "异常 0 条 []"
+  },
+  {
+   "name": "命中条目数 ≥ 旧口径 876",
+   "ok": true,
+   "detail": "新 1702 / 旧基线 876（运行前文件条数 1682）"
+  },
+  {
+   "name": "36 条已知城市 slug 拼音一致",
+   "ok": true,
+   "detail": "不一致 0 条 []"
+  }
+ ],
+ "slugConsistency": {
+  "rows": [
+   {
+    "did": "2",
+    "city": "上海",
+    "known": "shanghai",
+    "computed": "shanghai",
+    "ok": true
+   },
+   {
+    "did": "9",
+    "city": "南京",
+    "known": "nanjing",
+    "computed": "nanjing",
+    "ok": true
+   },
+   {
+    "did": "10",
+    "city": "无锡",
+    "known": "wuxi",
+    "computed": "wuxi",
+    "ok": true
+   },
+   {
+    "did": "11",
+    "city": "苏州",
+    "known": "suzhou",
+    "computed": "suzhou",
+    "ok": true
+   },
+   {
+    "did": "12",
+    "city": "扬州",
+    "known": "yangzhou",
+    "computed": "yangzhou",
+    "ok": true
+   },
+   {
+    "did": "13",
+    "city": "镇江",
+    "known": "zhenjiang",
+    "computed": "zhenjiang",
+    "ok": true
+   },
+   {
+    "did": "14",
+    "city": "杭州",
+    "known": "hangzhou",
+    "computed": "hangzhou",
+    "ok": true
+   },
+   {
+    "did": "18",
+    "city": "绍兴",
+    "known": "shaoxing",
+    "computed": "shaoxing",
+    "ok": true
+   },
+   {
+    "did": "19",
+    "city": "黄山",
+    "known": "huangshan",
+    "computed": "huangshan",
+    "ok": true
+   },
+   {
+    "did": "68",
+    "city": "湖州",
+    "known": "huzhou",
+    "computed": "huzhou",
+    "ok": true
+   },
+   {
+    "did": "83",
+    "city": "宁波",
+    "known": "ningbo",
+    "computed": "ningbo",
+    "ok": true
+   },
+   {
+    "did": "85",
+    "city": "南通",
+    "known": "nantong",
+    "computed": "nantong",
+    "ok": true
+   },
+   {
+    "did": "153",
+    "city": "温州",
+    "known": "wenzhou",
+    "computed": "wenzhou",
+    "ok": true
+   },
+   {
+    "did": "174",
+    "city": "衢州",
+    "known": "quzhou",
+    "computed": "quzhou",
+    "ok": true
+   },
+   {
+    "did": "196",
+    "city": "合肥",
+    "known": "hefei",
+    "computed": "hefei",
+    "ok": true
+   },
+   {
+    "did": "206",
+    "city": "常州",
+    "known": "changzhou",
+    "computed": "changzhou",
+    "ok": true
+   },
+   {
+    "did": "219",
+    "city": "金华",
+    "known": "jinhua",
+    "computed": "jinhua",
+    "ok": true
+   },
+   {
+    "did": "227",
+    "city": "宜兴",
+    "known": "yixing",
+    "computed": "yixing",
+    "ok": true
+   },
+   {
+    "did": "228",
+    "city": "滁州",
+    "known": "chuzhou",
+    "computed": "chuzhou",
+    "ok": true
+   },
+   {
+    "did": "238",
+    "city": "连云港",
+    "known": "lianyungang",
+    "computed": "lianyungang",
+    "ok": true
+   },
+   {
+    "did": "272",
+    "city": "嘉兴",
+    "known": "jiaxing",
+    "computed": "jiaxing",
+    "ok": true
+   },
+   {
+    "did": "351",
+    "city": "淮安",
+    "known": "huaian",
+    "computed": "huaian",
+    "ok": true
+   },
+   {
+    "did": "402",
+    "city": "台州",
+    "known": "taizhou",
+    "computed": "taizhou",
+    "ok": true
+   },
+   {
+    "did": "441",
+    "city": "丽水",
+    "known": "lishui",
+    "computed": "lishui",
+    "ok": true
+   },
+   {
+    "did": "446",
+    "city": "婺源",
+    "known": "wuyuan",
+    "computed": "wuyuan",
+    "ok": true
+   },
+   {
+    "did": "457",
+    "city": "芜湖",
+    "known": "wuhu",
+    "computed": "wuhu",
+    "ok": true
+   },
+   {
+    "did": "472",
+    "city": "铜陵",
+    "known": "tongling",
+    "computed": "tongling",
+    "ok": true
+   },
+   {
+    "did": "479",
+    "city": "舟山",
+    "known": "zhoushan",
+    "computed": "zhoushan",
+    "ok": true
+   },
+   {
+    "did": "493",
+    "city": "盐城",
+    "known": "yancheng",
+    "computed": "yancheng",
+    "ok": true
+   },
+   {
+    "did": "494",
+    "city": "泰州",
+    "known": "taizhou",
+    "computed": "taizhou",
+    "ok": true
+   },
+   {
+    "did": "504",
+    "city": "宣城",
+    "known": "xuancheng",
+    "computed": "xuancheng",
+    "ok": true
+   },
+   {
+    "did": "547",
+    "city": "上饶",
+    "known": "shangrao",
+    "computed": "shangrao",
+    "ok": true
+   },
+   {
+    "did": "825",
+    "city": "池州",
+    "known": "chizhou",
+    "computed": "chizhou",
+    "ok": true
+   },
+   {
+    "did": "1013",
+    "city": "玉山",
+    "known": "yushan",
+    "computed": "yushan",
+    "ok": true
+   },
+   {
+    "did": "1558",
+    "city": "德兴",
+    "known": "dexing",
+    "computed": "dexing",
+    "ok": true
+   },
+   {
+    "did": "2389",
+    "city": "铅山",
+    "known": "qianshan",
+    "computed": "qianshan",
+    "ok": true
+   }
+  ],
+  "mismatches": []
+ },
+ "districtsUsedWithoutKnownSlug": [
+  "75",
+  "77",
+  "82",
+  "86",
+  "98",
+  "101",
+  "187",
+  "189",
+  "203",
+  "220",
+  "235",
+  "255",
+  "368",
+  "527",
+  "528",
+  "529",
+  "533",
+  "543",
+  "544",
+  "546",
+  "553",
+  "562",
+  "598",
+  "608",
+  "611",
+  "686",
+  "687",
+  "688",
+  "689",
+  "690",
+  "691",
+  "723",
+  "785",
+  "812",
+  "817",
+  "916",
+  "997",
+  "998",
+  "999",
+  "1001",
+  "1002",
+  "1004",
+  "1005",
+  "1006",
+  "1011",
+  "1019",
+  "1021",
+  "1022",
+  "1038",
+  "1167",
+  "1172",
+  "1372",
+  "1431",
+  "1542",
+  "1548",
+  "1563",
+  "1739",
+  "1832",
+  "1939",
+  "1946",
+  "2028",
+  "2075",
+  "2100",
+  "2247",
+  "2249",
+  "2250",
+  "2605",
+  "2613",
+  "2616",
+  "2617",
+  "2618",
+  "2619",
+  "2620",
+  "2625",
+  "2627",
+  "2629",
+  "2631",
+  "2632",
+  "3074",
+  "3076",
+  "3077",
+  "3081",
+  "3085",
+  "3086",
+  "120061",
+  "1445965",
+  "1445966",
+  "1445976"
+ ],
+ "districtsUsedWithLargeId": [
+  "120061",
+  "1445965",
+  "1445966",
+  "1445976"
+ ],
+ "sampleHits": [
+  {
+   "id": "se4a600c0",
+   "name": "徽杭古道",
+   "city": "宣城",
+   "spotName": "绩溪县徽杭古道景区",
+   "url": "https://you.ctrip.com/sight/jixi2627/55304.html",
+   "match": 100.0,
+   "score": 112.0,
+   "km": 0.0,
+   "src": "harvest"
+  },
+  {
+   "id": "sc6b704da",
+   "name": "桐乡市博物馆",
+   "city": "嘉兴",
+   "spotName": "桐乡市博物馆景区",
+   "url": "https://you.ctrip.com/sight/tongxiang220/1509903.html",
+   "match": 100.0,
+   "score": 112.0,
+   "km": 0.0,
+   "src": "harvest"
+  },
+  {
+   "id": "s228d07be",
+   "name": "三清山风景区",
+   "city": "上饶",
+   "spotName": "三清山风景区",
+   "url": "https://you.ctrip.com/sight/yushan1013/127445.html",
+   "match": 100.0,
+   "score": 112.0,
+   "km": 0.0,
+   "src": "harvest"
+  },
+  {
+   "id": "s658245ed",
+   "name": "旺山景区",
+   "city": "苏州",
+   "spotName": "旺山景区",
+   "url": "https://you.ctrip.com/sight/suzhou11/115591.html",
+   "match": 100.0,
+   "score": 112.0,
+   "km": 0.0,
+   "src": "harvest"
+  },
+  {
+   "id": "sdb2ba351",
+   "name": "三山风景名胜区",
+   "city": "镇江",
+   "spotName": "三山风景名胜区",
+   "url": "https://you.ctrip.com/sight/zhenjiang13/148687481.html",
+   "match": 100.0,
+   "score": 112.0,
+   "km": 0.0,
+   "src": "harvest"
+  },
+  {
+   "id": "sdcafc8fa",
+   "name": "广富林文化遗址",
+   "city": "上海",
+   "spotName": "广富林文化遗址",
+   "url": "https://you.ctrip.com/sight/shanghai2/111500.html",
+   "match": 100.0,
+   "score": 112.0,
+   "km": 0.0,
+   "src": "harvest"
+  },
+  {
+   "id": "s29323e49",
+   "name": "杭州湾国家湿地公园",
+   "city": "宁波",
+   "spotName": "杭州湾国家湿地公园",
+   "url": "https://you.ctrip.com/sight/cixi543/117314.html",
+   "match": 100.0,
+   "score": 112.0,
+   "km": 0.0,
+   "src": "harvest"
+  },
+  {
+   "id": "s3df81f6f",
+   "name": "嵊泗列岛风景名胜区",
+   "city": "舟山",
+   "spotName": "嵊泗列岛风景名胜区",
+   "url": "https://you.ctrip.com/sight/shengsi82/69579264.html",
+   "match": 100.0,
+   "score": 112.0,
+   "km": 0.0,
+   "src": "harvest"
+  },
+  {
+   "id": "scbb2f593",
+   "name": "南禅寺",
+   "city": "无锡",
+   "spotName": "南禅寺",
+   "url": "https://you.ctrip.com/sight/wuxi10/45920.html",
+   "match": 100.0,
+   "score": 112.0,
+   "km": 0.0,
+   "src": "harvest"
+  },
+  {
+   "id": "s05c4139c",
+   "name": "西山漾湿地景区",
+   "city": "湖州",
+   "spotName": "西山漾湿地景区",
+   "url": "https://you.ctrip.com/sight/huzhou68/69223639.html",
+   "match": 100.0,
+   "score": 112.0,
+   "km": 0.0,
+   "src": "harvest"
+  }
+ ],
+ "missByCity": {
+  "上海": 100,
+  "台州": 61,
+  "杭州": 45,
+  "南京": 43,
+  "南通": 25,
+  "嘉兴": 24,
+  "宁波": 23,
+  "衢州": 23,
+  "金华": 22,
+  "绍兴": 21,
+  "常州": 20,
+  "无锡": 17,
+  "镇江": 16,
+  "湖州": 14,
+  "苏州": 14,
+  "宣城": 12,
+  "舟山": 12,
+  "丽水": 10,
+  "芜湖": 10,
+  "扬州": 9,
+  "泰州": 8,
+  "黄山": 8,
+  "温州": 6,
+  "合肥": 2,
+  "淮安": 2,
+  "盐城": 2,
+  "池州": 1,
+  "连云港": 1,
+  "铜陵": 1
+ },
+ "weakHits": [
+  {
+   "id": "sc321de6d",
+   "spotName": "复兴公园•INS乐园旅游景区",
+   "ctripName": "INS LAND新乐园",
+   "nameScore": 42,
+   "km": 0.13,
+   "url": "https://you.ctrip.com/sight/shanghai2/143174242.html"
+  },
+  {
+   "id": "s4950642f",
+   "spotName": "金华子城",
+   "ctripName": "古子城",
+   "nameScore": 42,
+   "km": 0.2,
+   "url": "https://you.ctrip.com/sight/jinhua219/5713240.html"
+  },
+  {
+   "id": "sf14f4fff",
+   "spotName": "临安区湍口温泉旅游景区",
+   "ctripName": "湍口众安氡温泉",
+   "nameScore": 42,
+   "km": 0.46,
+   "url": "https://you.ctrip.com/sight/hangzhou14/143286.html"
+  },
+  {
+   "id": "s493cc4c3",
+   "spotName": "浙江省杭州市萧山区杭州乐园景区",
+   "ctripName": "杭州烂苹果乐园",
+   "nameScore": 42,
+   "km": 0.56,
+   "url": "https://you.ctrip.com/sight/hangzhou14/135703.html"
+  },
+  {
+   "id": "s9a339e6e",
+   "spotName": "萧山区杭州乐园景区",
+   "ctripName": "杭州森泊水乐园",
+   "nameScore": 42,
+   "km": 0.85,
+   "url": "https://you.ctrip.com/sight/hangzhou14/5251405.html"
+  },
+  {
+   "id": "s39639f24",
+   "spotName": "海宁盐官观潮景区",
+   "ctripName": "海宁观潮",
+   "nameScore": 42,
+   "km": 4.18,
+   "url": "https://you.ctrip.com/sight/haining86/149675621.html"
+  },
+  {
+   "id": "s5d4543c6",
+   "spotName": "泾县月亮湾水上乐园",
+   "ctripName": "TULUM图卢姆·墨西哥乐园",
+   "nameScore": 42,
+   "km": 4.66,
+   "url": "https://you.ctrip.com/sight/jingxian2616/156422461.html"
+  },
+  {
+   "id": "sa7c66e8c",
+   "spotName": "定海区远洋渔业小镇景区",
+   "ctripName": "舟山市蓝白小镇",
+   "nameScore": 42,
+   "km": 7.53,
+   "url": "https://you.ctrip.com/sight/daishan999/134080149.html"
+  },
+  {
+   "id": "s71b8d531",
+   "spotName": "上海佛罗伦萨小镇景区",
+   "ctripName": "迪士尼小镇",
+   "nameScore": 42,
+   "km": 11.62,
+   "url": "https://you.ctrip.com/sight/shanghai2/1936675.html"
+  },
+  {
+   "id": "s75f69512",
+   "spotName": "千岛秘境景区",
+   "ctripName": "千岛湖揽月秘境",
+   "nameScore": 42,
+   "km": 13.29,
+   "url": "https://you.ctrip.com/sight/chunan2249/151241823.html"
+  },
+  {
+   "id": "sf2e67233",
+   "spotName": "诸暨市米果果小镇景区",
+   "ctripName": "塔间春风十里小镇",
+   "nameScore": 42,
+   "km": 14.68,
+   "url": "https://you.ctrip.com/sight/zhuji690/112366242.html"
+  },
+  {
+   "id": "sf75ac23d",
+   "spotName": "上渚山奇幻谷",
+   "ctripName": "下渚湖·奇幻谷",
+   "nameScore": 43,
+   "km": 0.2,
+   "url": "https://you.ctrip.com/sight/deqing1011/5705127.html"
+  },
+  {
+   "id": "s586ec4e8",
+   "spotName": "南京中国近代史遗址博物馆（总统府景区）",
+   "ctripName": "南京 · 沉浸式情景杂技剧《红旗插上总统府》",
+   "nameScore": 43,
+   "km": 0.39,
+   "url": "https://you.ctrip.com/sight/nanjing9/156455158.html"
+  },
+  {
+   "id": "shcenter",
+   "spotName": "上海中心大厦观光厅",
+   "ctripName": "上海环球金融中心观光厅",
+   "nameScore": 43,
+   "km": 0.58,
+   "url": "https://you.ctrip.com/sight/shanghai2/69138739.html"
+  },
+  {
+   "id": "s66d4ad5b",
+   "spotName": "扬州市中国雕版印刷博物馆/扬州博物馆",
+   "ctripName": "汉广陵王墓博物馆",
+   "nameScore": 43,
+   "km": 6.72,
+   "url": "https://you.ctrip.com/sight/yangzhou12/142005.html"
+  },
+  {
+   "id": "sf22cf698",
+   "spotName": "无锡动物园•太湖欢乐园",
+   "ctripName": "无锡动物园（太湖欢乐园）",
+   "nameScore": 45,
+   "km": 0.29,
+   "url": "https://you.ctrip.com/sight/wuxi10/116372.html"
+  },
+  {
+   "id": "sc7381d5a",
+   "spotName": "开沙岛房车露营地",
+   "ctripName": "南通开沙岛途居房车露营地",
+   "nameScore": 45,
+   "km": 0.82,
+   "url": "https://you.ctrip.com/sight/nantong85/5537342.html"
+  },
+  {
+   "id": "s92ee5753",
+   "spotName": "浙江省杭州市上城区清河坊历史文化街区",
+   "ctripName": "小河直街历史文化街区",
+   "nameScore": 46,
+   "km": 8.27,
+   "url": "https://you.ctrip.com/sight/hangzhou14/144033.html"
+  },
+  {
+   "id": "sfc78114d",
+   "spotName": "浙江省湖州市安吉县杭州HelloKitty乐园",
+   "ctripName": "安吉Hello Kitty乐园",
+   "nameScore": 52,
+   "km": 0.06,
+   "url": "https://you.ctrip.com/sight/anji686/1487514.html"
+  }
+ ],
+ "missSamples": [
+  {
+   "id": "sb420e855",
+   "name": "七宝镇",
+   "city": "上海",
+   "area": "上海"
+  },
+  {
+   "id": "sa6bc2b72",
+   "name": "上海M50创意园",
+   "city": "上海",
+   "area": "上海普陀区"
+  },
+  {
+   "id": "s6568f592",
+   "name": "上海云堡未来市艺术文创景区",
+   "city": "上海",
+   "area": "上海松江区"
+  },
+  {
+   "id": "sa32c053e",
+   "name": "上海云间粮仓文创园",
+   "city": "上海",
+   "area": "上海松江区"
+  },
+  {
+   "id": "sb40c2c83",
+   "name": "上海亭林遗址公园",
+   "city": "上海",
+   "area": "上海金山区"
+  },
+  {
+   "id": "sa231a11e",
+   "name": "上海光明田原景区",
+   "city": "上海",
+   "area": "上海崇明区"
+  },
+  {
+   "id": "s8c77cb53",
+   "name": "上海半岛1919文创园",
+   "city": "上海",
+   "area": "上海宝山区"
+  },
+  {
+   "id": "sc4648454",
+   "name": "上海南汇桃花村",
+   "city": "上海",
+   "area": "上海浦东新区"
+  },
+  {
+   "id": "s38d03a65",
+   "name": "上海南社纪念馆",
+   "city": "上海",
+   "area": "上海金山区"
+  },
+  {
+   "id": "sd13192dc",
+   "name": "上海南翔景区",
+   "city": "上海",
+   "area": "上海嘉定区"
+  },
+  {
+   "id": "sb6f3e423",
+   "name": "上海召稼楼景区",
+   "city": "上海",
+   "area": "上海闵行区"
+  },
+  {
+   "id": "sab2d5161",
+   "name": "上海吕巷水果公园",
+   "city": "上海",
+   "area": "上海金山区"
+  },
+  {
+   "id": "s17a1f828",
+   "name": "上海周浦花海景区",
+   "city": "上海",
+   "area": "上海浦东新区"
+  },
+  {
+   "id": "s991d265c",
+   "name": "上海和平公园",
+   "city": "上海",
+   "area": "上海虹口区"
+  },
+  {
+   "id": "s620accb1",
+   "name": "上海喜时尚工业旅游景区",
+   "city": "上海",
+   "area": "上海崇明区"
+  },
+  {
+   "id": "s867f3960",
+   "name": "上海嘉定州桥",
+   "city": "上海",
+   "area": "上海嘉定区"
+  },
+  {
+   "id": "s3a88ab35",
+   "name": "上海国际时尚中心",
+   "city": "上海",
+   "area": "上海杨浦区"
+  },
+  {
+   "id": "s9c39c22f",
+   "name": "上海地质科普馆",
+   "city": "上海",
+   "area": "上海浦东新区"
+  },
+  {
+   "id": "s5d3e3459",
+   "name": "上海城市规划展示馆",
+   "city": "上海",
+   "area": "上海"
+  },
+  {
+   "id": "scf259073",
+   "name": "上海大宁公园",
+   "city": "上海",
+   "area": "上海静安区"
+  },
+  {
+   "id": "s38b427fb",
+   "name": "上海宏泰园",
+   "city": "上海",
+   "area": "上海嘉定区"
+  },
+  {
+   "id": "s98c0590e",
+   "name": "上海宝山国际民间艺术博览馆景区",
+   "city": "上海",
+   "area": "上海宝山区"
+  },
+  {
+   "id": "sc99b8dec",
+   "name": "上海崇明学宫景区",
+   "city": "上海",
+   "area": "上海崇明区"
+  },
+  {
+   "id": "s6dce67b4",
+   "name": "上海崇明荷花博览园",
+   "city": "上海",
+   "area": "上海崇明区"
+  },
+  {
+   "id": "s673b78a7",
+   "name": "上海崇明虹桥花乡风景区",
+   "city": "上海",
+   "area": "上海崇明区"
+  },
+  {
+   "id": "s19efd1bd",
+   "name": "上海市嘉定区安亭老街",
+   "city": "上海",
+   "area": "上海嘉定区"
+  },
+  {
+   "id": "s39520006",
+   "name": "上海市嘉定区菊园百果园",
+   "city": "上海",
+   "area": "上海嘉定区"
+  },
+  {
+   "id": "s3e45b91e",
+   "name": "上海市崇明区源怡花园",
+   "city": "上海",
+   "area": "上海崇明区"
+  },
+  {
+   "id": "s91dc5b08",
+   "name": "上海市金山区漕泾水窠景区",
+   "city": "上海",
+   "area": "上海金山区"
+  },
+  {
+   "id": "s3417c33d",
+   "name": "上海市龙华烈士陵园",
+   "city": "上海",
+   "area": "上海徐汇区"
+  }
+ ],
+ "missAll": [
+  {
+   "id": "sb420e855",
+   "name": "七宝镇",
+   "city": "上海"
+  },
+  {
+   "id": "sa6bc2b72",
+   "name": "上海M50创意园",
+   "city": "上海"
+  },
+  {
+   "id": "s6568f592",
+   "name": "上海云堡未来市艺术文创景区",
+   "city": "上海"
+  },
+  {
+   "id": "sa32c053e",
+   "name": "上海云间粮仓文创园",
+   "city": "上海"
+  },
+  {
+   "id": "sb40c2c83",
+   "name": "上海亭林遗址公园",
+   "city": "上海"
+  },
+  {
+   "id": "sa231a11e",
+   "name": "上海光明田原景区",
+   "city": "上海"
+  },
+  {
+   "id": "s8c77cb53",
+   "name": "上海半岛1919文创园",
+   "city": "上海"
+  },
+  {
+   "id": "sc4648454",
+   "name": "上海南汇桃花村",
+   "city": "上海"
+  },
+  {
+   "id": "s38d03a65",
+   "name": "上海南社纪念馆",
+   "city": "上海"
+  },
+  {
+   "id": "sd13192dc",
+   "name": "上海南翔景区",
+   "city": "上海"
+  },
+  {
+   "id": "sb6f3e423",
+   "name": "上海召稼楼景区",
+   "city": "上海"
+  },
+  {
+   "id": "sab2d5161",
+   "name": "上海吕巷水果公园",
+   "city": "上海"
+  },
+  {
+   "id": "s17a1f828",
+   "name": "上海周浦花海景区",
+   "city": "上海"
+  },
+  {
+   "id": "s991d265c",
+   "name": "上海和平公园",
+   "city": "上海"
+  },
+  {
+   "id": "s620accb1",
+   "name": "上海喜时尚工业旅游景区",
+   "city": "上海"
+  },
+  {
+   "id": "s867f3960",
+   "name": "上海嘉定州桥",
+   "city": "上海"
+  },
+  {
+   "id": "s3a88ab35",
+   "name": "上海国际时尚中心",
+   "city": "上海"
+  },
+  {
+   "id": "s9c39c22f",
+   "name": "上海地质科普馆",
+   "city": "上海"
+  },
+  {
+   "id": "s5d3e3459",
+   "name": "上海城市规划展示馆",
+   "city": "上海"
+  },
+  {
+   "id": "scf259073",
+   "name": "上海大宁公园",
+   "city": "上海"
+  },
+  {
+   "id": "s38b427fb",
+   "name": "上海宏泰园",
+   "city": "上海"
+  },
+  {
+   "id": "s98c0590e",
+   "name": "上海宝山国际民间艺术博览馆景区",
+   "city": "上海"
+  },
+  {
+   "id": "sc99b8dec",
+   "name": "上海崇明学宫景区",
+   "city": "上海"
+  },
+  {
+   "id": "s6dce67b4",
+   "name": "上海崇明荷花博览园",
+   "city": "上海"
+  },
+  {
+   "id": "s673b78a7",
+   "name": "上海崇明虹桥花乡风景区",
+   "city": "上海"
+  },
+  {
+   "id": "s19efd1bd",
+   "name": "上海市嘉定区安亭老街",
+   "city": "上海"
+  },
+  {
+   "id": "s39520006",
+   "name": "上海市嘉定区菊园百果园",
+   "city": "上海"
+  },
+  {
+   "id": "s3e45b91e",
+   "name": "上海市崇明区源怡花园",
+   "city": "上海"
+  },
+  {
+   "id": "s91dc5b08",
+   "name": "上海市金山区漕泾水窠景区",
+   "city": "上海"
+  },
+  {
+   "id": "s3417c33d",
+   "name": "上海市龙华烈士陵园",
+   "city": "上海"
+  },
+  {
+   "id": "s1011cf4f",
+   "name": "上海广富林文化公园",
+   "city": "上海"
+  },
+  {
+   "id": "s4d2c683f",
+   "name": "上海廊下郊野公园景区",
+   "city": "上海"
+  },
+  {
+   "id": "sce3630c6",
+   "name": "上海张马景区",
+   "city": "上海"
+  },
+  {
+   "id": "sb5cb6a85",
+   "name": "上海方塔园",
+   "city": "上海"
+  },
+  {
+   "id": "s7bd06c7e",
+   "name": "上海月湖雕塑公园",
+   "city": "上海"
+  },
+  {
+   "id": "sf2723af7",
+   "name": "上海永丰艺术田园景区",
+   "city": "上海"
+  },
+  {
+   "id": "s207004fe",
+   "name": "上海江南三民文化村景区",
+   "city": "上海"
+  },
+  {
+   "id": "s8b1cadb6",
+   "name": "上海浦江之首旅游景区",
+   "city": "上海"
+  },
+  {
+   "id": "s20e5b6f8",
+   "name": "上海海上花岛前卫村景区",
+   "city": "上海"
+  },
+  {
+   "id": "s33e4f213",
+   "name": "上海港国际客运中心",
+   "city": "上海"
+  },
+  {
+   "id": "sc837bde3",
+   "name": "上海游龙石文化科普馆",
+   "city": "上海"
+  },
+  {
+   "id": "s0c46de15",
+   "name": "上海炮台湾景区",
+   "city": "上海"
+  },
+  {
+   "id": "s3c203896",
+   "name": "上海玉海棠景区（园区代表点）",
+   "city": "上海"
+  },
+  {
+   "id": "s63b9517f",
+   "name": "上海瑞华果园景区",
+   "city": "上海"
+  },
+  {
+   "id": "s7171a11f",
+   "name": "上海福泉山遗址景区",
+   "city": "上海"
+  },
+  {
+   "id": "secf82282",
+   "name": "上海稻1968景区",
+   "city": "上海"
+  },
+  {
+   "id": "s6b6579f8",
+   "name": "上海笔墨宫坊景区",
+   "city": "上海"
+  },
+  {
+   "id": "s8810c65e",
+   "name": "上海紫海鹭缘景区",
+   "city": "上海"
+  },
+  {
+   "id": "se4131621",
+   "name": "上海绿港风情景区",
+   "city": "上海"
+  },
+  {
+   "id": "s40f559e5",
+   "name": "上海老外街景区",
+   "city": "上海"
+  },
+  {
+   "id": "s2c5e63c7",
+   "name": "上海蓝精灵乐园",
+   "city": "上海"
+  },
+  {
+   "id": "se7f7c3f7",
+   "name": "上海薰衣草公园",
+   "city": "上海"
+  },
+  {
+   "id": "s2f7bd1d3",
+   "name": "上海西岸氧吧景区",
+   "city": "上海"
+  },
+  {
+   "id": "s413cfe81",
+   "name": "上海都市菜园景区",
+   "city": "上海"
+  },
+  {
+   "id": "sece3ddd0",
+   "name": "上海金山嘴渔村",
+   "city": "上海"
+  },
+  {
+   "id": "s7bbf6693",
+   "name": "上海长兴岛郊野公园",
+   "city": "上海"
+  },
+  {
+   "id": "s0ab446d5",
+   "name": "上海长风公园·长风海洋世界景区（所属园区）",
+   "city": "上海"
+  },
+  {
+   "id": "s0336540c",
+   "name": "上海闵行体育公园",
+   "city": "上海"
+  },
+  {
+   "id": "sdaf56827",
+   "name": "上海闵行文化公园",
+   "city": "上海"
+  },
+  {
+   "id": "s07a797e0",
+   "name": "上海闻道园",
+   "city": "上海"
+  },
+  {
+   "id": "s45ea9ef1",
+   "name": "上海韩湘水博园",
+   "city": "上海"
+  },
+  {
+   "id": "s4497c721",
+   "name": "上海音乐谷景区",
+   "city": "上海"
+  },
+  {
+   "id": "sa8924799",
+   "name": "上海香朵开心农场景区",
+   "city": "上海"
+  },
+  {
+   "id": "s1c17b0d1",
+   "name": "上海高家庄生态园",
+   "city": "上海"
+  },
+  {
+   "id": "sa1e69f46",
+   "name": "上海麦可将文创园",
+   "city": "上海"
+  },
+  {
+   "id": "s40523194",
+   "name": "上海黄道婆纪念公园",
+   "city": "上海"
+  },
+  {
+   "id": "s258cfe99",
+   "name": "东方假日田园",
+   "city": "上海"
+  },
+  {
+   "id": "sd6903198",
+   "name": "中国农民画村",
+   "city": "上海"
+  },
+  {
+   "id": "se685fa7c",
+   "name": "华亭人家",
+   "city": "上海"
+  },
+  {
+   "id": "s8330d32a",
+   "name": "华亭人家·毛桥村",
+   "city": "上海"
+  },
+  {
+   "id": "sc09c4d6b",
+   "name": "南翔镇",
+   "city": "上海"
+  },
+  {
+   "id": "s9be8209c",
+   "name": "吴淞炮台湾湿地森林公园",
+   "city": "上海"
+  },
+  {
+   "id": "sabb15425",
+   "name": "安亭老街",
+   "city": "上海"
+  },
+  {
+   "id": "saf35cdde",
+   "name": "摩西会堂",
+   "city": "上海"
+  },
+  {
+   "id": "sf04468ba",
+   "name": "方塔園",
+   "city": "上海"
+  },
+  {
+   "id": "sf2623b46",
+   "name": "明珠湖公园",
+   "city": "上海"
+  },
+  {
+   "id": "sb86214f8",
+   "name": "朱家角镇",
+   "city": "上海"
+  },
+  {
+   "id": "sa56e81d2",
+   "name": "枫泾镇",
+   "city": "上海"
+  },
+  {
+   "id": "s5431f039",
+   "name": "毛桥村（村庄代表点）",
+   "city": "上海"
+  },
+  {
+   "id": "sa1dd35a9",
+   "name": "江南水稻艺术观光园",
+   "city": "上海"
+  },
+  {
+   "id": "s2f887187",
+   "name": "海沈村旅游景区",
+   "city": "上海"
+  },
+  {
+   "id": "se190b109",
+   "name": "深坑秘境",
+   "city": "上海"
+  },
+  {
+   "id": "scce014a8",
+   "name": "源怡花园景区",
+   "city": "上海"
+  },
+  {
+   "id": "s228de04c",
+   "name": "瀛东生态村",
+   "city": "上海"
+  },
+  {
+   "id": "sabb4fbca",
+   "name": "环球观光台景区",
+   "city": "上海"
+  },
+  {
+   "id": "s9db545ab",
+   "name": "碧海金沙景区",
+   "city": "上海"
+  },
+  {
+   "id": "s66e52250",
+   "name": "练塘镇",
+   "city": "上海"
+  },
+  {
+   "id": "s68de2cdf",
+   "name": "自然回响景区",
+   "city": "上海"
+  },
+  {
+   "id": "s64725976",
+   "name": "花米庄行景区",
+   "city": "上海"
+  },
+  {
+   "id": "s53b2921d",
+   "name": "菊园百果园",
+   "city": "上海"
+  },
+  {
+   "id": "s238087be",
+   "name": "裕丰纱厂旧址",
+   "city": "上海"
+  },
+  {
+   "id": "s5ba03db1",
+   "name": "西沙湿地",
+   "city": "上海"
+  },
+  {
+   "id": "s6953ebfe",
+   "name": "连民村旅游景区",
+   "city": "上海"
+  },
+  {
+   "id": "jinshanzui",
+   "name": "金山嘴观景平台",
+   "city": "上海"
+  },
+  {
+   "id": "sb659b710",
+   "name": "金泽镇",
+   "city": "上海"
+  },
+  {
+   "id": "sc36c8908",
+   "name": "锦江乐园",
+   "city": "上海"
+  },
+  {
+   "id": "s1d286879",
+   "name": "闵行文化公园",
+   "city": "上海"
+  },
+  {
+   "id": "sdd13f00e",
+   "name": "陈云纪念馆",
+   "city": "上海"
+  },
+  {
+   "id": "s4380e1a6",
+   "name": "黄兴公园",
+   "city": "上海"
+  },
+  {
+   "id": "se07a8ad9",
+   "name": "龙华烈士陵园",
+   "city": "上海"
+  },
+  {
+   "id": "s894bb42e",
+   "name": "云和县小顺村",
+   "city": "丽水"
+  },
+  {
+   "id": "s2ca8e9c1",
+   "name": "松阳县古驿界首旅游区",
+   "city": "丽水"
+  },
+  {
+   "id": "sd7897fc2",
+   "name": "松阳县象溪一村景区",
+   "city": "丽水"
+  },
+  {
+   "id": "s0c0090ae",
+   "name": "河阳村",
+   "city": "丽水"
+  },
+  {
+   "id": "sb3cf1962",
+   "name": "缙云县新建镇笕川花海景区",
+   "city": "丽水"
+  },
+  {
+   "id": "s0fe65de3",
+   "name": "缙云机床小镇景区",
+   "city": "丽水"
+  },
+  {
+   "id": "seba7c39c",
+   "name": "西城美食广场",
+   "city": "丽水"
+  },
+  {
+   "id": "sbc57047c",
+   "name": "遂昌县竹炭博物馆",
+   "city": "丽水"
+  },
+  {
+   "id": "s6e6f392a",
+   "name": "遂昌县高坪新村",
+   "city": "丽水"
+  },
+  {
+   "id": "s289f2662",
+   "name": "青田县阜山乡清真禅寺景区",
+   "city": "丽水"
+  },
+  {
+   "id": "s4a412d3c",
+   "name": "乌龙潭公园",
+   "city": "南京"
+  },
+  {
+   "id": "sd807e10d",
+   "name": "云幽谷旅游区",
+   "city": "南京"
+  },
+  {
+   "id": "sbf7869bc",
+   "name": "南京市乌龙潭公园",
+   "city": "南京"
+  },
+  {
+   "id": "s017a2a1f",
+   "name": "南京市云幽谷旅游区",
+   "city": "南京"
+  },
+  {
+   "id": "s23f236b7",
+   "name": "南京市南钢文化旅游区",
+   "city": "南京"
+  },
+  {
+   "id": "s48eb26f9",
+   "name": "南京市博物馆（朝天宫景区）",
+   "city": "南京"
+  },
+  {
+   "id": "s52a3d6ec",
+   "name": "南京市大塘金香草谷",
+   "city": "南京"
+  },
+  {
+   "id": "sfcfc5509",
+   "name": "南京市大金山风景区",
+   "city": "南京"
+  },
+  {
+   "id": "s1e373ee3",
+   "name": "南京市幕燕滨江风貌区",
+   "city": "南京"
+  },
+  {
+   "id": "s186163dc",
+   "name": "南京市平山森林公园",
+   "city": "南京"
+  },
+  {
+   "id": "s786fdddd",
+   "name": "南京市方山风景区",
+   "city": "南京"
+  },
+  {
+   "id": "s5cbab095",
+   "name": "南京市无想山景区",
+   "city": "南京"
+  },
+  {
+   "id": "sd519c811",
+   "name": "南京市明文化村（阳山碑材）景区",
+   "city": "南京"
+  },
+  {
+   "id": "s5701dca9",
+   "name": "南京市桂子山石柱林景区",
+   "city": "南京"
+  },
+  {
+   "id": "s61f6bf49",
+   "name": "南京市梅园新村纪念馆",
+   "city": "南京"
+  },
+  {
+   "id": "s21f9b91d",
+   "name": "南京市求雨山文化名人纪念馆",
+   "city": "南京"
+  },
+  {
+   "id": "s0c721812",
+   "name": "南京市江宁台湾创意农业旅游区",
+   "city": "南京"
+  },
+  {
+   "id": "s70cdf9aa",
+   "name": "南京市河西南京眼旅游区",
+   "city": "南京"
+  },
+  {
+   "id": "s42b3bbbe",
+   "name": "南京市清凉山-国防园",
+   "city": "南京"
+  },
+  {
+   "id": "sd83bbf9b",
+   "name": "南京市渡江胜利纪念馆",
+   "city": "南京"
+  },
+  {
+   "id": "s9f55f894",
+   "name": "南京市游子山休闲旅游区",
+   "city": "南京"
+  },
+  {
+   "id": "s4352cc08",
+   "name": "南京市溧水天生桥景区",
+   "city": "南京"
+  },
+  {
+   "id": "sb2b152f8",
+   "name": "南京市科技馆",
+   "city": "南京"
+  },
+  {
+   "id": "s8f2e7973",
+   "name": "南京市高淳老街历史文化景区",
+   "city": "南京"
+  },
+  {
+   "id": "sec151070",
+   "name": "南京河西南京眼旅游区",
+   "city": "南京"
+  },
+  {
+   "id": "sc551a5c5",
+   "name": "南京科技馆",
+   "city": "南京"
+  },
+  {
+   "id": "s1691c426",
+   "name": "南钢文化旅游区",
+   "city": "南京"
+  },
+  {
+   "id": "s4ed8e745",
+   "name": "大金山风景区",
+   "city": "南京"
+  },
+  {
+   "id": "sa46b15d0",
+   "name": "天生桥",
+   "city": "南京"
+  },
+  {
+   "id": "s52392859",
+   "name": "幕燕滨江风貌区",
+   "city": "南京"
+  },
+  {
+   "id": "sa656e66b",
+   "name": "平山森林公园",
+   "city": "南京"
+  },
+  {
+   "id": "s75b7d761",
+   "name": "梅园新村纪念馆",
+   "city": "南京"
+  },
+  {
+   "id": "s746bf0c6",
+   "name": "梅钢工业文化旅游区",
+   "city": "南京"
+  },
+  {
+   "id": "sd4877480",
+   "name": "水墨大埝旅游区",
+   "city": "南京"
+  },
+  {
+   "id": "s0afa12f9",
+   "name": "求雨山文化名人纪念馆",
+   "city": "南京"
+  },
+  {
+   "id": "sacefcfaf",
+   "name": "清凉山—国防园景区",
+   "city": "南京"
+  },
+  {
+   "id": "s38f58e41",
+   "name": "渡江胜利纪念馆",
+   "city": "南京"
+  },
+  {
+   "id": "s061df5b6",
+   "name": "游子山",
+   "city": "南京"
+  },
+  {
+   "id": "sce7679bc",
+   "name": "游子山休闲旅游区",
+   "city": "南京"
+  },
+  {
+   "id": "s78ce6f6c",
+   "name": "狮子山风景区",
+   "city": "南京"
+  },
+  {
+   "id": "sf5928afc",
+   "name": "陽山碑材",
+   "city": "南京"
+  },
+  {
+   "id": "s5ddef382",
+   "name": "高淳国际慢城",
+   "city": "南京"
+  },
+  {
+   "id": "sc6bfedf1",
+   "name": "高淳老街历史文化景区",
+   "city": "南京"
+  },
+  {
+   "id": "s61ebb8cf",
+   "name": "世外桃园休闲农庄",
+   "city": "南通"
+  },
+  {
+   "id": "s911e11e9",
+   "name": "中华长寿文化谷",
+   "city": "南通"
+  },
+  {
+   "id": "s2a68824e",
+   "name": "中国工农红军第十四军纪念馆景区",
+   "city": "南通"
+  },
+  {
+   "id": "s770d676b",
+   "name": "九龙岛文化湿地",
+   "city": "南通"
+  },
+  {
+   "id": "s8a2a002b",
+   "name": "南通如东县马塘革命烈士纪念馆",
+   "city": "南通"
+  },
+  {
+   "id": "sdf6a7646",
+   "name": "南通如皋市龙游湖风景区",
+   "city": "南通"
+  },
+  {
+   "id": "sab1ac710",
+   "name": "南通如皋平园池荷香民俗园",
+   "city": "南通"
+  },
+  {
+   "id": "s2d05825f",
+   "name": "南通如皋盆景大观景区",
+   "city": "南通"
+  },
+  {
+   "id": "sdc472a3c",
+   "name": "南通市启东通海垦牧公司景区",
+   "city": "南通"
+  },
+  {
+   "id": "s88312cbc",
+   "name": "南通市唐闸北市景区",
+   "city": "南通"
+  },
+  {
+   "id": "scfdd21e4",
+   "name": "南通市狼山名胜风景区",
+   "city": "南通"
+  },
+  {
+   "id": "s36246fd7",
+   "name": "南通海门江海博物馆",
+   "city": "南通"
+  },
+  {
+   "id": "sfd05948b",
+   "name": "南通青青牧场景区",
+   "city": "南通"
+  },
+  {
+   "id": "sdfd765ff",
+   "name": "张謇墓",
+   "city": "南通"
+  },
+  {
+   "id": "sbbb0258f",
+   "name": "抗大九分校纪念馆",
+   "city": "南通"
+  },
+  {
+   "id": "s54cc32df",
+   "name": "江天生态园",
+   "city": "南通"
+  },
+  {
+   "id": "s67075f31",
+   "name": "浅水湾水上公园",
+   "city": "南通"
+  },
+  {
+   "id": "sf0cd45b0",
+   "name": "海港生态公园",
+   "city": "南通"
+  },
+  {
+   "id": "s70bc5f68",
+   "name": "盆景大观",
+   "city": "南通"
+  },
+  {
+   "id": "s2a0a4ff9",
+   "name": "角斜红旗民兵团史绩陈列馆",
+   "city": "南通"
+  },
+  {
+   "id": "s8a09cab4",
+   "name": "通东革命老区红色记忆馆",
+   "city": "南通"
+  },
+  {
+   "id": "s4241ac75",
+   "name": "金岛生态园",
+   "city": "南通"
+  },
+  {
+   "id": "sd63f189e",
+   "name": "长江药用植物园",
+   "city": "南通"
+  },
+  {
+   "id": "s32daf89e",
+   "name": "马塘革命烈士纪念馆",
+   "city": "南通"
+  },
+  {
+   "id": "sf365fa54",
+   "name": "龙游湖风景区",
+   "city": "南通"
+  },
+  {
+   "id": "s9d8640a9",
+   "name": "三门农博园",
+   "city": "台州"
+  },
+  {
+   "id": "s05b249c4",
+   "name": "三门县潘家小镇风景旅游区",
+   "city": "台州"
+  },
+  {
+   "id": "s33d14252",
+   "name": "三门横渡潘家小镇",
+   "city": "台州"
+  },
+  {
+   "id": "s98523038",
+   "name": "东辉公园景区",
+   "city": "台州"
+  },
+  {
+   "id": "sf2c0b67f",
+   "name": "中国柑橘博览园",
+   "city": "台州"
+  },
+  {
+   "id": "s9e68d6cf",
+   "name": "临海下涨景区",
+   "city": "台州"
+  },
+  {
+   "id": "linhai",
+   "name": "临海台州府城·紫阳街",
+   "city": "台州"
+  },
+  {
+   "id": "seeb99f37",
+   "name": "临海市羊岩山茶文化园景区",
+   "city": "台州"
+  },
+  {
+   "id": "s07e740f5",
+   "name": "临海牛头山景区",
+   "city": "台州"
+  },
+  {
+   "id": "s9d27f186",
+   "name": "临海羊岩山茶文化园",
+   "city": "台州"
+  },
+  {
+   "id": "sedea6e8c",
+   "name": "九峰公园",
+   "city": "台州"
+  },
+  {
+   "id": "s0d7820a2",
+   "name": "仙居县上横街村景区",
+   "city": "台州"
+  },
+  {
+   "id": "s4f9c72c3",
+   "name": "仙居县安岭乡灵江之源景区",
+   "city": "台州"
+  },
+  {
+   "id": "scac15b34",
+   "name": "仙居县永安溪 休闲绿道景区",
+   "city": "台州"
+  },
+  {
+   "id": "s815ae40c",
+   "name": "仙居县皤滩古镇景区",
+   "city": "台州"
+  },
+  {
+   "id": "sfb33f256",
+   "name": "仙居县花开·东方禾苑",
+   "city": "台州"
+  },
+  {
+   "id": "s0ff67cc0",
+   "name": "仙居竺梅枕文化博物馆旅游区",
+   "city": "台州"
+  },
+  {
+   "id": "se0ae809f",
+   "name": "仙居花开·东方禾苑",
+   "city": "台州"
+  },
+  {
+   "id": "s775b30cf",
+   "name": "千年曙光园",
+   "city": "台州"
+  },
+  {
+   "id": "s9eed9853",
+   "name": "南屏乡",
+   "city": "台州"
+  },
+  {
+   "id": "scd31ae21",
+   "name": "台州仙居永安溪休闲绿道",
+   "city": "台州"
+  },
+  {
+   "id": "s4e0065fe",
+   "name": "台州仙居皤滩古镇",
+   "city": "台州"
+  },
+  {
+   "id": "sc89d638c",
+   "name": "台州大岩头农业观光园",
+   "city": "台州"
+  },
+  {
+   "id": "s035d9b2e",
+   "name": "台州天台后岸乡居旅游景区",
+   "city": "台州"
+  },
+  {
+   "id": "sdccc1950",
+   "name": "台州市三门蛇蟠岛景区",
+   "city": "台州"
+  },
+  {
+   "id": "s611548b2",
+   "name": "台州市吴子熊玻璃艺术馆",
+   "city": "台州"
+  },
+  {
+   "id": "sd586cd81",
+   "name": "台州市黄岩博物馆景区",
+   "city": "台州"
+  },
+  {
+   "id": "sa47fa252",
+   "name": "台州湾野生动物园景区",
+   "city": "台州"
+  },
+  {
+   "id": "s818ba59e",
+   "name": "大岩头农业观光园景区",
+   "city": "台州"
+  },
+  {
+   "id": "s763ab573",
+   "name": "天台南屏旅游景区",
+   "city": "台州"
+  },
+  {
+   "id": "s06b51418",
+   "name": "天台县南屏乡旅游景区",
+   "city": "台州"
+  },
+  {
+   "id": "se689e49e",
+   "name": "天台县后岸乡居旅游",
+   "city": "台州"
+  },
+  {
+   "id": "sbda6bf3c",
+   "name": "天台县山头下旅游区",
+   "city": "台州"
+  },
+  {
+   "id": "s59a0a4e5",
+   "name": "木杓沙滩景区",
+   "city": "台州"
+  },
+  {
+   "id": "s6b6cef8c",
+   "name": "椒江区台州市台绣刺绣博物馆景区",
+   "city": "台州"
+  },
+  {
+   "id": "s23833e83",
+   "name": "椒江区台州海洋世界",
+   "city": "台州"
+  },
+  {
+   "id": "sf935e702",
+   "name": "永安溪",
+   "city": "台州"
+  },
+  {
+   "id": "s0f280f13",
+   "name": "浙江省台州市三门县农博园",
+   "city": "台州"
+  },
+  {
+   "id": "sc9de79c8",
+   "name": "浙江省台州市三门县蛇蟠岛景区",
+   "city": "台州"
+  },
+  {
+   "id": "s751e843c",
+   "name": "浙江省台州市仙居县永安溪漂流景区",
+   "city": "台州"
+  },
+  {
+   "id": "s3d177933",
+   "name": "浙江省台州市天台县南屏乡旅游景区",
+   "city": "台州"
+  },
+  {
+   "id": "scc5d5bcf",
+   "name": "浙江省台州市椒江区台州海洋世界",
+   "city": "台州"
+  },
+  {
+   "id": "sac919d45",
+   "name": "浙江省台州市黄岩区中国柑橘博览园景区",
+   "city": "台州"
+  },
+  {
+   "id": "s7095d6fb",
+   "name": "浙江省台州市黄岩区九峰景区",
+   "city": "台州"
+  },
+  {
+   "id": "se4702b25",
+   "name": "海门老街景区",
+   "city": "台州"
+  },
+  {
+   "id": "s9f0551ee",
+   "name": "清港大雷山景区",
+   "city": "台州"
+  },
+  {
+   "id": "s85623acd",
+   "name": "玉环县龙溪动漫花谷景区",
+   "city": "台州"
+  },
+  {
+   "id": "sdfa65e18",
+   "name": "玉环时尚家居小镇",
+   "city": "台州"
+  },
+  {
+   "id": "sfdbe8f9d",
+   "name": "玉环百丈岩景区",
+   "city": "台州"
+  },
+  {
+   "id": "s7f171f84",
+   "name": "神仙氧吧小镇",
+   "city": "台州"
+  },
+  {
+   "id": "s6498d50a",
+   "name": "竺梅枕文化博物馆旅游区",
+   "city": "台州"
+  },
+  {
+   "id": "s48d59f0b",
+   "name": "蛇蟠岛",
+   "city": "台州"
+  },
+  {
+   "id": "s9da82f27",
+   "name": "路桥中央山公园",
+   "city": "台州"
+  },
+  {
+   "id": "sa81cd61f",
+   "name": "锦屏公园景区",
+   "city": "台州"
+  },
+  {
+   "id": "s44c45b6f",
+   "name": "黄岩九峰景区",
+   "city": "台州"
+  },
+  {
+   "id": "s738fa72d",
+   "name": "黄岩区布袋山风景区",
+   "city": "台州"
+  },
+  {
+   "id": "s83ef6f77",
+   "name": "黄岩博物馆",
+   "city": "台州"
+  },
+  {
+   "id": "sc9a0da6a",
+   "name": "黄岩图书馆",
+   "city": "台州"
+  },
+  {
+   "id": "s10e76f8c",
+   "name": "黄岩布袋山景区",
+   "city": "台州"
+  },
+  {
+   "id": "sc1a6d743",
+   "name": "黄岩智能模具小镇",
+   "city": "台州"
+  },
+  {
+   "id": "se5ba4dac",
+   "name": "黄岩柔川景区",
+   "city": "台州"
+  },
+  {
+   "id": "sd11d31d9",
+   "name": "巢湖市博物馆",
+   "city": "合肥"
+  },
+  {
+   "id": "s0533a460",
+   "name": "李克农故居",
+   "city": "合肥"
+  },
+  {
+   "id": "sd3edac51",
+   "name": "伊佳林开心梦工场景区",
+   "city": "嘉兴"
+  },
+  {
+   "id": "sbe2a81f4",
+   "name": "凌公塘文化主题公园",
+   "city": "嘉兴"
+  },
+  {
+   "id": "sc3028fe9",
+   "name": "吴镇纪念馆",
+   "city": "嘉兴"
+  },
+  {
+   "id": "s33dbc105",
+   "name": "嘉兴市清园生态农庄",
+   "city": "嘉兴"
+  },
+  {
+   "id": "s21691498",
+   "name": "嘉兴市莲泗荡风景区",
+   "city": "嘉兴"
+  },
+  {
+   "id": "sfad6fac8",
+   "name": "嘉善县民防教育体验馆",
+   "city": "嘉兴"
+  },
+  {
+   "id": "sb36b3053",
+   "name": "嘉善县浙北桃花岛农业生态旅游区",
+   "city": "嘉兴"
+  },
+  {
+   "id": "sf39e5e55",
+   "name": "桐乡市华腾猪舍里景区",
+   "city": "嘉兴"
+  },
+  {
+   "id": "s7516b1f2",
+   "name": "桐乡市崇福中山公园",
+   "city": "嘉兴"
+  },
+  {
+   "id": "s8d78a475",
+   "name": "桐乡市康馨文化园景区",
+   "city": "嘉兴"
+  },
+  {
+   "id": "sc8100e6e",
+   "name": "桐乡市石门镇桂花村景区",
+   "city": "嘉兴"
+  },
+  {
+   "id": "s37d1f49b",
+   "name": "桐乡市锦绣天地蚕桑博览园景区",
+   "city": "嘉兴"
+  },
+  {
+   "id": "sf911a5be",
+   "name": "桐乡恒基文化博览园景区",
+   "city": "嘉兴"
+  },
+  {
+   "id": "s09849c07",
+   "name": "毛泽东同志新仓经验批示展示馆",
+   "city": "嘉兴"
+  },
+  {
+   "id": "s7890ac30",
+   "name": "浙江省嘉兴市嘉善县图博中心景区",
+   "city": "嘉兴"
+  },
+  {
+   "id": "sa5415f6c",
+   "name": "浙江省嘉兴市桐乡市康馨文化园景区",
+   "city": "嘉兴"
+  },
+  {
+   "id": "s20c56ee2",
+   "name": "海盐县三毛乐园景区",
+   "city": "嘉兴"
+  },
+  {
+   "id": "s025a73fe",
+   "name": "港龙世界木屋博览园",
+   "city": "嘉兴"
+  },
+  {
+   "id": "s951c5ac0",
+   "name": "潘家浜景区",
+   "city": "嘉兴"
+  },
+  {
+   "id": "s91608b96",
+   "name": "澳多奇农庄景区",
+   "city": "嘉兴"
+  },
+  {
+   "id": "sb6854203",
+   "name": "盐官镇",
+   "city": "嘉兴"
+  },
+  {
+   "id": "s8c7c35ee",
+   "name": "秀洲区圆通古寺",
+   "city": "嘉兴"
+  },
+  {
+   "id": "s422317a7",
+   "name": "秀洲区秀洲光伏小镇景区",
+   "city": "嘉兴"
+  },
+  {
+   "id": "s93ef5b4b",
+   "name": "谢氏艺术收藏馆旅游区",
+   "city": "嘉兴"
+  },
+  {
+   "id": "sab72fe8c",
+   "name": "余姚市四明山省级地质公园",
+   "city": "宁波"
+  },
+  {
+   "id": "scade50d9",
+   "name": "余姚市天下玉苑风景区",
+   "city": "宁波"
+  },
+  {
+   "id": "s7def393c",
+   "name": "前童镇",
+   "city": "宁波"
+  },
+  {
+   "id": "s651854c1",
+   "name": "十字路水库",
+   "city": "宁波"
+  },
+  {
+   "id": "s4b54abb3",
+   "name": "大堰五洞桥景区",
+   "city": "宁波"
+  },
+  {
+   "id": "s25e60bc5",
+   "name": "奉化博物馆景区",
+   "city": "宁波"
+  },
+  {
+   "id": "seca9cf8e",
+   "name": "宁波博物馆景区",
+   "city": "宁波"
+  },
+  {
+   "id": "tianyige",
+   "name": "宁波天一阁",
+   "city": "宁波"
+  },
+  {
+   "id": "s559ee36e",
+   "name": "宁波市镇海口海防历史纪念馆",
+   "city": "宁波"
+  },
+  {
+   "id": "sb869fffe",
+   "name": "宁波浙东大竹海景区",
+   "city": "宁波"
+  },
+  {
+   "id": "s3d99670d",
+   "name": "宁海胡陈东山桃园景区",
+   "city": "宁波"
+  },
+  {
+   "id": "s864c9139",
+   "name": "慈城古县城旅游景区",
+   "city": "宁波"
+  },
+  {
+   "id": "s85b60d99",
+   "name": "慈城古建筑群",
+   "city": "宁波"
+  },
+  {
+   "id": "s60b81350",
+   "name": "慈溪市虞氏旧宅",
+   "city": "宁波"
+  },
+  {
+   "id": "sa20ede3a",
+   "name": "横溪镇风景旅游区",
+   "city": "宁波"
+  },
+  {
+   "id": "sf1e6dd0b",
+   "name": "江北区慈城镇 膜幻动力小镇景区",
+   "city": "宁波"
+  },
+  {
+   "id": "s1ca3af6c",
+   "name": "江北岸",
+   "city": "宁波"
+  },
+  {
+   "id": "s3d935f66",
+   "name": "浙江省宁波市余姚市天下玉苑风景区",
+   "city": "宁波"
+  },
+  {
+   "id": "s7791e944",
+   "name": "浙江省宁波市余姚市鹿亭中村景区",
+   "city": "宁波"
+  },
+  {
+   "id": "s7b3585d0",
+   "name": "浙江省宁波市慈溪市上林湖青瓷文化传承园景区",
+   "city": "宁波"
+  },
+  {
+   "id": "s6c7c2958",
+   "name": "浙江省宁波市慈溪市五磊山景区",
+   "city": "宁波"
+  },
+  {
+   "id": "s0a34b013",
+   "name": "浙江省宁波市镇海区包玉刚故居景区",
+   "city": "宁波"
+  },
+  {
+   "id": "s1776e831",
+   "name": "镇海区江南第一学堂景区",
+   "city": "宁波"
+  },
+  {
+   "id": "sa912aedd",
+   "name": "宁国市千秋畲族文化园",
+   "city": "宣城"
+  },
+  {
+   "id": "sc4c54b9b",
+   "name": "宁国市华东大裂谷景区",
+   "city": "宣城"
+  },
+  {
+   "id": "s2110133e",
+   "name": "宁国市恩龙世界木屋村",
+   "city": "宣城"
+  },
+  {
+   "id": "longchuan",
+   "name": "宣城龙川·查济",
+   "city": "宣城"
+  },
+  {
+   "id": "s26c0d0a5",
+   "name": "宣州区十八湾大峡谷景区",
+   "city": "宣城"
+  },
+  {
+   "id": "s562e71fb",
+   "name": "广德市海棠小镇景区",
+   "city": "宣城"
+  },
+  {
+   "id": "se81d2d3e",
+   "name": "广德市箐箐庄园",
+   "city": "宣城"
+  },
+  {
+   "id": "sf51ef75b",
+   "name": "徽杭古道",
+   "city": "宣城"
+  },
+  {
+   "id": "scfc1fe1b",
+   "name": "旌德县宣砚文化园",
+   "city": "宣城"
+  },
+  {
+   "id": "sed223ae3",
+   "name": "郎溪县伍员山水农业公园",
+   "city": "宣城"
+  },
+  {
+   "id": "scf8579df",
+   "name": "郎溪县大佛山养心谷风景区",
+   "city": "宣城"
+  },
+  {
+   "id": "s96746c43",
+   "name": "郎溪县杜鹃花谷景区",
+   "city": "宣城"
+  },
+  {
+   "id": "s81aa1cdc",
+   "name": "别桥原乡旅游区",
+   "city": "常州"
+  },
+  {
+   "id": "s76c5ab8c",
+   "name": "嘉泽状元坊文化旅游区",
+   "city": "常州"
+  },
+  {
+   "id": "s044a6695",
+   "name": "天宁寺",
+   "city": "常州"
+  },
+  {
+   "id": "s9533afed",
+   "name": "宋剑湖生态旅游区",
+   "city": "常州"
+  },
+  {
+   "id": "kylongcheng",
+   "name": "常州中华恐龙园",
+   "city": "常州"
+  },
+  {
+   "id": "tianning",
+   "name": "常州天宁寺",
+   "city": "常州"
+  },
+  {
+   "id": "s34b9f57a",
+   "name": "常州市东方盐湖城▪道天下景区",
+   "city": "常州"
+  },
+  {
+   "id": "sebacd3ef",
+   "name": "常州市天宁禅寺",
+   "city": "常州"
+  },
+  {
+   "id": "s6f5203aa",
+   "name": "常州市嬉乐湾景区",
+   "city": "常州"
+  },
+  {
+   "id": "s45749d76",
+   "name": "常州市环球恐龙城休闲旅游区",
+   "city": "常州"
+  },
+  {
+   "id": "s0f4a5667",
+   "name": "常州武进宋剑湖生态旅游区",
+   "city": "常州"
+  },
+  {
+   "id": "s0a847214",
+   "name": "常州溧阳市高静园",
+   "city": "常州"
+  },
+  {
+   "id": "sa96a7daa",
+   "name": "常州金坛市华罗庚公园",
+   "city": "常州"
+  },
+  {
+   "id": "s2e1e2434",
+   "name": "新四军江南指挥部旧址",
+   "city": "常州"
+  },
+  {
+   "id": "s6085f89e",
+   "name": "曹山旅游度假区",
+   "city": "常州"
+  },
+  {
+   "id": "saa07958f",
+   "name": "環球動漫嬉戲谷",
+   "city": "常州"
+  },
+  {
+   "id": "s3a458e1f",
+   "name": "茅山金牛洞景区",
+   "city": "常州"
+  },
+  {
+   "id": "se698f182",
+   "name": "荆川公园",
+   "city": "常州"
+  },
+  {
+   "id": "sd2821869",
+   "name": "钟楼新孟河生态旅游区",
+   "city": "常州"
+  },
+  {
+   "id": "s98fe1575",
+   "name": "阖闾城遗址",
+   "city": "常州"
+  },
+  {
+   "id": "s6fdbd658",
+   "name": "天山汉墓",
+   "city": "扬州"
+  },
+  {
+   "id": "sc993028b",
+   "name": "扬州仪征市博物馆",
+   "city": "扬州"
+  },
+  {
+   "id": "s95826d44",
+   "name": "扬州市东关历史文化旅游区",
+   "city": "扬州"
+  },
+  {
+   "id": "sf6c1a0f3",
+   "name": "扬州市汉陵苑",
+   "city": "扬州"
+  },
+  {
+   "id": "sd68239cd",
+   "name": "扬州市艺术馆",
+   "city": "扬州"
+  },
+  {
+   "id": "s0db0d6c4",
+   "name": "扬州市邵伯古镇",
+   "city": "扬州"
+  },
+  {
+   "id": "s83d86323",
+   "name": "扬州梦幻之城景区",
+   "city": "扬州"
+  },
+  {
+   "id": "sfc6986fc",
+   "name": "揚州博物館",
+   "city": "扬州"
+  },
+  {
+   "id": "s7491c4ec",
+   "name": "邵伯镇",
+   "city": "扬州"
+  },
+  {
+   "id": "sa49f636c",
+   "name": "中央电视台无锡影视基地三国水浒景区",
+   "city": "无锡"
+  },
+  {
+   "id": "sf82ae9c2",
+   "name": "南禪寺",
+   "city": "无锡"
+  },
+  {
+   "id": "s328b1a77",
+   "name": "无锡动物园",
+   "city": "无锡"
+  },
+  {
+   "id": "s6bdbb275",
+   "name": "无锡市中国吴文化博物馆•鸿山遗址博物馆",
+   "city": "无锡"
+  },
+  {
+   "id": "s1b0ede80",
+   "name": "无锡市唐城",
+   "city": "无锡"
+  },
+  {
+   "id": "sf1a616be",
+   "name": "无锡市阖闾城遗址博物馆",
+   "city": "无锡"
+  },
+  {
+   "id": "s53bf98eb",
+   "name": "无锡市雪浪山生态景观园",
+   "city": "无锡"
+  },
+  {
+   "id": "safa398b1",
+   "name": "无锡市鼋头渚旅游风景区",
+   "city": "无锡"
+  },
+  {
+   "id": "nianhuawan",
+   "name": "无锡拈花湾",
+   "city": "无锡"
+  },
+  {
+   "id": "s8ee0d2f5",
+   "name": "无锡江阴市季子文化公园",
+   "city": "无锡"
+  },
+  {
+   "id": "s7841a91b",
+   "name": "无锡江阴市江苏学政文化旅游区",
+   "city": "无锡"
+  },
+  {
+   "id": "s90563254",
+   "name": "无锡江阴市长泾古镇文化旅游区",
+   "city": "无锡"
+  },
+  {
+   "id": "se06a8f80",
+   "name": "无锡阳山桃花源景区",
+   "city": "无锡"
+  },
+  {
+   "id": "s6bf835f8",
+   "name": "東林書院",
+   "city": "无锡"
+  },
+  {
+   "id": "s69cdf65d",
+   "name": "荡口华氏建筑群",
+   "city": "无锡"
+  },
+  {
+   "id": "s92c6405c",
+   "name": "薛福成故居建筑群",
+   "city": "无锡"
+  },
+  {
+   "id": "s486c070a",
+   "name": "鸿山墓群",
+   "city": "无锡"
+  },
+  {
+   "id": "sa4d2c84d",
+   "name": "严州古城景区",
+   "city": "杭州"
+  },
+  {
+   "id": "s915c7f7e",
+   "name": "严州城墙",
+   "city": "杭州"
+  },
+  {
+   "id": "s3a741343",
+   "name": "临安区浙西大峡谷景区",
+   "city": "杭州"
+  },
+  {
+   "id": "s1377c25c",
+   "name": "临安区红叶指南旅游景区",
+   "city": "杭州"
+  },
+  {
+   "id": "s3f7e68ef",
+   "name": "余杭区中国江南水乡文化博物馆",
+   "city": "杭州"
+  },
+  {
+   "id": "s4e1e7ed4",
+   "name": "余杭区江南慢村景区",
+   "city": "杭州"
+  },
+  {
+   "id": "sb3cb11fb",
+   "name": "余杭区艺尚小镇景区",
+   "city": "杭州"
+  },
+  {
+   "id": "s12185847",
+   "name": "余杭区遇见鸬鸟景区",
+   "city": "杭州"
+  },
+  {
+   "id": "s398778d8",
+   "name": "千岛湖玖玖花海景区",
+   "city": "杭州"
+  },
+  {
+   "id": "s93a2aa87",
+   "name": "塘栖镇",
+   "city": "杭州"
+  },
+  {
+   "id": "s40729dac",
+   "name": "小营江南红巷景区",
+   "city": "杭州"
+  },
+  {
+   "id": "s2efe25ba",
+   "name": "建德航空小镇景区",
+   "city": "杭州"
+  },
+  {
+   "id": "s192570da",
+   "name": "杭州临安东天目山景区",
+   "city": "杭州"
+  },
+  {
+   "id": "s928377c9",
+   "name": "杭州临安太湖源景区",
+   "city": "杭州"
+  },
+  {
+   "id": "s0230c5f3",
+   "name": "杭州梦想小镇景区",
+   "city": "杭州"
+  },
+  {
+   "id": "sf462cd4f",
+   "name": "桐庐县健康小镇景区",
+   "city": "杭州"
+  },
+  {
+   "id": "s519b815c",
+   "name": "桐庐县天子地生态风景区",
+   "city": "杭州"
+  },
+  {
+   "id": "sc8fdc5f1",
+   "name": "桐庐县横村镇白云间 休闲旅游度假区景区",
+   "city": "杭州"
+  },
+  {
+   "id": "sf4fbe263",
+   "name": "桐庐县武盛古街景区",
+   "city": "杭州"
+  },
+  {
+   "id": "s749f4f5f",
+   "name": "桐庐县江南古村落景区",
+   "city": "杭州"
+  },
+  {
+   "id": "s9f44fefd",
+   "name": "桐庐县浪石金滩景区",
+   "city": "杭州"
+  },
+  {
+   "id": "s5bed7381",
+   "name": "桐庐县莪山遇见山哈景区",
+   "city": "杭州"
+  },
+  {
+   "id": "s3e5b3efa",
+   "name": "浙旅院国际教育 旅游体验区",
+   "city": "杭州"
+  },
+  {
+   "id": "sd17f8b0f",
+   "name": "浙江省杭州市上城区皋亭山景区",
+   "city": "杭州"
+  },
+  {
+   "id": "sdeb53364",
+   "name": "浙江省杭州市临安区西径山景区",
+   "city": "杭州"
+  },
+  {
+   "id": "s98be7b14",
+   "name": "浙江省杭州市建德市博物馆-图书馆景区",
+   "city": "杭州"
+  },
+  {
+   "id": "s27462b71",
+   "name": "浙江省杭州市滨江区互联网小镇",
+   "city": "杭州"
+  },
+  {
+   "id": "s10179d3a",
+   "name": "浙江美术馆",
+   "city": "杭州"
+  },
+  {
+   "id": "s21a1ca1a",
+   "name": "浙江自然博物院",
+   "city": "杭州"
+  },
+  {
+   "id": "se77dc6e4",
+   "name": "浙江龙门镇",
+   "city": "杭州"
+  },
+  {
+   "id": "s0a62ce42",
+   "name": "浙西大龙湾景区",
+   "city": "杭州"
+  },
+  {
+   "id": "s117d7e6f",
+   "name": "淳安县九咆界风景区",
+   "city": "杭州"
+  },
+  {
+   "id": "sef699b1d",
+   "name": "玉皇山",
+   "city": "杭州"
+  },
+  {
+   "id": "se6ea2085",
+   "name": "玉皇山南基金小镇景区",
+   "city": "杭州"
+  },
+  {
+   "id": "sa7e67610",
+   "name": "皋亭山",
+   "city": "杭州"
+  },
+  {
+   "id": "s26f61b59",
+   "name": "红色茶山景区",
+   "city": "杭州"
+  },
+  {
+   "id": "s03f1e8e5",
+   "name": "萧山区杭州东方文化园景区",
+   "city": "杭州"
+  },
+  {
+   "id": "sb775057b",
+   "name": "萧山区楼塔古镇景区",
+   "city": "杭州"
+  },
+  {
+   "id": "s2cc37952",
+   "name": "萧山区萧山信息港小镇",
+   "city": "杭州"
+  },
+  {
+   "id": "s23b6299c",
+   "name": "西湖区云栖小镇景区",
+   "city": "杭州"
+  },
+  {
+   "id": "sc1353433",
+   "name": "西湖区转塘街道 画外桐坞景区",
+   "city": "杭州"
+  },
+  {
+   "id": "s817a9e03",
+   "name": "金紫尖龙潭峡谷漂流景区",
+   "city": "杭州"
+  },
+  {
+   "id": "s588b66ea",
+   "name": "黄公望隐居地景区",
+   "city": "杭州"
+  },
+  {
+   "id": "s54b344fa",
+   "name": "龙坞茶镇景区",
+   "city": "杭州"
+  },
+  {
+   "id": "s12ec39ac",
+   "name": "龙门秘境",
+   "city": "杭州"
+  },
+  {
+   "id": "sd7d65e14",
+   "name": "九华山风景区",
+   "city": "池州"
+  },
+  {
+   "id": "xinghua",
+   "name": "兴化垛田花海",
+   "city": "泰州"
+  },
+  {
+   "id": "s75f66f70",
+   "name": "沙沟镇",
+   "city": "泰州"
+  },
+  {
+   "id": "s113de674",
+   "name": "泰州兴化市乌巾荡湿地公园",
+   "city": "泰州"
+  },
+  {
+   "id": "s257a70b6",
+   "name": "泰州市凤栖湖景区",
+   "city": "泰州"
+  },
+  {
+   "id": "scb97fd84",
+   "name": "泰州泰兴市国家古银杏公园",
+   "city": "泰州"
+  },
+  {
+   "id": "s89708e79",
+   "name": "泰州泰兴市新四军黄桥战役纪念馆",
+   "city": "泰州"
+  },
+  {
+   "id": "sba563670",
+   "name": "泰州泰兴市黄桥小南湖风景区",
+   "city": "泰州"
+  },
+  {
+   "id": "qinhu",
+   "name": "泰州溱湖",
+   "city": "泰州"
+  },
+  {
+   "id": "s297b13c6",
+   "name": "淮安市周恩来童年读书处",
+   "city": "淮安"
+  },
+  {
+   "id": "s01f41cb7",
+   "name": "淮安市洪泽西顺河二十六烈士陵园",
+   "city": "淮安"
+  },
+  {
+   "id": "sc56a04a7",
+   "name": "乐清市永乐人民 抗日自卫游击总队纪念馆",
+   "city": "温州"
+  },
+  {
+   "id": "sc5980d94",
+   "name": "瑞安市陈岙生态休闲旅游区",
+   "city": "温州"
+  },
+  {
+   "id": "sab991370",
+   "name": "瓯歌农林观光园景区",
+   "city": "温州"
+  },
+  {
+   "id": "s15c4de8c",
+   "name": "瓯海区梦多多小镇",
+   "city": "温州"
+  },
+  {
+   "id": "se7433842",
+   "name": "聚优品石斛文化园",
+   "city": "温州"
+  },
+  {
+   "id": "s99b2a8d8",
+   "name": "鹿城区 南塘文化旅游区",
+   "city": "温州"
+  },
+  {
+   "id": "s3cd22db9",
+   "name": "下菰城遺址",
+   "city": "湖州"
+  },
+  {
+   "id": "s2b4dd018",
+   "name": "南浔区旧馆镇 港廊古村落景区",
+   "city": "湖州"
+  },
+  {
+   "id": "sc43f6f18",
+   "name": "吴兴区湖州丝绸小镇景区（西山漾景区）",
+   "city": "湖州"
+  },
+  {
+   "id": "s409db9a2",
+   "name": "吴兴区移沿山生态景区",
+   "city": "湖州"
+  },
+  {
+   "id": "s6a0571f6",
+   "name": "地理信息小镇景区",
+   "city": "湖州"
+  },
+  {
+   "id": "s34b53f3f",
+   "name": "城村景区",
+   "city": "湖州"
+  },
+  {
+   "id": "tianmu",
+   "name": "天目山（西天目）",
+   "city": "湖州"
+  },
+  {
+   "id": "s325fae06",
+   "name": "安吉县浪漫山川景区",
+   "city": "湖州"
+  },
+  {
+   "id": "s76d8ff7c",
+   "name": "德清通航智造小镇景区",
+   "city": "湖州"
+  },
+  {
+   "id": "s342fe2ec",
+   "name": "湖州原乡小镇景区",
+   "city": "湖州"
+  },
+  {
+   "id": "s8e638166",
+   "name": "湖州市菰城景区",
+   "city": "湖州"
+  },
+  {
+   "id": "s0ad828a4",
+   "name": "菰城村景区",
+   "city": "湖州"
+  },
+  {
+   "id": "s51308a16",
+   "name": "鄣吴昌硕故里景区",
+   "city": "湖州"
+  },
+  {
+   "id": "s10604486",
+   "name": "长兴县吕山荷博园景区",
+   "city": "湖州"
+  },
+  {
+   "id": "sfd439f4f",
+   "name": "盐城大洋湾景区",
+   "city": "盐城"
+  },
+  {
+   "id": "sddc1854f",
+   "name": "盐城市射阳千鹤湖公园景区",
+   "city": "盐城"
+  },
+  {
+   "id": "s36bd0cd6",
+   "name": "上虞区桃花源生态旅游区",
+   "city": "绍兴"
+  },
+  {
+   "id": "sde970e91",
+   "name": "侏罗纪香榧森林公园景区",
+   "city": "绍兴"
+  },
+  {
+   "id": "s29d3165f",
+   "name": "大佛寺文化旅游区",
+   "city": "绍兴"
+  },
+  {
+   "id": "sa220d678",
+   "name": "安昌街道",
+   "city": "绍兴"
+  },
+  {
+   "id": "sf026757d",
+   "name": "嵊州市十八都江风景旅游区",
+   "city": "绍兴"
+  },
+  {
+   "id": "sbf4a2379",
+   "name": "嵊州市瞻山风景旅游区",
+   "city": "绍兴"
+  },
+  {
+   "id": "s1a6b012a",
+   "name": "嵊州市马寅初故居",
+   "city": "绍兴"
+  },
+  {
+   "id": "sf34c316f",
+   "name": "新昌县七盘仙谷景区",
+   "city": "绍兴"
+  },
+  {
+   "id": "sbe68a22c",
+   "name": "新昌县丝绸世界旅游区",
+   "city": "绍兴"
+  },
+  {
+   "id": "sd80ce2ab",
+   "name": "柯桥区五百岗· 雄鹅峰旅游景区",
+   "city": "绍兴"
+  },
+  {
+   "id": "s90678bf0",
+   "name": "柯桥区巷深竹缘小千 养生谷旅游景区",
+   "city": "绍兴"
+  },
+  {
+   "id": "s4d01a41f",
+   "name": "柯桥区王化日铸岭旅游景区",
+   "city": "绍兴"
+  },
+  {
+   "id": "s5e941ad1",
+   "name": "柯桥区稽东镇红豆仙霞景区",
+   "city": "绍兴"
+  },
+  {
+   "id": "sd8d4a203",
+   "name": "柯桥区香雪梅海景区",
+   "city": "绍兴"
+  },
+  {
+   "id": "s8b505d3d",
+   "name": "浙江省绍兴市嵊州市马寅初故居",
+   "city": "绍兴"
+  },
+  {
+   "id": "s6331cc23",
+   "name": "浙江省绍兴市新昌县丝绸世界旅游区",
+   "city": "绍兴"
+  },
+  {
+   "id": "see19f2ad",
+   "name": "由由嘉园景区",
+   "city": "绍兴"
+  },
+  {
+   "id": "sf35166c8",
+   "name": "绍兴市上虞博物馆",
+   "city": "绍兴"
+  },
+  {
+   "id": "s848631b5",
+   "name": "诸暨市裕昌号 民间艺术馆景区",
+   "city": "绍兴"
+  },
+  {
+   "id": "s761f0a39",
+   "name": "越城区富盛镇诸葛仙山景区",
+   "city": "绍兴"
+  },
+  {
+   "id": "s2355abff",
+   "name": "陈溪风情小镇",
+   "city": "绍兴"
+  },
+  {
+   "id": "s7fab888b",
+   "name": "定海区传奇庄园景区",
+   "city": "舟山"
+  },
+  {
+   "id": "s513c30c0",
+   "name": "定海区新城喜果家庭农场",
+   "city": "舟山"
+  },
+  {
+   "id": "s95a6c5c5",
+   "name": "定海区新建生态村 南洞艺谷景区",
+   "city": "舟山"
+  },
+  {
+   "id": "sf4de11bf",
+   "name": "定海区舟山名人馆",
+   "city": "舟山"
+  },
+  {
+   "id": "scd61d832",
+   "name": "定海区鸦片战争遗址公园（含柳永文化广场）",
+   "city": "舟山"
+  },
+  {
+   "id": "s0a0e8664",
+   "name": "岱山县东沙古渔镇景区",
+   "city": "舟山"
+  },
+  {
+   "id": "s0a182ba8",
+   "name": "岱山县衢山观音山景区",
+   "city": "舟山"
+  },
+  {
+   "id": "s235a1a8e",
+   "name": "嵊泗县博物馆",
+   "city": "舟山"
+  },
+  {
+   "id": "s91e35913",
+   "name": "桃花島",
+   "city": "舟山"
+  },
+  {
+   "id": "sda759663",
+   "name": "沈家门街道",
+   "city": "舟山"
+  },
+  {
+   "id": "sdec50f88",
+   "name": "浙江省舟山市岱山县东沙古渔镇景区",
+   "city": "舟山"
+  },
+  {
+   "id": "s110d0e80",
+   "name": "金塘仙人山风景区",
+   "city": "舟山"
+  },
+  {
+   "id": "sc305cc17",
+   "name": "安徽省芜湖市无为市天井山森林公园",
+   "city": "芜湖"
+  },
+  {
+   "id": "sc50935b2",
+   "name": "安徽省芜湖市无为市泊山洞风景区",
+   "city": "芜湖"
+  },
+  {
+   "id": "s4ded980a",
+   "name": "安徽省芜湖市无为市西九华风景区",
+   "city": "芜湖"
+  },
+  {
+   "id": "s9a54b52d",
+   "name": "安徽省芜湖市湾 沚 区枕水官巷",
+   "city": "芜湖"
+  },
+  {
+   "id": "sa5942b71",
+   "name": "安徽省芜湖市镜湖区汀棠公园景区",
+   "city": "芜湖"
+  },
+  {
+   "id": "s5bf34210",
+   "name": "安徽省芜湖市鸠江区芜湖市规划展示馆景区",
+   "city": "芜湖"
+  },
+  {
+   "id": "sf2b241ed",
+   "name": "王稼祥纪念园",
+   "city": "芜湖"
+  },
+  {
+   "id": "s0820f8d9",
+   "name": "红色山水涧风景区",
+   "city": "芜湖"
+  },
+  {
+   "id": "s6e620139",
+   "name": "芜湖市烈士陵园",
+   "city": "芜湖"
+  },
+  {
+   "id": "sdb896297",
+   "name": "芜湖科技馆",
+   "city": "芜湖"
+  },
+  {
+   "id": "s1e4a9a8c",
+   "name": "千灯镇",
+   "city": "苏州"
+  },
+  {
+   "id": "sa87d4db3",
+   "name": "木渎镇",
+   "city": "苏州"
+  },
+  {
+   "id": "shanjiaxiang",
+   "name": "沙家浜·横泾",
+   "city": "苏州"
+  },
+  {
+   "id": "sfc060568",
+   "name": "沙溪镇",
+   "city": "苏州"
+  },
+  {
+   "id": "s3f0c3618",
+   "name": "苏州吴江江村景区",
+   "city": "苏州"
+  },
+  {
+   "id": "sa9a60d69",
+   "name": "苏州市太仓现代农业园",
+   "city": "苏州"
+  },
+  {
+   "id": "se21c551f",
+   "name": "苏州市白马涧生态园",
+   "city": "苏州"
+  },
+  {
+   "id": "s24771ab9",
+   "name": "苏州市西山景区",
+   "city": "苏州"
+  },
+  {
+   "id": "s9ab302a7",
+   "name": "苏州市青少年科技馆",
+   "city": "苏州"
+  },
+  {
+   "id": "sdbbf47e0",
+   "name": "苏州常熟市方塔古迹名胜区",
+   "city": "苏州"
+  },
+  {
+   "id": "s28a89b4b",
+   "name": "苏州常熟市梅李聚沙园景区",
+   "city": "苏州"
+  },
+  {
+   "id": "s085cad99",
+   "name": "苏州张家港市暨阳湖生态旅游区",
+   "city": "苏州"
+  },
+  {
+   "id": "s7d7b0af8",
+   "name": "苏州相城区吴门望亭运河公园景区",
+   "city": "苏州"
+  },
+  {
+   "id": "s9db3aaed",
+   "name": "黎里镇",
+   "city": "苏州"
+  },
+  {
+   "id": "s0e88a75c",
+   "name": "三门源民俗文化小镇景区",
+   "city": "衢州"
+  },
+  {
+   "id": "s2cf2758a",
+   "name": "天池荷花景区",
+   "city": "衢州"
+  },
+  {
+   "id": "sea00d6af",
+   "name": "姑蔑城生态园景区",
+   "city": "衢州"
+  },
+  {
+   "id": "s7a05c78a",
+   "name": "柯城区桃源七里景区",
+   "city": "衢州"
+  },
+  {
+   "id": "scd31e795",
+   "name": "桃源七里景区",
+   "city": "衢州"
+  },
+  {
+   "id": "sdef1af6b",
+   "name": "浙江省衢州市柯城区大荫山丛林飞越探险乐园景区",
+   "city": "衢州"
+  },
+  {
+   "id": "s34200bd8",
+   "name": "浙江省衢州市衢江区尺方间文化创意园景区",
+   "city": "衢州"
+  },
+  {
+   "id": "s1ad9b18d",
+   "name": "浙江省衢州市衢江区杜泽老街景区",
+   "city": "衢州"
+  },
+  {
+   "id": "s0b8f6f3f",
+   "name": "浙江省衢州市衢江区洋西孪畲寨景区",
+   "city": "衢州"
+  },
+  {
+   "id": "sa1c5bf99",
+   "name": "浙江省衢州市衢江区盈川古城景区",
+   "city": "衢州"
+  },
+  {
+   "id": "s97a1726a",
+   "name": "浙江省衢州市衢江区紫微星谷景区",
+   "city": "衢州"
+  },
+  {
+   "id": "sa739cf9e",
+   "name": "浙江省衢州市衢江区荷鹭牧场景区",
+   "city": "衢州"
+  },
+  {
+   "id": "s9b8bbcce",
+   "name": "漫行大街景区",
+   "city": "衢州"
+  },
+  {
+   "id": "s8ace624d",
+   "name": "玉屏公园景区",
+   "city": "衢州"
+  },
+  {
+   "id": "s1218abaf",
+   "name": "畲竹社里景区",
+   "city": "衢州"
+  },
+  {
+   "id": "s3474d9f2",
+   "name": "紫微星谷景区",
+   "city": "衢州"
+  },
+  {
+   "id": "s8be91cc9",
+   "name": "红色千里岗景区",
+   "city": "衢州"
+  },
+  {
+   "id": "s82470d04",
+   "name": "衢州市飞鸿滑草场",
+   "city": "衢州"
+  },
+  {
+   "id": "lingjiang",
+   "name": "衢州灵山江",
+   "city": "衢州"
+  },
+  {
+   "id": "sef51a26f",
+   "name": "衢州紫微星谷旅游区",
+   "city": "衢州"
+  },
+  {
+   "id": "s9c4a6028",
+   "name": "衢江区隐柿东坪景区",
+   "city": "衢州"
+  },
+  {
+   "id": "s30c08ab7",
+   "name": "金溪桃韵景区",
+   "city": "衢州"
+  },
+  {
+   "id": "s81959597",
+   "name": "龙游花海景区",
+   "city": "衢州"
+  },
+  {
+   "id": "saee6ecad",
+   "name": "灌南人民革命纪念馆",
+   "city": "连云港"
+  },
+  {
+   "id": "se50a16ac",
+   "name": "兰溪市新天地生态休闲农场",
+   "city": "金华"
+  },
+  {
+   "id": "s89a3fd38",
+   "name": "兰溪市黄大仙赤松园景区",
+   "city": "金华"
+  },
+  {
+   "id": "s6fbc50e4",
+   "name": "喻斯生态旅游景区",
+   "city": "金华"
+  },
+  {
+   "id": "sab536481",
+   "name": "寺平古村旅游景区",
+   "city": "金华"
+  },
+  {
+   "id": "s8e9aabc2",
+   "name": "巨龙温泉旅游度假村景区",
+   "city": "金华"
+  },
+  {
+   "id": "s1db16a1b",
+   "name": "武义县秘境·梁家山景区",
+   "city": "金华"
+  },
+  {
+   "id": "s251b2429",
+   "name": "武义县骆驼九龙黑茶文化园",
+   "city": "金华"
+  },
+  {
+   "id": "s1903a525",
+   "name": "永康国际会展中心",
+   "city": "金华"
+  },
+  {
+   "id": "s27d02f41",
+   "name": "永康市舟山古民居",
+   "city": "金华"
+  },
+  {
+   "id": "sfcb2c239",
+   "name": "浙江省金华市浦江县上山考古遗址景区",
+   "city": "金华"
+  },
+  {
+   "id": "s76b20c84",
+   "name": "浦江县3D罗源景区",
+   "city": "金华"
+  },
+  {
+   "id": "s73ed83b2",
+   "name": "盘龙谷生态旅游区",
+   "city": "金华"
+  },
+  {
+   "id": "scf7a331f",
+   "name": "磐安县念想双峰景区",
+   "city": "金华"
+  },
+  {
+   "id": "s1987b267",
+   "name": "磐安县江南药镇景区",
+   "city": "金华"
+  },
+  {
+   "id": "s40f90f95",
+   "name": "诸葛村",
+   "city": "金华"
+  },
+  {
+   "id": "s9bf1685a",
+   "name": "象珠古镇",
+   "city": "金华"
+  },
+  {
+   "id": "s2a1a2900",
+   "name": "金东区曹宅镇大佛寺景区",
+   "city": "金华"
+  },
+  {
+   "id": "sde9b6ab8",
+   "name": "金东区源东乡 浙中桃花源景区",
+   "city": "金华"
+  },
+  {
+   "id": "s986578df",
+   "name": "金东区澧浦镇琐园 国际研学村景区",
+   "city": "金华"
+  },
+  {
+   "id": "s0bba9353",
+   "name": "金东区锦林佛手文化园景区",
+   "city": "金华"
+  },
+  {
+   "id": "s0fc1bbd8",
+   "name": "金华农耕文化园景区",
+   "city": "金华"
+  },
+  {
+   "id": "s4fdc8ca0",
+   "name": "金华新能源汽车小镇",
+   "city": "金华"
+  },
+  {
+   "id": "s750dfc55",
+   "name": "大通镇",
+   "city": "铜陵"
+  },
+  {
+   "id": "s6272ae97",
+   "name": "伏热花海景区 （闭园）",
+   "city": "镇江"
+  },
+  {
+   "id": "sef837cb5",
+   "name": "冷遹纪念馆",
+   "city": "镇江"
+  },
+  {
+   "id": "se574bf57",
+   "name": "怡景湾度假村景区",
+   "city": "镇江"
+  },
+  {
+   "id": "s744f4a2a",
+   "name": "总前委旧址纪念馆",
+   "city": "镇江"
+  },
+  {
+   "id": "sf7e5b189",
+   "name": "民间文化艺术馆",
+   "city": "镇江"
+  },
+  {
+   "id": "s2add093a",
+   "name": "江心洲橘江里景区",
+   "city": "镇江"
+  },
+  {
+   "id": "s065167fd",
+   "name": "江苏禾木农博园",
+   "city": "镇江"
+  },
+  {
+   "id": "s3819d943",
+   "name": "赵伯先故居",
+   "city": "镇江"
+  },
+  {
+   "id": "sdb39e898",
+   "name": "银山公园",
+   "city": "镇江"
+  },
+  {
+   "id": "s13a54eb1",
+   "name": "镇句金丹四县抗敌总会纪念馆",
+   "city": "镇江"
+  },
+  {
+   "id": "s209e57cf",
+   "name": "镇江丹阳市上海战役总前委旧址纪念馆",
+   "city": "镇江"
+  },
+  {
+   "id": "sba5a668c",
+   "name": "镇江丹阳市九里景区",
+   "city": "镇江"
+  },
+  {
+   "id": "s4c11407d",
+   "name": "镇江市新四军四县抗敌总会纪念馆",
+   "city": "镇江"
+  },
+  {
+   "id": "sa2079f4d",
+   "name": "镇江市润州道院",
+   "city": "镇江"
+  },
+  {
+   "id": "s73834721",
+   "name": "镇江市赵伯先故居",
+   "city": "镇江"
+  },
+  {
+   "id": "maoshan",
+   "name": "镇江茅山",
+   "city": "镇江"
+  },
+  {
+   "id": "s10a24419",
+   "name": "上丰花果山",
+   "city": "黄山"
+  },
+  {
+   "id": "s245834ee",
+   "name": "山中天谷景区",
+   "city": "黄山"
+  },
+  {
+   "id": "sfbd1da7a",
+   "name": "岩寺新四军军部旧址",
+   "city": "黄山"
+  },
+  {
+   "id": "s98724a49",
+   "name": "岩寺新四军军部旧址纪念馆",
+   "city": "黄山"
+  },
+  {
+   "id": "s299ce0ee",
+   "name": "戴震纪念馆",
+   "city": "黄山"
+  },
+  {
+   "id": "se84da7dd",
+   "name": "松萝茶文化博览园",
+   "city": "黄山"
+  },
+  {
+   "id": "saa9fbfb7",
+   "name": "盛榨堂古法木榨文化园",
+   "city": "黄山"
+  },
+  {
+   "id": "s4a68b96d",
+   "name": "程大位故居",
+   "city": "黄山"
+  }
+ ]
+}

@@ -60,15 +60,19 @@ const restored = await page.evaluate(() => {
 check('① 取消筛选后全部恢复', restored.hiddenPins === 0 && restored.cnt === total + ' 站', restored);
 
 const legendClick = await page.evaluate(() => {
+  // 2026-12-18 修正：断言写死 off===4（那时图例只有 5 行：5A/4A/3A/2A/未评级）。
+  // 本轮数据扩容后多了 1A 一行 ⇒ 图例 6 行，「点 4A ⇒ 其余 5 行转 off」才是正确行为。
+  // 改为按 DOM 实际行数推导期望值，判据语义不变：只开 4A、chip 同步、复位全开。
+  const nRows = document.querySelectorAll('#lvLegend .lvrow').length;
   const r = document.querySelector('#lvLegend .lvrow[data-lv="4A"]');
   r.click();
   const off = document.querySelectorAll('#lvLegend .lvrow.off').length;
   const chipOff = document.querySelector('.lvchip[data-lv="4A"]').classList.contains('off');
   const chipOn = !document.querySelector('.lvchip[data-lv="5A"]').classList.contains('off');
   r.click();
-  return { off, chipOff, chipOn, after: document.querySelectorAll('#lvLegend .lvrow.off').length };
+  return { nRows, off, chipOff, chipOn, after: document.querySelectorAll('#lvLegend .lvrow.off').length };
 });
-check('① 图例等级行可点（只看 4A），且与侧栏 chip 同步', legendClick.off === 4 && !legendClick.chipOff && !legendClick.chipOn && legendClick.after === 0, legendClick);
+check('① 图例等级行可点（只看 4A），且与侧栏 chip 同步', legendClick.off === legendClick.nRows - 1 && !legendClick.chipOff && !legendClick.chipOn && legendClick.after === 0, legendClick);
 
 /* ---------- ② 列表分片加载 ---------- */
 const chunk = await page.evaluate(async () => {
