@@ -1,0 +1,62 @@
+== 交付物 ==
+SH_tripmap.html bytes=28183482
+SH_tripmap.html sha256=5d9d9f69ee154c48126cdb4abb6e5f038b952ec8a6f3f888dffb241b31ae034a
+
+== region.json ==
+units=46 rings=110
+meta.droppedRings=[{"unit": "铜陵市", "bbox": [116.9206, 30.6285, 116.977, 30.6613]}]
+meta.spotsInside=2438 meta.spotsTotal=2438
+
+== mask.json ==
+{
+ "built": "make_sea.py",
+ "size": [
+  4096,
+  4096
+ ],
+ "holeFilled": 115208,
+ "outsideRatio": 0.5685,
+ "rescuePx": 2638,
+ "rescueInKm": 12.0,
+ "rescueSeaKm": 30.0,
+ "bytes": 45010
+}
+
+== data/spots.json ==
+spots=2438
+water labels total=465 lake=205 river=260
+water_region.json keys=['items']
+
+== 门禁链 ==
+summary 行数=16  ALLDONE=True
+  run started 2026-12-18T10:54:32.2824833+08:00
+  step=_probe_r90 exit=1
+  step=_probe_r89 exit=0
+  step=probe_water_topdown exit=0
+  step=verify_iso exit=0
+  step=verify_layers exit=0
+  step=_probe_mask_south exit=0
+  step=_probe_road_lod exit=0
+  step=_probe_r80_ui exit=0
+  step=_probe_r85_ui exit=0
+  step=_probe_r87_fold exit=0
+  step=verify_basemap exit=0
+  step=verify_roadlabels exit=0
+  step=_gate_r86_south exit=0
+  ALLDONE
+  ALLDONE 2026-12-18T11:21:16.1031572+08:00
+
+-- 各步日志的判据计数 --
+  _gate_r86_south.log              bytes=736      PASS=4    FAIL=0
+  _probe_mask_south.log            bytes=2606     PASS=8    FAIL=0
+  _probe_r80_ui.log                bytes=3435     PASS=20   FAIL=0
+  _probe_r85_ui.log                bytes=1875     PASS=16   FAIL=0
+  _probe_r87_fold.log              bytes=3077     PASS=6    FAIL=0
+  _probe_r89.log                   bytes=2144     PASS=16   FAIL=0
+  _probe_r90.log                   bytes=1577     PASS=13   FAIL=0
+  _probe_road_lod.log              bytes=1596     PASS=14   FAIL=0
+  _probe_water_topdown.log         bytes=3182     PASS=17   FAIL=0
+  verify_basemap.log               bytes=2689     PASS=21   FAIL=0
+  verify_iso.log                   bytes=2255     PASS=28   FAIL=0
+  verify_layers.log                bytes=3839     PASS=41   FAIL=0
+  verify_roadlabels.log            bytes=1299     PASS=14   FAIL=0

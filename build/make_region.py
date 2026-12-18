@@ -145,6 +145,26 @@ def pip(lon, lat, ring):
     return inside
 
 
+# 2026-12-18 需求 3（用户指出「地图左侧 · 安庆市范围内有一块遮罩后的飞地，请去除」）：
+#   铜陵市在**安庆市潜山县境内**有一块行政飞地（≈8.8 km²，lon 116.922..116.977 / lat 30.629..30.657）。
+#   它落在 5h 圈外，却因行政上属于铜陵市（范围内的城市）被并进范围 ⇒ 暗区里留下一块 245 px 的孤立亮斑。
+#   处置：把这一块环从边界里剔除（铜陵市主体不受影响）。
+#   判据写成「单元 + 经纬窗口」，不写死环序号 ⇒ 重跑 DataV 数据也不会错位。
+DROP_RING_WINDOWS = {
+    "铜陵市": [(116.90, 116.99, 30.60, 30.68)],
+}
+
+
+def is_dropped_ring(unit, ring):
+    """该环是否落在「要剔除的行政飞地窗口」内。"""
+    for lon0, lon1, lat0, lat1 in DROP_RING_WINDOWS.get(unit, []):
+        lons = [p[0] for p in ring]
+        lats = [p[1] for p in ring]
+        if min(lons) >= lon0 and max(lons) <= lon1 and min(lats) >= lat0 and max(lats) <= lat1:
+            return True
+    return False
+
+
 def main():
     data = json.load(open(SPOTS, encoding="utf-8"))
     spots = data["spots"]
@@ -243,11 +263,21 @@ def main():
     out_units = []
     raw_pts = simp_pts = 0
     hole_cnt = 0
+    dropped_rings = []
     for u in units:
         polys = []
         for ring in u["polys"]:
             raw_pts += len(ring)
             if ring_area_deg(ring) < 1e-5:        # 丢掉极小岛屿（<~0.1 km²）
+                continue
+            if is_dropped_ring(u["name"], ring):  # 2026-12-18 需求 3：剔除行政飞地（安庆一带的铜陵飞地）
+                lons = [p[0] for p in ring]
+                lats = [p[1] for p in ring]
+                dropped_rings.append({"unit": u["name"],
+                                      "bbox": [round(min(lons), 4), round(min(lats), 4),
+                                               round(max(lons), 4), round(max(lats), 4)]})
+                print("剔除行政飞地环：%s  lon %.3f..%.3f lat %.3f..%.3f"
+                      % (u["name"], min(lons), max(lons), min(lats), max(lats)))
                 continue
             s = simplify([[round(p[0], 5), round(p[1], 5)] for p in ring], TOL_DEG)
             if len(s) >= 4:
@@ -295,6 +325,7 @@ def main():
             "extraCounties": EXTRA_COUNTIES,
             "countyGroups": COUNTY_GROUPS,
             "skipCityNames": sorted(SKIP_CITY_NAMES),
+            "droppedRings": dropped_rings,
             "simplifyTolDeg": TOL_DEG,
             "spotsInside": len(spots) - len(outside),
             "spotsTotal": len(spots),

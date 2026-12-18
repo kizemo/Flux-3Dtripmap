@@ -283,12 +283,19 @@ await hidePins(false);
 /* ---------- 7. 山区景区标签：显示景区名而不是海拔 ---------- */
 const pk = await page.evaluate(() => ({
   stats: window.__app.layers.peaks.stats(),
-  labels: window.__app.layers.peaks.labels()
+  labels: window.__app.layers.peaks.labels(),
+  // 2026-12-18 需求 2：山名 / 海拔标签的图标已从Murray 字符改成内联 SVG（圆角三角形的山形）
+  nameIcons: document.querySelectorAll('.lbl.peakname svg.micon').length,
+  nameTotal: document.querySelectorAll('.lbl.peakname').length,
+  altIcons: document.querySelectorAll('.lbl.peak svg.micon').length,
+  altTotal: document.querySelectorAll('.lbl.peak').length
 }));
 const names = pk.labels.filter(l => l.kind === 'peakname').map(l => l.text);
 const alts = pk.labels.filter(l => l.kind === 'peak').map(l => l.text);
-add('存在山区景区名标签（⛰ 开头）且不含海拔数字', names.length > 0 && names.every(t => t.startsWith('⛰') && !/\d+\s*m/.test(t)),
-    `mountains=${pk.stats.mountains} named=${pk.stats.named} alt=${pk.stats.alt} 例：${names.slice(0, 8).join(' / ')}`);
+add('存在山区景区名标签（带圆角三角形山形图标）且不含海拔数字',
+    names.length > 0 && pk.nameIcons > 0 && pk.nameIcons === pk.nameTotal && names.every(t => !/\d+\s*m/.test(t)),
+    `mountains=${pk.stats.mountains} named=${pk.stats.named} alt=${pk.stats.alt} 图标=${pk.nameIcons}/${pk.nameTotal} 例：${names.slice(0, 8).join(' / ')}`);
+add('海拔标签同样带圆角三角形图标', pk.altIcons === pk.altTotal, `图标=${pk.altIcons}/${pk.altTotal}`);
 add('山区景区附近不再出现海拔标签（海拔标签数 < 景区名标签数）', alts.length < names.length, `alt=${alts.length} named=${names.length} 例：${alts.slice(0, 5).join(' / ')}`);
 const must = ['黄山', '天目山', '莫干山', '九华山', '齐云山'];
 const miss = must.filter(m => !names.some(t => t.includes(m)));

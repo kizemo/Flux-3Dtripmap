@@ -1,0 +1,47 @@
+mask 4096x4096  outside frac 0.5685
+outside comps 27
+  OUT#1 area=9538086 px (344324.9 km2) bbox lon 115.664..123.398 lat 27.372..35.174
+  OUT#9 area=8 px (0.3 km2) bbox lon 121.938..121.946 lat 31.198..31.202
+  OUT#14 area=6 px (0.2 km2) bbox lon 122.065..122.074 lat 30.581..30.581
+  OUT#11 area=5 px (0.2 km2) bbox lon 122.003..122.003 lat 31.177..31.185
+  OUT#7 area=4 px (0.1 km2) bbox lon 122.008..122.008 lat 31.210..31.215
+  OUT#4 area=4 px (0.1 km2) bbox lon 121.884..121.884 lat 31.229..31.234
+  OUT#27 area=4 px (0.1 km2) bbox lon 122.142..122.142 lat 29.953..29.959
+  OUT#21 area=3 px (0.1 km2) bbox lon 122.363..122.365 lat 30.250..30.252
+  OUT#6 area=2 px (0.1 km2) bbox lon 121.950..121.950 lat 31.223..31.225
+  OUT#10 area=2 px (0.1 km2) bbox lon 121.950..121.950 lat 31.191..31.192
+  OUT#8 area=2 px (0.1 km2) bbox lon 121.944..121.944 lat 31.210..31.212
+  OUT#3 area=2 px (0.1 km2) bbox lon 121.576..121.578 lat 31.444..31.444
+
+=== 圈外（255）连通块：安庆一带 lon 115.8..118.0 lat 29.6..31.8 ===
+
+inside comps 108
+  IN#1 area=7181861 px (259265.2 km2) bbox lon 116.652..122.144 lat 27.421..35.125
+  IN#45 area=18901 px (682.3 km2) bbox lon 121.937..122.435 lat 29.831..30.183
+  IN#10 area=5270 px (190.2 km2) bbox lon 121.795..122.124 lat 31.255..31.381
+  IN#7 area=4378 px (158.0 km2) bbox lon 121.466..121.799 lat 31.311..31.543
+  IN#33 area=3263 px (117.8 km2) bbox lon 122.052..122.248 lat 30.233..30.350
+  IN#71 area=3127 px (112.9 km2) bbox lon 122.048..122.212 lat 29.651..29.788
+  IN#49 area=2769 px (100.0 km2) bbox lon 121.823..121.933 lat 29.964..30.102
+  IN#30 area=2145 px (77.4 km2) bbox lon 122.278..122.433 lat 30.408..30.479
+
+=== 圈内（0）孤立小块：安庆一带 ===
+overlay hole.png px 33413
+overlay rescue.png px 0
+crop saved: G:\SH_tripmap\build\assets\_r90_crop_anqing.png  (lon 115.60..118.20 lat 29.40..31.90, 441x434)
+zoom saved: G:\SH_tripmap\build\assets\_r90_crop_anqing_zoom.png (lon 116.40..117.90 lat 30.00..31.30, 794x677)
+
+=== region.json 安庆一带单元 ===
+  unit 合肥市  polys=1
+     poly bbox lon 116.693..117.972 lat 30.952..32.534  pts=101
+  unit 宣城市  polys=1
+     poly bbox lon 117.970..119.649 lat 29.945..31.323  pts=118
+  unit 池州市  polys=1
+     poly bbox lon 116.652..118.135 lat 29.565..30.844  pts=81
+  unit 芜湖市  polys=1
+     poly bbox lon 117.484..118.734 lat 30.641..31.538  pts=83
+  unit 铜陵市  polys=2
+     poly bbox lon 117.083..118.165 lat 30.631..31.140  pts=46
+     poly bbox lon 117.252..117.327 lat 30.421..30.493  pts=9
+  unit 黄山市  polys=1
+     poly bbox lon 117.206..118.903 lat 29.395..30.512  pts=104

@@ -200,6 +200,13 @@ canvas#gl,#labels,#labels .lbl,#labels .lbl *{user-select:none;-webkit-user-sele
   pointer-events:none;cursor:default}
 .lbl.watername.lake{color:#d8f3ff;background:rgba(10,38,58,.82);border-color:rgba(140,210,255,.55)}
 .lbl.watername.river{color:#c6ecff;background:rgba(9,32,50,.78);border-color:rgba(110,190,240,.5)}
+/* 2026-12-18 需求 1：水系标签前的**水滴图标**（内联 SVG，颜色随标签 currentColor） */
+.lbl.watername .wicon{display:inline-block;width:11px;height:11px;margin-right:4px;vertical-align:-1px}
+/* 2026-12-18 需求 2：山标签图标 = **圆角三角形**的山形（内联 SVG，不再用 ⛰ 字符） */
+.lbl .micon{display:inline-block;width:13px;height:13px;margin-right:4px;vertical-align:-1px}
+.lbl.peak .micon{width:9px;height:9px;margin-right:3px}
+/* 详情面板里的海拔行：与地图上海拔标签同一枚圆角三角形 */
+.d-meta svg.micon{width:12px;height:12px;vertical-align:-2px;margin-right:3px}
 .lbl.edge{font-size:10.5px;font-weight:700;color:#241505;background:rgba(255,179,71,.95);
   border-color:#ffd9ae;box-shadow:0 0 14px rgba(255,179,71,.65);z-index:4}
 /* 2026-12-17：侧栏收起按钮与图层栏 / 详情统一成圆形 .fold-btn；

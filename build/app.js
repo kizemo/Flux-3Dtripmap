@@ -910,12 +910,19 @@ function waterRankLimit(dist) {
 function waterRepOf(x) {
   return WATER_REP.get(x.kind + '|' + x.name) || WATER_REP.get(x.name) || null;
 }
+// 2026-12-18 需求 1：水系标签（湖 / 河）前加一个**代表水系的水滴图标**。
+// 用内联 SVG（不用字体字符）⇒ 各平台字形一致，也不再依赖系统里有没有对应符号字。
+const WATER_ICON_SVG = '<svg class="wicon" viewBox="0 0 24 24" width="11" height="11" aria-hidden="true">' +
+  '<path d="M12 2.5c4.4 5 7 8.4 7 11.4a7 7 0 0 1-14 0C5 10.9 7.6 7.5 12 2.5z" fill="currentColor"/></svg>';
+
 // 需求 3：建 DOM 标签（与山峰名同一套标签体系）
 function buildWaterLabels() {
   WL.forEach(x => {
     const el = document.createElement('div');
     el.className = 'lbl watername ' + (x.kind === 0 ? 'lake' : 'river');
-    el.textContent = x.name;
+    el.textContent = '';
+    el.insertAdjacentHTML('afterbegin', WATER_ICON_SVG);      // 需求 1：水滴图标在名称之前
+    el.appendChild(document.createTextNode(x.name));
     el.style.display = 'none';
     el.style.zIndex = '1';                    // 低于图钉标签（LV_Z 100+），高于山峰名
     labelHost.appendChild(el);
@@ -1108,11 +1115,26 @@ function buildRoadLegend() {
     '<div style="font-size:11px;opacity:.72;margin-top:5px;line-height:1.35">默认只画高速；放大后依次显示国道 / 省道 / 县道</div>');
 }
 
+/* ---------- 标签图标（2026-12-18 需求 2） ----------
+   山标签图标由原来的 ⛰ 字符改成**圆角三角形**的山形：三角用「同色描边 + round linejoin」
+   把三个角磨圆，再叠一条白色雪线 ⇒ 一眼看出是山，也不依赖各平台的 ⛰ 字形。 */
+const MOUNTAIN_ICON_SVG = '<svg class="micon" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">' +
+  '<path d="M12 3.6 20.8 19.6H3.2Z" fill="#7cc35a" stroke="#7cc35a" stroke-width="3.4" stroke-linejoin="round"/>' +
+  '<path d="M12 5.1 15.2 10l-1.6 2.1-1.6-1.9-1.6 1.9L8.8 10Z" fill="#fff" opacity=".92"/></svg>';
+// 海拔标签：同款圆角三角形（纯色，不带雪线），与山名图标同一套视觉语言
+const ELEV_ICON_SVG = '<svg class="micon" viewBox="0 0 24 24" width="9" height="9" aria-hidden="true">' +
+  '<path d="M12 4.4 20 19.6H4Z" fill="currentColor" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/></svg>';
+
 /* 标签：边界说明 + 主要山峰海拔 */
-function addIsoLabel(kind, text, u, v) {
+function addIsoLabel(kind, text, u, v, icon) {
   const el = document.createElement('div');
   el.className = kind === 'peak' ? 'lbl peak' : (kind === 'peakname' ? 'lbl peakname' : 'lbl edge');
-  el.textContent = text;
+  if (icon) {
+    el.insertAdjacentHTML('afterbegin', icon);
+    el.appendChild(document.createTextNode(text));
+  } else {
+    el.textContent = text;
+  }
   labelHost.appendChild(el);
   const w = worldOfUV(u, v);
   isoLabels.push({ el, world: w, kind });
@@ -1243,11 +1265,11 @@ function buildPeakLabels() {
     });
     if (best) {
       best.named = true;
-      addIsoLabel('peakname', '⛰ ' + shortName(s), best.u, best.v);
+      addIsoLabel('peakname', shortName(s), best.u, best.v, MOUNTAIN_ICON_SVG);
     } else {
       // 景区附近没有 ≥700 m 的独立山峰（如金山、茅山）：直接标在景区坐标上
       const [u, v] = uvOfSpot(s);
-      if (maskAt(u, v) <= 0.5) addIsoLabel('peakname', '⛰ ' + shortName(s), u, v);
+      if (maskAt(u, v) <= 0.5) addIsoLabel('peakname', shortName(s), u, v, MOUNTAIN_ICON_SVG);
     }
   });
 
@@ -1262,7 +1284,7 @@ function buildPeakLabels() {
     });
     if (near) return;
     rest++;
-    addIsoLabel('peak', '▲ ' + Math.round(p.h) + ' m', p.u, p.v);
+    addIsoLabel('peak', Math.round(p.h) + ' m', p.u, p.v, ELEV_ICON_SVG);
   });
   peakLabelStats.mountains = mSpots.length;
   peakLabelStats.named = isoLabels.filter(l => l.kind === 'peakname').length;
@@ -1772,7 +1794,7 @@ function renderDetail(s) {
       <div class="d-meta">
         <span>📍 ${s.city} · ${s.lat.toFixed(4)}, ${s.lon.toFixed(4)}</span>
         <span>🚗 单程约 ${driveText(s.driveMin)} / ${kmText(s.driveMin)} km</span>
-        <span>⛰ 海拔 ${sel} m</span>
+        <span>${ELEV_ICON_SVG} 海拔 ${sel} m</span>
         <span>🏷 ${s.tag}</span>
         ${s.level ? `<span>🏞 ${s.level} 级景区${s.area ? ' · ' + s.area : ''}</span>` : (s.area ? `<span>🏞 ${s.area}</span>` : '')}${s.lvConf === 'low' ? '<span>⚠ 等级口径存疑（非官方名录来源）</span>' : ''}
       </div>
