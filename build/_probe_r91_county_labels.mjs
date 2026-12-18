@@ -1,8 +1,8 @@
 // r91 需求 4 专项：边缘区域（丽水/台州/上饶/温州/合肥/滁州 边缘县）可见度实测
 // 口径：
-//   1) 可见景点图钉：pins 里 screen.vis 且标签 display!=='none' 的，按 spot.area 分组
+//   1) 可见景点图钉：__app.pins 里 screen.vis 且标签 display!=='none' 的，按 spot.area 分组
 //   2) 可见行政区注记：placeStats.names 里 lv=3(县) 的名字，核对目标县名是否画出
-//   3) 可见山名标签：isoLabels 里 kind==='peakname' 且可见的文本
+//   3) 可见山名标签：DOM 里 .lbl.peakname 且可见的文本
 // 运行：node build\_probe_r91_county_labels.mjs
 import { chromium } from 'playwright-core';
 import fs from 'fs';
@@ -43,7 +43,7 @@ const data = await page.evaluate(tgs => {
   const visPin = p => p.screen && p.screen.vis && p.label && p.label.style.display !== 'none' && p.label.offsetWidth > 0;
   const pinsByArea = {};
   let visPins = 0;
-  for (const p of pins) {
+  for (const p of a.pins) {
     if (!visPin(p)) continue;
     visPins++;
     const ar = (p.spot && p.spot.area) || '(空)';
@@ -53,10 +53,11 @@ const data = await page.evaluate(tgs => {
   const countyNames = st.names.filter(x => x[0] === 3).map(x => x[3]);
   const cityNames = st.names.filter(x => x[0] === 2).map(x => x[3]);
   const provNames = st.names.filter(x => x[0] === 1).map(x => x[3]);
-  const mtn = isoLabels.filter(l => l.kind === 'peakname' && l.vis && l.el.style.display !== 'none' && l.el.offsetWidth > 0)
-    .map(l => (l.el.textContent || '').trim());
+  const mtn = Array.from(document.querySelectorAll('.lbl.peakname'))
+    .filter(el => el.style.display !== 'none' && el.offsetWidth > 0)
+    .map(el => (el.textContent || '').trim());
   const totByArea = {};
-  for (const s of SPOTS) { const ar = s.area || '(空)'; totByArea[ar] = (totByArea[ar] || 0) + 1; }
+  for (const s of window.__SPOTS) { const ar = s.area || '(空)'; totByArea[ar] = (totByArea[ar] || 0) + 1; }
   return {
     camDist: Math.round(a.state.cur.dist),
     visPins, pinsByArea, totByArea,

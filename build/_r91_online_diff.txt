@@ -1,0 +1,86 @@
+URL=https://www.aiec.fun/tripmap/
+Content-Encoding header = ''
+local  bytes=28265964 sha256=63774828fbb2bb21717a1f2c1fa3d3f747634214781ff48d18830244353ccb85
+online bytes=28266436 sha256=11c38c2d6538955b6f6876bf18e91cffdc3d0eaf00ef81a3434e4e9f8a309b70
+delta bytes = 472
+first byte divergence at offset = 44 (of local 28265964 / online 28266436)
+
+=== LOCAL context [-300,+300] ===
+<!DOCTYPE HTML>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>上海周边 3D 旅行地图 · 5 小时自驾圈</title>
+<meta name="description" content="上海出发、单程 5 小时车程内的 3D 旅行景点地图：真�
+
+=== ONLINE context [-300,+900] ===
+<!DOCTYPE HTML>
+<html lang="zh-CN">
+<head><link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://www.aiec.fun/jetpack-rpc?rsd" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>上海周边 3D 旅行地图 · 5 小时自驾圈</title>
+<meta name="description" content="上海出发、单程 5 小时车程内的 3D 旅行景点地图：真实地形、可交互图钉、实拍照片与游玩 tips，支持自动导览；圈外陆地压黑并绘制 5 小时车程边界。">
+<style>:root{
+  --bg1:#0b1a2b; --bg2:#123047; --bg3:#2b4b63;
+  --panel:rgba(13,26,40,.86); --panel2:rgba(10,20,32,.94);
+  --line:rgba(255,255,255,.10); --line2:rgba(255,255,255,.18);
+  --txt:#eaf2f8; --txt2:#9fb3c4; --txt3:#6f879b;
+  --a:#f4a261; --b:#2a9d8f; --c:#4d8fce; --d:#9a6fb8;
+  --shadow:0 10px 34px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;ma
+
+=== ONLINE tail (last 1200 chars) ===
+  const l = document.getElementById('loading');
+  if (l) l.innerHTML = `<p style="color:#f4a261">加载失败：${err && err.message ? err.message : err}</p>`;
+});
+})();
+</script>
+<script>
+(function(){
+  var a=document.getElementById('aboutBtn'), b=document.getElementById('about'), c=document.getElementById('aboutClose');
+  if(a&&b){a.addEventListener('click',function(){b.style.display='flex'});
+  c.addEventListener('click',function(){b.style.display='none'});
+  b.addEventListener('click',function(e){if(e.target===b)b.style.display='none'});}
+  // 需求 3：导览相关按钮已并入底部导览条（prevBtn / playBtn / nextBtn / speedBtn 由 app.js bindUI 绑定）；
+  // 原导览条里重复的 tourPrev / tourPlay / tourNext 三个按钮已删除，避免双触发。
+})();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"e9acbc5058924841b8cdc81bdbcddd5a","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
+
+
+=== LOCAL tail (last 1200 chars) ===
+.getElementById('isoBtn');
+      if (b) b.classList.toggle('on', state.maskOn);
+    }
+  };
+  window.__tour = {
+    play: playTour, pause: pauseTour, goto: i => selectSpot(state.order[i], true),
+    step: step, order: state.order, index: () => state.order.indexOf(state.active)
+  };
+  window.__READY = true;
+}
+
+boot().catch(err => {
+  console.error(err);
+  const l = document.getElementById('loading');
+  if (l) l.innerHTML = `<p style="color:#f4a261">加载失败：${err && err.message ? err.message : err}</p>`;
+});
+})();
+</script>
+<script>
+(function(){
+  var a=document.getElementById('aboutBtn'), b=document.getElementById('about'), c=document.getElementById('aboutClose');
+  if(a&&b){a.addEventListener('click',function(){b.style.display='flex'});
+  c.addEventListener('click',function(){b.style.display='none'});
+  b.addEventListener('click',function(e){if(e.target===b)b.style.display='none'});}
+  // 需求 3：导览相关按钮已并入底部导览条（prevBtn / playBtn / nextBtn / speedBtn 由 app.js bindUI 绑定）；
+  // 原导览条里重复的 tourPrev / tourPlay / tourNext 三个按钮已删除，避免双触发。
+})();
+</script>
+</body>
+</html>

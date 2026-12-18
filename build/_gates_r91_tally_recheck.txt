@@ -1,0 +1,20 @@
+file`tPASS_head`tFAIL_head`tPASS_any`tFAIL_any
+_gate_r86_south.log	4	0	4	0
+_probe_mask_south.log	8	0	8	0
+_probe_r80_ui.log	20	0	20	0
+_probe_r85_ui.log	16	0	16	0
+_probe_r87_fold.log	6	0	6	0
+_probe_r89.log	16	0	16	0
+_probe_r90.log	13	0	13	0
+_probe_r91.log	22	0	22	0
+_probe_road_lod.log	14	0	14	0
+_probe_water_topdown.log	17	0	17	0
+verify_basemap.log	21	0	22	0
+    [非行首的判据行] 21/21 PASS
+verify_iso.log	28	0	29	1
+    [非行首的判据行] ==== 28/28 PASS, 0 FAIL ====
+verify_layers.log	41	0	42	0
+    [非行首的判据行] ==== verify_layers: 41/41 PASS ====
+verify_roadlabels.log	14	0	15	0
+    [非行首的判据行] 14/14 PASS
+TOTAL	240	0	244	1

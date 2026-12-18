@@ -83,7 +83,9 @@ def sha256(path):
 
 def tally(logpath):
     try:
-        txt = io.open(logpath, encoding="utf-8", errors="replace").read()
+        # utf-8-sig：门禁日志是 UTF-8 with BOM 写的，用 utf-8 读会把首行变成 "\ufeffPASS …"
+        # ⇒ ^PASS 正则匹配不到，每份「首行即判据」的日志少算 1 条（坑 21）。
+        txt = io.open(logpath, encoding="utf-8-sig", errors="replace").read()
     except Exception:
         return None, None, ""
     lines = [l.strip() for l in txt.splitlines()]

@@ -1,0 +1,25 @@
+camera dist=1200  可见图钉=339  可见山名标签=208
+省注记(1): 安徽省
+市注记(8): 上饶市 丽水市 合肥市 池州市 温州市 衢州市 连云港市 黄山市
+县注记(4): 东至县 庆元县 弋阳县 洞头区
+--- 目标边缘县：总数 / 可见图钉 / 县名注记是否画出 ---
+  丽水市	total=0	visPins=0	inPlaces=true
+  景宁畲族自治县	total=9	visPins=2	inPlaces=false
+  龙泉市	total=8	visPins=0	inPlaces=false
+  庆元县	total=1	visPins=1	inPlaces=true
+  瑞安市	total=4	visPins=2	inPlaces=false
+  台州市	total=1	visPins=1	inPlaces=false
+  温岭市	total=3	visPins=0	inPlaces=false
+  玉环市	total=1	visPins=0	inPlaces=false
+  铅山县	total=2	visPins=2	inPlaces=false
+  玉山县	total=11	visPins=3	inPlaces=false
+  横峰县	total=0	visPins=0	inPlaces=false
+  婺源县	total=20	visPins=9	inPlaces=false
+  合肥市	total=0	visPins=0	inPlaces=true
+  庐江县	total=8	visPins=0	inPlaces=false
+  定远县	total=3	visPins=1	inPlaces=false
+  凤阳县	total=8	visPins=0	inPlaces=false
+  盱眙县	total=4	visPins=1	inPlaces=false
+仍为 0 景点的目标县(3): 丽水市 横峰县 合肥市
+新增三条山名是否可见: 敕木山=true 怀玉山=true 圣井山=true
+pageErrors=0 consoleErrors=0
