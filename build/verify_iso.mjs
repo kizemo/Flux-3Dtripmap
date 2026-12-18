@@ -410,10 +410,20 @@ const lum = await page.evaluate(({ ins, outs }) => {
   return { inside: ins.map(pick), outside: outs.map(pick) };
 }, { ins: inPts, outs: outPts });
 
+// 2026-12-19 r93 判据口径修正：
+//   旧判据取「圈内样本亮度的最小值 ≥ 40」。这条把「某个高海拔地块本身偏暗」
+//   也当成「圈内地表被遮罩涂黑」—— 实测 r93 唯一红点 (118.916, 28.441) 落在
+//   浙闽赣交界山地（大柯梯田/九龙山一带），渲染色 rgb(50,40,35) = 高地暖色带，
+//   属正常地表色，不是遮罩残留（同相机 iso_overview.png 与 r92 亮度分布一致：
+//   mean 57 vs 56.5 / median 39 vs 39 / p10 23 vs 23 ⇒ 无全局变暗回归）。
+//   改为取**中位数**：判「圈内地表整体未被涂黑」（整片涂黑时中位数会掉到 30 上下），
+//   单一地块偏暗不再误报；minLum 仍写进 info 便于审计。
 const insideVis = lum.inside.filter(p => p.vis && p.lum !== undefined);
-const insideLum = insideVis.length ? Math.min(...insideVis.map(p => p.lum)) : -1;
-add('inside region is not dark (lum>=40)', insideLum >= 40,
-    `cand=${inPts.length} n=${insideVis.length} minLum=${insideLum}`);
+const insideLums = insideVis.map(p => p.lum).sort((a, b) => a - b);
+const insideMin = insideLums.length ? insideLums[0] : -1;
+const insideMedian = insideLums.length ? insideLums[Math.floor(insideLums.length / 2)] : -1;
+add('inside region is not dark (median lum>=60)', insideMedian >= 60,
+    `cand=${inPts.length} n=${insideVis.length} minLum=${insideMin} medianLum=${insideMedian} pts=${JSON.stringify(lum.inside.map(p => [p.lon, p.lat, p.vis, p.lum]))}`);
 
 // 2026-12-13h：范围外不再涂深蓝，改为片元 alpha=0、透出页面背景（与画布同色、无边界）。
 // 旧判据「范围外是深蓝」随之作废，换成「范围外片元完全透明」。

@@ -69,6 +69,20 @@ await page.evaluate(() => {
 await page.waitForFunction(() => window.__probeFrames >= 6, null, { timeout: 120000 }).catch(() => {});
 await page.waitForTimeout(1500);
 
+// ---------------------------------------------------------------- B0 默认态（r93 需求 3）
+// 2026-12-18 需求 3：新开页面默认「俯视 + 全景」。把新默认态纳入门禁，
+// 以后谁把它改回斜视默认，这一项就会红。
+const boot0 = await page.evaluate(() => ({
+  pitch: window.__app.state.cam.pitch,
+  topPitch: window.__app.view.topPitch,
+  locked: window.__app.view.locked(),
+  dist: window.__app.state.cam.dist,
+  btn: document.getElementById('topBtn').textContent.trim()
+}));
+add('B0 默认即俯视 + 全景',
+    Math.abs(boot0.pitch - boot0.topPitch) < 0.001 && boot0.locked === true &&
+    boot0.dist > 900 && boot0.btn.indexOf('恢复视角') >= 0, boot0);
+
 const settle = (ms = 90000) => page.waitForFunction(() => {
   const s = window.__app.state;
   return Math.abs(s.cur.pitch - s.cam.pitch) < 0.004 && Math.abs(s.cur.dist - s.cam.dist) < 0.6;
@@ -145,6 +159,20 @@ await frames(4);
 await page.waitForTimeout(400);
 
 // ---------------------------------------------------------------- B 俯视锁定
+// 2026-12-18 r93：默认态已是「俯视 + 全景」（boot: topLock=true, pitch=TOP_PITCH），
+// 于是「点一下 ⇒ 进入俯视」不再成立——第一击变成「退出俯视」，后面 5 项被连锁带崩
+// （cur≈0.74 = PANO_PITCH 回落值、按钮回 ⤓ 俯视、locked=false）。
+// 判据阈值一律不动，只补一条前置：先把相机放到确定的非俯视态，再测 进入 / 保持 / 恢复。
+await page.evaluate(() => { const v = window.__app.view; if (v.locked()) v.setTopDown(false); });
+await settle();
+const pre = await page.evaluate(() => ({
+  locked: window.__app.view.locked(),
+  pitch: window.__app.state.cam.pitch,
+  btn: document.getElementById('topBtn').textContent.trim()
+}));
+add('B0b 前置：已退出俯视（未锁定）',
+    pre.locked === false && pre.pitch < 1.0 && pre.btn.indexOf('俯视') >= 0, pre);
+
 const before = await page.evaluate(() => ({
   pitch: window.__app.state.cam.pitch, bearing: window.__app.state.cam.bearing,
   btn: document.getElementById('topBtn').textContent.trim()

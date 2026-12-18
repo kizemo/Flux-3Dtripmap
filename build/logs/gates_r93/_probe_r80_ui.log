@@ -1,0 +1,24 @@
+PASS ① 顶栏已无导览按钮  []
+PASS ① 导览条含 prev/play/next/speed  ["playBtn","prevBtn","nextBtn","speedBtn"]
+PASS ① 旧重复导览按钮已删除  []
+PASS ① 导览条无重复向右按钮  ["▶ 导览","⏭"]
+PASS ② 标签层 z-index < 顶栏/清单/图层/详情  {"labels":10,"topbar":30,"sidebar":25,"legend":24,"detail":26,"isolation":"isolate"}
+PASS ② 标签层独立 stacking context  "isolate"
+PASS ③ 图层栏可折叠（正文隐藏）  {"before":"block","collapsed":true,"hidden":true,"txt":"▾","back":true}
+PASS ③ 再次点击可展开  {"before":"block","collapsed":true,"hidden":true,"txt":"▾","back":true}
+PASS ③ 全部显示：公路网/底图/路名/地名(镇) 全开  {"roadAll":true,"base":true,"roadName":true,"lv4on":true,"placeLv":4}
+PASS ④ 详情标题 = 景点全名  {"name":"佘山国家森林公园","h2":"佘山国家森林公园","links":["https://you.ctrip.com/sight/shanghai2/5140522.html"],"hasPoi":true,"poiUrl":"https://you.ctrip.com/sight/shanghai2/5140522.html"}
+PASS ④ 携程链接指向景点详情页（/数字.html）  ["https://you.ctrip.com/sight/shanghai2/5140522.html"]
+PASS ④ 链接与 __CTRIPPOI 一致  {"detailLink":"https://you.ctrip.com/sight/shanghai2/5140522.html","poiUrl":"https://you.ctrip.com/sight/shanghai2/5140522.html"}
+PASS ⑤ 相机已收敛（空白点坐标不再漂移）  {"settled":true,"rounds":52,"pins":106}
+PASS ⑤ 找到画布真空白点（离所有图钉 > 90 px）  {"x":640,"y":180,"pinsVisible":106}
+PASS ⑤ pointerdown 前复核：该点仍是真空白  {"near":0,"elId":"gl","x":640,"y":180}
+PASS ⑤ 空白处拖动 ⇒ 取消选中  {"beforeActive":"bund","after":{"active":null,"hidden":true},"cleared":true}
+PASS ⑤ 标签上拖动不误选（未激活被拖景点）  {"lbl":"4A上海动物园","lblId":"s12de891b","preActive":null,"st":{"active":null,"hidden":true}}
+PASS ⑤ 标签上拖动后无原生文字选区（需求 3）  {"selected":""}
+PASS ⑤ 从标签起拖可平移地图（需求 3）  {"before":{"lon":121.14624470951009,"lat":31.14512233809349},"after":{"lon":121.19735544340739,"lat":31.155733986656298}}
+DIAG_PAN {"pt":{"x":1130,"y":450},"clientH":950,"curDist":699.9999999999998,"pitch":0.85,"bearing":0.2,"ppk":1.6382163458960293,"expWx":-95.054716234318,"expWy":38.76366968624009,"expKm":102.655,"gotKm":102.655,"ratio":1,"dBearing":0,"dDist":2.2737367544323206e-13,"camLon":118.74515238681681,"camLat":31.697083926599777}
+PASS 附 左键平移位移 = 像素位移对应的地面距离（km 同量纲）  {"pt":{"x":1130,"y":450},"clientH":950,"curDist":699.9999999999998,"pitch":0.85,"bearing":0.2,"ppk":1.6382163458960293,"expWx":-95.054716234318,"expWy":38.76366968624009,"expKm":102.655,"gotKm":102.655,"ratio":1,"dBearing":0,"dDist":2.2737367544323206e-13,"camLon":118.74515238681681,"camLat":31.697083926599777}
+DIAG_MASK4 {"r":[{"n":"大陈岛旅游度假区","id":"s359e25a1","lat":28.47149,"lon":121.88146,"tier":"C","driveMin":252.5,"mask":0,"sea":1},{"n":"大鹿岛","id":"sfb5181dc","lat":28.09134,"lon":121.40361,"tier":"D","driveMin":279,"mask":0,"sea":1},{"n":"泽雅景区","id":"sffa1af73","lat":28.03259,"lon":120.43276,"tier":"D","driveMin":292.7,"mask":0,"sea":0},{"n":"印象南塘","id":"s414b01e2","lat":27.99775,"lon":120.66486,"tier":"D","driveMin":291.5,"mask":0,"sea":1}],"hasSeaFn":true}
+R80_CHECKS=20 FAILS=0 errs=[] cerrs=[]
+PROBE_DONE

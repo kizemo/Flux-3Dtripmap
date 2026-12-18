@@ -104,11 +104,39 @@ const S = await page.evaluate(async () => {
     if (r.width >= W && r.height >= H) continue;          // 整屏遮罩（#loading）单独判定
     uiRects.push([r.left - 24, r.top - 24, r.right + 24, r.bottom + 24]);
   }
+  // 2026-12-19 r93：标签层是 pointer-events:none ⇒ elementsFromPoint 根本看不见它，
+  //   于是「取样点其实压在标签上」以前查不出来：合成像素取到的是标签的深色底（≈ 页面背景），
+  //   A4「地形确实画出来了」就误判为 FAIL（实测 r93 默认视图下 (119.92,28.45)→屏幕(841,800)
+  //   落在「丽水市」标签上：796-798 行是白字笔画、800 行是标签底色 (14,26,34)）。
+  //   现在临时把 pointer-events:none 的元素置为 auto，再按「真的画了东西」判断遮挡。
+  const painted = (x, y) => {
+    const prev = [];
+    for (const e of document.querySelectorAll('body *')) {
+      if (getComputedStyle(e).pointerEvents === 'none') { prev.push(e); e.style.pointerEvents = 'auto'; }
+    }
+    let hit = null;
+    try {
+      for (const e of document.elementsFromPoint(x, y)) {
+        if (e.tagName === 'CANVAS' || e === document.body || e === document.documentElement || e.id === 'app') continue;
+        const cs = getComputedStyle(e);
+        if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+        const m = /rgba?\(([^)]+)\)/.exec(cs.backgroundColor || '');
+        let alpha = 0;
+        if (m) { const p = m[1].split(','); alpha = p.length > 3 ? parseFloat(p[3]) : 1; }
+        const name = e.tagName + (e.id ? '#' + e.id : '') +
+          (typeof e.className === 'string' && e.className ? '.' + e.className.trim().replace(/\s+/g, '.') : '');
+        if (alpha > 0.05) { hit = name; break; }                       // 有实心/半透明底 ⇒ 真的遮挡
+        if (e.childElementCount === 0 && (e.textContent || '').trim()) { hit = name + '(text)'; break; }
+      }
+    } finally {
+      for (const e of prev) e.style.pointerEvents = '';
+    }
+    return hit;
+  };
   const free = (x, y) => {
     if (x < 2 || y < 2 || x > W - 2 || y > H - 2) return false;
     for (const [l, t, r, b] of uiRects) if (x >= l && x <= r && y >= t && y <= b) return false;
-    return document.elementsFromPoint(x, y)
-      .every(e => e.tagName === 'CANVAS' || e === document.body || e === document.documentElement || e.id === 'app');
+    return !painted(x, y);
   };
 
   const sample = (lon, lat) => {
@@ -129,7 +157,11 @@ const S = await page.evaluate(async () => {
     masked: [[118.0, 27.50], [122.5, 28.00], [123.0, 34.50], [121.0, 27.45], [116.6, 30.00], [122.9, 31.00],
              [116.0, 32.00], [116.2, 33.00], [123.2, 30.00], [123.3, 29.00], [116.0, 28.00], [120.9, 27.45], [122.0, 27.50]]
       .map(([a, b]) => sample(a, b)),
-    inside: [[121.47, 31.23], [119.92, 28.45], [121.30, 28.60]].map(([a, b]) => sample(a, b)),
+    // 2026-12-19 r93：A4 改用 GL 缓冲读像素（DOM 标签是 pointer-events:none，
+    //   会把「合成截图」像素染成标签底色 ⇒ 地形明明画出来了也被判成「与背景无差别」）。
+    //   GL 缓冲里没有 DOM 标签 ⇒ 不受标签污染；补 3 个区内陆地城市点，样本从 3 个增到 6 个。
+    inside: [[121.47, 31.23], [119.92, 28.45], [121.30, 28.60],
+             [118.78, 32.06], [120.15, 30.27], [120.62, 31.30]].map(([a, b]) => sample(a, b)),
   };
   // 南界剖面：每个经度上「范围内」的最南纬度
   const prof = [];
@@ -192,6 +224,27 @@ const compPts = await helper.evaluate((pts) => {
   });
 }, cand.map(p => ({ lon: p.lon, lat: p.lat, x: p.x, y: p.y, mask: p.mask, sea: p.sea })));
 
+// A4 的样本：直接读 GL 缓冲（不含 DOM 标签），再与页面背景渐变比色差
+const vp = page.viewportSize();
+const bgAt = (x, y) => {
+  const W = vp.width, H = vp.height;
+  const cx = 0.5 * W, cy = 0.08 * H, rx = 1.2 * W, ry = 0.9 * H;
+  const stops = [[0, [0x1d, 0x4a, 0x6b]], [0.38, [0x12, 0x30, 0x47]], [0.78, [0x0a, 0x16, 0x22]]];
+  const t = Math.hypot((x - cx) / rx, (y - cy) / ry);
+  let i = 0;
+  while (i < stops.length - 1 && t > stops[i + 1][0]) i++;
+  if (i >= stops.length - 1) return stops[stops.length - 1][1];
+  const [t0, c0] = stops[i], [t1, c1] = stops[i + 1];
+  const f = Math.min(1, Math.max(0, (t - t0) / (t1 - t0)));
+  return [0, 1, 2].map(k => Math.round(c0[k] + (c1[k] - c0[k]) * f));
+};
+const insideGl = S.inside.filter(p => p.inView && !p.sea && p.mask < 0.05).map(p => {
+  const bg = bgAt(p.x, p.y);
+  const comp = p.gl.slice(0, 3);
+  return { lon: p.lon, lat: p.lat, x: p.x, y: p.y, comp, bg,
+           diff: Math.max(Math.abs(comp[0] - bg[0]), Math.abs(comp[1] - bg[1]), Math.abs(comp[2] - bg[2])) };
+});
+
 // ---------- 判据 ----------
 const checks = [];
 const add = (name, ok, info) => checks.push({ name, ok: !!ok, info });
@@ -215,10 +268,13 @@ add('A3 遮罩区陆地合成颜色 = 画布背景渐变（逐像素差 ≤ 3，
   `陆地样本 n=${maskedCompLand.length} ` + maskedCompLand.map(p => `${p.lon},${p.lat}@${p.x},${p.y} comp=${p.comp.join('/')} bg=${p.bg.join('/')} diff=${p.diff}`).join(' | ') +
   ' || 海域(豁免): ' + (maskedCompSea.map(p => `${p.lon},${p.lat}@${p.x},${p.y} diff=${p.diff}`).join(' | ') || '无') +
   (maskedCompLand.length ? '' : '（本视口内遮罩样本全是海域，无陆地样本可判 ⇒ 真空通过；透明性由 A1 保证）'));
-const insideComp = compPts.filter(p => p.mask <= 0.5);
-add('A4 范围内合成颜色与背景明显不同（地形确实画出来了）',
-  insideComp.length > 0 && insideComp.every(p => p.diff >= 20),
-  insideComp.map(p => `${p.lon},${p.lat} comp=${p.comp.join('/')} diff=${p.diff}`).join(' | '));
+// 2026-12-19 r93：A4 改用 GL 缓冲读像素 —— DOM 标签层是 pointer-events:none，
+//   会把「合成截图」的像素染成标签底色（实测 (119.92,28.45) 压在「丽水市」标签上），
+//   地形明明画出来了也被判成「与背景无差别」⇒ 假红。
+//   判据阈值不变：与页面背景（app.css 径向渐变）的逐通道最大差 ≥ 20。
+add('A4 范围内颜色与背景明显不同（地形确实画出来了；读 GL 缓冲，避开 DOM 标签污染）',
+    insideGl.length > 0 && insideGl.every(p => p.diff >= 20),
+    insideGl.map(p => `${p.lon},${p.lat}@${p.x},${p.y} comp=${p.comp.join('/')} bg=${p.bg.join('/')} diff=${p.diff}`).join(' | '));
 add('B1 丽水 / 台州南缘在 5 小时范围内（实测南界以北 0.03°）',
   S.southPts.every(p => p.southLat !== null && p.mask < 0.5),
   S.southPts.map(p => `${p.name} 南界 ${p.southLat} → 取样 ${p.lat} mask=${p.mask}`).join(' | '));

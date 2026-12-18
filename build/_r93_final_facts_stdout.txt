@@ -1,0 +1,47 @@
+采集时间                                       2026-12-19T01:52:47
+SH_tripmap.html bytes                      28273886
+SH_tripmap.html sha256                     9a78d2c1f2df4219997b608ad6cbe713571c5f3f3ce6db29597a5ffdf16dfa18
+data/spots.json spots 条数                   2578
+data/spots.json bytes                      1352069
+
+---- 门禁逐步判据（build/logs/gates_r93）----
+_gate_r86_south.log        total=4     FAIL=0    CHECKS=4 FAILS=0
+_probe_mask_south.log      total=8     FAIL=0    CHECKS=8 FAILS=0 errs=[] cerrs=[]
+_probe_r80_ui.log          total=20    FAIL=0    R80_CHECKS=20 FAILS=0 errs=[] cerrs=[]
+_probe_r85_ui.log          total=16    FAIL=0    R85_CHECKS=16 FAILS=0 errs=[] cerrs=[]
+_probe_r87_fold.log        total=6     FAIL=0    CHECKS=6 FAILS=0
+_probe_r89.log             total=16    FAIL=0    == r89 需求验收：16 条判据，0 条失败 ==
+_probe_r90.log             total=13    FAIL=0    == r90 需求验收：13 条判据，0 条失败 ==
+_probe_r91.log             total=22    FAIL=0    == r91 需求验收：22 条判据，0 条失败 ==
+_probe_r92.log             total=20    FAIL=0    ==== ALL PASS ====
+_probe_r93.log             total=29    FAIL=0    ==== ALL PASS ====
+_probe_road_lod.log        total=14    FAIL=0    LOD_CHECKS=14 FAILS=0 errs=[] cerrs=[]
+_probe_water_topdown.log   total=19    FAIL=0    19 项判据 / 0 项失败
+verify_basemap.log         total=21    FAIL=0    21/21 PASS
+verify_iso.log             total=28    FAIL=0    ==== 28/28 PASS, 0 FAIL ====
+verify_layers.log          total=41    FAIL=0    ==== verify_layers: 41/41 PASS ====
+verify_roadlabels.log      total=14    FAIL=0    14/14 PASS
+门禁日志文件数                                    16
+门禁判据合计                                     291
+门禁失败合计                                     0
+summary 中 EXIT= 行数                         16
+summary 末尾是否 ALLDONE                       YES
+summary 里的 EXIT 非 0 步数                     0
+r93 专项探针 判据合计                              ('29', '0')
+r93 专项探针 ALL PASS                          YES
+水系/俯视探针 判据合计                               ('19', '0')
+  B0 默认即俯视 + 全景                            PASS  B0 默认即俯视 + 全景  {"pitch":1.5707963267948966,"topPitch":1.5707963267948966,"locked":true,"dist":1200,"btn":"⤒ 恢复视角"}
+  B0b 前置：已退出俯视（未锁定）                        PASS  B0b 前置：已退出俯视（未锁定）  {"locked":false,"pitch":0.74,"btn":"⤓ 俯视"}
+简称校验 VERDICT 行                             VERDICT = OK
+
+---- skill 部署目录 ----
+  SKILL.md                                 13465 B  sha256=1c010d2b4b0553cf
+  references\data-and-pipeline.md          51427 B  sha256=ff480c2d5e5c6248
+  references\gates-and-porting.md          54113 B  sha256=84caac8792e5da9c
+  references\labels-and-ui.md              49713 B  sha256=c14f2c3205b7a40b
+  references\visual-spec.md                40644 B  sha256=bff63a7da537f648
+  scripts\check_shortnames.py              10915 B  sha256=9b2b5380d819956b
+  scripts\fit_view.mjs                     15399 B  sha256=d5f439cff9f22f12
+  scripts\probe_smoke.mjs                  10036 B  sha256=c507073ed924ef9f
+skill lint 结果                              All checks passed
+线上回读 判定                                    local  bytes = 28273886 | online bytes = 28274358 (delta = +472) | local  sha256 = 9a78d2c1f2df4219997b608ad6cbe713571c5f3f3ce6db29597a5ffdf16dfa18 | online sha256 = eb15700bccf4cab56eeb3f36299ea135c72df4c16cb11712d74a045d5e0b247c | RAW SHA MATCH = False  <-- 原始字节比，含服务器注入，预期 False | stripped sha256 = 9a78d2c1f2df4219997b608ad6cbe713571c5f3f3ce6db29597a5ffdf16dfa18 | MATCH_LOCAL (剔除注入后) = True

@@ -1,0 +1,24 @@
+local  bytes = 28273886
+online bytes = 28274358 (delta = +472)
+local  sha256 = 9a78d2c1f2df4219997b608ad6cbe713571c5f3f3ce6db29597a5ffdf16dfa18
+online sha256 = eb15700bccf4cab56eeb3f36299ea135c72df4c16cb11712d74a045d5e0b247c
+RAW SHA MATCH = False  <-- 原始字节比，含服务器注入，预期 False
+--- 服务器注入剔除 ---
+Jetpack RSD link   命中 = 1
+Cloudflare beacon  命中 = 1
+stripped bytes = 28273886
+stripped sha256 = 9a78d2c1f2df4219997b608ad6cbe713571c5f3f3ce6db29597a5ffdf16dfa18
+MATCH_LOCAL (剔除注入后) = True
+--- r93 需求1 标记（简称：保护区保留 / 自然风景区整体剥）---
+自然风景区（NAME_SUFFIX 分支）= 5
+保护区 总出现                 = 14
+check_shortnames 引用          = 0
+--- r93 需求2 标记（图层面板两段说明已删）---
+底图与文本分离（应为 0）       = 0
+勾选框 = 该等级是否显示（应为 0）= 0
+--- r93 需求3 标记（默认俯视 + 全景）---
+defaultView                   = 5
+TOP_PITCH                     = 8
+ZOOM_REF                      = 3
+--- 数据量标记 ---
+window.__SPOTS 出现 = 3

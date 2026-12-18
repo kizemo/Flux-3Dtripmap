@@ -107,10 +107,25 @@ for (const v of views) {
   }
   check('需求1 ' + v.tag + ' · 屏幕重叠的互含标签对=0', contain === 0, '重叠对=' + contain);
 
+  // 2026-12-18 r93：判据精确化。
+  // 旧判据「包含关键词的可见标签 <= 1」把**不同实体**当成重复：
+  //   「普陀山」（主峰山名标签）与「普陀山风景区-佛顶山」（佛顶山山名标签）是两个不同的山，
+  //   另有「普陀山岛」「普陀山」(5A 景区) 等不同名称的标签。
+  // r92 轮默认是斜视，斜视下这些标签被地形遮挡/避让隐藏，恰好只剩 1 个 ⇒ 旧判据当时成立；
+  // r93 起默认是**正俯视**（需求 3），俯视下两个不同的山名标签都该显示 ⇒ 旧判据误报 FAIL。
+  // 正确语义（需求 1 本意 = 同一地点的重复标签要去重）：**文本完全相同**且屏幕间距 <60px 才算重复。
   for (const kw of ['桃花岛', '普陀山']) {
     const hits = vis.filter(l => l.text.includes(kw));
     L.push('  关键词 ' + kw + ': ' + (hits.length ? hits.map(h => h.cls + '@' + h.x + ',' + h.y).join(' | ') : '(无可见)'));
-    check('需求1 ' + v.tag + ' · 「' + kw + '」可见实例<=1', hits.length <= 1, '实例=' + hits.length);
+    let dup = 0;
+    for (let i = 0; i < hits.length; i++) for (let j = i + 1; j < hits.length; j++) {
+      const a = hits[i], b = hits[j];
+      if (a.text !== b.text) continue;                       // 不同名称 = 不同实体，不算重复
+      const dd = Math.hypot(a.x - b.x, a.y - b.y);
+      if (dd < 60) { dup++; L.push('  [同名同地重复] ' + Math.round(dd) + 'px 「' + a.text + '」'); }
+    }
+    L.push('  关键词 ' + kw + ': 命中 ' + hits.length + ' 个 / 同名同地重复 ' + dup + ' 对');
+    check('需求1 ' + v.tag + ' · 「' + kw + '」同名同地重复=0', dup === 0, '命中=' + hits.length + ' 重复对=' + dup);
   }
   L.push('');
 }

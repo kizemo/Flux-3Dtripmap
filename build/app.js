@@ -86,11 +86,32 @@ renderer.outputEncoding = THREE.LinearEncoding;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(45, 1, 1.5, 9000);
 
+/* ---------- 视角常量与默认视角（2026-12-18 r93 需求 3：新开页面默认「俯视 + 全景」）---------- */
+const TOP_PITCH = Math.PI / 2;                 // 1.5708 rad = 90°，相机位于目标点正上方
+const TOP_EPS = 0.02;
+const PANO_DLAT = -0.6, PANO_DIST = 1200, PANO_PITCH = 0.74;
+/* 全景取景：图幅中心略南移（画面下沿留白），拉远到 1200 km，俯角 0.74 rad。 */
+function panoramaView() {
+  return { lon: (LON0 + LON1) / 2, lat: (LAT_TOP + LAT_BOT) / 2 + PANO_DLAT,
+           dist: PANO_DIST, pitch: PANO_PITCH };
+}
+/* 默认视角 = 全景取景 + 正俯视（2026-12-18 r93 需求 3）。
+   俯视时可视范围：垂直 2×dist×tan(22.5°) ≈ 0.828×dist；dist=1200 ⇒ 约 994 km。
+   经度沿用全景取景中心；纬度改用「实际有内容的纬度范围中点」—— 按图幅纬度中点-0.6° 取景时，
+   最北景点（连云港花果山 34.54°）会被切到视口外 18px（r93 实测），改用内容中点后全部景点入画、四边留白 ≥24px。 */
+const SPOT_LAT = SPOTS.length
+  ? SPOTS.reduce((r, s) => [Math.min(r[0], s.lat), Math.max(r[1], s.lat)], [Infinity, -Infinity])
+  : null;
+function defaultView() {
+  const p = panoramaView();
+  return { lon: p.lon, lat: SPOT_LAT ? (SPOT_LAT[0] + SPOT_LAT[1]) / 2 : p.lat,
+           dist: p.dist, bearing: -0.35, pitch: TOP_PITCH };
+}
 const state = {
   vex: 24.0, sunAz: 315, tint: 0.80, shade: 1.0, maskOn: true, bias: -0.85,
   baseOn: true, roadOn: true, roadNameOn: true, waterNameOn: true, peakNameOn: true, placeLv: 2, mapMode: 'map',
-  topLock: false,        // 2026-12-18 需求 2：俯视锁定（见 setTopDown）
-  cam: { lon: 120.4, lat: 31.15, dist: 760, bearing: -0.42, pitch: 0.92 },
+  topLock: true,         // 2026-12-18 r93 需求 3：默认「俯视 + 全景」⇒ 俯视锁定默认开
+  cam: defaultView(),    // 2026-12-18 r93 需求 3：默认视角 = 全景取景 + 正俯视
   cur: null, active: null, hover: null, playing: false, speed: 1,
   order: [], tierFilter: { A: true, B: true, C: true, D: true }, query: '', sortBy: 'drive',
   // 2026-12-17：等级筛选（只看 5A / 只看 4A…）与列表分片加载
@@ -104,7 +125,7 @@ state.cur.dist = state.cam.dist;
 // 旧实现里顶栏那个「1×」其实是自动导览的播放速度，点它地图毫无反应 ⇒ 用户以为缩放坏了。
 // 现在顶栏「缩放」按钮实时显示地图放大倍数（随滚轮/拖动变化），点击逐级放大，
 // Ctrl/Shift+点击逐级缩小；导览速度单独保留在「导览 1×」上。
-const ZOOM_REF = 760;                                   // 1× = 默认视角（state.cam.dist 初值）
+const ZOOM_REF = PANO_DIST;                             // 1× = 默认视角（= 全景取景距离 1200 km）
 const ZOOM_STEPS = [0.5, 1, 1.5, 2, 3, 5, 8];
 const zoomRatio = () => ZOOM_REF / Math.max(1, state.cur.dist);
 function fmtZoom(r) {
@@ -1219,7 +1240,11 @@ function isMountainSpot(s) { return MOUNTAIN_SUFFIX.test(shortName(s)); }
    · 通用后缀锚定结尾，可叠加剥多轮，剥完不足 2 个字就回退原名。 */
 const PROVINCES = ['浙江省', '江苏省', '安徽省', '上海市', '山东省', '河南省', '湖北省', '江西省',
                    '福建省', '湖南省', '河北省', '山西省', '陕西省', '四川省', '广东省', '辽宁省'];
-const NAME_SUFFIX = /(国家级|省级|市级|国家)?(旅游度假区|风景旅游区|风景名胜区|旅游景区|风景区|景区|旅游区|度假区|国家森林公园|森林公园|国家湿地公园|湿地公园|国家地质公园|地质公园|国家矿山公园|矿山公园|国家水利风景区|水利风景区|国家考古遗址公园|考古遗址公园|遗址公园|生态旅游区|国家生态旅游示范区|文化产业园|度假村|保护区)$/;
+/* 2026-12-18 r93 需求 1：末尾「保护区」**不剥**。
+   旧规则把「保护区」也算通用后缀，于是「XX国家级自然保护区」被剥成「XX国家级自然」（截坏名），
+   「保护区」是法定地名用词，剥掉就认不出是哪座保护区 ⇒ 保留。
+   其余后缀（景区 / 风景区 / 风景名胜区 / 森林公园 / 地质公园 …）照旧剥，不受本条影响。 */
+const NAME_SUFFIX = /(国家级|省级|市级|国家)?(旅游度假区|风景旅游区|风景名胜区|旅游景区|自然风景区|风景区|景区|旅游区|度假区|国家森林公园|森林公园|国家湿地公园|湿地公园|国家地质公园|地质公园|国家矿山公园|矿山公园|国家水利风景区|水利风景区|国家考古遗址公园|考古遗址公园|遗址公园|生态旅游区|国家生态旅游示范区|文化产业园|度假村)$/;
 const GENERIC_ONLY = /^(乐园|公园|中心|大厦|广场|景区|风景区|度假区|度假村|旅游区|保护区|旅游景区|风景旅游区|风景名胜区|旅游度假区|生态旅游区|文化产业园|海洋公园|动物园|植物园|游乐园|影视城|步行街|历史文化街区|遗址公园|森林公园|湿地公园|地质公园|矿山公园|水利风景区|考古遗址公园|国家森林公园|国家湿地公园|国家地质公园|国家矿山公园|国家水利风景区|国家考古遗址公园|国家生态旅游示范区|观光厅|展示馆|陈列馆|规划馆|科技馆|美术馆|纪念馆|博物馆|图书馆|体育馆|体育场|滑雪场|高尔夫球场|度假酒店|温泉|水世界|古城|古镇|古城墙|城墙|老街|街区|新区|开发区|高新区|保税区|自贸区|大学|学院|医院|车站|码头|机场|港口)$/;
 const NAME_FIX = { '宁海湾横山岛': '海湾横山岛' };
 function cleanName(s) {
@@ -1601,8 +1626,7 @@ function updateCamera() {
 }
 
 /* ---------- 俯视：相机俯仰切到正上方（垂直向下看），再点一次恢复原角度 ---------- */
-const TOP_PITCH = Math.PI / 2;                 // 1.5708 rad = 90°，相机位于目标点正上方
-const TOP_EPS = 0.02;
+/* TOP_PITCH / TOP_EPS 已上移到「视角常量」块（defaultView() 要用）。 */
 let pitchBeforeTop = null;
 const isTopDown = () => state.cam.pitch >= TOP_PITCH - TOP_EPS;
 /* 2026-12-18 需求 2：按下「俯视」后要**保持**正上方。
@@ -1631,7 +1655,7 @@ function setTopDown(on) {
     state.cam.pitch = TOP_PITCH;
     state.topLock = true;
   } else {
-    state.cam.pitch = pitchBeforeTop != null ? pitchBeforeTop : 0.74;
+    state.cam.pitch = pitchBeforeTop != null ? pitchBeforeTop : PANO_PITCH;   // 没记原角度 ⇒ 回到全景俯角
     pitchBeforeTop = null;
     state.topLock = false;
   }
@@ -2466,11 +2490,7 @@ async function loadSeaField() {
 /* ---------- 全景视角（默认视角与「全景」按钮共用） ---------- */
 // 2026-12-13h：图幅南界下推 3 行后板子更高，中心需南移、镜头需拉远，
 // 否则 5 小时范围的南缘（丽水 27.43°）会被视口底边切掉。
-const PANO_DLAT = -0.6, PANO_DIST = 1200, PANO_PITCH = 0.74;
-function panoramaView() {
-  return { lon: (LON0 + LON1) / 2, lat: (LAT_TOP + LAT_BOT) / 2 + PANO_DLAT,
-           dist: PANO_DIST, pitch: PANO_PITCH };
-}
+/* PANO_DLAT / PANO_DIST / PANO_PITCH / panoramaView() 已上移到「视角常量」块（defaultView() 要用）。 */
 async function boot() {
   onResize();
   await applyBaseTexture(true);
@@ -2504,9 +2524,11 @@ async function boot() {
   const want = wantId ? SPOTS.find(x => x.id === wantId) : null;
   selectSpot(want ? want.id : state.order[0], !!want);
   if (!want) {
-    const pv = panoramaView();
-    state.cam.lon = pv.lon; state.cam.lat = pv.lat; state.cam.dist = pv.dist; state.cam.pitch = pv.pitch;
-    state.cur.lon = pv.lon; state.cur.lat = pv.lat; state.cur.dist = pv.dist; state.cur.pitch = pv.pitch;
+    const dv = defaultView();
+    state.cam.lon = dv.lon; state.cam.lat = dv.lat; state.cam.dist = dv.dist;
+    state.cam.bearing = dv.bearing; state.cam.pitch = dv.pitch;
+    state.cur.lon = dv.lon; state.cur.lat = dv.lat; state.cur.dist = dv.dist;
+    state.cur.bearing = dv.bearing; state.cur.pitch = dv.pitch;
   } else {
     const c = state.cam;
     state.cur.lon = c.lon; state.cur.lat = c.lat; state.cur.dist = c.dist; state.cur.pitch = c.pitch;

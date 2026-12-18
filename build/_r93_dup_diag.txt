@@ -1,0 +1,76 @@
+pitch=1.571 → 「普陀山」可见实例=2  位置=813,485 | 836,416
+pitch=1.200 → 「普陀山」可见实例=2  位置=814,482 | 838,415
+pitch=1.000 → 「普陀山」可见实例=2  位置=814,480 | 838,418
+pitch=0.800 → 「普陀山」可见实例=1  位置=814,477
+pitch=0.600 → 「普陀山」可见实例=1  位置=814,475
+
+---- 俯视(π/2, bearing=-0.35) 下所有含「普陀山」的标签元素 ----
+#1 text=普陀山 cls=lbl display=none x=0 y=0 w=0 h=0
+    dataset={} nm.dataset={}
+    title=
+    html=<div class="lbl" style="display: none; z-index: 500; opacity: 0.92; transform: translate3d(774px, 472px, 0px);"><i class="lv lv5">5A</i><span class="nm">普陀山</span></div>
+#2 text=普陀山 cls=lbl display=none x=0 y=0 w=0 h=0
+    dataset={} nm.dataset={}
+    title=
+    html=<div class="lbl" style="z-index: 500; display: none; opacity: 0.92; transform: translate3d(803px, 418px, 0px);"><i class="lv lv5">5A</i><span class="nm">普陀山</span></div>
+#3 text=普陀山 cls=lbl display=none x=0 y=0 w=0 h=0
+    dataset={} nm.dataset={}
+    title=
+    html=<div class="lbl" style="display: none;"><i class="lv lv5">5A</i><span class="nm">普陀山</span></div>
+#4 text=普陀山风景区-佛顶山 cls=lbl display=none x=0 y=0 w=0 h=0
+    dataset={} nm.dataset={}
+    title=
+    html=<div class="lbl" style="display: none;"><span class="nm">普陀山风景区-佛顶山</span></div>
+#5 text=普陀山岛 cls=lbl display=none x=0 y=0 w=0 h=0
+    dataset={} nm.dataset={}
+    title=
+    html=<div class="lbl" style="display: none;"><span class="nm">普陀山岛</span></div>
+#6 text=普陀山 cls=lbl peakname display=block x=813 y=485 w=73 h=22
+    dataset={} nm.dataset={}
+    title=
+    html=<div class="lbl peakname" style="z-index: 6; display: block; transform: translate3d(777px, 474px, 0px);"><svg class="micon" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M12 3.6 20.8 19.6H3.2Z" fill="#7cc35a" stroke="#7cc35a" stroke-wi
+#7 text=普陀山 cls=lbl peakname display=none x=0 y=0 w=0 h=0
+    dataset={} nm.dataset={}
+    title=
+    html=<div class="lbl peakname" style="z-index: 6; display: none; transform: translate3d(805px, 420px, 0px);"><svg class="micon" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M12 3.6 20.8 19.6H3.2Z" fill="#7cc35a" stroke="#7cc35a" stroke-wid
+#8 text=普陀山 cls=lbl peakname display=none x=0 y=0 w=0 h=0
+    dataset={} nm.dataset={}
+    title=
+    html=<div class="lbl peakname" style="z-index: 6; display: none; transform: translate3d(797px, 426px, 0px);"><svg class="micon" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M12 3.6 20.8 19.6H3.2Z" fill="#7cc35a" stroke="#7cc35a" stroke-wid
+#9 text=普陀山风景区-佛顶山 cls=lbl peakname display=block x=836 y=416 w=153 h=22
+    dataset={} nm.dataset={}
+    title=
+    html=<div class="lbl peakname" style="z-index: 6; display: block; transform: translate3d(759px, 405px, 0px);"><svg class="micon" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M12 3.6 20.8 19.6H3.2Z" fill="#7cc35a" stroke="#7cc35a" stroke-wi
+
+---- 相机状态 ----
+{
+  "cam": {
+    "lon": 122.36,
+    "lat": 29.99,
+    "dist": 90,
+    "bearing": -0.35,
+    "pitch": 1.5707963267948966
+  },
+  "cur": {
+    "lon": 122.36,
+    "lat": 29.99,
+    "dist": 90,
+    "bearing": -0.35,
+    "pitch": 1.5707963267948966
+  },
+  "isTopDown": true,
+  "locked": true
+}
+
+---- 全景(经度=全景中心, lat=30.6728, dist=1200) 下含「普陀山」的元素 ----
+#1 text=普陀山 cls=lbl display=none x=0 y=0 dataset={}
+#2 text=普陀山 cls=lbl tiny lvlonly display=none x=0 y=0 dataset={}
+#3 text=普陀山 cls=lbl display=none x=0 y=0 dataset={}
+#4 text=普陀山风景区-佛顶山 cls=lbl display=none x=0 y=0 dataset={}
+#5 text=普陀山岛 cls=lbl display=none x=0 y=0 dataset={}
+#6 text=普陀山 cls=lbl peakname display=block x=1101 y=539 dataset={}
+#7 text=普陀山 cls=lbl peakname display=none x=0 y=0 dataset={}
+#8 text=普陀山 cls=lbl peakname display=none x=0 y=0 dataset={}
+#9 text=普陀山风景区-佛顶山 cls=lbl peakname display=none x=0 y=0 dataset={}
+
+pageErrors=0 consoleErrors=0
