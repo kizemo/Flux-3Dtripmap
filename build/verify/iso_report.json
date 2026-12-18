@@ -1,5 +1,5 @@
 {
-  "built": "2026-12-18T08:38:48.364Z",
+  "built": "2026-12-18T09:09:11.404Z",
   "region": {
     "units": 46,
     "rings": 110,
@@ -491,16 +491,22 @@
     "right": {
       "dLon": 0,
       "dLat": 0,
-      "dBearing": 0,
-      "pd": [],
+      "dBearing": -0.5880000000000001,
+      "pd": [
+        {
+          "ctrl": false,
+          "button": 2,
+          "type": "mouse"
+        }
+      ],
       "pt": {
         "x": 1010,
         "y": 200
       },
       "diag": {
         "curDist": 600,
-        "curPitch": 0.9,
-        "curBearing": -0.42,
+        "curPitch": 1.082981429386139,
+        "curBearing": -0.8591554305267343,
         "clientH": 950,
         "ppk": 0.7916666666666669
       }
@@ -652,8 +658,8 @@
     },
     {
       "name": "right-drag rotates heading",
-      "ok": false,
-      "detail": "dBearing=0.0000 dLon=0.0000 pd=[] pt={\"x\":1010,\"y\":200}"
+      "ok": true,
+      "detail": "dBearing=-0.5880 dLon=0.0000 pd=[{\"ctrl\":false,\"button\":2,\"type\":\"mouse\"}] pt={\"x\":1010,\"y\":200}"
     }
   ]
 }

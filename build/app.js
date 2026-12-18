@@ -1507,11 +1507,18 @@ function buildLabels() {
     //   ③ 抬手统一由 endDrag 处理：位移 < 6 px 且起点在标签上 ⇒ 选中该景点；
     //      否则按「空白处拖动」处理（取消选中 + 清掉原生文字选区）。
     d.addEventListener('pointerdown', e => {
-      if (e.button !== 0) return;
+      // 2026-12-18 r91d：原先只转发左键（if (e.button !== 0) return），于是「右键拖动压在
+      //   图钉标签上」时画布收不到按下 ⇒ 水平角不转（r91 门禁 verify_iso 判据红）。
+      //   现在左键 / 右键都转发给画布；中键（button 1）不参与地图交互。
+      if (e.button === 1) return;
       e.preventDefault();
-      dragStartLabel = p.spot.id;
+      // 只有「左键抬手」才算点中标签⇒选中该景点；右键拖动是转水平角，不能被误判成点击。
+      dragStartLabel = e.button === 0 ? p.spot.id : null;
       onCanvasPointerDown(e);
     });
+    // 2026-12-18 r91d：画布上早已 preventDefault 掉 contextmenu，标签上原先没有 ⇒
+    //   在图钉标签上右键会弹浏览器原生菜单，与「右键拖动转角」互相打架。
+    d.addEventListener('contextmenu', e => e.preventDefault());
     d.addEventListener('click', e => e.stopPropagation());
     labelHost.appendChild(d);
     p.label = d;

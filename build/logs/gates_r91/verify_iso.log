@@ -27,7 +27,6 @@ PASS  5A pins have double ring  ring2=153 5A=153
 PASS  level legend rows  rows=6
 PASS  left-drag pans (bearing unchanged)  dLon=-0.430 dLat=0.557 dBearing=0.0000 diag={"curDist":600,"curPitch":0.9,"curBearing":-0.42,"clientH":950,"ppk":0.7916666666666669}
 PASS  ctrl+left-drag rotates heading  dBearing=-0.5880 dLon=0.0000 dLat=0.0000 pd=[{"ctrl":true,"button":0,"type":"mouse"}]
-FAIL  right-drag rotates heading  dBearing=0.0000 dLon=0.0000 pd=[] pt={"x":1010,"y":200}
+PASS  right-drag rotates heading  dBearing=-0.5880 dLon=0.0000 pd=[{"ctrl":false,"button":2,"type":"mouse"}] pt={"x":1010,"y":200}
 
-==== 27/28 PASS, 1 FAIL ====
-FAILED: right-drag rotates heading dBearing=0.0000 dLon=0.0000 pd=[] pt={"x":1010,"y":200}
+==== 28/28 PASS, 0 FAIL ====

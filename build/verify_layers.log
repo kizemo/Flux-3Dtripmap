@@ -11,7 +11,7 @@ PASS  LOD dist 430 adds primary, still no secondary  vis=[motorway,primary,trunk
 PASS  LOD dist 260 draws all four classes  vis=[secondary,motorway,primary,trunk] fade={"secondary":1,"motorway":1,"primary":1,"trunk":1}
 PASS  legend controls are topmost and reachable  {"cx":361,"cy":148,"inView":true,"topTag":"INPUT","isLegend":true,"overlapTourbar":false,"overlapSidebar":false}
 PASS  legend overlaps neither sidebar nor tour bar  tourbar=false sidebar=false
-PASS  frame time stays usable with roads on (software GL)  on=939ms off=613ms
+PASS  frame time stays usable with roads on (software GL)  on=940ms off=586ms
 PASS  motorway pixels present when ON  cand=65/295 best={"lon":119.1814,"lat":30.9408,"x":348,"y":835,"hit":216}
 PASS  motorway pixels absent when OFF (坏侧)  cand=65 best={"lon":118.3795,"lat":32.3876,"x":208,"y":202,"hit":0}
 PASS  primary pixels present (等级配色可区分)  cand=98 best={"lon":120.7633,"lat":31.3329,"x":1264,"y":602,"hit":333}
@@ -37,5 +37,5 @@ PASS  place labels never overlap each other (lv=4)  boxes=75/75 pairs=2775 overl
 PASS  placeSeg button sets level 4  {"lv":4,"on":true}
 PASS  placeSeg button turns names off  {"lv":0,"drawn":0}
 PASS  base imagery default ON  on=true
-PASS  uncheck base imagery -> pure hypsometric tint (more saturated)  sat_on=0.3141(n=118135) sat_off=0.4457(n=117697)
+PASS  uncheck base imagery -> pure hypsometric tint (more saturated)  sat_on=0.3139(n=118135) sat_off=0.4457(n=117697)
 PASS  re-check base imagery restores it  on=true
