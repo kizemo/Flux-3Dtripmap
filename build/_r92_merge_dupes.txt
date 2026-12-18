@@ -1,0 +1,15 @@
+序列化风格 = {'ensure_ascii': False}（逐字还原自检通过）
+备份已存在，跳过：G:\SH_tripmap\build\_r92_spots_backup_premerge.json
+删除冗余记录 0 条：sf82ae9c2=南禅寺（atlas，无携程链接）、s6bf835f8=东林书院（atlas，无携程链接）
+保留：scbb2f593=南禅寺（有携程详情页）、sa5a12845=无锡市东林书院（有携程详情页）
+spots 总数：2578 -> 2578
+繁简归一：name 0 处、q 0 处、spot 0 处
+其它字段仍有繁体（未改，仅记录）：无
+已写回 G:\SH_tripmap\data\spots.json（1352069 B）
+r89 判据复算：同位置同名重复对 = 0 
+携程孤儿键 = 0 
+携程详情页覆盖率 = 1679/2578 = 65.1%（判据 ≥60%）
+繁体残留（name/spot/q）= 0 
+齐云山条目 = 1 ['s0f18392e1']
+
+VERDICT = PASS

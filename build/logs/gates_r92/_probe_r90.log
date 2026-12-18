@@ -1,0 +1,16 @@
+﻿PASS  需求1 水系标签全部带水滴图标（svg.wicon）  {"domAll":465,"withIcon":465}
+PASS  需求1 已显示的水系标签图标有实际尺寸  {"vis":1,"visIconOk":1}
+PASS  需求1 图标不影响名称文本（textContent 仍是水系名）  {"badTextCount":0,"badText":[]}
+PASS  需求1 水系标签总数与数据一致（DOM 元素数 = 数据总数）  {"domAll":465,"statsTotal":465,"statsDrawn":1,"lake":205,"river":260}
+PASS  需求2 山名标签全部带山形图标（svg.micon）  {"nameTotal":218,"withIcon":218}
+PASS  需求2 山形图标是圆角三角形（stroke-linejoin=round）  {"withRound":218,"nameTotal":218}
+PASS  需求2 海拔标签同样带圆角三角形图标  {"altWithIcon":8,"altTotal":8}
+PASS  需求2 标签文本不再含 ⛰ 字符，也不含海拔数字  {"stillMountainChar":0,"withElevNumber":0,"samples":["佘山","狼山","灵隐寺·飞来峰","天目山","莫干山","茅山"]}
+PASS  需求3 安庆飞地范围已全部被遮罩（圈内点 = 0）  {"enclaveTotal":64,"enclaveInside":0,"sample":[{"lon":116.9280625,"lat":30.631625,"v":1},{"lon":116.9280625,"lat":30.634874999999997,"v":1},{"lon":116.9280625,"lat":30.638125,"v":1},{"lon":116.9280625,"lat":30.641375,"v":1}]}
+PASS  需求3 铜陵市主体仍在圈内（未误伤）  {"inside":25,"total":25}
+PASS  需求3 池州市仍在圈内（未误伤）  {"inside":16,"total":16}
+PASS  需求3 遮罩范围比例基本不变（0.5685 ± 0.002）  {"outsideRatio":0.5685177445411682}
+PASS  页面无 JS 异常  {"errs":[]}
+
+== r90 需求验收：13 条判据，0 条失败 ==
+

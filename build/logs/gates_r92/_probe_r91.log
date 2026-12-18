@@ -1,0 +1,25 @@
+﻿PASS  需求1 图层面板每个景区等级都有勾选框  {"rowCount":6,"chkCount":6,"keys":["5A","4A","3A","2A","1A","无"]}
+PASS  需求1 勾选框初始全部为勾选状态  {"allChecked":true}
+PASS  需求1 勾选前 5A 图钉与列表都有内容（基线）  {"visLv5":45,"listLv5":7,"listItems":150}
+PASS  需求1 取消勾选 5A 后 5A 图钉全部隐藏  {"visLv5":0}
+PASS  需求1 取消勾选 5A 后侧栏列表不再出现 5A 条目  {"listLv5":0}
+PASS  需求1 取消勾选 5A 不影响其他等级（4A 仍在）  {"visLv4":268}
+PASS  需求1 勾选框 / 等级行 / 侧栏 chip 三处状态同步（off 标记一致）  {"chk5":false,"row5Off":"lg-row lvrow off","chip5":"chip lvchip off"}
+PASS  需求1 重新勾选 5A 后图钉与列表恢复  {"visLv5":45,"listLv5":7}
+PASS  需求1 缩放闸门保留：远处低级别景区只显等级徽标，推近后显示名称  {"lvlonlyFar":270,"lvlonlyNear":0,"camDist":199.99999999999991}
+PASS  需求2 图层面板存在「山名标签」勾选框且默认勾选  {"hasCb":true,"checked":true,"on":true}
+PASS  需求2 山名标签与海拔标签都存在  {"totalPeakName":218,"totalAlt":8}
+PASS  需求2 关闭山名标签后山名全部隐藏  {"on":false,"visPeakName":0}
+PASS  需求2 关闭山名标签不影响海拔标签  {"visAltBefore":8,"visAltAfter":8}
+PASS  需求2 重新打开山名标签后恢复显示  {"on":true,"visPeakName":154}
+PASS  需求3 山名标签数量 > 0  {"total":218}
+PASS  需求3 每个山名标签都以「山 / 峰 / 岭 / 岗 / 崖 / 尖 / 嶂 / 崮 / 岫」结尾  {"badCount":0,"bad":[],"samples":["佘山","狼山","灵隐寺·飞来峰","天目山","莫干山","茅山","普陀山","朱家尖","黄山","齐云山"]}
+PASS  需求3 假山名（径山寺 / 莫干山北野萤火虫 / 寒山湖）已消失  {"fake":[]}
+PASS  需求3 著名真山名仍在（黄山 / 三清山 …）  {"found":["黄山","三清山","九华山","莫干山","天目山","天台山","雁荡山","齐云山","四明山","括苍山"]}
+PASS  需求5 水系标签与山名标签背景色不同  {"water":"rgba(16, 104, 152, 0.9)","peak":"rgba(6, 26, 14, 0.92)"}
+PASS  需求5 山名标签 = 深绿系（G 最高），水系标签 = 蓝系（B 最高）  {"water":{"r":16,"g":104,"b":152,"a":0.9},"peak":{"r":6,"g":26,"b":14,"a":0.92}}
+PASS  需求5 水系标签底色更亮（与深绿山名拉开观感）  {"waterLum":90.66666666666667,"peakLum":15.333333333333334}
+PASS  页面无 JS 异常  {"errs":[]}
+
+== r91 需求验收：22 条判据，0 条失败 ==
+

@@ -1,0 +1,66 @@
+================ 视角: 全景 ================
+可见标签总数 = 444 ; 侧栏叶子节点 = 313
+--- 完全重名的可见标签（7 组）---
+  「野生动物园」 x2 最近 120px  lbl tiny lvlonly@1007,464 | lbl tiny lvlonly@1019,583
+  「方山」 x2 最近 477px  lbl peakname@990,734 | lbl peakname@741,327
+  「灵山」 x2 最近 116px  lbl peakname@852,401 | lbl peakname@851,517
+  「凤凰山」 x2 最近 348px  lbl peakname@886,380 | lbl peakname@806,719
+  「衢山观音山」 x2 最近 360px  lbl peakname@1055,549 | lbl peakname@790,305
+  「九峰山」 x2 最近 245px  lbl peakname@1026,593 | lbl peakname@782,617
+  「九龙山」 x2 最近 136px  lbl peakname@946,503 | lbl peakname@888,626
+--- 文本包含的可见标签对（距离<150px）---
+  70px  「龙川·查济」(lbl tiny lvlonly) ~ 「龙川」(lbl tiny lvlonly)
+  78px  「龙川·查济」(lbl tiny lvlonly) ~ 「查济」(lbl tiny lvlonly)
+  138px  「野生动物园」(lbl tiny lvlonly) ~ 「森林野生动物园」(lbl tiny lvlonly)
+  113px  「十九峰」(lbl peakname) ~ 「九峰」(lbl peakname)
+  124px  「九峰」(lbl peakname) ~ 「九峰山」(lbl peakname)
+  合计 5 对
+--- 关键词命中 ---
+  桃花岛: (无可见)
+  普陀山: lbl peakname@1067,595
+  朱家尖: lbl peakname@1056,595
+  白山: lbl peakname@1070,598 | lbl peakname@905,582
+
+================ 视角: 舟山 ================
+可见标签总数 = 109 ; 侧栏叶子节点 = 313
+--- 完全重名的可见标签（3 组）---
+  「象山影视城」 x2 最近 196px  lbl@539,718 | lbl@374,823
+  「野生动物园」 x2 最近 519px  lbl@577,-44 | lbl@414,449
+  「蛇蟠岛」 x2 最近 202px  lbl@140,933 | lbl@-59,901
+--- 文本包含的可见标签对（距离<150px）---
+  147px  「博物馆」(lbl) ~ 「奉化博物馆」(lbl)
+  88px  「朱家尖岛」(lbl) ~ 「朱家尖」(lbl peakname)
+  106px  「朱家尖南沙」(lbl) ~ 「朱家尖」(lbl peakname)
+  105px  「朱家尖」(lbl peakname) ~ 「朱家尖大青山」(lbl peakname)
+  134px  「雪窦山」(lbl peakname) ~ 「溪口·雪窦山」(lbl peakname)
+  合计 5 对
+--- 关键词命中 ---
+  桃花岛: lbl@806,482
+  普陀山: lbl peakname@836,452
+  朱家尖: lbl@854,471 | lbl@869,484 | lbl peakname@768,451 | lbl peakname@855,509
+  白山: lbl peakname@844,472
+
+================ 视角: 舟山近 ================
+可见标签总数 = 47 ; 侧栏叶子节点 = 313
+--- 完全重名的可见标签（1 组）---
+  「朱家尖」 x2 最近 222px  lbl peakname@628,477 | lbl peakname@831,566
+--- 文本包含的可见标签对（距离<150px）---
+  77px  「朱家尖大青山」(lbl peakname) ~ 「朱家尖」(lbl peakname)
+  合计 1 对
+--- 关键词命中 ---
+  桃花岛: lbl@699,604
+  普陀山: lbl peakname@814,477
+  朱家尖: lbl peakname@628,477 | lbl peakname@860,637 | lbl peakname@831,566
+  白山: lbl peakname@832,530
+
+================ 侧栏重名（全部视角，DOM 叶子节点）================
+5A x8
+4A x71
+3A x38
+2A x2
+上海 · 5A 级景区 x6
+上海 · 4A 级景区 x64
+上海 · 3A 级景区 x35
+上海 · 未评级景区 x32
+
+pageErrors=0 consoleErrors=0

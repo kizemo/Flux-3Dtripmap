@@ -148,7 +148,10 @@ canvas#gl,#labels,#labels .lbl,#labels .lbl *{user-select:none;-webkit-user-sele
    根因同 2026-12-15 的 wheel 兜底：DOM 标签层在画布之上，pointerdown 落在标签上时
    事件冒泡不到 canvas#gl ⇒ 「在标签上右键拖动转水平角」整个失效（r91 门禁 verify_iso 判据红）。
    只有图钉标签需要可点（点它＝选中该景点），它自己会把事件转发给画布。 */
-.lbl.peakname,.lbl.peak,.lbl.watername,.lbl.edge{pointer-events:none}
+/* r92 需求 2：山名标签恢复 pointer-events:auto（悬停才能置顶），
+   海拔 / 水系 / 边缘名仍为 none（纯装饰，不参与指针交互）。
+   山名标签的 pointerdown 由 app.js 显式转发给画布 ⇒ 拖动 / 右键转角不受影响。 */
+.lbl.peak,.lbl.watername,.lbl.edge{pointer-events:none}
 .lbl:hover{background:rgba(9,20,32,.95);border-color:rgba(255,255,255,.45);
   /* 需求 6：悬停把该名称图层提到最前（tick() 每帧写 inline z-index，必须用 !important 压过它） */
   z-index:999!important}
@@ -202,7 +205,12 @@ canvas#gl,#labels,#labels .lbl,#labels .lbl *{user-select:none;-webkit-user-sele
 #legend .ctl input{flex:1;min-width:0;height:14px}
 .lg-scale{display:flex;justify-content:space-between;font-size:9px;color:var(--txt3);margin-bottom:7px}
 .lbl.peak{font-size:10px;color:#ffd9ae;background:rgba(26,16,6,.74);border-color:rgba(255,200,140,.45);padding:1px 6px}
-.lbl.peakname{font-size:12px;font-weight:700;color:#eaffd8;background:rgba(6,26,14,.92);border-color:rgba(150,220,140,.62);padding:2px 8px;letter-spacing:.5px;box-shadow:0 0 10px rgba(18,58,28,.45)}
+.lbl.peakname{font-size:12px;font-weight:700;color:#eaffd8;background:rgba(6,26,14,.92);border-color:rgba(150,220,140,.62);padding:2px 8px;letter-spacing:.5px;box-shadow:0 0 10px rgba(18,58,28,.45);pointer-events:auto;cursor:default}
+/* r92 需求 2：鼠标悬停山系标签 ⇒ 提到标签层最前（z-index:999，压过 tick() 每帧写的 inline z-index）。
+   底色保持「深绿系」身份，只提亮描边与光晕，避免和普通悬停（深蓝底）混淆。 */
+.lbl.peakname:hover{background:rgba(12,48,24,.96);border-color:rgba(196,255,180,.92);box-shadow:0 0 18px rgba(120,220,130,.6);z-index:999!important}
+/* r92 需求2 补丁：被别的标签压住时收不到 :hover ⇒ 由 JS 几何判定打 .pkhover（样式同上，只是提层） */
+.lbl.peakname.pkhover{background:rgba(12,48,24,.96);border-color:rgba(196,255,180,.92);box-shadow:0 0 18px rgba(120,220,130,.6);z-index:999!important}
 /* 2026-12-18 需求 3：水系名称与「河山（山峰）名称」同一级别 ——
    同属 DOM 标签层、同样式规格（描边深底 + 圆角），不再是文本画布上的斜体字 */
 .lbl.watername{font-size:12px;font-weight:700;letter-spacing:.5px;padding:2px 8px;

@@ -1187,6 +1187,18 @@ function addIsoLabel(kind, text, u, v, icon) {
   labelHost.appendChild(el);
   const w = worldOfUV(u, v);
   isoLabels.push({ el, world: w, kind });
+  if (kind === 'peakname') {
+    // 2026-12-18 r92 需求 2：山系标签可悬停（CSS .lbl:hover{z-index:999!important} 把它提到标签层最前）。
+    // 但装饰标签在画布之上，会把 pointerdown 吞掉 ⇒ 这里手动转发给画布，
+    // 保留「左键平移 / 右键拖动转水平角 / 滚轮缩放」，且不置 dragStartLabel（不误判成点中景点）。
+    el.style.zIndex = 6;                  // 基础层级：高于水系名(1) / 边缘名(4)，低于图钉标签(100+)
+    el.addEventListener('pointerdown', e => {
+      if (e.button === 1) return;         // 中键不参与地图交互
+      e.preventDefault();
+      onCanvasPointerDown(e);             // 转发给画布（函数声明，已提升）
+    });
+    el.addEventListener('contextmenu', e => e.preventDefault());
+  }
 }
 /* 山区景区：标签显示「景区名」而不是海拔。
    2026-12-18 需求 3（r91）：判据从「名字**含**山/岭/峰 且当地海拔 ≥150 m，或 tag 命中
@@ -1341,6 +1353,44 @@ function buildPeakLabels() {
   peakLabelStats.alt = isoLabels.filter(l => l.kind === 'peak').length;
 }
 const peakLabelStats = { mountains: 0, named: 0, alt: 0 };
+
+/* ---------- r92 需求2 补丁：山名标签「几何悬停」兜底 ----------
+   山名标签已 pointer-events:auto，但被别的标签（图钉标签 / 图钉精灵）压住时，
+   鼠标命中的是压在上面的那个元素 ⇒ CSS :hover 不触发 ⇒ 「悬停置顶」根本用不上。
+   document.elementsFromPoint 会返回该点下的**全部**元素（含被压住的），
+   所以按几何判定「指针停在哪个山名标签上」，给它加 .pkhover（CSS 提到 999）。
+   只做视觉提层，不抢点击 —— 点图钉仍然是点图钉。 */
+function initPeakHoverFallback() {
+  let raf = 0, px = 0, py = 0;
+  const apply = () => {
+    raf = 0;
+    // 指针落在界面面板（侧栏 / 图例 / 详情 / 导览条 / 顶栏）上时不提层 ——
+    // 那里本来就被面板盖住看不到地图标签，提了也没意义。
+    const top = document.elementFromPoint(px, py);
+    if (top && top.closest && top.closest('#sidebar,#legend,#detail,#tourbar,#topbar')) {
+      document.querySelectorAll('#labels .lbl.peakname.pkhover').forEach(el => el.classList.remove('pkhover'));
+      return;
+    }
+    let hit = null;
+    const stack = document.elementsFromPoint(px, py) || [];
+    for (const e of stack) {
+      if (e && e.classList && e.classList.contains('peakname') &&
+          e.style.display !== 'none' && e.offsetWidth > 0) { hit = e; break; }
+    }
+    document.querySelectorAll('#labels .lbl.peakname.pkhover').forEach(el => {
+      if (el !== hit) el.classList.remove('pkhover');
+    });
+    if (hit) hit.classList.add('pkhover');
+  };
+  document.addEventListener('mousemove', e => {
+    px = e.clientX; py = e.clientY;
+    if (!raf) raf = requestAnimationFrame(apply);
+  }, { passive: true });
+  document.addEventListener('mouseleave', () => {
+    document.querySelectorAll('#labels .lbl.peakname.pkhover').forEach(el => el.classList.remove('pkhover'));
+  }, { passive: true });
+}
+initPeakHoverFallback();
 
 /* ---------- 图钉 ---------- */
 const pinGroup = new THREE.Group(); scene.add(pinGroup);
@@ -2307,9 +2357,73 @@ function tick() {
     u.uDouble.value = st.double ? clamp((w * roadPx - 1.7) / 0.5, 0, 1) : 0;
   });
   drawPlaces(w, h);
+  dedupeLabels(cand);                     // r92 需求 1：同屏重复的景区名只保留一个
   layoutWaterLabels(w, h);
   drawRoadLabels(w, h);
   renderer.render(scene, camera);
+}
+/* ---------- r92 需求 1：景区重复 —— 同屏同名 / 近名标签只保留一个 ----------
+   背景（build/_r92_dup_labels.txt 实测）：全景视角下「完全重名」的可见标签 62 组，
+   例：普陀山 x5、天目山 x5、九华山 x4、茅山 x4、平山 x4、佘山 x3、黄山 x3、朱家尖 x3。
+   两个来源：① 同一景区本身有多条 POI（普陀山 3 条：舟山普陀山 / 舟山普陀区普陀山风景旅游区 / 普陀山风景旅游区）；
+   ② 同一处既有图钉标签、又有山名标签（山名标签文字 = 图钉标签文字）。
+   判定：文字完全相同 ⇒ 地理 ≤ DUP_KM_SAME(8 km) 且屏幕 ≤ DUP_PX(60 px) 视为同一处；
+        文字含短名（「朱家尖」⊃「朱家尖白山」）⇒ 收紧到 DUP_KM_SUB(2 km)。
+   优先级：山名标签 > 图钉标签；图钉之间沿用既有「等级 → 层级 → 车程」优先级（cand 的顺序）。
+   执行时机：drawPlaces() 之后 —— 此时山名标签是否因让位省/市注记而被隐藏已是最终状态；
+   且**不回收占位框** ⇒ 省/市/县/镇注记的落位与数量不受影响（门禁不漂移）。 */
+const DUP_PX = 60, DUP_M_SAME = 8000, DUP_M_NEAR = 2500, DUP_M_SUB = 2000;   // 屏幕 px / 世界米（worldOfUV 的单位是米）
+const dupStats = { total: 0, hidden: 0, kept: 0, groups: 0 };
+function dedupeLabels(orderedPins) {
+  const cands = [];
+  isoLabels.forEach(l => {
+    if (l.kind !== 'peakname' || !l.vis) return;
+    if (l.el.style.display === 'none') return;
+    const t = (l.el.textContent || '').trim();
+    if (!t) return;
+    cands.push({ t, sx: l.sx, sy: l.sy, wx: l.world.x, wy: l.world.y, el: l.el, rank: 0 });
+  });
+  (orderedPins || []).forEach(p => {
+    const el = p.label;
+    if (!el || el.style.display === 'none' || !p.screen.vis || !p.lbox) return;
+    const nm = el.querySelector('.nm');
+    const t = ((nm || el).textContent || '').trim();
+    if (!t) return;
+    cands.push({ t, sx: p.screen.x, sy: p.screen.y, wx: p.g.position.x, wy: p.g.position.y, el, rank: 1 });
+  });
+  cands.sort((a, b) => a.rank - b.rank);          // 山名标签先占位
+  const kept = [];
+  const dupTexts = {};                    // 文本 → 被隐藏个数（统计“消掉了几个重名组”）
+  let hidden = 0;
+  cands.forEach(c => {
+    let dup = false;
+    for (const k of kept) {
+      const same = k.t === c.t;
+      const sub = k.t.length >= 2 && c.t.length >= 2 &&
+                  (c.t.indexOf(k.t) >= 0 || k.t.indexOf(c.t) >= 0) && k.t !== c.t;
+      if (!same && !sub) continue;
+      const m = Math.hypot(k.wx - c.wx, k.wy - c.wy);           // 世界坐标单位＝米
+      if (same) {
+        // 完全同名：≤2.5 km 判「同一处的两条 POI」（南禅寺 89 m / 龙游石窟 272 m / 桃花岛 2.05 km）
+        //   ⇒ 跨任何缩放层级都只留一个名字；
+        // 否则要求「屏幕重叠（≤60 px）且 ≤8 km」才判视觉重复（同名但异地的不动）。
+        if (m > DUP_M_SAME) continue;
+        if (m > DUP_M_NEAR &&
+            (Math.abs(k.sx - c.sx) > DUP_PX || Math.abs(k.sy - c.sy) > DUP_PX)) continue;
+      } else {
+        // 互为子串（「朱家尖」⊃「朱家尖白山」）：收紧到屏幕 ≤60 px 且 ≤2 km。
+        if (Math.abs(k.sx - c.sx) > DUP_PX || Math.abs(k.sy - c.sy) > DUP_PX) continue;
+        if (m > DUP_M_SUB) continue;
+      }
+      dup = true; break;
+    }
+    if (dup) { c.el.style.display = 'none'; hidden++; dupTexts[c.t] = (dupTexts[c.t] || 0) + 1; }
+    else kept.push(c);
+  });
+  dupStats.total = cands.length;
+  dupStats.hidden = hidden;
+  dupStats.kept = kept.length;
+  dupStats.groups = Object.keys(dupTexts).length;
 }
 function onResize() {
   const w = window.innerWidth, h = window.innerHeight;
