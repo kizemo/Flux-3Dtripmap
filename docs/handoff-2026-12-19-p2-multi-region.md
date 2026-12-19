@@ -3,7 +3,7 @@
 > 自包含交接卡。上一阶段：`docs/handoff-2026-12-19-p1-paths-and-skill.md`（P1 路径与技能同步）。
 > 计划全文：`docs/handoff-2026-12-19-migration-and-plan.md`（P0–P6 路线图 + 待用户拍板项）。
 > 本轮完成 **P2 多区域架构收敛**（共享层 `shared/` + 区域目录 `regions/<code>/` + 统一打包器 `shared/build.py`）与**区域命名规范**（`docs/naming-convention.md`），两张已产出地图改名到统一目录 `dist/<code>/index.html`。P3–P5 未开始。
-> **P2 提交回执**：`195c4f2 refactor(p2): extract shared runtime, add region dirs and naming convention`（52 文件，+699/-393，含本 handoff 与命名规范），**尚未 push**（待用户授权）。
+> **P2 提交回执**：`195c4f2 refactor(p2): extract shared runtime, add region dirs and naming convention`（52 文件，+699/-393，含本 handoff 与命名规范）；已 push 到 `origin/main`（`de09940..5119dd3`，远端 main 回读 `5119dd3068aa43a553d81b2d9f9352e66ae07220`）。
 
 ## 1. 背景与目标
 
