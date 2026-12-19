@@ -1,6 +1,6 @@
 {
-  "html": "file:///G:/SH_tripmap/hntripmap.html",
-  "elapsedMs": 24012,
+  "html": "file:///F:/soft/00selfmade/Flux_3Dtripmap/hntripmap.html",
+  "elapsedMs": 22984,
   "consoleErrors": [],
   "pageErrors": [],
   "failedReq": [],
@@ -226,7 +226,7 @@
     "mustMiss": [],
     "title": "河南 3D 旅行地图 · 全域景点",
     "geo": {
-      "ts": 1797644872880
+      "ts": 1797685621924
     }
   },
   "inter": {

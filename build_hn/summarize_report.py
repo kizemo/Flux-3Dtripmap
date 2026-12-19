@@ -2,7 +2,7 @@
 """汇总 verify/report.json，输出精简结论。"""
 import json, os, collections
 
-OUT = r'G:\SH_tripmap\build\verify'
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'verify')
 rep = json.load(open(os.path.join(OUT, 'report.json'), encoding='utf-8'))
 st = rep['stations']
 ok = lambda f: sum(1 for s in st if f(s))

@@ -28,7 +28,7 @@ import re
 import sys
 from collections import defaultdict
 
-ROOT = r"G:\SH_tripmap"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APPLY = "--apply" in sys.argv
 MODE = "B2" if "--mode" in sys.argv and sys.argv[sys.argv.index("--mode") + 1] == "B2" else "A"
 

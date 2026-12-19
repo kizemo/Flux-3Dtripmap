@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Continue'
-$R = 'G:/SH_tripmap/build'
+$R = $PSScriptRoot
 $jobs = @(
   @{ n = 'lod';     a = @("$R/_probe_road_lod.mjs");           log = "$R/_probe_road_lod.log" },
   @{ n = 'render';  a = @("$R/_probe_road_render.mjs", '_g');  log = "$R/_probe_road_render_g.log" },

@@ -1,6 +1,7 @@
 import json
 
-p = r"G:\SH_tripmap\data\spots.json"
+import os
+p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "spots.json")
 raw = open(p, encoding="utf-8").read()
 raw = raw.replace('"lat": 30.2680, lon": 120.0680', '"lat": 30.2680, "lon": 120.0680')
 raw = raw.replace('"tag": " grotto 园林"', '"tag": "水石园林"')

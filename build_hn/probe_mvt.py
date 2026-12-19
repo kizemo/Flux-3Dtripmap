@@ -1,10 +1,11 @@
 """临时探针：看一块 OpenFreeMap 矢量瓦片里有哪些图层 / 公路等级 / 地名等级。"""
 import collections
+import os
 import sys
 import time
 import urllib.request
 
-sys.path.insert(0, r"G:\SH_tripmap\build")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'build'))
 import mvt  # noqa: E402
 
 UA = {"User-Agent": "SH_tripmap-build/1.0"}

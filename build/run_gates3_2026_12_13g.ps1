@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Continue'
-$R = 'G:/SH_tripmap/build'
+$R = $PSScriptRoot
 $sum = "$R/_gates3_g_summary.txt"
 "run started $(Get-Date -Format o)" | Out-File -FilePath $sum -Encoding utf8
 

@@ -1,15 +1,15 @@
 // 河南地图专项验收探针（无头 Edge + playwright-core）
-// 用法：node build_hn/probe_hn.mjs [--html file:///G:/SH_tripmap/hntripmap.html]
+// 用法：node build_hn/probe_hn.mjs [--html <file-url>]
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const args = process.argv.slice(2);
 const argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 && args[i + 1] ? args[i + 1] : d; };
-const HTML = argOf('--html', 'file:///G:/SH_tripmap/hntripmap.html');
+const HTML = argOf('--html', pathToFileURL(path.join(ROOT, 'hntripmap.html')).href);
 const OUT = argOf('--out', path.join(ROOT, 'build_hn', 'logs', 'probe_hn.json'));
 const SHOT = argOf('--shot', path.join(ROOT, 'build_hn', 'logs', 'hn_default.png'));
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';

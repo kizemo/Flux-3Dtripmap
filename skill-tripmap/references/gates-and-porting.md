@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | 权威调研 | `build/_r93_skill_survey.md`（901 行） | 本文事实来源；行号以该文件记录的 2026-12-18 盘上内容为准 |
 | 门禁编排 | `build/_run_gates_r93.ps1`（36 行，16 步） | 本文 §1 的唯一权威 |
-| 产物 | `G:\SH_tripmap\SH_tripmap.html`（单文件，自包含） | 探针用 `file:///` 加载 |
+| 产物 | `F:\soft\00selfmade\Flux_3Dtripmap\SH_tripmap.html`（单文件，自包含） | 探针用 `file:///` 加载 |
 | 探针依赖 | `build/package.json` → 仅 `playwright-core ^1.65.2` | 无 npm 打包链，探针直跑 node |
 | 浏览器 | 无头 Edge（SwiftShader 软件 GL） | `build/_probe_r93.mjs:7,12-16` |
 | 命令上下文 | PowerShell 7 / Windows，路径一律写全 | 下文命令可整段复制 |
@@ -46,8 +46,8 @@ function Step($name, $exe, $argList, $log) {
 **汇总完整性检查**（r93 应为 **19 行**）：
 
 ```powershell
-Get-Content 'G:\SH_tripmap\build\_gates_r93_summary.txt' -Encoding utf8 | Measure-Object -Line
-Get-Content 'G:\SH_tripmap\build\_gates_r93_summary.txt' -Encoding utf8 -Tail 2
+Get-Content 'F:\soft\00selfmade\Flux_3Dtripmap\build\_gates_r93_summary.txt' -Encoding utf8 | Measure-Object -Line
+Get-Content 'F:\soft\00selfmade\Flux_3Dtripmap\build\_gates_r93_summary.txt' -Encoding utf8 -Tail 2
 ```
 
 r92 实测同构：18 行 = 1 头 + 15 步 + 2 行 `ALLDONE`（`build/_gates_r92_summary.txt`）。**r93 是 16 步 ⇒ 19 行**，少一行就说明少跑了一步。
@@ -55,7 +55,7 @@ r92 实测同构：18 行 = 1 头 + 15 步 + 2 行 `ALLDONE`（`build/_gates_r92
 **跑法**（PowerShell 7）：
 
 ```powershell
-cd G:\SH_tripmap
+cd F:\soft\00selfmade\Flux_3Dtripmap
 powershell -NoProfile -File .\build\_run_gates_r93.ps1
 ```
 
@@ -93,7 +93,7 @@ powershell -NoProfile -File .\build\_run_gates_r93.ps1
 | 项 | 值 | 来源/用途 |
 | --- | --- | --- |
 | 可执行文件 | `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe` | `build/_probe_r93.mjs:7` |
-| 加载地址 | `file:///G:/SH_tripmap/SH_tripmap.html` | `build/_probe_r93.mjs:8` |
+| 加载地址 | `file:///F:/soft/00selfmade/Flux_3Dtripmap/SH_tripmap.html` | `build/_probe_r93.mjs:8` |
 | launch 参数 | `--allow-file-access-from-files --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --hide-scrollbars --force-device-scale-factor=1` | `build/_probe_r93.mjs:14-15`（同 `_probe_r92.mjs:12-13`、`_probe_r91.mjs` 等 12 支） |
 | 视口 | `1600 × 950` | `build/_probe_r93.mjs:17`（`_probe_r87_fold.mjs:19` 例外，用 1440×900 + `--use-gl=swiftshader --ignore-gpu-blocklist`） |
 | 加载等待 | `page.goto(PAGE, { waitUntil: 'load', timeout: 180000 })` | `build/_probe_r93.mjs:22` |
@@ -107,14 +107,14 @@ powershell -NoProfile -File .\build\_run_gates_r93.ps1
 | 退出码 | `process.exit(FAILED === 0 ? 0 : 1)` | `build/_probe_r93.mjs:269` |
 
 **可直接复制的骨架**（新项目只需改 `EDGE` / `PAGE` / `OUT` 与判据体）：
-> `PAGE` / `OUT` 里的 `G:/SH_tripmap/...` 是**本仓库的落盘位置**，换仓库时替换仓库根即可。
+> `PAGE` / `OUT` 里的 `F:/soft/00selfmade/Flux_3Dtripmap/...` 是**本仓库的落盘位置**，换仓库时替换仓库根即可。
 
 ```javascript
 import { chromium } from 'playwright-core';
 import fs from 'fs';
 const EDGE = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
-const PAGE = 'file:///G:/SH_tripmap/SH_tripmap.html';
-const OUT   = 'G:\\SH_tripmap\\build\\_rXX_probe.txt';
+const PAGE = 'file:///F:/soft/00selfmade/Flux_3Dtripmap/SH_tripmap.html';
+const OUT   = 'F:\\soft\\00selfmade\\Flux_3Dtripmap\\build\\_rXX_probe.txt';
 const browser = await chromium.launch({ executablePath: EDGE, headless: true, args: [/* 见上表 */] });
 const page = await browser.newPage({ viewport: { width: 1600, height: 950 } });
 const errs = [], cerrs = [];
@@ -158,14 +158,14 @@ await browser.close(); process.exit(FAILED === 0 ? 0 : 1);
 
 ```powershell
 # PowerShell：按该支探针自己的记法数
-$l = Get-Content 'G:\SH_tripmap\build\logs\gates_r93\_probe_r92.log' -Encoding utf8
+$l = Get-Content 'F:\soft\00selfmade\Flux_3Dtripmap\build\logs\gates_r93\_probe_r92.log' -Encoding utf8
 ($l | Where-Object { $_ -match '^\[PASS\]' }).Count
 ($l | Where-Object { $_ -match '^\[FAIL\]' }).Count
 ```
 
 ```python
 # Python：门禁日志带 BOM，必须 utf-8-sig
-with open(r'G:\SH_tripmap\build\logs\gates_r93\_probe_r92.log', encoding='utf-8-sig') as f:
+with open(r'F:\soft\00selfmade\Flux_3Dtripmap\build\logs\gates_r93\_probe_r92.log', encoding='utf-8-sig') as f:
     lines = f.read().splitlines()
 p = sum(1 for x in lines if x.startswith('[PASS]'))
 f_ = sum(1 for x in lines if x.startswith('[FAIL]'))
@@ -192,7 +192,7 @@ f_ = sum(1 for x in lines if x.startswith('[FAIL]'))
 **结论句**：部署 = 上传（SFTP + 远端 sha 比对）→ 清 CDN 缓存 → 线上回读剔除注入后比 sha256，三步缺一不可。
 
 ```powershell
-cd G:\SH_tripmap
+cd F:\soft\00selfmade\Flux_3Dtripmap
 python .\build\deploy_aiec.py        # ① 上传（含远端 sha256 回读比对）
 python .\_purge_cf.py                # ② 清 Cloudflare 边缘缓存
 python .\build\_r92_online_check.py  # ③ 线上回读（剔除服务器注入后比 sha256）
@@ -432,11 +432,11 @@ python .\build\_r92_online_check.py  # ③ 线上回读（剔除服务器注入�
 
 | 产物 | 路径 | 内容 |
 | --- | --- | --- |
-| 门禁汇总 | `G:\SH_tripmap\build\_gates_r93_summary.txt` | 19 行：1 头 + 16 步（`name EXIT=code :: 末 20 行`）+ 2 行 `ALLDONE` |
-| 单步日志 | `G:\SH_tripmap\build\logs\gates_r93\*.log`（16 份） | 探针 stdout+stderr，UTF-8 **BOM** |
-| 专项探针全文 | `G:\SH_tripmap\build\_r93_probe.txt` 等 | 探针自己写的明细（UTF-8 无 BOM） |
-| 遮罩南缘门禁 | `G:\SH_tripmap\build\logs\gate_r86_south.log` | `_gate_r86_south.py` 的输出（末行 `CHECKS=n FAILS=m`） |
-| 线上回读落地 | `G:\SH_tripmap\build\_tmp_online_r92.html` | 线上原始字节（含服务器注入） |
+| 门禁汇总 | `F:\soft\00selfmade\Flux_3Dtripmap\build\_gates_r93_summary.txt` | 19 行：1 头 + 16 步（`name EXIT=code :: 末 20 行`）+ 2 行 `ALLDONE` |
+| 单步日志 | `F:\soft\00selfmade\Flux_3Dtripmap\build\logs\gates_r93\*.log`（16 份） | 探针 stdout+stderr，UTF-8 **BOM** |
+| 专项探针全文 | `F:\soft\00selfmade\Flux_3Dtripmap\build\_r93_probe.txt` 等 | 探针自己写的明细（UTF-8 无 BOM） |
+| 遮罩南缘门禁 | `F:\soft\00selfmade\Flux_3Dtripmap\build\logs\gate_r86_south.log` | `_gate_r86_south.py` 的输出（末行 `CHECKS=n FAILS=m`） |
+| 线上回读落地 | `F:\soft\00selfmade\Flux_3Dtripmap\build\_tmp_online_r92.html` | 线上原始字节（含服务器注入） |
 | 历史批次 | `build\logs\gates_r92\`、`gates_r91\`、`gates_r90\`、`gates_r89\` 等 | 各批次留档，可做趋势对比 |
 
 ---

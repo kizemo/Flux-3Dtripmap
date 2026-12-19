@@ -14,7 +14,7 @@
 """
 import os, sys, io, json, re, math, hashlib, collections, importlib.util
 
-ROOT = r'G:\SH_tripmap'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 BUILD = os.path.join(ROOT, 'build')
 sys.path.insert(0, BUILD)

@@ -5,10 +5,10 @@ description: "为任意指定区域快速复刻一张单文件 WebGL 旅行地�
 
 # tripmap —— 旅行地图制作标准（单文件 WebGL）
 
-本 skill 是 `G:\SH_tripmap`（上海及周边旅行地图，产物 = 一个自包含 HTML）的**可迁移标准**。
+本 skill 是 `F:\soft\00selfmade\Flux_3Dtripmap`（上海及周边旅行地图，产物 = 一个自包含 HTML）的**可迁移标准**。
 目标是：在**换一个区域**时，按同一套口径快速复刻出规格一致、门禁可过、可直接上线的旅行地图。
 
-> 事实来源：本仓库 `G:\SH_tripmap` 的**当前代码与数据**，逐条带 `文件:行号`。
+> 事实来源：本仓库 `F:\soft\00selfmade\Flux_3Dtripmap` 的**当前代码与数据**，逐条带 `文件:行号`。
 > 所有视觉结论均来自**无头 Edge + SwiftShader 渲染**，**未经肉眼观感复核**——换区域后请补一次人工看图。
 
 ## 0. 先读这 4 个 reference（按需深入，不要凭记忆写）
@@ -114,11 +114,11 @@ state.cur.dist = 相机到目标的距离，单位 km
 
 ## 5. 部署到 MCode（skill 自身）
 
-- 本 skill 源目录：`G:\SH_tripmap\skill-tripmap\`（`SKILL.md` + `references/` + `scripts/`）。
+- 本 skill 源目录：`F:\soft\00selfmade\Flux_3Dtripmap\skill-tripmap\`（`SKILL.md` + `references/` + `scripts/`）。
 - 部署目录：`D:\Users\Duanyi\.minimax\skills\tripmap\`（**目录名必须 = frontmatter 的 `name`** = `tripmap`；源目录名 `skill-tripmap` 是仓库内的存放名，故意与技能 id 不同）。
 - 校验：`node D:\Users\Duanyi\.minimax\.builtin-skills\skill-creator\scripts\lint-skill.js D:\Users\Duanyi\.minimax\skills\tripmap`（**在部署目录上跑**；源目录名不匹配会报 name≠dir）。
 - 地图产物上线：`python build\deploy_aiec.py` → `python build\_purge_cf.py` → 线上回读比 sha256（剔除 Jetpack `<link rel="EditURI">` 与 Cloudflare beacon）。
-- **路径口径**：reference 与脚本里出现的 `G:\SH_tripmap\...` 是**本仓库的落盘位置**；换区域或换仓库时把仓库根替换掉即可（脚本对输入文件都是参数化的，没有硬编码）。
+- **路径口径**：reference 与脚本里出现的 `F:\soft\00selfmade\Flux_3Dtripmap\...` 是**本仓库的落盘位置**；换区域或换仓库时把仓库根替换掉即可（脚本对输入文件都是参数化的，没有硬编码）。
 
 ## 6. 换区域必须重算的量（**别照搬**）
 

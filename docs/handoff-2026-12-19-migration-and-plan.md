@@ -46,7 +46,7 @@
 
 ## 2. 分阶段路线图
 
-### P0 · Git 收尾与仓库卫生（0.5 天，需用户授权 commit/push）
+### P0 · Git 收尾与仓库卫生（0.5 天，需用户授权 commit/push）—— ✅ 已完成（提交 `6c1465b`；README 多地图化在 P1 收口补齐）
 
 - `origin` 已指向 `https://github.com/kizemo/Flux-3Dtripmap.git`（旧 URL 仅靠 GitHub 重定向，不依赖）。
 - 定义「入库白名单」后再 commit：
@@ -57,7 +57,7 @@
 - 可选：清理 tracked 历史杂物（`build/_patch*`、`build/_probe*`）——需要单独 commit，且先 grep 是否有仍被引用的脚本（r93 附近仍在用的保留）。
 - 完成判据：`git status` 干净；`git log -1` 含白名单；用户授权后 push 到 `origin`，GitHub 网页与 `ls-remote` 回读成功。
 
-### P1 · 路径与技能同步（0.5 天）
+### P1 · 路径与技能同步（0.5 天）—— ✅ 已完成（2026-12-19，见 `docs/handoff-2026-12-19-p1-paths-and-skill.md`；技能与部署副本、核心脚本旧路径 0 命中，lint 通过）
 
 - 将 `skill-tripmap/` 内 `G:\SH_tripmap` → `F:\soft\00selfmade\Flux_3Dtripmap`：已知分布 `SKILL.md` 4、`references/gates-and-porting.md` 18、`references/data-and-pipeline.md` 4、`references/labels-and-ui.md` 1、`references/visual-spec.md` 1（共 28 处 / 5 文件），改前逐处判断是「仓库路径」还是「示例说明」。
 - 同步到部署副本 `D:\Users\Duanyi\.minimax\skills\tripmap\`，跑 lint（命令见 §0）。

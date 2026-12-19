@@ -22,7 +22,7 @@
 import json, math, os, sys
 from collections import defaultdict
 
-ROOT = r'G:\SH_tripmap'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APPLY = '--apply' in sys.argv
 MAX_KM = 0.30
 
