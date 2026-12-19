@@ -5,7 +5,7 @@ const EDGE = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'
 import { fileURLToPath as __f2p, pathToFileURL as __p2u } from 'node:url';
 import __np from 'node:path';
 const ROOT = __np.resolve(__np.dirname(__f2p(import.meta.url)), '..');
-const PAGE = __p2u(__np.join(ROOT, 'SH_tripmap.html')).href;
+const PAGE = __p2u(__np.join(ROOT, 'dist/sh/index.html')).href;
 const OUT = __np.join(ROOT, 'build', 'verify');
 fs.mkdirSync(OUT, { recursive: true });
 

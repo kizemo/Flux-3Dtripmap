@@ -15,7 +15,7 @@ import re
 import sys
 
 B = os.path.dirname(os.path.abspath(__file__))
-A = os.path.join(B, "assets")
+A = os.path.join(os.path.dirname(B), "regions", "henan", "assets")
 CACHE_MVT = os.path.join(B, "cache", "mvt")
 
 ROAD_CLASSES = ["secondary", "primary", "trunk", "motorway"]   # 顺序 = 优先级（后者优先占位）

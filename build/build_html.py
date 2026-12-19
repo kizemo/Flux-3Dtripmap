@@ -129,7 +129,7 @@ def main():
     )
 
     out = tpl.replace("/*CSS*/", css).replace("/*DATA*/", data_js).replace("/*THREE*/", three).replace("/*APP*/", app)
-    dst = os.path.join(ROOT, "SH_tripmap.html")
+    dst = os.path.join(ROOT, "dist/sh/index.html")
     with open(dst, "w", encoding="utf-8") as f:
         f.write(out)
     print("written:", dst, round(os.path.getsize(dst) / 1e6, 2), "MB",

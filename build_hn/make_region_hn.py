@@ -14,7 +14,7 @@ import sys
 from PIL import Image, ImageDraw
 
 B = os.path.dirname(os.path.abspath(__file__))
-A = os.path.join(B, "assets")
+A = os.path.join(os.path.dirname(B), "regions", "henan", "assets")
 CACHE_ADM = os.path.join(B, "cache", "admin")
 ROOT = os.path.dirname(B)
 
@@ -147,11 +147,11 @@ def main():
         },
         "units": units,
     }
-    with open(os.path.join(A, "region.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(A, "admin_region.json"), "w", encoding="utf-8") as f:
         json.dump(region, f, ensure_ascii=False, separators=(",", ":"))
 
     # 景点界内校验（若 data_hn/spots.json 已生成）
-    sp = os.path.join(ROOT, "data_hn", "spots.json")
+    sp = os.path.join(ROOT, "regions", "henan", "spots.json")
     outside = []
     if os.path.exists(sp):
         spots = json.load(open(sp, encoding="utf-8"))["spots"]
@@ -160,7 +160,7 @@ def main():
                 outside.append((s["name"], s["city"], s["lon"], s["lat"]))
         region["meta"]["spotsTotal"] = len(spots)
         region["meta"]["spotsInside"] = len(spots) - len(outside)
-        with open(os.path.join(A, "region.json"), "w", encoding="utf-8") as f:
+        with open(os.path.join(A, "admin_region.json"), "w", encoding="utf-8") as f:
             json.dump(region, f, ensure_ascii=False, separators=(",", ":"))
         print(f"[region] spots {len(spots) - len(outside)}/{len(spots)} inside Henan; outside={outside[:10]}", flush=True)
     print(f"[region] units={len(units)} rings={sum(len(u['polygons']) for u in units)} size={os.path.getsize(os.path.join(A, 'region.json'))/1024:.0f}KB", flush=True)

@@ -1,0 +1,211 @@
+"""统一打包：把 regions/<code>/ 的区域数据 + shared/ 模板与运行时打包成单个自包含 HTML。
+
+用法：
+    python shared/build.py henan            # 输出 dist/henan/index.html
+    python shared/build.py henan --out dist/henan/index.html
+
+区域目录契约（regions/<code>/）：
+    region.json (# 区域配置与文案；本脚本会校验 code 字段与目录名一致)
+    spots.json  ({"meta":…, "tiers":{A..D}, "spots":[…]}，车程等数据源)
+    assets/
+        admin_region.json  (行政区划边界并集，注入 window.__REGION；旧名 region.json 已废弃)
+        ranges.json        (可选；山系标注，注入 window.__RANGES)
+        elev.json / atlas.jpg / atlas_clean.jpg / atlas_sat.jpg / mask.png / mask.json /
+        roadmask.png / roads.json / places.json / road_labels.json / water_labels.json /
+        water_region.json / ctrip.json / ctrip_poi.json / photos.json / sea.png（沿海区域才用）
+"""
+import argparse
+import base64
+import json
+import os
+import sys
+
+SHARED = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(SHARED)
+
+
+def b64_file(path):
+    with open(path, "rb") as f:
+        return base64.b64encode(f.read()).decode()
+
+
+def load_json(path, default=None):
+    if not os.path.exists(path):
+        return default
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def dump_js(obj):
+    return json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
+
+
+def render_template(tpl, cfg, spots):
+    tiers = spots.get("tiers", {})
+    chips = []
+    legend = []
+    order = sorted(tiers.keys())
+    for i, k in enumerate(order):
+        t = tiers[k]
+        chip_text = (t.get("name") or "").replace(" · ", " ")
+        chips.append('<div class="chip" data-tier="%s"><i style="background:%s"></i>%s</div>' % (k, t["color"], chip_text))
+        suffix = ""
+        if len(order) > 1 and i == 0:
+            suffix = " · 图钉最高"
+        elif len(order) > 1 and i == len(order) - 1:
+            suffix = " · 图钉最矮"
+        legend.append('<div class="lg-row"><span class="lg-bar" style="background:%s"></span>%s%s</div>' % (t["color"], t["name"], suffix))
+    vc = cfg.get("viewCity") or {}
+    sw = "".join('<i style="background:%s"></i>' % c for c in cfg.get("elevSwatches", []))
+    sc = "".join("<span>%s</span>" % s for s in cfg.get("elevScale", []))
+    tiles = {
+        "TITLE": cfg["title"],
+        "DESC": cfg["desc"],
+        "BRAND": cfg["brand"],
+        "VIEW_CITY_LABEL": vc.get("label", ""),
+        "RANGE_LABEL": cfg["rangeLabel"],
+        "RANGE_TITLE": cfg["rangeTitle"],
+        "VEX": ("%g" % cfg["vex"]),
+        "VEX_TEXT": ("%.1f×" % cfg["vex"]),
+        "SUBTITLE": cfg["subtitle"],
+        "TIER_CHIPS": "\n      ".join(chips),
+        "LEGEND_TIERS": "\n    ".join(legend),
+        "HINTS_WATER": cfg["hints"]["water"],
+        "HINTS_PEAK": cfg["hints"]["peak"],
+        "ELEV_SWATCHES": sw,
+        "ELEV_SCALE": sc,
+        "MASK_NOTE": cfg["maskNote"],
+        "ABOUT_HTML": "\n      ".join(cfg.get("about", [])),
+    }
+    for k, v in tiles.items():
+        tok = "{{" + k + "}}"
+        if tok not in tpl:
+            print("!! 模板缺占位符:", tok)
+        tpl = tpl.replace(tok, str(v))
+    if "{{" in tpl:
+        print("!! 模板仍有未替换占位符")
+    return tpl
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("code", help="区域代码（regions/<code>/ 的目录名）")
+    ap.add_argument("--out", default=None)
+    a = ap.parse_args()
+    code = a.code
+    RDIR = os.path.join(ROOT, "regions", code)
+    A = os.path.join(RDIR, "assets")
+    if not os.path.isdir(RDIR):
+        sys.exit("缺区域目录: " + RDIR)
+
+    cfg = load_json(os.path.join(RDIR, "region.json"))
+    spots = load_json(os.path.join(RDIR, "spots.json"))
+    if not cfg or not spots:
+        sys.exit("缺 region.json 或 spots.json: " + RDIR)
+    if cfg.get("code") != code:
+        sys.exit("region.json 的 code=%r 与目录名 %r 不一致" % (cfg.get("code"), code))
+
+    tpl = open(os.path.join(SHARED, "index_template.html"), encoding="utf-8").read()
+    css = open(os.path.join(SHARED, "app.css"), encoding="utf-8").read()
+    app = open(os.path.join(SHARED, "app.js"), encoding="utf-8").read()
+    three = open(os.path.join(SHARED, "vendor", "three.min.js"), encoding="utf-8").read()
+
+    ranges_obj = load_json(os.path.join(A, "ranges.json"), {"ranges": []})
+    ranges = ranges_obj.get("ranges", []) if isinstance(ranges_obj, dict) else ranges_obj
+    photos = load_json(os.path.join(A, "photos.json"), {})
+    elev = load_json(os.path.join(A, "elev.json"))
+    region = load_json(os.path.join(A, "admin_region.json"), None) or load_json(os.path.join(A, "region.json"), None)
+    if not elev or not region:
+        sys.exit("缺 assets/elev.json 或 assets/admin_region.json: " + A)
+    roads = load_json(os.path.join(A, "roads.json"), None)
+    places = load_json(os.path.join(A, "places.json"), None)
+    road_labels = load_json(os.path.join(A, "road_labels.json"), None)
+    water_labels = load_json(os.path.join(A, "water_labels.json"), None)
+    water_region = load_json(os.path.join(A, "water_region.json"), None)
+
+    extra = ""
+    sea_p = os.path.join(A, "sea.png")
+    sea_js = ""
+    if os.path.exists(sea_p):
+        sea_js = "window.__SEA='data:image/png;base64," + b64_file(sea_p) + "';\n"
+    mask_p = os.path.join(A, "mask.png")
+    mask_js = ""
+    if os.path.exists(mask_p):
+        mask_js = "window.__MASK='data:image/png;base64," + b64_file(mask_p) + "';\n"
+        mm = load_json(os.path.join(A, "mask.json"))
+        if mm is not None:
+            mask_js += "window.__MASKMETA=" + dump_js(mm) + ";\n"
+    else:
+        print("!! 缺 mask.png：退回运行时按行政区多边形生成遮罩")
+    roadmask_p = os.path.join(A, "roadmask.png")
+    roadmask_js = ""
+    if os.path.exists(roadmask_p):
+        roadmask_js = "window.__ROADMASK='data:image/png;base64," + b64_file(roadmask_p) + "';\n"
+
+    ctrip_poi = load_json(os.path.join(A, "ctrip_poi.json"), None)
+    ctrip = load_json(os.path.join(A, "ctrip.json"), None)
+    ctrip_poi_js = "window.__CTRIPPOI=" + dump_js(ctrip_poi or {}) + ";\n" if ctrip_poi is not None else ""
+    ctrip_js = "window.__CTRIP=" + dump_js(ctrip or {}) + ";\n" if ctrip is not None else ""
+
+    atlas_path = os.path.join(A, "atlas.jpg")
+    clean_path = os.path.join(A, "atlas_clean.jpg")
+    sat_path = os.path.join(A, "atlas_sat.jpg")
+    if os.path.exists(clean_path):
+        clean_b64 = b64_file(clean_path)
+        extra += "window.__ATLAS_CLEAN='data:image/jpeg;base64," + clean_b64 + "';\n"
+        atlas_b64 = clean_b64
+    else:
+        print("!! 缺 atlas_clean.jpg：地图模式退回 atlas.jpg")
+        atlas_b64 = b64_file(atlas_path)
+    if os.path.exists(sat_path):
+        extra += "window.__ATLAS_SAT='data:image/jpeg;base64," + b64_file(sat_path) + "';\n"
+    else:
+        print("!! 缺 atlas_sat.jpg：卫星模式不可用")
+
+    ph = {}
+    for s in spots["spots"]:
+        rec = photos.get(s["id"])
+        if not rec:
+            continue
+        fp = os.path.join(A, rec["file"])
+        if os.path.exists(fp):
+            ph[s["id"]] = {
+                "data": "data:image/jpeg;base64," + b64_file(fp),
+                "source": rec.get("source", ""), "sourceUrl": rec.get("sourceUrl", ""),
+                "title": rec.get("title", ""), "w": rec.get("w"), "h": rec.get("h"),
+            }
+
+    data_js = (
+        "window.__CFG=" + dump_js(cfg) + ";\n"
+        "window.__SPOTS=" + dump_js(spots["spots"]) + ";\n"
+        "window.__TIERS=" + dump_js(spots["tiers"]) + ";\n"
+        "window.__PHOTOS=" + dump_js(ph) + ";\n"
+        "window.__ATLAS='data:image/jpeg;base64," + atlas_b64 + "';\n"
+        "window.__ELEV=" + dump_js(elev) + ";\n"
+        "window.__REGION=" + dump_js(region) + ";\n"
+        "window.__ROADS=" + dump_js(roads) + ";\n"
+        "window.__PLACES=" + dump_js(places) + ";\n"
+        "window.__ROADLABELS=" + dump_js(road_labels) + ";\n"
+        "window.__WATERLABELS=" + dump_js(water_labels) + ";\n"
+        "window.__WATERREGION=" + dump_js(water_region) + ";\n"
+        "window.__RANGES=" + dump_js(ranges) + ";\n"
+        + sea_js + mask_js + roadmask_js + ctrip_js + ctrip_poi_js + extra
+    )
+
+    out = render_template(tpl, cfg, spots)
+    out = out.replace("/*CSS*/", css).replace("/*DATA*/", data_js).replace("/*THREE*/", three).replace("/*APP*/", app)
+    dst = a.out or os.path.join(ROOT, "dist", code, "index.html")
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    with open(dst, "w", encoding="utf-8") as f:
+        f.write(out)
+    print("written:", dst, round(os.path.getsize(dst) / 1e6, 2), "MB",
+          "| region", code, "| spots", len(spots["spots"]), "| photos", len(ph),
+          "| regions", len(region.get("units", [])),
+          "| roads", bool(roads), "| places", bool(places),
+          "| rlab", bool(road_labels), "| wlab", bool(water_labels),
+          "| clean", os.path.exists(clean_path), "| sat", os.path.exists(sat_path),
+          "| mask", os.path.exists(mask_p), "| sea", os.path.exists(sea_p), "| ranges", len(ranges))
+
+
+if __name__ == "__main__":
+    main()

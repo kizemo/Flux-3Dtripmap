@@ -1,6 +1,8 @@
 # gates-and-porting —— 验收门禁、部署回读与换区域迁移
 
 > **结论句**：本项目的质量门禁是「**16 步无头探针链 + 每步一份日志 + 一份 `ALLDONE` 汇总**」，判据写死在探针里、读法只看日志正文；部署分「远端磁盘层（sha256）」与「线上表现层（剔除服务器注入后 sha256）」两层判据；换区域时**结构与常量照搬、数值与阈值必须重测**。
+>
+> **多区域布局（2026-12-19 P2 起）**：上海版产物路径已由 `dist/sh/index.html` 迁至 `dist/sh/index.html`；河南版为 `dist/henan/index.html`（`node build_hn/probe_hn.mjs`）；区域打包用 `python shared/build.py <code>`。下文行号/路径以 2026-12-18 上海版为基线，`_` 开头的一次性脚本未随迁；新区域按 `shared/` + `regions/<code>/` 对照执行。
 
 ---
 
@@ -10,7 +12,7 @@
 | --- | --- | --- |
 | 权威调研 | `build/_r93_skill_survey.md`（901 行） | 本文事实来源；行号以该文件记录的 2026-12-18 盘上内容为准 |
 | 门禁编排 | `build/_run_gates_r93.ps1`（36 行，16 步） | 本文 §1 的唯一权威 |
-| 产物 | `F:\soft\00selfmade\Flux_3Dtripmap\SH_tripmap.html`（单文件，自包含） | 探针用 `file:///` 加载 |
+| 产物 | `F:\soft\00selfmade\Flux_3Dtripmap\dist\sh\index.html`（单文件，自包含） | 探针用 `file:///` 加载；河南版 `dist\henan\index.html` |
 | 探针依赖 | `build/package.json` → 仅 `playwright-core ^1.65.2` | 无 npm 打包链，探针直跑 node |
 | 浏览器 | 无头 Edge（SwiftShader 软件 GL） | `build/_probe_r93.mjs:7,12-16` |
 | 命令上下文 | PowerShell 7 / Windows，路径一律写全 | 下文命令可整段复制 |
@@ -93,7 +95,7 @@ powershell -NoProfile -File .\build\_run_gates_r93.ps1
 | 项 | 值 | 来源/用途 |
 | --- | --- | --- |
 | 可执行文件 | `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe` | `build/_probe_r93.mjs:7` |
-| 加载地址 | `file:///F:/soft/00selfmade/Flux_3Dtripmap/SH_tripmap.html` | `build/_probe_r93.mjs:8` |
+| 加载地址 | `file:///F:/soft/00selfmade/Flux_3Dtripmap/dist/sh/index.html` | `build/_probe_r93.mjs:8` |
 | launch 参数 | `--allow-file-access-from-files --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --hide-scrollbars --force-device-scale-factor=1` | `build/_probe_r93.mjs:14-15`（同 `_probe_r92.mjs:12-13`、`_probe_r91.mjs` 等 12 支） |
 | 视口 | `1600 × 950` | `build/_probe_r93.mjs:17`（`_probe_r87_fold.mjs:19` 例外，用 1440×900 + `--use-gl=swiftshader --ignore-gpu-blocklist`） |
 | 加载等待 | `page.goto(PAGE, { waitUntil: 'load', timeout: 180000 })` | `build/_probe_r93.mjs:22` |
@@ -113,7 +115,7 @@ powershell -NoProfile -File .\build\_run_gates_r93.ps1
 import { chromium } from 'playwright-core';
 import fs from 'fs';
 const EDGE = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
-const PAGE = 'file:///F:/soft/00selfmade/Flux_3Dtripmap/SH_tripmap.html';
+const PAGE = 'file:///F:/soft/00selfmade/Flux_3Dtripmap/dist/sh/index.html';
 const OUT   = 'F:\\soft\\00selfmade\\Flux_3Dtripmap\\build\\_rXX_probe.txt';
 const browser = await chromium.launch({ executablePath: EDGE, headless: true, args: [/* 见上表 */] });
 const page = await browser.newPage({ viewport: { width: 1600, height: 950 } });
@@ -202,11 +204,11 @@ python .\build\_r92_online_check.py  # ③ 线上回读（剔除服务器注入�
 
 | 步 | 脚本 | 做什么 | 判据 | 来源 |
 | --- | --- | --- | --- | --- |
-| ① | `build/deploy_aiec.py` | 复制 `SH_tripmap.html` → `E:\办公文件\L1网站\tripmap\index.html` → SFTP 上传 `/var/www/wordpress/tripmap/index.html` → **远端回读 sha256 与字节数** | `sha256 本地 / 远端 => OK`（不一致 `exit 1`） | `build/deploy_aiec.py:63-66,83-98` |
+| ① | `build/deploy_aiec.py` | 复制 `dist/sh/index.html` → `E:\办公文件\L1网站\tripmap\index.html` → SFTP 上传 `/var/www/wordpress/tripmap/index.html` → **远端回读 sha256 与字节数** | `sha256 本地 / 远端 => OK`（不一致 `exit 1`） | `build/deploy_aiec.py:63-66,83-98` |
 | ① | 同上 | 凭证读 `E:\办公文件\L1网站\.vscode\sftp.json`（**不硬编码、不打印**）；`--dry` 只复制本地不上传 | `python build\deploy_aiec.py --dry` | `build/deploy_aiec.py:25,57,68-70` |
 | ② | `build/_purge_cf.py` | 从站点既有脚本 `E:\办公文件\L1网站\.claude\purge_all.py` 正则取 `CF_API_KEY`/`CF_ZONE_ID`/`CF_EMAIL` → POST `https://api.cloudflare.com/client/v4/zones/{zone}/purge_cache` | 输出 `PURGE_SUCCESS= True ERRORS= []` | `build/_purge_cf.py:6-24` |
 | ② | 同上 | 清理 URL = `https://www.aiec.fun/tripmap/` 与 `https://www.aiec.fun/tripmap/index.html` | 两个 URL 都在 | `build/_purge_cf.py:7` |
-| ③ | `build/_r92_online_check.py` | 拉 `https://www.aiec.fun/tripmap/` → 剔除注入 → 与本地 `SH_tripmap.html` 比 sha256 | **`MATCH_LOCAL (剔除注入后) = True`**（不一致 `exit 1`，回读失败 `exit 2`） | `build/_r92_online_check.py:20,75-89,110` |
+| ③ | `build/_r92_online_check.py` | 拉 `https://www.aiec.fun/tripmap/` → 剔除注入 → 与本地 `dist/sh/index.html` 比 sha256 | **`MATCH_LOCAL (剔除注入后) = True`**（不一致 `exit 1`，回读失败 `exit 2`） | `build/_r92_online_check.py:20,75-89,110` |
 
 ### 2.2 SFTP 回读的远端 sha 才是磁盘层判据
 

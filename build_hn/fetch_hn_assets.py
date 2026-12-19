@@ -20,7 +20,7 @@ from PIL import Image
 
 B = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(B, "cache")
-ASSETS = os.path.join(B, "assets")
+ASSETS = os.path.join(os.path.dirname(B), "regions", "henan", "assets")
 os.makedirs(CACHE, exist_ok=True)
 os.makedirs(ASSETS, exist_ok=True)
 

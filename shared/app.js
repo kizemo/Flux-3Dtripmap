@@ -1,21 +1,44 @@
 ﻿/* =========================================================================
-   河南 3D 旅行地图 · 应用主体
-   数据由 build_html.py 注入：window.__SPOTS / __TIERS / __PHOTOS / __ATLAS / __ELEV
+   3D 旅行地图 · 应用主体（多区域共享：shared/app.js）
+   数据由 shared/build.py 从 regions/<code>/ 注入：window.__CFG / __SPOTS / __TIERS / __PHOTOS / __ATLAS / __ELEV …
+   区域差异一律走 window.__CFG（= regions/<code>/region.json），本文件不得写死任何单一区域常量
    ========================================================================= */
 (function () {
 'use strict';
 
+/* ---------- 区域配置（window.__CFG = regions/<code>/region.json，shared/build.py 注入）---------- */
+const CFG = Object.assign({
+  vex: 20, panoPitch: 0.74, panoDist: 900, panoDlat: 0,
+  roadZoomFar: 900, roadZoomNear: 220,
+  elevBaseColor: [0.310, 0.522, 0.278], elevBands: [],
+  nameFix: {}, noPhotoNote: '暂无配图 · 文字介绍来自公开名录',
+  ctripFallback: 'https://you.ctrip.com/',
+  viewCity: { label: '', lon: 0, lat: 0, dist: 150, pitch: 1.02 },
+  lvGate: [1e9, 1e9, 650, 500, 380, 380], nameGate: [380, 380, 300, 250, 210, 210],
+  statSuffix: ''
+}, window.__CFG || {});
+/* 海拔分档设色（GLSL 片段：8 档色带由 CFG.elevBaseColor + CFG.elevBands 生成，阈值与色值按区域配置） */
+const HYPO_GLSL = (function () {
+  const f = v => (Math.round(v * 1000) / 1000).toFixed(3);
+  const vec = c => 'vec3(' + c.map(f).join(',') + ')';
+  let s = '      vec3 hypo(float h){' + '\n' + '        vec3 c = ' + vec(CFG.elevBaseColor) + ';' + '\n';
+  CFG.elevBands.forEach(b => {
+    s += '        c = band(h, ' + Number(b[0]).toFixed(1) + ', ' + Number(b[1]).toFixed(1) + ', ' + vec(b[2]) + ', c);' + '\n';
+  });
+  s += '        return c;' + '\n' + '      }';
+  return s;
+})();
 const SPOTS = window.__SPOTS, TIERS = window.__TIERS;
 const PHOTOS = window.__PHOTOS || {};
 const ATLAS_URL = window.__ATLAS, ELEV = window.__ELEV;
 const CLEAN_URL = window.__ATLAS_CLEAN || null;  // 无路无字的矢量渲染底图（make_cleanbase.py）
-const REGION = window.__REGION || null;  // 河南范围 = 河南省 18 个地市的行政区划边界并集（make_region_hn.py 生成）
+const REGION = window.__REGION || null;  // 行政区划边界并集（regions/<code>/assets/admin_region.json，make_region*.py 生成）
 const ROADS = window.__ROADS || null;    // 公路网图层（make_layers.py：OpenFreeMap 矢量瓦片）
 const PLACES = window.__PLACES || null;  // 地名图层：省/市/县（DataV）+ 镇（矢量瓦片 place=town）
 const SAT_URL = window.__ATLAS_SAT || null;        // 卫星影像图集（make_basemaps.py：Esri World Imagery）
 const ROADLABELS = window.__ROADLABELS || null;    // 公路名称标注（make_road_labels.py：transportation_name 层的 ref / name）
 const WATERLABELS = window.__WATERLABELS || null;  // 水系标注（make_water_labels.py：OSM natural=water / waterway=river|canal 的名称）
-const RANGES = window.__RANGES || [];             // 山系图层（data_hn/ranges.json：嵩山 / 太行山 / 伏牛山 等）
+const RANGES = window.__RANGES || [];             // 山系图层（regions/<code>/assets/ranges.json，可选）
 const WATER_MAX = 1.5;                   // 高程 ≤ 该值视为水面（仅用于山峰标注时排除水面）
 
 const R_EARTH = 6371.0, EARTH_CIRC = 40030.173;   // km
@@ -90,10 +113,8 @@ const camera = new THREE.PerspectiveCamera(45, 1, 1.5, 9000);
 /* ---------- 视角常量与默认视角（2026-12-18 r93 需求 3：新开页面默认「俯视 + 全景」）---------- */
 const TOP_PITCH = Math.PI / 2;                 // 1.5708 rad = 90°，相机位于目标点正上方
 const TOP_EPS = 0.02;
-const PANO_DLAT = 0.0499, PANO_DIST = 850, PANO_PITCH = 0.74;
-/* TRIPMAP_FIT_BACKFILL: fit_view.mjs 实测（1600x950）: lat 中点 33.924875（图幅中点 33.875 → DLAT +0.0499），
-   dist 按四边留白 ≥24px 由 815 km 外推后向上取 50 倍 = 850；lon 用图幅中点 113.5（defaultView 约定）。 */
-/* 全景取景：河南图幅中心，距离 PANO_DIST（fit_view.mjs 实测回填，向上取整到 50 km 倍数），俯角 0.74 rad。 */
+const PANO_DLAT = CFG.panoDlat, PANO_DIST = CFG.panoDist, PANO_PITCH = CFG.panoPitch;   // 区域配置（fit_view.mjs 实测回填，见 regions/<code>/region.json）
+/* 全景取景：图幅中心 + PANO_DLAT 偏移，距离 PANO_DIST（fit_view.mjs 实测，向上取整到 50 km 倍数），俯角 PANO_PITCH。 */
 function panoramaView() {
   return { lon: (LON0 + LON1) / 2, lat: (LAT_TOP + LAT_BOT) / 2 + PANO_DLAT,
            dist: PANO_DIST, pitch: PANO_PITCH };
@@ -111,7 +132,7 @@ function defaultView() {
            dist: p.dist, bearing: -0.35, pitch: TOP_PITCH };
 }
 const state = {
-  vex: 20.0, sunAz: 315, tint: 0.80, shade: 1.0, maskOn: true, bias: -0.85,
+  vex: CFG.vex, sunAz: 315, tint: 0.80, shade: 1.0, maskOn: true, bias: -0.85,
   baseOn: true, roadOn: true, roadNameOn: true, waterNameOn: true, peakNameOn: true, placeLv: 2, mapMode: 'map',
   topLock: true,         // 2026-12-18 r93 需求 3：默认「俯视 + 全景」⇒ 俯视锁定默认开
   cam: defaultView(),    // 2026-12-18 r93 需求 3：默认视角 = 全景取景 + 正俯视
@@ -238,17 +259,7 @@ function buildTerrain() {
       vec3 band(float h, float lo, float hi, vec3 c, vec3 prev){
         return mix(prev, c, smoothstep(lo - 0.10*(hi-lo), lo + 0.10*(hi-lo), h));
       }
-      vec3 hypo(float h){
-        vec3 c = vec3(0.310,0.522,0.278);                       //   2– 100 m 平原深绿
-        c = band(h,  100.0,  250.0, vec3(0.545,0.725,0.388), c); // 100–250 m 浅绿
-        c = band(h,  250.0,  400.0, vec3(0.820,0.808,0.420), c); // 250–400 m 黄绿
-        c = band(h,  400.0,  600.0, vec3(0.933,0.741,0.345), c); // 400–600 m 麦黄
-        c = band(h,  600.0,  900.0, vec3(0.871,0.569,0.302), c); // 600–900 m 橙棕
-        c = band(h,  900.0, 1300.0, vec3(0.729,0.396,0.259), c); // 900–1300 m 棕红
-        c = band(h, 1300.0, 1800.0, vec3(0.541,0.290,0.243), c); //1300–1800 m 深棕红
-        c = band(h, 1800.0, 2400.0, vec3(0.937,0.925,0.914), c); // >1800 m 灰白（山巅）
-        return c;
-      }
+${HYPO_GLSL}
       void main(){
         vec3 base = texture2D(uMap, vUv, uBias).rgb;            // 负 LOD 偏置：缩小时仍保持锐利
         float h = elev(vUv);
@@ -562,7 +573,7 @@ const roadSamples = {};                   // 验收用：各等级抽样点 [[lo
 // 2026-12-13f 根因：旧着色器把「投影后的世界法向」又旋转 90°，得到的其实是屏幕切向，
 // ribbon 被沿自身方向挤出 ⇒ 四边形零面积，只在弯道留下碎片（用户看到的「分散的点」）。
 const ROAD_MIN_HALF_PX = 1.3;        // 半宽基数：motorway(uW=2.6) → 3.38 px 半宽 ≈ 6.8 px 双线（近景）
-const ROAD_ZOOM_FAR = 850, ROAD_ZOOM_NEAR = 220;   // 线宽随镜头距离线性收放：全景 0.45 → 近景 1.0
+const ROAD_ZOOM_FAR = CFG.roadZoomFar, ROAD_ZOOM_NEAR = CFG.roadZoomNear;   // 线宽随镜头距离线性收放：全景 0.45 → 近景 1.0（区域配置）
 const ROAD_ZOOM_MIN = 0.45;          // 全景再细就会断线；区域里公路平均间距只有约 1.6 px
 const roadUni = {
   uRoadW: { value: 1 }, uLift: { value: 0.5 }, uSize: { value: new THREE.Vector2(MW, MH) },
@@ -1252,9 +1263,7 @@ const PROVINCES = ['浙江省', '江苏省', '安徽省', '上海市', '山东�
    其余后缀（景区 / 风景区 / 风景名胜区 / 森林公园 / 地质公园 …）照旧剥，不受本条影响。 */
 const NAME_SUFFIX = /(国家级|省级|市级|国家)?(旅游度假区|风景旅游区|风景名胜区|旅游景区|自然风景区|风景区|景区|旅游区|度假区|国家森林公园|森林公园|国家湿地公园|湿地公园|国家地质公园|地质公园|国家矿山公园|矿山公园|国家水利风景区|水利风景区|国家考古遗址公园|考古遗址公园|遗址公园|生态旅游区|国家生态旅游示范区|文化产业园|度假村)$/;
 const GENERIC_ONLY = /^(乐园|公园|中心|大厦|广场|景区|风景区|度假区|度假村|旅游区|保护区|旅游景区|风景旅游区|风景名胜区|旅游度假区|生态旅游区|文化产业园|海洋公园|动物园|植物园|游乐园|影视城|步行街|历史文化街区|遗址公园|森林公园|湿地公园|地质公园|矿山公园|水利风景区|考古遗址公园|国家森林公园|国家湿地公园|国家地质公园|国家矿山公园|国家水利风景区|国家考古遗址公园|国家生态旅游示范区|观光厅|展示馆|陈列馆|规划馆|科技馆|美术馆|纪念馆|博物馆|图书馆|体育馆|体育场|滑雪场|高尔夫球场|度假酒店|温泉|水世界|古城|古镇|古城墙|城墙|老街|街区|新区|开发区|高新区|保税区|自贸区|大学|学院|医院|车站|码头|机场|港口)$/;
-const NAME_FIX = { '宁海湾横山岛': '海湾横山岛', '龙虎': '龙虎森林公园',
-  // 2026-12-19 河南版：运行时 cleanName 会剥掉城市/县前缀后只剩通用词，这里兜回全名
-  '府衙': '南阳府衙', '北湖': '睢县北湖', '龙湖': '淮阳龙湖', '博物院': '河南博物院' };
+const NAME_FIX = Object.assign({}, CFG.nameFix);   // 区域兜底名（regions/<code>/region.json → nameFix）
 function cleanName(s) {
   const raw = (s && s.name) || '';
   let n = raw.replace(/[（(].*?[)）]/g, '').trim();
@@ -1326,7 +1335,7 @@ function cleanName(s) {
 }
 const shortName = s => cleanName(s);
 function buildPeakLabels() {
-  // 0) 山系标签（data_hn/ranges.json）：嵩山 / 太行山 / 伏牛山 等独立山系
+  // 0) 山系标签（regions/<code>/assets/ranges.json，可选）：独立山系
   //    复用 peakname 渲染链路（#lyPeakName 开关 / 悬停置顶 / dedupeLabels / 缩放门控），加 .range 样式
   let rangeCount = 0;
   RANGES.forEach(r => {
@@ -1929,7 +1938,7 @@ function ctripUrl(s) {
   const db = window.__CTRIPPOI || {};
   const hit = db[s.id];
   if (hit && hit.url) return hit.url;
-  return (window.__CTRIP || {})[s.city] || 'https://you.ctrip.com/sight/zhengzhou159.html';
+  return (window.__CTRIP || {})[s.city] || CFG.ctripFallback;
 }
 function renderDetail(s) {
   const ph = PHOTOS[s.id];
@@ -1945,7 +1954,7 @@ function renderDetail(s) {
          <div class="d-np-lv">${s.level ? `<i class="lv lv${s.level.charAt(0)}">${s.level}</i>` : ''}${s.city}</div>
          <div class="d-np-name">${cleanName(s)}</div>
          <div class="d-np-meta">${tier.name} · 单程约 ${driveText(s.driveMin)} · ${kmText(s.driveMin)} km</div>
-         <div class="d-np-note">暂无配图 · 文字介绍来自公开名录</div>
+         <div class="d-np-note">${CFG.noPhotoNote}</div>
        </div>`;
   const near = nearbySpots(s).map(({ o, km }) => `
       <button class="d-near" data-id="${o.id}">
@@ -2096,7 +2105,7 @@ function bindUI() {
   });
   document.getElementById('viewSH').addEventListener('click', () => {
     clearTopLock();
-    state.cam.lon = 113.6254; state.cam.lat = 34.7466; state.cam.dist = 150; state.cam.pitch = 1.02;
+    const vc = CFG.viewCity; state.cam.lon = vc.lon; state.cam.lat = vc.lat; state.cam.dist = vc.dist; state.cam.pitch = vc.pitch;
     syncTopBtn();
   });
   const topBtn = document.getElementById('topBtn');
@@ -2292,7 +2301,7 @@ function tick() {
   const cand = [];
   const pinBoxes = [];
   const lvRank = s => (s.level === '5A' ? 0 : s.level === '4A' ? 1 : s.level === '3A' ? 2 : s.level === '2A' ? 3 : s.level === '1A' ? 4 : 5);
-  const LV_GATE = [1e9, 1e9, 650, 500, 380, 380];   // 各等级出现的最大镜头距离 dist
+  const LV_GATE = CFG.lvGate;   // 各等级出现的最大镜头距离 dist（区域配置）
   const LV_Z = [500, 400, 300, 200, 150, 100];      // 需求 5：名称图层按等级排序（5A 最高，未评级最低）
   const tierRank = t => (t === 'A' ? 0 : t === 'B' ? 1 : t === 'C' ? 2 : t === 'D' ? 3 : 9);
   const ordered = pins.slice().sort((a, b) =>
@@ -2322,7 +2331,7 @@ function tick() {
   });
   // 名称闸门：镜头没放大时只显示等级徽标（4A/3A…），推近到一定倍数后才显示景区名称，
   // 免得几百个名称标签把地图糊住；等级越高，名称出现得越早。
-  const NAME_GATE = [380, 380, 300, 250, 210, 210];   // 各等级出现名称的最大镜头距离 dist
+  const NAME_GATE = CFG.nameGate;   // 各等级出现名称的最大镜头距离 dist（区域配置）
   cand.forEach(p => {                                   // 先量尺寸（必须 display:block 才量得到）
     const el = p.label, act = p.spot.id === state.active;
     const nameOn = act || dist <= NAME_GATE[lvRank(p.spot)];
@@ -2540,7 +2549,7 @@ async function boot() {
   state.order = SPOTS.filter(spotVisible).sort((a, b) => a.driveMin - b.driveMin).map(s => s.id);
   renderList();
   updateTourUI();
-  document.getElementById('stat').textContent = `${SPOTS.length} 景点 · ${new Set(SPOTS.map(s => s.city)).size} 城市 · 河南全域`;
+  document.getElementById('stat').textContent = `${SPOTS.length} 景点 · ${new Set(SPOTS.map(s => s.city)).size} 城市${CFG.statSuffix ? ' · ' + CFG.statSuffix : ''}`;
   // 深链：地址栏带 #景点id 时直接落到那一站（分享 / 刷新后回到原处）
   const wantId = (location.hash || '').replace(/^#/, '').trim();
   const want = wantId ? SPOTS.find(x => x.id === wantId) : null;

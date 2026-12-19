@@ -4,6 +4,8 @@
 > **事实来源**：全部数值取自 2026-12-18 磁盘上的 `build/_r93_skill_survey.md`（901 行调研）、`build/*.py`、`build/app.js`、`data/spots.json`、`build/assets/*.json`；引用格式 `build/app.js:1234`。
 > **行号有效期**：以本文件成稿瞬间的磁盘内容为准；代码改动后需重新核对（调研原文亦如此声明）。**注意：`build/app.js` 在本文件成稿期间被并发修改（`git status` 为 `M`），其行号与词表都可能已漂移**，换区域前请按符号名而非行号重新定位。
 > **不在本文件范围**：渲染外观与配色（见同目录 `visual-spec.md`）、门禁脚本与探针细节（见调研 §8）。
+>
+> **多区域布局（2026-12-19 P2 起）**：下文 `build/build_html.py` 仍是上海版（`sh`）的构建入口，产物已由仓库根 `SH_tripmap.html` 改为 `dist/sh/index.html`；新区域一律用共享打包器 `python shared/build.py <code>`（模板 `shared/index_template.html` + `shared/app.js` + `shared/app.css`，区域参数 `regions/<code>/region.json` → `window.__CFG`，景点 `regions/<code>/spots.json`，资产 `regions/<code>/assets/`），产物 `dist/<code>/index.html`。命名规范见 `docs/naming-convention.md`。
 
 ---
 
@@ -25,7 +27,7 @@
 | 占位符 `/*THREE*/` | 在第 2 个 `<script>` 内 | `build/index_template.html:136` |
 | 占位符 `/*APP*/` | 在第 3 个 `<script>` 内 | `build/index_template.html:137` |
 | 替换动作 | 一次 `str.replace` 串起 4 个占位符 | `build/build_html.py:131` |
-| 输出 | `SH_tripmap.html`，UTF-8，无 BOM | `build/build_html.py:132-134` |
+| 输出 | `dist/sh/index.html`，UTF-8，无 BOM | `build/build_html.py:132-134` |
 | 产物大小（当前盘上） | 28 273 886 字节（2026-12-18 23:12 构建） | 盘上回读 |
 | 产物大小（r92 收口记录） | 28 272 836 字节，sha256 `4ea1ed0321b63d71b7234a8824d70e5e4411acf9a64de04f480191227d99b34b` | `docs/handoff-2026-12-18f.md` §6 |
 
@@ -466,7 +468,7 @@ screenOf(world):
 
 | 段 | 命令 | 产物 / 判据 |
 | --- | --- | --- |
-| 1 重建 | `python build\build_html.py` | `SH_tripmap.html`；stdout 打印 `written: … MB | spots N | photos N | base MB | elev MB`（`build/build_html.py:135-138`） |
+| 1 重建 | `python build\build_html.py` | `dist/sh/index.html`；stdout 打印 `written: … MB | spots N | photos N | base MB | elev MB`（`build/build_html.py:135-138`） |
 | 2 探针 | `node build\_probe_r92.mjs` | 日志 `build/_r92_probes.log`；`pageErrors=0`、`consoleErrors=0` |
 | 3 门禁 | `powershell -NoProfile -ExecutionPolicy Bypass -File build\_run_gates_r92.ps1` | 15 步，日志在 `build/logs/gates_r92/`，汇总 `build/_gates_r92_summary.txt`，**末行必须是 `ALLDONE`** |
 | 4 部署 | `python build\deploy_aiec.py` | 见 §5.2 |
@@ -480,7 +482,7 @@ screenOf(world):
 
 | 项 | 值 | 来源/用途 |
 | --- | --- | --- |
-| 源 | `SH_tripmap.html` | `build/deploy_aiec.py:28` |
+| 源 | `dist/sh/index.html` | `build/deploy_aiec.py:28` |
 | 本地站点根 | `E:\办公文件\L1网站` → 复制到 `tripmap\index.html` | `build/deploy_aiec.py:26,60-63` |
 | 远端路径 | `<sftp.json>.remotePath` + `/tripmap/index.html`（当前 `/var/www/wordpress/tripmap/index.html`） | `build/deploy_aiec.py:29,58,83` |
 | 凭证 | `E:\办公文件\L1网站\.vscode\sftp.json`（**不硬编码、不打印**） | `build/deploy_aiec.py:25,57` |

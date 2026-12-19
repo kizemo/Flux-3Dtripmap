@@ -44,7 +44,7 @@ import numpy as np
 from PIL import Image
 
 B = os.path.dirname(os.path.abspath(__file__))
-A = os.path.join(B, "assets")
+A = os.path.join(os.path.dirname(B), "regions", "henan", "assets")
 CACHE = os.path.join(B, "cache", "mvt")
 REPORTS = os.path.join(B, "reports")
 

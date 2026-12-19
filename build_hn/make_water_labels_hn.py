@@ -10,7 +10,7 @@ import sys
 from collections import Counter
 
 B = os.path.dirname(os.path.abspath(__file__))
-A = os.path.join(B, "assets")
+A = os.path.join(os.path.dirname(B), "regions", "henan", "assets")
 CACHE_MVT = os.path.join(B, "cache", "mvt")
 sys.path.insert(0, B)
 import mvt  # noqa: E402

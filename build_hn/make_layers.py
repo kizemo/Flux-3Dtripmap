@@ -17,7 +17,8 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 B = os.path.dirname(os.path.abspath(__file__))
-A = os.path.join(B, "assets")
+ROOT = os.path.dirname(B)
+A = os.path.join(ROOT, "regions", "henan", "assets")   # P2：资产已迁至 regions/henan/assets
 CACHE_MVT = os.path.join(B, "cache", "mvt")
 CACHE_ADM = os.path.join(B, "cache", "admin")
 UA = {"User-Agent": "SH_tripmap-build/1.0"}

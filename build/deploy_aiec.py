@@ -1,11 +1,11 @@
-"""把 SH_tripmap.html 部署到 aiec.fun 站点的 tripmap/ 子目录。
+"""把 dist/sh/index.html 部署到 aiec.fun 站点的 tripmap/ 子目录。
 
 站点根目录（本机）: E:\\办公文件\\L1网站
 站点远程根目录:     <sftp.json>.remotePath （当前 /var/www/wordpress）
 凭证:               E:\\办公文件\\L1网站\\.vscode\\sftp.json（不硬编码、不打印）
 
 流程：
-  1. 复制 SH_tripmap.html -> <站点根>\\tripmap\\index.html（本地与远程保持相同相对路径）
+  1. 复制 dist/sh/index.html -> <站点根>\\tripmap\\index.html（本地与远程保持相同相对路径）
   2. SFTP 建远程目录 /var/www/wordpress/tripmap 并上传 index.html
   3. 远端回读 sha256 与本地比对，不一致则 exit 1
 
@@ -25,7 +25,7 @@ import paramiko
 SFTP_JSON = r"E:\办公文件\L1网站\.vscode\sftp.json"
 SITE_LOCAL_ROOT = r"E:\办公文件\L1网站"
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC_HTML = os.path.join(PROJECT_ROOT, "SH_tripmap.html")
+SRC_HTML = os.path.join(PROJECT_ROOT, "dist/sh/index.html")
 REMOTE_SUBDIR = "tripmap"
 
 

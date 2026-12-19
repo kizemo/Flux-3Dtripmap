@@ -1,0 +1,58 @@
+# 区域代码与文件命名规范
+
+自 P2（多区域架构收敛）起，一张地图的所有输入、配置与产物都按**区域代码 `<code>`** 定位，不再在仓库根放 `*_tripmap.html` 这类散装文件。
+
+## 区域代码 `<code>`
+
+- 只许小写 ASCII：`^[a-z][a-z0-9]*(-[a-z0-9]+)*$`，总长 ≤ 24。
+- 省级区域一律用**小写全拼**；派生区域（某一省下的子区域、跨省主题区域）用 `<主代码>-<子区域>`，例如 `henan-luoyang`、`yunnan-dianzang`。
+- 历史特例：`sh` = 「上海周边 5 小时自驾圈」。它实际是以上海为出发点的跨省圈，不是单省，代码沿用上线时已有的 `sh`，不再改。
+- 代码一经上线（进入 `dist/<code>/`）不得再改，否则线上地址失效。新增区域只追加、不重排。
+
+### 34 个省级行政区代码表
+
+| 省级行政区 | code | 省级行政区 | code | 省级行政区 | code |
+| --- | --- | --- | --- | --- | --- |
+| 北京市 | `beijing` | 安徽省 | `anhui` | 四川省 | `sichuan` |
+| 天津市 | `tianjin` | 福建省 | `fujian` | 贵州省 | `guizhou` |
+| 河北省 | `hebei` | 江西省 | `jiangxi` | 云南省 | `yunnan` |
+| 山西省 | `shanxi` | 山东省 | `shandong` | 西藏自治区 | `xizang` |
+| 内蒙古自治区 | `neimenggu` | 河南省 | `henan` | 陕西省 | `shaanxi` |
+| 辽宁省 | `liaoning` | 湖北省 | `hubei` | 甘肃省 | `gansu` |
+| 吉林省 | `jilin` | 湖南省 | `hunan` | 青海省 | `qinghai` |
+| 黑龙江省 | `heilongjiang` | 广东省 | `guangdong` | 宁夏回族自治区 | `ningxia` |
+| 上海市（周边圈） | `sh` | 广西壮族自治区 | `guangxi` | 新疆维吾尔自治区 | `xinjiang` |
+| 江苏省 | `jiangsu` | 海南省 | `hainan` | 香港特别行政区 | `xianggang` |
+| 浙江省 | `zhejiang` | 重庆市 | `chongqing` | 澳门特别行政区 | `aomen` |
+| 台湾省 | `taiwan` | | | | |
+
+> 山西 `shanxi` / 陕西 `shaanxi` 必须区分，写错会把西安的景点挂到太原头上。
+
+## 目录与文件命名
+
+| 用途 | 路径 | 说明 |
+| --- | --- | --- |
+| 区域配置 | `regions/<code>/region.json` | 文案、默认视角、地形夸张、色带、车程分档阈值、`lvGate`/`nameGate`、`nameFix` 等一切区域差异 |
+| 景点数据 | `regions/<code>/spots.json` | `{meta, tiers, spots}` |
+| 区域资产 | `regions/<code>/assets/` | `admin_region.json`（行政区边界）、`ranges.json`（可选，山系）、`elev.json`、`atlas*.jpg`、`*mask.png`、`roads.json`、`places.json`、`*labels.json`、`ctrip*.json`、`photos.json` |
+| 打包产物 | `dist/<code>/index.html` | 单文件 HTML；线上地址 `https://www.aiec.fun/tripmap/<code>/index.html` |
+| 目录页（P3） | `dist/index.html` | 所有已发布区域的索引 |
+| 生成脚本 | `build_<code>/` | 该区域**数据**的抓取/生成脚本（可选；河南为 `build_hn/`，上海为 `build/`） |
+| 共享运行时 | `shared/` | `index_template.html`、`app.js`、`app.css`、`vendor/three.min.js`、`build.py` —— 所有区域共用，禁止写入单一区域常量 |
+
+- 区域目录 `regions/<code>/` 只放三样：`region.json`、`spots.json`、`assets/`。不往里放脚本或临时文件。
+- 共享模板里只允许出现占位符 `{{TOKEN}}` 与 `window.__CFG` 读取，不允许出现某个省名/市名/车程阈值。
+- `assets/region.json` 这个旧名（行政区边界几何，注入 `window.__REGION`）一律改叫 `assets/admin_region.json`，避免与配置 `region.json` 混淆。
+
+## 打包与校验
+
+```
+python shared/build.py <code>            # → dist/<code>/index.html
+python shared/build.py henan --out dist/henan/index.html
+```
+
+`shared/build.py` 会校验 `region.json` 的 `code` 与目录名一致，并在产物里注入 `window.__CFG`。区域新增只走「加 `regions/<code>/` + 跑一次 build」这条路径，不许写一次性区域补丁脚本（老的 `apply_hn_patch.py` 已删除）。
+
+## 上海版的过渡状态（P2 → P4）
+
+上海版（`sh`）在本轮只改了**产物路径**：`SH_tripmap.html` → `dist/sh/index.html`，数据仍在 `data/`、管线仍在 `build/`（`python build/build_html.py` 输出到新路径）。P4 再把它迁到 `regions/sh/` + 共享模板。

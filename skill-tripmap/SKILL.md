@@ -11,6 +11,8 @@ description: "为任意指定区域快速复刻一张单文件 WebGL 旅行地�
 > 事实来源：本仓库 `F:\soft\00selfmade\Flux_3Dtripmap` 的**当前代码与数据**，逐条带 `文件:行号`。
 > 所有视觉结论均来自**无头 Edge + SwiftShader 渲染**，**未经肉眼观感复核**——换区域后请补一次人工看图。
 
+> **多区域仓库布局（2026-12-19 P2 起）**：共享层 `shared/`（`index_template.html`、`build.py`、`app.js`、`app.css`、`vendor/three.min.js`）；每个区域一个 `regions/<code>/`（`region.json` 区域参数 + `spots.json` 景点 + `assets/` 资产）；产物 `dist/<code>/index.html`；打包命令 `python shared\build.py <code>`。区域代码命名规范见 `docs/naming-convention.md`（现有：`sh` = 上海周边、`henan` = 河南）。下文出现的 `build/*`、`data/` 是上海版的既有管线；**新区域一律走 `shared/` + `regions/<code>/`**，区域差异写进 `regions/<code>/region.json`（注入为 `window.__CFG`），不要在 `shared/app.js` 写死常量。
+
 ## 0. 先读这 4 个 reference（按需深入，不要凭记忆写）
 
 | 文件 | 什么时候读 |
@@ -32,7 +34,7 @@ description: "为任意指定区域快速复刻一张单文件 WebGL 旅行地�
 
 - **一个自包含 HTML**：`index.html` 内联 CSS + three.js + 全部 JSON 数据 + base64 位图，双击即用、无服务端。
 - 体积量级：本区域 28.27 MB（其中 base64 底图 2.87 MB、高程 0.24 MB、照片 76 张）。换区域后照片与矢量数据决定体积。
-- 构建方式：模板占位符替换 —— `/*CSS*/` `/*DATA*/` `/*THREE*/` `/*APP*/`。
+- 构建方式：模板占位符替换 —— `/*CSS*/` `/*DATA*/` `/*THREE*/` `/*APP*/`。多区域仓库里由 `python shared\build.py <code>` 完成（模板 `shared/index_template.html`，运行时 `shared/app.js` + `shared/app.css`，区域参数 `regions/<code>/region.json` 注入为 `window.__CFG`）。
 - 依赖：**只有 three.js**（内联）。探针用 `playwright-core` 驱动**无头 Edge**（不要用 Chrome）。
 
 ## 2. 执行顺序（10 步，每步都有验收判据）
@@ -91,7 +93,7 @@ state.cur.dist = 相机到目标的距离，单位 km
 图钉 = 底盘 + 光锥 + 头球 + 光晕 + 环（5A 双环）+ 光柱；高度按车程分档、颜色按景区等级。UI：顶栏按钮 + 右侧图层面板（底图模式分段 / 地名分级 / 4 个图层开关 / 景区等级图例 / 海拔分档 / 图钉层级）+ 侧栏列表 + 详情面板。
 
 ### 第 9 步 打包与冒烟
-`python build\build_html.py` → 单文件 HTML → 立刻跑 `scripts/probe_smoke.mjs` 确认能开、无异常。
+`python shared\build.py <code>`（默认输出 `dist/<code>/index.html`；上海旧管线仍是 `python build\build_html.py` → `dist/sh/index.html`）→ 单文件 HTML → 立刻跑区域探针（河南：`node build_hn\probe_hn.mjs`；通用冒烟：`scripts/probe_smoke.mjs`）确认能开、无异常。
 
 ### 第 10 步 门禁与上线
 照 `references/gates-and-porting.md`：先跑专项探针，再跑全量门禁（每步一个探针，日志分目录落盘，末尾 `ALLDONE` 标记），**全绿**才部署。

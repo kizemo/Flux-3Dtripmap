@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>河南 3D 旅行地图 · 全域景点</title>
-<meta name="description" content="河南全域 3D 旅行景点地图：真实地形、可交互图钉、景区等级与郑州出发车程估算，支持自动导览；省界外按画布背景色隐藏，只呈现河南省域。">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESC}}">
 <style>/*CSS*/</style>
 </head>
 <body>
@@ -14,19 +14,19 @@
   <div id="labels"></div>
 
   <div id="topbar">
-    <div class="brand"><b>河南 · 3D 旅行地图</b><span id="stat">加载中…</span></div>
+    <div class="brand"><b>{{BRAND}}</b><span id="stat">加载中…</span></div>
     <div class="sep"></div>
     <button class="tbtn" id="zoomBtn" title="地图缩放倍数（1× = 默认视角）。点击逐级放大，Ctrl/Shift+点击逐级缩小">缩放 1×</button>
     <div class="sep"></div>
     <button class="tbtn" id="viewAll">全景</button>
-    <button class="tbtn" id="viewSH">郑州市区</button>
+    <button class="tbtn" id="viewSH">{{VIEW_CITY_LABEL}}</button>
     <button class="tbtn" id="topBtn" title="正俯视（垂直向下看，去掉看图角度）/ 再点一次恢复原视角">⤓ 俯视</button>
-    <button class="tbtn" id="isoBtn" title="显示 / 隐藏 河南范围（省界外与画布同色）">◍ 河南范围</button>
+    <button class="tbtn" id="isoBtn" title="{{RANGE_TITLE}}">◍ {{RANGE_LABEL}}</button>
     <button class="tbtn" id="roadBtn" title="显示 / 隐藏公路网图层（高速 / 国道 / 省道 / 县道）">🛣 公路网</button>
     <div class="seg topseg" id="baseSeg" title="底图模式：地图（矢量渲染的无路无字底图）/ 卫星（Esri 卫星影像）">
       <button data-mode="map" class="on">🗺 地图</button><button data-mode="sat">🛰 卫星</button>
     </div>
-    <div class="ctl">地形夸张<input type="range" id="vex" min="1" max="60" step="0.5" value="20"><span id="vexv">20.0×</span></div>
+    <div class="ctl">地形夸张<input type="range" id="vex" min="1" max="60" step="0.5" value="{{VEX}}"><span id="vexv">{{VEX_TEXT}}</span></div>
     <div class="ctl">日照<input type="range" id="sunaz" min="0" max="360" step="1" value="315"></div>
     <div class="sep"></div>
     <span class="pill" id="cnt">0 站</span>
@@ -36,7 +36,7 @@
   <aside id="sidebar">
     <div class="sb-head">
       <div class="sb-title"><span>景点清单</span><span class="pill">按车程排序</span></div>
-      <div class="sb-sub">郑州出发 · 单程车程估算 · 河南全域</div>
+      <div class="sb-sub">{{SUBTITLE}}</div>
       <div class="sb-tools">
         <input id="q" placeholder="搜索景点 / 城市 / 标签…">
         <select id="sort">
@@ -46,12 +46,7 @@
         </select>
       </div>
     </div>
-    <div class="chips">
-      <div class="chip" data-tier="A"><i style="background:#f4a261"></i>近程 ≤1h</div>
-      <div class="chip" data-tier="B"><i style="background:#2a9d8f"></i>中程 1–2h</div>
-      <div class="chip" data-tier="C"><i style="background:#4d8fce"></i>远程 2–3.5h</div>
-      <div class="chip" data-tier="D"><i style="background:#9a6fb8"></i>极限 3.5h+</div>
-    </div>
+    <div class="chips">{{TIER_CHIPS}}</div>
     <div class="chips lvchips">
       <div class="chip lvchip" data-lv="5A" title="只看 / 取消 5A 级景区"><i class="lv lv5">5A</i></div>
       <div class="chip lvchip" data-lv="4A" title="只看 / 取消 4A 级景区"><i class="lv lv4">4A</i></div>
@@ -78,24 +73,18 @@
     </div>
     <label class="ly-row"><input type="checkbox" id="lyBase" checked><span>底图影像（关掉后只剩地形设色 + 公路网 + 地名）</span></label>
     <label class="ly-row"><input type="checkbox" id="lyRoadName" checked><span>路名标注（文本图层：G2 / G60 等公路编号与路名）</span></label>
-    <label class="ly-row"><input type="checkbox" id="lyWaterName" checked><span>水系名称（标签图层：黄河 / 淮河 等湖泊与河流名称，与山峰名同级）</span></label>
-    <label class="ly-row"><input type="checkbox" id="lyPeakName" checked><span>山名标签（标签图层：嵩山 / 太行山 / 伏牛山 等山系，及老君山 / 白云山 等山岳景区名）</span></label>
+    <label class="ly-row"><input type="checkbox" id="lyWaterName" checked><span>{{HINTS_WATER}}</span></label>
+    <label class="ly-row"><input type="checkbox" id="lyPeakName" checked><span>{{HINTS_PEAK}}</span></label>
     <h5 style="margin-top:11px">图钉层级（高度与颜色）</h5>
-    <div class="lg-row"><span class="lg-bar" style="background:#f4a261"></span>近程 · ≤1h · 图钉最高</div>
-    <div class="lg-row"><span class="lg-bar" style="background:#2a9d8f"></span>中程 · 1–2h</div>
-    <div class="lg-row"><span class="lg-bar" style="background:#4d8fce"></span>远程 · 2–3.5h</div>
-    <div class="lg-row"><span class="lg-bar" style="background:#9a6fb8"></span>极限 · 3.5h+ · 图钉最矮</div>
+    {{LEGEND_TIERS}}
     <h5 style="margin-top:11px">景区等级（A 级旅游景区）</h5>
     <div id="lvLegend"></div>
     <h5 style="margin-top:11px">海拔分档设色（米）</h5>
-    <div class="lg-bands">
-      <i style="background:#4f8547"></i><i style="background:#8bb963"></i><i style="background:#d1ce6b"></i><i style="background:#eebd58"></i>
-      <i style="background:#de914d"></i><i style="background:#ba6542"></i><i style="background:#8a4a3e"></i><i style="background:#efece9"></i>
-    </div>
-    <div class="lg-scale"><span>0</span><span>100</span><span>250</span><span>400</span><span>600</span><span>900</span><span>1300</span><span>1800+</span></div>
+    <div class="lg-bands">{{ELEV_SWATCHES}}</div>
+    <div class="lg-scale">{{ELEV_SCALE}}</div>
     <div class="lg-row ctl">海拔着色<input type="range" id="tint" min="0" max="1" step="0.05" value="0.8"><span id="tintv">80%</span></div>
     <div class="lg-row"><span class="lg-bar" style="background:#c9a15e"></span>等高线 100 m · 粗线 500 m</div>
-    <div class="lg-row"><span class="lg-bar" style="background:transparent;border:1px dashed rgba(255,255,255,.35)"></span>超出 河南范围（省界外）= 画布背景色（与画布同色，无边界 · 按河南省行政区划）</div>
+    <div class="lg-row"><span class="lg-bar" style="background:transparent;border:1px dashed rgba(255,255,255,.35)"></span>{{MASK_NOTE}}</div>
     <div class="hint">
       <b>操作：</b>左键长按拖动=平移 · Ctrl+左键 / 右键长按拖动=转水平角度（上下调俯仰）· 滚轮=缩放 · 点击图钉=详情 ·
       顶栏「缩放」=地图放大倍数（1× 为默认视角，点击逐级放大）<br>
@@ -119,14 +108,7 @@
   <div id="about" style="position:absolute;inset:0;background:rgba(4,10,18,.82);backdrop-filter:blur(8px);z-index:70;display:none;align-items:center;justify-content:center">
     <div style="max-width:640px;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:26px 30px;line-height:1.8;font-size:13px">
       <h3 style="font-size:17px;margin-bottom:10px">数据与图片来源</h3>
-      <p><b>地形/底图</b>：地图模式底图由 OpenFreeMap 矢量瓦片在构建期渲染（© OpenStreetMap contributors，ODbL；本地缓存）；卫星模式底图 © Esri World Imagery（本地缓存瓦片）；高程 © AWS terrain-tiles / Mapzen terrarium（CC-BY）。</p>
-      <p><b>公路与文字</b>：公路网图层来自 OpenFreeMap 矢量瓦片（© OpenStreetMap contributors，ODbL），仅 motorway / trunk / primary / secondary 四级，运行时按屏幕空间等宽绘制。地图模式底图由同一批矢量瓦片在构建期重新渲染（水体 / 水道 / 地表覆盖 / 土地利用 / 公园），<b>不含任何道路与文字</b>；地名（省 / 市 / 县 / 镇）与<b>路名标注</b>（G2 / G60 等编号与路名，来自 transportation_name 层）都是独立的文本图层，可单独关闭。卫星模式底图为未经修补的卫星影像，关掉公路网只是不叠加矢量公路。</p>
-      <p><b>山区景区标注</b>：山区景区在图上标「山形图标 + 景区名」（圆角三角形图标），不再标海拔数字；无主山峰改标「山形图标 + 海拔」。<b>水系名</b>（湖 / 河）同样带水滴图标。</p>
-      <p><b>河南范围</b>：范围 = 河南省 18 个地市（郑州、开封、洛阳、平顶山、安阳、鹤壁、新乡、焦作、濮阳、许昌、漯河、三门峡、南阳、商丘、信阳、周口、驻马店及济源示范区）的行政区划边界并集（数据源：阿里云 DataV GeoAtlas），<b>不画边界线</b>，省界之外统一渲染为画布背景色。它属于<b>行政区划近似</b>（河南省域全境），不是真实路网等时圈。</p>
-      <p><b>景点数据</b>：以公开 A 级旅游景区名录为底，并补充少量省内代表性地标；由公开名录批量导入的景点暂未配图，车程为按郑州出发高速里程折算的估算值（含上下高速缓冲），非实时路况，仅用于行程排序参考。</p>
-      <p><b>携程外链</b>：景点详情里的携程链接在未匹配到景点详情页时退回郑州市景点列表页（不再使用带关键词的搜索链接）。</p>
-      <p><b>坐标</b>：各景点经纬度已统一转换为 WGS84，用于在地图上定位。</p>
-      <p><b>交互</b>：纯前端单文件实现（WebGL 地形 + DOM 标签），无外部依赖，离线可双击打开。</p>
+      {{ABOUT_HTML}}
       <button class="tbtn" id="aboutClose" style="margin-top:10px">关闭</button>
     </div>
   </div>

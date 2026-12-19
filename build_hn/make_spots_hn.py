@@ -12,7 +12,7 @@ import re
 B = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(B)
 ATTR = os.path.join(B, "cache", "attractions")
-OUT = os.path.join(ROOT, "data_hn", "spots.json")
+OUT = os.path.join(ROOT, "regions", "henan", "spots.json")
 EXTRA = os.path.join(B, "extra_hn_spots.json")   # 手工补充知名景区（WGS84 近似坐标，非来源转换）
 ORIGIN = {"name": "郑州市中心（二七广场）", "lat": 34.7550, "lon": 113.6600}
 

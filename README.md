@@ -5,10 +5,14 @@
 
 ## 已收录地图
 
-| 区域 | 文件 | 内容 | 状态 |
-| --- | --- | --- | --- |
-| 上海周边（5 小时自驾圈） | `SH_tripmap.html` | 1005 个景点 · 33 个城市 · 约 27 MB | 已上线：<https://www.aiec.fun/tripmap/> |
-| 河南 | `hntripmap.html` | 245 个景点 · 18 个地市 · 9 条山系 · 约 12 MB | 已生成，待部署 |
+| 区域 | 代码 | 产物 | 内容 | 状态 |
+| --- | --- | --- | --- | --- |
+| 上海周边（5 小时自驾圈） | `sh` | `dist/sh/index.html` | 1005 个景点 · 33 个城市 · 约 27 MB | 已上线：<https://www.aiec.fun/tripmap/> |
+| 河南 | `henan` | `dist/henan/index.html` | 245 个景点 · 18 个地市 · 9 条山系 · 约 12 MB | 已生成，待部署 |
+
+区域代码与目录命名规范见 [`docs/naming-convention.md`](docs/naming-convention.md)：每个区域一个
+`regions/<code>/`（`region.json` 区域参数 + `spots.json` 景点 + `assets/` 资产），用
+`python shared/build.py <code>` 打包成单文件 `dist/<code>/index.html`。
 
 规划中：地图目录页（按省索引）与全国 34 个省级行政区的扩展，路线图见
 [`docs/handoff-2026-12-19-migration-and-plan.md`](docs/handoff-2026-12-19-migration-and-plan.md)。
@@ -50,10 +54,12 @@
 
 | 路径 | 说明 |
 | --- | --- |
-| `SH_tripmap.html`、`data/`、`build/` | 上海周边版产物、数据与管线 |
-| `hntripmap.html`、`data_hn/`、`build_hn/` | 河南版产物、数据与管线 |
+| `shared/` | 多区域共享层：`index_template.html`、`build.py`（打包器）、`app.js`、`app.css`、`vendor/three.min.js` |
+| `regions/<code>/` | 每个区域一份数据：`region.json`（区域参数）、`spots.json`（景点）、`assets/`（高程、底图、路网、遮罩等） |
+| `dist/<code>/index.html` | 各区域产物（单文件、自包含）：`dist/sh/index.html`（上海周边）、`dist/henan/index.html`（河南） |
+| `build/`、`build_hn/` | 上海周边版 / 河南版的取数与生成脚本（只写 `regions/<code>/assets/` 与 `regions/<code>/spots.json`） |
 | `skill-tripmap/` | 把任意区域做成同规格地图的制作标准（技能 `tripmap`） |
-| `docs/` | 各阶段交接文档与路线图 |
+| `docs/` | 各阶段交接文档、路线图与命名规范（`naming-convention.md`） |
 
 ## 需要知道的边界
 
