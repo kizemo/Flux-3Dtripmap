@@ -8,6 +8,7 @@
 - 仓库已从 `G:\SH_tripmap` 迁到 `F:\soft\00selfmade\Flux_3Dtripmap`（GitHub `kizemo/Flux-3Dtripmap`）。
 - P0 的提交已于上一轮落在 `6c1465b`（feat(henan): add Henan tripmap, pipeline assets and migration plan），白名单外的一次性 `_` 脚本仍以未跟踪状态留在 `build_hn/`。
 - P1 目标：清理仓库内旧盘符路径 `G:\SH_tripmap`（技能文档、核心管线/探针脚本），同步部署副本 `D:\Users\Duanyi\.minimax\skills\tripmap\` 并 lint 通过。
+- **P1 提交回执**：`4da33e4 chore(p1): derive repo paths from script location and sync tripmap skill`（36 文件，+220/-91，含本 handoff 与 README），已 push 到 `origin/main`（`6c1465b..4da33e4`）。
 
 ## 2. 本轮改动（P1）
 

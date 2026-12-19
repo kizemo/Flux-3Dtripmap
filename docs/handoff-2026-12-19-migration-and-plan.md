@@ -57,7 +57,7 @@
 - 可选：清理 tracked 历史杂物（`build/_patch*`、`build/_probe*`）——需要单独 commit，且先 grep 是否有仍被引用的脚本（r93 附近仍在用的保留）。
 - 完成判据：`git status` 干净；`git log -1` 含白名单；用户授权后 push 到 `origin`，GitHub 网页与 `ls-remote` 回读成功。
 
-### P1 · 路径与技能同步（0.5 天）—— ✅ 已完成（2026-12-19，见 `docs/handoff-2026-12-19-p1-paths-and-skill.md`；技能与部署副本、核心脚本旧路径 0 命中，lint 通过）
+### P1 · 路径与技能同步（0.5 天）—— ✅ 已完成（2026-12-19，提交 `4da33e4` 已推送；见 `docs/handoff-2026-12-19-p1-paths-and-skill.md`；技能与部署副本、核心脚本旧路径 0 命中，lint 通过）
 
 - 将 `skill-tripmap/` 内 `G:\SH_tripmap` → `F:\soft\00selfmade\Flux_3Dtripmap`：已知分布 `SKILL.md` 4、`references/gates-and-porting.md` 18、`references/data-and-pipeline.md` 4、`references/labels-and-ui.md` 1、`references/visual-spec.md` 1（共 28 处 / 5 文件），改前逐处判断是「仓库路径」还是「示例说明」。
 - 同步到部署副本 `D:\Users\Duanyi\.minimax\skills\tripmap\`，跑 lint（命令见 §0）。
