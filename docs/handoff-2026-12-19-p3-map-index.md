@@ -3,7 +3,7 @@
 > 自包含交接卡。上一阶段：`docs/handoff-2026-12-19-p2-multi-region.md`（P2 多区域架构收敛）。
 > 计划全文：`docs/handoff-2026-12-19-migration-and-plan.md`（P0–P6 路线图 + 待用户拍板项）。
 > 本轮完成 **P3 地图目录页**（`regions/catalog.json` + `shared/build_index.py` → `dist/index.html` + `dist/regions.json`），补了无头 Edge 验收探针 `shared/probe_index.mjs`（21/21 PASS），并把 `build/deploy_aiec.py` 重写为多区域布局（**未执行上传**）。**未部署 aiec.fun**（待用户授权），P4–P6 未开始。
-> **P3 提交回执**：待本轮 commit 后回填。
+> **P3 提交回执**：实现+文档提交 `4f779c8be94bcd03901ff32936e3a11c2077b2a7`（`feat(p3): add map directory page, catalog and multi-region deploy script`，10 文件）；已 push 到 `origin/main`（`6ae83eb..4f779c8`，远端 main 回读 `4f779c8be94bcd03901ff32936e3a11c2077b2a7`）；本回执文档提交见 `git log -- docs/handoff-2026-12-19-p3-map-index.md` 最新一条。
 
 ## 1. 背景与目标
 
