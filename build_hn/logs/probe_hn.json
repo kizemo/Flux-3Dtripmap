@@ -1,0 +1,256 @@
+{
+  "html": "file:///G:/SH_tripmap/hntripmap.html",
+  "elapsedMs": 24012,
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedReq": [],
+  "res": {
+    "ready": true,
+    "viewport": {
+      "W": 1600,
+      "H": 950
+    },
+    "spots": 245,
+    "cities": 18,
+    "levels": {
+      "4A": 150,
+      "无": 29,
+      "3A": 34,
+      "2A": 9,
+      "5A": 23
+    },
+    "region": {
+      "present": true,
+      "units": 18,
+      "rings": 25,
+      "outsideRatio": 0.5850713517930772,
+      "holeFilled": 0,
+      "labels": 59,
+      "source": "阿里云 DataV GeoAtlas 410000_full.json（河南省 18 个地市/济源示范区边界）"
+    },
+    "camera": {
+      "lon": 113.5546875,
+      "lat": 33.892160000000004,
+      "dist": 850,
+      "pitch": 1.5707963267948966,
+      "bearing": -0.35,
+      "pitchTarget": 1.5707963267948966,
+      "topLock": true,
+      "cur": {
+        "lon": 113.5546875,
+        "lat": 33.892160000000004,
+        "dist": 850.0000000000003,
+        "bearing": -0.35,
+        "pitch": 1.5707963267948966
+      }
+    },
+    "topPitch": 1.5707963267948966,
+    "marginsWorst": [
+      {
+        "name": "红旗渠",
+        "city": "安阳",
+        "id": "hn-red-flag-canal",
+        "x": 829,
+        "y": 20,
+        "vis": true,
+        "m": 20
+      },
+      {
+        "name": "黄柏山",
+        "city": "信阳",
+        "id": "hn-238",
+        "x": 1074,
+        "y": 916,
+        "vis": true,
+        "m": 34
+      },
+      {
+        "name": "曹操高陵遗址博物馆",
+        "city": "安阳",
+        "id": "hn-054",
+        "x": 907,
+        "y": 41,
+        "vis": true,
+        "m": 41
+      },
+      {
+        "name": "太行屋脊",
+        "city": "安阳",
+        "id": "hn-106",
+        "x": 829,
+        "y": 44,
+        "vis": true,
+        "m": 44
+      },
+      {
+        "name": "许世友将军故里",
+        "city": "信阳",
+        "id": "hn-075",
+        "x": 1015,
+        "y": 904,
+        "vis": true,
+        "m": 46
+      },
+      {
+        "name": "太行大峡谷",
+        "city": "安阳",
+        "id": "hn-taihang-grand-canyon",
+        "x": 824,
+        "y": 55,
+        "vis": true,
+        "m": 55
+      },
+      {
+        "name": "马氏庄园",
+        "city": "安阳",
+        "id": "hn-091",
+        "x": 889,
+        "y": 58,
+        "vis": true,
+        "m": 58
+      },
+      {
+        "name": "殷墟",
+        "city": "安阳",
+        "id": "hn-yinxu-ruins",
+        "x": 915,
+        "y": 66,
+        "vis": true,
+        "m": 66
+      }
+    ],
+    "marginsOut": 1,
+    "marginsNotVis": 0,
+    "maskMaxSpot": {
+      "name": "回龙天界山",
+      "m": 1
+    },
+    "maskOutsideBeijing": 1,
+    "maskZhengzhou": 0,
+    "assets": {
+      "clean": true,
+      "sat": true,
+      "mask": true,
+      "roadmask": true,
+      "elev": true,
+      "region": true,
+      "roads": true,
+      "places": true,
+      "roadLabels": true,
+      "waterLabels": true,
+      "sea": false,
+      "ctrip": true,
+      "ctripPoi": true
+    },
+    "layers": {
+      "roads": {
+        "segments": 53742,
+        "points": 254895,
+        "meshes": 4
+      },
+      "places": {
+        "total": 3851,
+        "counts": {
+          "1": 9,
+          "2": 18,
+          "3": 156,
+          "4": 3668
+        }
+      },
+      "base": {
+        "kind": "clean",
+        "clean": true,
+        "satAsset": true
+      },
+      "peaks": {
+        "mountains": 45,
+        "named": 51,
+        "alt": 8,
+        "ranges": 9
+      },
+      "waterLabels": 166,
+      "roadLabels": 447
+    },
+    "pinsVisible": 149,
+    "pinsHidden": 96,
+    "stat": "245 景点 · 18 城市 · 河南全域",
+    "chips": [
+      {
+        "tier": "A",
+        "color": "rgb(244, 162, 97)",
+        "label": "近程 ≤1h"
+      },
+      {
+        "tier": "B",
+        "color": "rgb(42, 157, 143)",
+        "label": "中程 1–2h"
+      },
+      {
+        "tier": "C",
+        "color": "rgb(77, 143, 206)",
+        "label": "远程 2–3.5h"
+      },
+      {
+        "tier": "D",
+        "color": "rgb(154, 111, 184)",
+        "label": "极限 3.5h+"
+      }
+    ],
+    "tiersData": {
+      "A": {
+        "name": "近程 · ≤1h",
+        "color": "#f4a261",
+        "height": 3.4,
+        "desc": "郑州及近郊，半日可达"
+      },
+      "B": {
+        "name": "中程 · 1–2h",
+        "color": "#2a9d8f",
+        "height": 2.6,
+        "desc": "开封·洛阳·新乡·许昌等环郑城市"
+      },
+      "C": {
+        "name": "远程 · 2–3.5h",
+        "color": "#4d8fce",
+        "height": 2,
+        "desc": "安阳·三门峡·南阳·商丘·信阳"
+      },
+      "D": {
+        "name": "极限 · 3.5h+",
+        "color": "#9a6fb8",
+        "height": 1.5,
+        "desc": "豫南/豫东南远端（固始·商城等）"
+      }
+    },
+    "forbidHits": [],
+    "mustMiss": [],
+    "title": "河南 3D 旅行地图 · 全域景点",
+    "geo": {
+      "ts": 1797644872880
+    }
+  },
+  "inter": {
+    "maskOff": {
+      "was": true,
+      "now": false
+    },
+    "maskBack": true,
+    "viewSH": {
+      "lon": 113.6254,
+      "lat": 34.7466,
+      "dist": 150,
+      "topLock": false
+    },
+    "viewAll": {
+      "lon": 113.5546875,
+      "lat": 34.16652877326387,
+      "dist": 850
+    },
+    "sat": {
+      "mode": "sat",
+      "kind": "sat",
+      "uSat": 1
+    },
+    "satShot": true
+  }
+}

@@ -1,0 +1,26 @@
+OK roam_attractions.json 1784298 <- https://raw.githubusercontent.com/siya-xing-hu/roam/master/public/data/attractio
+OK atlas_spots-4a.json 320602 <- https://raw.githubusercontent.com/AlexanderJ-Carter/china-scenic-atlas/main/publ
+OK atlas_website-5a.json 50914 <- https://raw.githubusercontent.com/AlexanderJ-Carter/china-scenic-atlas/main/publ
+OK datav 410000_full.json 153774
+merge_spots helpers: ['city_of', 'gcj2wgs', 'hav_km', 'level_of', 'norm_name']
+
+== roam_attractions.json rows 3045
+keys: ['adcode', 'address', 'city', 'district', 'id', 'lat', 'level', 'levelSource', 'lng', 'name', 'province', 'source', 'tags']
+sample: {"id": "mct-5a-35014-point-seven-stars", "name": "七星岩景区", "lng": 112.472091, "lat": 23.074182, "province": "广东省", "city": "肇庆市", "district": "端州区", "adcode": "441202", "address": "七星路1号", "level": 5, "levelSource": "official", "tags": ["5A景区组成部分"], "source": {"name": "文化和旅游部", "url": "https://sjfw.mct.gov.cn/site/dataservice/culdetails?id=35014&curId=10", "publishedAt": ""}}
+henan rows by province key: 162
+snapshot: [{"id": "mct-5a-34962-point-buddha", "name": "中原大佛景区", "lng": 112.457045, "lat": 33.773552, "province": "河南省", "city": "平顶山市", "district": "鲁山县", "adcode": "410423", "address": "赵村乡上汤村", "level": 5, "levelSource": "official", "tags": ["5A景区组成部分"], "source": {"name": "文化和旅游部", "url": "https://sjfw.mct.gov.cn/site/dataservice/culdetails?id=34962&curId=10", "publishedAt": ""}}, {"id": "mct-5a-34965-point-dinosaur", "name": "中国西峡恐龙遗迹园", "lng": 111.687912, "lat": 33.230136, "province": "河南省", "city": "南阳市", "district": "西峡县", "adcode": "411323", "address": "丹水镇三里庙村", "level": 5, "levelSource": "official", "tags": ["5A景区组成部分"], "source": {"name": "文化和旅游部", "url": "https://sjfw.mct.gov.cn/site/dataservice/culdetails?id=34965&curId=10", "publishedAt": ""}}, {"id": "mct-5a-34958-point-yuntai", "name": "云台山景区", "lng": 113.428178, "lat": 35.421124, "province": "河南省", "city": "焦作市", "district": "修武县
+wrote G:\SH_tripmap\build_hn\cache\attractions\roam_attractions_henan.json
+
+== atlas_spots-4a.json rows 1142
+keys: ['category', 'city', 'coordSource', 'lat', 'level', 'lng', 'name', 'official', 'province', 'wikiTitle', 'year']
+sample: {"name": "安徽博物院", "wikiTitle": "安徽博物院", "level": "4A", "province": "安徽", "city": "合肥", "year": null, "category": null, "lng": 117.22, "lat": 31.802, "official": true, "coordSource": "维基百科分类 + 词条坐标（WGS84→GCJ-02）"}
+henan rows by province key: 57
+snapshot: [{"name": "白马寺", "wikiTitle": "白马寺", "level": "4A", "province": "河南", "city": "洛阳", "year": null, "category": "文化遗产", "lng": 112.606, "lat": 34.723, "official": true, "coordSource": "人工核对精选（WGS84→GCJ-02）", "desc": "中国第一古刹、佛教传入中国后的首座官办寺院,距今近两千年,香火与古建筑交相辉映。"}, {"name": "北宋东京城遗址", "wikiTitle": "北宋东京城遗址", "level": "4A", "province": "河南", "city": "开封", "year": null, "category": null, "lng": 114.365, "lat": 34.77, "official": true, "coordSource": "维基百科分类 + Wikidata 坐标（WGS84→GCJ-02）"}, {"name": "比干庙", "wikiTitle": "比干庙", "level": "4A", "province": "河南", "city": "新乡", "year": null, "category": null, "lng": 114.087, "lat": 35.463, "official": true, "coordSource": "维基百科分类 + 词条坐标（WGS84→GCJ-02）"}, {"name": "曹操高陵", "wikiTitle": "曹操高陵", "level": "4A", "province": "河南", "city": "安阳", "year": null, "category": null, "lng": 114.267, "lat": 36.243, "official": true, "coordSource": "维基百科分类 + 词条坐标（WGS84→GCJ
+wrote G:\SH_tripmap\build_hn\cache\attractions\atlas_spots-4a_henan.json
+
+== atlas_website-5a.json rows 0
+henan rows by province key: 0
+henan rows by bbox: 0
+
+DataV features: [('郑州市', 410100), ('开封市', 410200), ('洛阳市', 410300), ('平顶山市', 410400), ('安阳市', 410500), ('鹤壁市', 410600), ('新乡市', 410700), ('焦作市', 410800), ('濮阳市', 410900), ('许昌市', 411000), ('漯河市', 411100), ('三门峡市', 411200), ('南阳市', 411300), ('商丘市', 411400), ('信阳市', 411500), ('周口市', 411600), ('驻马店市', 411700), ('济源市', 419001)]
+PREP_DONE

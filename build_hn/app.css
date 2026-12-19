@@ -1,0 +1,281 @@
+:root{
+  --bg1:#0b1a2b; --bg2:#123047; --bg3:#2b4b63;
+  --panel:rgba(13,26,40,.86); --panel2:rgba(10,20,32,.94);
+  --line:rgba(255,255,255,.10); --line2:rgba(255,255,255,.18);
+  --txt:#eaf2f8; --txt2:#9fb3c4; --txt3:#6f879b;
+  --a:#f4a261; --b:#2a9d8f; --c:#4d8fce; --d:#9a6fb8;
+  --shadow:0 10px 34px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0a1622;
+  font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB","Source Han Sans SC",system-ui,sans-serif;
+  color:var(--txt);-webkit-font-smoothing:antialiased}
+#app{position:fixed;inset:0;background:
+  radial-gradient(120% 90% at 50% 8%,#1d4a6b 0%,#123047 38%,#0a1622 78%);
+  background-color:#0a1622}
+canvas#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas#gl.dragging{cursor:grabbing}
+/* 需求 3（2026-12-16）：地图层整体禁止浏览器原生文字选区 —— 左键拖动不再误选中标签文字。
+   面板（侧栏 / 详情 / 图层 / 顶栏）不在此列，正文仍可正常选中复制。 */
+canvas#gl,#labels,#labels .lbl,#labels .lbl *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+/* 需求 2：标签层自成 stacking context（z-index:10 + isolation:isolate），
+   内部 .lbl 的 inline z-index(100–900)/:hover(999) 只在标签层内比较，
+   永远低于顶栏 30 / 详情 26 / 导览条 26 / 侧栏 25 / 图层栏 24 */
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:10;isolation:isolate}
+
+/* ---------- 顶部栏 ---------- */
+#topbar{position:absolute;top:0;left:0;right:0;height:56px;display:flex;align-items:center;gap:14px;
+  padding:0 16px;background:linear-gradient(180deg,rgba(7,15,24,.92),rgba(7,15,24,.35) 70%,transparent);
+  z-index:30;pointer-events:none}
+#topbar>*{pointer-events:auto}
+.brand{display:flex;flex-direction:column;line-height:1.15;margin-right:4px}
+.brand b{font-size:16px;letter-spacing:.5px}
+.brand span{font-size:11px;color:var(--txt3)}
+.tbtn{background:rgba(255,255,255,.07);border:1px solid var(--line2);color:var(--txt);
+  padding:7px 12px;border-radius:9px;font-size:12.5px;cursor:pointer;transition:.18s;white-space:nowrap}
+.tbtn:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.32)}
+.tbtn.on{background:linear-gradient(135deg,#f4a261,#e76f51);border-color:transparent;color:#1b1206;font-weight:700}
+.tbtn.primary{background:linear-gradient(135deg,#2a9d8f,#43aa8b);border-color:transparent;color:#04211b;font-weight:700}
+.sep{width:1px;height:24px;background:var(--line)}
+.ctl{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--txt2)}
+.ctl input[type=range]{width:88px;accent-color:#f4a261;height:3px}
+.pill{font-size:11px;color:var(--txt2);background:rgba(255,255,255,.06);border:1px solid var(--line);
+  padding:4px 9px;border-radius:20px;white-space:nowrap}
+.pill b{color:var(--txt)}
+
+/* ---------- 侧栏 ---------- */
+#sidebar{position:absolute;top:56px;left:0;bottom:0;width:326px;background:var(--panel);
+  backdrop-filter:blur(14px);border-right:1px solid var(--line);display:flex;flex-direction:column;
+  transition:transform .32s cubic-bezier(.4,0,.2,1);z-index:25}
+#sidebar.collapsed{transform:translateX(-100%)}
+.sb-head{padding:13px 14px 10px;border-bottom:1px solid var(--line)}
+.sb-title{display:flex;align-items:center;justify-content:space-between;font-size:14.5px;font-weight:700}
+.sb-sub{font-size:11px;color:var(--txt3);margin-top:3px}
+.sb-tools{display:flex;gap:7px;margin-top:10px}
+.sb-tools input{flex:1;background:rgba(255,255,255,.06);border:1px solid var(--line2);border-radius:8px;
+  padding:7px 9px;color:var(--txt);font-size:12px;outline:none}
+.sb-tools input:focus{border-color:#f4a261}
+.sb-tools select{background:rgba(255,255,255,.06);border:1px solid var(--line2);border-radius:8px;
+  padding:7px 6px;color:var(--txt);font-size:12px;outline:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px 6px}
+.chip{font-size:11px;padding:4px 9px;border-radius:20px;border:1px solid var(--line2);
+  color:var(--txt2);cursor:pointer;display:flex;align-items:center;gap:5px;user-select:none;transition:.15s}
+.chip i{width:9px;height:9px;border-radius:50%;display:block}
+.chip.off{opacity:.35}
+.chip:hover{border-color:rgba(255,255,255,.4)}
+/* 2026-12-17：等级筛选 chip（侧栏第二行）+ 图例里的等级行也可点 */
+.lvchips{padding-top:0}
+.lvchip .lv{margin-right:0}
+.lvchip{padding:3px 7px}
+.lvrow{cursor:pointer;user-select:none;border-radius:6px;padding:2px 4px;transition:.15s}
+.lvrow:hover{background:rgba(255,255,255,.08)}
+.lvrow.off{opacity:.35}
+#list{flex:1;min-height:0;overflow-y:auto;padding:4px 8px 16px;scrollbar-width:thin}
+#list::-webkit-scrollbar{width:7px}
+#list::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:4px}
+.grp{font-size:10.5px;color:var(--txt3);letter-spacing:1px;padding:12px 8px 5px;text-transform:uppercase}
+.item{display:flex;gap:9px;align-items:flex-start;padding:8px 9px;border-radius:9px;cursor:pointer;
+  border:1px solid transparent;transition:.13s}
+.item:hover{background:rgba(255,255,255,.07)}
+.item.on{background:rgba(244,162,97,.13);border-color:rgba(244,162,97,.5)}
+.item .dot{width:10px;height:10px;border-radius:50%;margin-top:4px;flex:0 0 auto;
+  box-shadow:0 0 0 2px rgba(0,0,0,.25)}
+.item .nm{flex:1;min-width:0}
+.item .nm b{display:block;font-size:13px;font-weight:600;line-height:1.35}
+.item .nm span{font-size:10.5px;color:var(--txt3)}
+.item .dr{font-size:10.5px;color:var(--txt2);background:rgba(255,255,255,.07);border-radius:20px;
+  padding:2px 7px;white-space:nowrap;margin-top:2px}
+
+/* ---------- 详情面板 ---------- */
+#detail{position:absolute;top:66px;right:14px;width:352px;max-height:calc(100% - 86px);overflow-y:auto;
+  background:var(--panel2);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:14px;
+  box-shadow:var(--shadow);z-index:26;transition:opacity .25s,transform .25s}
+#detail.hidden{opacity:0;transform:translateX(18px);pointer-events:none}
+#detail::-webkit-scrollbar{width:7px}
+#detail::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:4px}
+/* 2026-12-17：浮动面板的收起 / 展开按钮统一成一套外观（侧栏 #sideToggle、图层栏 #lgFold、详情 #closeDetail）
+   —— 26px 圆形、同一底色与描边、同一悬停反馈；图形统一用箭头族（‹ › ▴ ▾），关闭用 ✕。 */
+.fold-btn{width:26px;height:26px;border-radius:50%;background:rgba(6,14,22,.72);
+  border:1px solid rgba(255,255,255,.22);color:#dce9f5;font-size:13px;line-height:1;cursor:pointer;
+  backdrop-filter:blur(6px);display:inline-flex;align-items:center;justify-content:center;padding:0;
+  transition:background .18s,transform .18s,border-color .18s}
+.fold-btn:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.45);transform:scale(1.08)}
+.d-close{position:absolute;top:9px;right:9px;z-index:3}
+.d-photo{position:relative;width:100%;aspect-ratio:3/2;background:#0d1b2a;overflow:hidden;border-radius:13px 13px 0 0}
+.d-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.d-cap{position:absolute;left:0;right:0;bottom:0;padding:16px 10px 7px;font-size:10px;color:#d7e3ee;
+  background:linear-gradient(180deg,transparent,rgba(4,10,16,.92));line-height:1.5}
+.d-cap a{color:#8fd0ff;text-decoration:none;border-bottom:1px dotted rgba(143,208,255,.5)}
+/* 2026-12-17：没有实拍照片的景点，用占位卡顶替空白图框 */
+.d-nophoto{width:100%;height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;padding:16px 16px 14px;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--tc) 34%,#0d1b2a) 0%,#0d1b2a 62%,#081320 100%)}
+.d-np-lv{font-size:11px;color:var(--txt2);display:flex;align-items:center;gap:4px}
+.d-np-name{font-size:21px;font-weight:700;line-height:1.25;letter-spacing:.5px}
+.d-np-meta{font-size:11.5px;color:var(--tc)}
+.d-np-note{font-size:10px;color:var(--txt3);margin-top:2px}
+/* 2026-12-17：周边还有（最近 5 处） */
+.d-nears{display:flex;flex-direction:column;gap:4px;margin-top:2px}
+.d-near{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;
+  background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:8px;padding:6px 9px;color:var(--txt);
+  font-size:12px;cursor:pointer;font-family:inherit;transition:.15s}
+.d-near:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3)}
+.d-near .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.d-near .km{font-size:10.5px;color:var(--txt3);white-space:nowrap;flex:0 0 auto}
+.d-body{padding:13px 15px 16px}
+.d-hd{display:flex;align-items:flex-start;gap:9px}
+.d-hd h2{font-size:17.5px;line-height:1.25;font-weight:700;flex:1;word-break:break-word;overflow-wrap:anywhere}
+.d-badge{font-size:10.5px;padding:3px 8px;border-radius:20px;white-space:nowrap;margin-top:3px;font-weight:700}
+.d-en{font-size:11px;color:var(--txt3);margin-top:2px}
+.d-meta{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px}
+.d-meta span{font-size:10.5px;color:var(--txt2);background:rgba(255,255,255,.06);border-radius:6px;padding:3px 7px}
+.d-sec{margin-top:11px}
+.d-sec h4{font-size:11.5px;color:#f4a261;letter-spacing:.6px;margin-bottom:4px;display:flex;align-items:center;gap:5px}
+.d-sec p{font-size:12.5px;line-height:1.68;color:#d3e0ec}
+.d-sec.tips h4{color:#57c7b5}
+.d-sec.tips p{color:#cfe0dd}
+.d-acts{display:flex;gap:7px;margin-top:14px}
+.d-acts .tbtn{flex:1;text-align:center;padding:8px 0}
+.d-src{font-size:10px;color:var(--txt3);margin-top:12px;line-height:1.6;border-top:1px dashed var(--line);padding-top:9px}
+
+/* ---------- 图钉标签 ---------- */
+.lbl{position:absolute;left:0;top:0;transform:translate3d(-50%,-50%,0);white-space:nowrap;
+  font-size:12px;padding:2px 8px;border-radius:20px;background:rgba(9,20,32,.74);border:1px solid rgba(255,255,255,.2);
+  color:#e8f1f8;pointer-events:auto;cursor:pointer;transform-origin:center;will-change:transform,opacity;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  text-shadow:0 1px 3px rgba(0,0,0,.85)}
+
+/* 2026-12-18 r91d：装饰性标签（山名 / 海拔 / 水系 / 边缘名）不再吞指针事件。
+   根因同 2026-12-15 的 wheel 兜底：DOM 标签层在画布之上，pointerdown 落在标签上时
+   事件冒泡不到 canvas#gl ⇒ 「在标签上右键拖动转水平角」整个失效（r91 门禁 verify_iso 判据红）。
+   只有图钉标签需要可点（点它＝选中该景点），它自己会把事件转发给画布。 */
+/* r92 需求 2：山名标签恢复 pointer-events:auto（悬停才能置顶），
+   海拔 / 水系 / 边缘名仍为 none（纯装饰，不参与指针交互）。
+   山名标签的 pointerdown 由 app.js 显式转发给画布 ⇒ 拖动 / 右键转角不受影响。 */
+.lbl.peak,.lbl.watername,.lbl.edge{pointer-events:none}
+.lbl:hover{background:rgba(9,20,32,.95);border-color:rgba(255,255,255,.45);
+  /* 需求 6：悬停把该名称图层提到最前（tick() 每帧写 inline z-index，必须用 !important 压过它） */
+  z-index:999!important}
+.lbl.tiny{font-size:11px;padding:1px 6px;opacity:.85}
+/* 镜头没放大时只留等级徽标（4A/3A…），推近后才显示景区名称 */
+.lbl.lvlonly .nm{display:none}
+.lbl.lvlonly .lv{margin-right:0}
+.lbl.lvlonly{padding:1px 5px}
+/* 需求 6：原本只显示级别徽标时，悬停要显示景区名称 */
+.lbl.lvlonly:hover .nm{display:inline!important}
+.lbl.lvlonly:hover .lv{margin-right:4px}
+.lbl.lvlonly:hover{padding:2px 8px;font-size:12px}
+.lbl.act{font-size:12.5px;font-weight:700;background:rgba(244,162,97,.95);color:#1a1005;
+  border-color:#ffd9ae;box-shadow:0 0 16px rgba(244,162,97,.75);z-index:5}
+
+/* ---------- 图例 / 提示 ---------- */
+/* 图例原本在 left:14px / z-index:24，被左侧栏（width:326px / z-index:25）整块盖住，
+   里面的控件（含本轮新增的图层开关、海拔着色滑块）全部点不到。改放到侧栏右侧，
+   bottom 抬到 66px 避开底部居中的导览条；侧栏收起时回到左下角。 */
+#legend{position:absolute;left:340px;bottom:66px;background:var(--panel);backdrop-filter:blur(12px);
+  border:1px solid var(--line);border-radius:12px;padding:11px 13px;z-index:24;font-size:11px;max-width:280px;
+  max-height:calc(100% - 160px);overflow-y:auto}
+#sidebar.collapsed ~ #legend{left:14px}
+#legend::-webkit-scrollbar{width:6px}
+#legend::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:3px}
+#legend h5{font-size:11.5px;margin-bottom:8px;letter-spacing:.5px;color:var(--txt)}
+/* 需求 4：图层栏头部（折叠 / 全部显示）+ 折叠态 */
+#lgHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#lgHead h5{margin-bottom:0}
+#lgBtns{display:flex;gap:6px;flex:0 0 auto}
+#lgBtns button{font-size:10.5px;line-height:1.4;padding:3px 9px;border-radius:12px;
+  background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--txt2);cursor:pointer}
+#lgBtns button:hover{background:rgba(255,255,255,.17);color:var(--txt)}
+#lgBtns button.on{background:rgba(244,162,97,.92);color:#1a1005;border-color:rgba(255,217,174,.65)}
+/* 折叠按钮改用统一的圆形 .fold-btn，覆盖上面 #lgBtns button 的胶囊样式 */
+#lgBtns button.fold-btn{width:26px;height:26px;padding:0;border-radius:50%;font-size:13px;
+  background:rgba(6,14,22,.72);border:1px solid rgba(255,255,255,.22);color:#dce9f5}
+#lgBtns button.fold-btn:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.45);color:#dce9f5}
+#legend.collapsed{max-height:none;overflow:visible;padding-bottom:9px}
+#legend.collapsed>*:not(#lgHead){display:none}
+.lg-row{display:flex;align-items:center;gap:8px;margin:4px 0;color:var(--txt2)}
+/* 2026-12-18 需求 1（r91）：景区等级勾选框 */
+.lg-row input[type=checkbox]{width:13px;height:13px;flex:0 0 auto;margin:0 2px 0 0;accent-color:#7cc35a;cursor:pointer}
+.lg-row.lvrow.off{opacity:.4}
+.lg-bar{width:34px;height:9px;border-radius:3px;flex:0 0 auto}
+#legend .hint{margin-top:9px;padding-top:8px;border-top:1px solid var(--line);color:var(--txt3);line-height:1.65}
+#legend .hint b{color:var(--txt2)}
+.lg-bands{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;margin:4px 0 3px}
+.lg-bands i{display:block;height:11px;border-radius:2px;border:1px solid rgba(255,255,255,.14)}
+#legend .ctl{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--txt2);margin:1px 0 7px}
+#legend .ctl input{flex:1;min-width:0;height:14px}
+.lg-scale{display:flex;justify-content:space-between;font-size:9px;color:var(--txt3);margin-bottom:7px}
+.lbl.peak{font-size:10px;color:#ffd9ae;background:rgba(26,16,6,.74);border-color:rgba(255,200,140,.45);padding:1px 6px}
+.lbl.peakname{font-size:12px;font-weight:700;color:#eaffd8;background:rgba(6,26,14,.92);border-color:rgba(150,220,140,.62);padding:2px 8px;letter-spacing:.5px;box-shadow:0 0 10px rgba(18,58,28,.45);pointer-events:auto;cursor:default}
+/* 2026-12-19 河南版：山系标签（嵩山 / 太行山 / 伏牛山 等，data_hn/ranges.json）——比名山景区标签略大更醒目 */
+.lbl.peakname.range{font-size:13px;letter-spacing:2px;padding:3px 10px;background:rgba(10,38,22,.94);border-color:rgba(190,236,150,.8);box-shadow:0 0 12px rgba(18,58,28,.55)}
+/* r92 需求 2：鼠标悬停山系标签 ⇒ 提到标签层最前（z-index:999，压过 tick() 每帧写的 inline z-index）。
+   底色保持「深绿系」身份，只提亮描边与光晕，避免和普通悬停（深蓝底）混淆。 */
+.lbl.peakname:hover{background:rgba(12,48,24,.96);border-color:rgba(196,255,180,.92);box-shadow:0 0 18px rgba(120,220,130,.6);z-index:999!important}
+/* r92 需求2 补丁：被别的标签压住时收不到 :hover ⇒ 由 JS 几何判定打 .pkhover（样式同上，只是提层） */
+.lbl.peakname.pkhover{background:rgba(12,48,24,.96);border-color:rgba(196,255,180,.92);box-shadow:0 0 18px rgba(120,220,130,.6);z-index:999!important}
+/* 2026-12-18 需求 3：水系名称与「河山（山峰）名称」同一级别 ——
+   同属 DOM 标签层、同样式规格（描边深底 + 圆角），不再是文本画布上的斜体字 */
+.lbl.watername{font-size:12px;font-weight:700;letter-spacing:.5px;padding:2px 8px;
+  pointer-events:none;cursor:default}
+/* 2026-12-18 需求 5（r91）：水系标签改**亮青蓝 + 蓝色柔光**，与山名标签的深绿彻底拉开色相 */
+.lbl.watername.lake{color:#eaf9ff;background:rgba(16,104,152,.9);border-color:rgba(150,228,255,.8);box-shadow:0 0 12px rgba(56,189,248,.5)}
+.lbl.watername.river{color:#d8f2ff;background:rgba(12,74,130,.86);border-color:rgba(118,205,255,.66);box-shadow:0 0 9px rgba(56,189,248,.34)}
+/* 2026-12-18 需求 1：水系标签前的**水滴图标**（内联 SVG，颜色随标签 currentColor） */
+.lbl.watername .wicon{display:inline-block;width:11px;height:11px;margin-right:4px;vertical-align:-1px}
+/* 2026-12-18 需求 2：山标签图标 = **圆角三角形**的山形（内联 SVG，不再用 ⛰ 字符） */
+.lbl .micon{display:inline-block;width:13px;height:13px;margin-right:4px;vertical-align:-1px}
+.lbl.peak .micon{width:9px;height:9px;margin-right:3px}
+/* 详情面板里的海拔行：与地图上海拔标签同一枚圆角三角形 */
+.d-meta svg.micon{width:12px;height:12px;vertical-align:-2px;margin-right:3px}
+.lbl.edge{font-size:10.5px;font-weight:700;color:#241505;background:rgba(255,179,71,.95);
+  border-color:#ffd9ae;box-shadow:0 0 14px rgba(255,179,71,.65);z-index:4}
+/* 2026-12-17：侧栏收起按钮与图层栏 / 详情统一成圆形 .fold-btn；
+   收起后回到左边缘（原来的 `#sidebar.collapsed #sideToggle` 是后代选择器，按钮其实是兄弟节点，规则从未生效）。 */
+#sideToggle{position:absolute;left:338px;top:66px;z-index:27;
+  transition:left .32s cubic-bezier(.4,0,.2,1)}
+#sidebar.collapsed ~ #sideToggle{left:12px}
+#tourbar{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;display:flex;align-items:center;gap:9px;
+  background:var(--panel);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:30px;
+  padding:8px 13px;z-index:26;box-shadow:var(--shadow)}
+#tourbar .tbtn{border-radius:20px;padding:6px 12px}
+#prog{width:170px;height:4px;background:rgba(255,255,255,.13);border-radius:3px;overflow:hidden}
+#prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2a9d8f,#f4a261);border-radius:3px;transition:width .3s}
+#tourNow{font-size:11.5px;color:var(--txt2);min-width:112px;text-align:center}
+#tourNow b{color:var(--txt)}
+#loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;
+  gap:14px;background:#0a1622;z-index:60;transition:opacity .5s}
+#loading.hide{opacity:0;pointer-events:none}
+.spin{width:34px;height:34px;border:3px solid rgba(255,255,255,.16);border-top-color:#f4a261;
+  border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#loading p{font-size:12px;color:var(--txt3)}
+@media (max-width:980px){
+  #sidebar{width:280px}#sideToggle{left:292px}
+  #detail{width:300px}#legend{max-width:220px;left:294px}
+  #sidebar.collapsed ~ #legend{left:14px}
+}
+
+/* ---------- 景区等级徽标（A 级旅游景区） ---------- */
+.lv{display:inline-block;font-style:normal;font-weight:700;font-size:10px;line-height:14px;
+  padding:0 4px;margin-right:4px;border-radius:3px;letter-spacing:.3px;vertical-align:1px;
+  box-shadow:0 1px 2px rgba(0,0,0,.45)}
+.lv5{background:#ffd23f;color:#3a2a00}
+.lv4{background:#ff6b5e;color:#fff}
+.lv3{background:#4cc9f0;color:#05222e}
+.lv2{background:#9fb3c8;color:#0d1520}
+.lv1{background:#7d8b99;color:#0d1520}
+#lvLegend .lg-row{display:flex;align-items:center;gap:2px}
+
+/* ---------- 图层：公路网 / 地名 / 底图 ---------- */
+canvas#geo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ly-row{display:flex;align-items:center;gap:7px;margin:5px 0;color:var(--txt2);font-size:11px;cursor:pointer;user-select:none}
+.ly-row input[type=checkbox]{accent-color:#f4a261;width:13px;height:13px;margin:0;cursor:pointer;flex:0 0 auto}
+.ly-row .lg-bar{width:22px}
+.ly-n{margin-left:auto;color:var(--txt3);font-size:10px}
+.seg{display:flex;margin-left:auto;border:1px solid var(--line2);border-radius:7px;overflow:hidden}
+.seg.topseg{margin-left:0}
+.seg.topseg button{font-size:12px;padding:5px 10px}
+.seg button{background:transparent;border:none;color:var(--txt2);font-size:11px;padding:3px 8px;cursor:pointer;transition:.15s}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button:hover{background:rgba(255,255,255,.12)}
+.seg button.on{background:#f4a261;color:#1b1206;font-weight:700}

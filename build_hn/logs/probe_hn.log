@@ -1,0 +1,15 @@
+READY true | spots 188 | cities 18 | units 18 | dist 850 | pitch 1.5707963267948966 | topLock true | marginsOut 0 | worst {
+  name: '红旗渠',
+  city: '安阳',
+  id: 'hn-red-flag-canal',
+  x: 829,
+  y: 26,
+  vis: true,
+  m: 26
+} | maskMaxSpot { name: '中原福塔', m: 0 } | maskBJ 1 | maskZZ 0
+assets {"clean":true,"sat":true,"mask":true,"roadmask":true,"elev":true,"region":true,"roads":true,"places":true,"roadLabels":true,"waterLabels":true,"sea":false,"ctrip":true,"ctripPoi":true}
+layers {"roads":{"segments":53742,"points":254895,"meshes":4},"places":{"total":3851,"counts":{"1":9,"2":18,"3":156,"4":3668}},"base":{"kind":"clean","clean":true,"satAsset":true},"peaks":{"mountains":26,"named":26,"alt":8},"waterLabels":166,"roadLabels":447}
+forbid [] | mustMiss [] | pinsVis 109 | stat 188 景点 · 18 城市 · 河南全域
+consoleErrors 0 [] | pageErrors 0 []
+inter {"maskOff":{"was":true,"now":false},"maskBack":true,"viewSH":{"lon":113.6254,"lat":34.7466,"dist":150,"topLock":false},"viewAll":{"lon":113.5546875,"lat":34.16652877326387,"dist":850},"sat":{"mode":"sat","kind":"sat","uSat":1},"satShot":true}
+ALLDONE

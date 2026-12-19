@@ -1,0 +1,4 @@
+[region] spots 188/188 inside Henan; outside=[]
+[region] units=18 rings=25 size=123KB
+[mask] saved mask.png/roadmask.png 3072x3072 outsideRatio=0.5851
+REGION_DONE

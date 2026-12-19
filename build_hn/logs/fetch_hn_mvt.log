@@ -1,0 +1,13 @@
+[mvt] z=10 tiles x825-844 y399-418 (20x20) todo=400
+[mvt] template=https://tiles.openfreemap.org/planet/20261214_190122_pt/{z}/{x}/{y}.pbf
+[mvt] 40/400 fails=0
+[mvt] 80/400 fails=0
+[mvt] 120/400 fails=0
+[mvt] 160/400 fails=0
+[mvt] 200/400 fails=0
+[mvt] 240/400 fails=0
+[mvt] 280/400 fails=0
+[mvt] 320/400 fails=0
+[mvt] 360/400 fails=0
+[mvt] 400/400 fails=0
+ASSETS_DONE

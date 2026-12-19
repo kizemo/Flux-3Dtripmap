@@ -1,0 +1,44 @@
+[elev] z=10 tiles x825-844 y399-418 (20x20) todo=400
+[elev] 40/400 fails=0
+[elev] 80/400 fails=0
+[elev] 120/400 fails=0
+[elev] 160/400 fails=0
+[elev] 200/400 fails=0
+[elev] 240/400 fails=0
+[elev] 280/400 fails=0
+[elev] 320/400 fails=0
+[elev] 360/400 fails=0
+[elev] 400/400 fails=0
+[sat] z=10 tiles x825-844 y399-418 (20x20) todo=400
+[sat] 40/400 fails=0
+[sat] 80/400 fails=0
+[sat] 120/400 fails=0
+[sat] 160/400 fails=0
+[sat] 200/400 fails=0
+[sat] 240/400 fails=0
+[sat] 280/400 fails=0
+[sat] 320/400 fails=0
+[sat] 360/400 fails=0
+[sat] 400/400 fails=0
+[mvt] z=10 tiles x825-844 y399-418 (20x20) todo=400
+[mvt] template=https://tiles.openfreemap.org/planet/20261214_190122_pt/{z}/{x}/{y}.pbf
+[mvt] 40/400 fails=45
+[mvt] 80/400 fails=103
+[mvt] 120/400 fails=131
+[mvt] 160/400 fails=167
+[mvt] 200/400 fails=203
+[mvt] 240/400 fails=241
+[mvt] 280/400 fails=285
+[mvt] 320/400 fails=340
+[mvt] 360/400 fails=367
+[mvt] 400/400 fails=400
+[mvt] failed tiles: [(825, 400), (825, 411), (825, 399), (825, 401), (825, 406), (825, 412), (825, 405), (825, 407), (825, 409), (825, 402), (825, 410), (825, 404), (825, 408), (825, 415), (825, 413), (826, 399), (825, 418), (825, 416), (825, 414), (826, 401)] (total 400)
+[elev] mosaic 5120x5120
+[elev] missing=0
+[elev] saved G:\SH_tripmap\build_hn\assets\elev.json grid=480x377 0.24 MB
+[sat] mosaic 5120x5120
+[sat] missing=0
+[sat] saved G:\SH_tripmap\build_hn\assets\atlas_sat.jpg (3600, 3600) 2.74 MB
+[sat] saved G:\SH_tripmap\build_hn\assets\atlas.jpg (1800, 1800) 0.71 MB
+[atlas] saved atlas.json {'z': 10, 'x_min': 825, 'x_max': 844, 'y_min': 399, 'y_max': 418, 'width': 5120, 'height': 5120, 'bbox': {'lon_min': 110.1, 'lon_max': 116.9, 'lat_min': 31.1, 'lat_max': 36.65}}
+ASSETS_DONE

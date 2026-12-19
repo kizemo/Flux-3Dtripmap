@@ -1,0 +1,201 @@
+{
+ "info": {
+  "labelsCount": 59,
+  "rangeLabelsApi": [
+   {
+    "kind": "peakname",
+    "text": "嵩山",
+    "cls": "lbl peakname range"
+   },
+   {
+    "kind": "peakname",
+    "text": "太行山",
+    "cls": "lbl peakname range"
+   },
+   {
+    "kind": "peakname",
+    "text": "伏牛山",
+    "cls": "lbl peakname range"
+   },
+   {
+    "kind": "peakname",
+    "text": "桐柏山",
+    "cls": "lbl peakname range"
+   },
+   {
+    "kind": "peakname",
+    "text": "大别山",
+    "cls": "lbl peakname range"
+   },
+   {
+    "kind": "peakname",
+    "text": "崤山",
+    "cls": "lbl peakname range"
+   },
+   {
+    "kind": "peakname",
+    "text": "熊耳山",
+    "cls": "lbl peakname range"
+   },
+   {
+    "kind": "peakname",
+    "text": "外方山",
+    "cls": "lbl peakname range"
+   },
+   {
+    "kind": "peakname",
+    "text": "小秦岭",
+    "cls": "lbl peakname range"
+   }
+  ],
+  "domRangeCount": 9,
+  "domRange": [
+   {
+    "text": "嵩山",
+    "title": "中岳嵩山 · 主峰 峻极峰 · 1492 m · 五岳之中岳，由太室山与少室山组成，主峰峻极峰约 1492 m；少林寺、中岳庙、嵩阳书院均在其山麓。",
+    "cls": "lbl peakname range",
+    "z": "7",
+    "rect": {
+     "x": 685,
+     "y": 326,
+     "w": 69,
+     "h": 25
+    },
+    "display": "block",
+    "vis": "visible",
+    "op": "1"
+   },
+   {
+    "text": "太行山",
+    "title": "南太行 · 河南北部与山西、河北的界山，南太行段在济源、焦作、新乡、鹤壁、安阳一线形成峡谷与断崖地貌。",
+    "cls": "lbl peakname range",
+    "z": "7",
+    "rect": {
+     "x": 768,
+     "y": 82,
+     "w": 84,
+     "h": 25
+    },
+    "display": "block",
+    "vis": "visible",
+    "op": "1"
+   },
+   {
+    "text": "伏牛山",
+    "title": "八百里伏牛山 · 主峰 老君山·白云山·尧山 · 2217 m · 秦岭东延余脉，豫西南主要山脉，主峰群包括老君山（玉皇顶约 2217 m）、白云山（2216 m）、尧山（2153 m）。",
+    "cls": "lbl peakname range",
+    "z": "7",
+    "rect": {
+     "x": 476,
+     "y": 473,
+     "w": 84,
+     "h": 25
+    },
+    "display": "block",
+    "vis": "visible",
+    "op": "1"
+   },
+   {
+    "text": "桐柏山",
+    "title": "主峰 太白顶 · 1140 m · 淮河发源地，豫南西部山地，主峰太白顶约 1140 m。",
+    "cls": "lbl peakname range",
+    "z": "7",
+    "rect": {
+     "x": 734,
+     "y": 722,
+     "w": 84,
+     "h": 25
+    },
+    "display": "block",
+    "vis": "visible",
+    "op": "1"
+   },
+   {
+    "text": "大别山",
+    "title": "主峰 金刚台 · 1584 m · 豫鄂皖界山，河南段最高峰为商城金刚台（约 1584 m），大别山主峰白马尖在安徽境内。",
+    "cls": "lbl peakname range",
+    "z": "7",
+    "rect": {
+     "x": 978,
+     "y": 844,
+     "w": 84,
+     "h": 25
+    },
+    "display": "block",
+    "vis": "visible",
+    "op": "1"
+   },
+   {
+    "text": "崤山",
+    "title": "豫西山地，分东崤山与西崤山，山间崤函古道是古代东西交通要道。",
+    "cls": "lbl peakname range",
+    "z": "7",
+    "rect": {
+     "x": 440,
+     "y": 362,
+     "w": 69,
+     "h": 25
+    },
+    "display": "block",
+    "vis": "visible",
+    "op": "1"
+   },
+   {
+    "text": "熊耳山",
+    "title": "主峰 全宝山 · 2094 m · 豫西主要山脉，位于洛宁、卢氏、栾川一带，主峰全宝山约 2094 m。",
+    "cls": "lbl peakname range",
+    "z": "7",
+    "rect": {
+     "x": 438,
+     "y": 408,
+     "w": 84,
+     "h": 25
+    },
+    "display": "block",
+    "vis": "visible",
+    "op": "1"
+   },
+   {
+    "text": "外方山",
+    "title": "伏牛山东北支脉，分布在嵩县、汝阳、鲁山、汝州一带，与崤山、熊耳山同为豫西山系。",
+    "cls": "lbl peakname range",
+    "z": "7",
+    "rect": {
+     "x": 590,
+     "y": 427,
+     "w": 84,
+     "h": 25
+    },
+    "display": "block",
+    "vis": "visible",
+    "op": "1"
+   },
+   {
+    "text": "小秦岭",
+    "title": "主峰 老鸦岔垴 · 2414 m · 灵宝市西部的秦岭东段山地，主峰老鸦岔垴约 2414 m，为河南最高峰。",
+    "cls": "lbl peakname range",
+    "z": "7",
+    "rect": {
+     "x": 311,
+     "y": 334,
+     "w": 84,
+     "h": 25
+    },
+    "display": "block",
+    "vis": "visible",
+    "op": "1"
+   }
+  ],
+  "rangesLayer": {
+   "present": true,
+   "total": 9,
+   "on": true
+  }
+ },
+ "toggle": {
+  "offDisplay": "block",
+  "onDisplay": "block",
+  "on": true
+ },
+ "errs": []
+}

@@ -1,0 +1,15 @@
+{
+  "z": 10,
+  "x_min": 825,
+  "x_max": 844,
+  "y_min": 399,
+  "y_max": 418,
+  "width": 5120,
+  "height": 5120,
+  "bbox": {
+    "lon_min": 110.1,
+    "lon_max": 116.9,
+    "lat_min": 31.1,
+    "lat_max": 36.65
+  }
+}
