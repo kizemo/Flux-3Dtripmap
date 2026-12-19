@@ -1,0 +1,82 @@
+{
+  "_comment": "地图目录元数据。groups 定义 7 大分区与卡片顺序；regions 逐代码给出展示名/省级行政区/状态/版本日期。status: online=已上线, ready=待上线(产物已生成), wip=制作中, planned=未开始。区域代码口径见 docs/naming-convention.md。",
+  "groups": [
+    {
+      "id": "huadong",
+      "name": "华东",
+      "codes": ["sh", "jiangsu", "zhejiang", "anhui", "fujian", "jiangxi", "shandong", "taiwan"]
+    },
+    {
+      "id": "huazhong",
+      "name": "华中",
+      "codes": ["henan", "hubei", "hunan"]
+    },
+    {
+      "id": "huanan",
+      "name": "华南",
+      "codes": ["guangdong", "guangxi", "hainan", "xianggang", "aomen"]
+    },
+    {
+      "id": "huabei",
+      "name": "华北",
+      "codes": ["beijing", "tianjin", "hebei", "shanxi", "neimenggu"]
+    },
+    {
+      "id": "dongbei",
+      "name": "东北",
+      "codes": ["liaoning", "jilin", "heilongjiang"]
+    },
+    {
+      "id": "xibei",
+      "name": "西北",
+      "codes": ["shaanxi", "gansu", "qinghai", "ningxia", "xinjiang"]
+    },
+    {
+      "id": "xinan",
+      "name": "西南",
+      "codes": ["chongqing", "sichuan", "guizhou", "yunnan", "xizang"]
+    }
+  ],
+  "regions": {
+    "sh": { "name": "上海周边", "province": "上海市 · 周边 5 小时自驾圈", "status": "online", "date": "2026-12-19" },
+    "jiangsu": { "name": "江苏", "province": "江苏省", "status": "planned" },
+    "zhejiang": { "name": "浙江", "province": "浙江省", "status": "planned" },
+    "anhui": { "name": "安徽", "province": "安徽省", "status": "planned" },
+    "fujian": { "name": "福建", "province": "福建省", "status": "planned" },
+    "jiangxi": { "name": "江西", "province": "江西省", "status": "planned" },
+    "shandong": { "name": "山东", "province": "山东省", "status": "planned" },
+    "taiwan": { "name": "台湾", "province": "台湾省", "status": "planned" },
+
+    "henan": { "name": "河南", "province": "河南省", "status": "ready", "date": "2026-12-19" },
+    "hubei": { "name": "湖北", "province": "湖北省", "status": "planned" },
+    "hunan": { "name": "湖南", "province": "湖南省", "status": "planned" },
+
+    "guangdong": { "name": "广东", "province": "广东省", "status": "planned" },
+    "guangxi": { "name": "广西", "province": "广西壮族自治区", "status": "planned" },
+    "hainan": { "name": "海南", "province": "海南省", "status": "planned" },
+    "xianggang": { "name": "香港", "province": "香港特别行政区", "status": "planned" },
+    "aomen": { "name": "澳门", "province": "澳门特别行政区", "status": "planned" },
+
+    "beijing": { "name": "北京", "province": "北京市", "status": "planned" },
+    "tianjin": { "name": "天津", "province": "天津市", "status": "planned" },
+    "hebei": { "name": "河北", "province": "河北省", "status": "planned" },
+    "shanxi": { "name": "山西", "province": "山西省", "status": "planned" },
+    "neimenggu": { "name": "内蒙古", "province": "内蒙古自治区", "status": "planned" },
+
+    "liaoning": { "name": "辽宁", "province": "辽宁省", "status": "planned" },
+    "jilin": { "name": "吉林", "province": "吉林省", "status": "planned" },
+    "heilongjiang": { "name": "黑龙江", "province": "黑龙江省", "status": "planned" },
+
+    "shaanxi": { "name": "陕西", "province": "陕西省", "status": "planned" },
+    "gansu": { "name": "甘肃", "province": "甘肃省", "status": "planned" },
+    "qinghai": { "name": "青海", "province": "青海省", "status": "planned" },
+    "ningxia": { "name": "宁夏", "province": "宁夏回族自治区", "status": "planned" },
+    "xinjiang": { "name": "新疆", "province": "新疆维吾尔自治区", "status": "planned" },
+
+    "chongqing": { "name": "重庆", "province": "重庆市", "status": "planned" },
+    "sichuan": { "name": "四川", "province": "四川省", "status": "planned" },
+    "guizhou": { "name": "贵州", "province": "贵州省", "status": "planned" },
+    "yunnan": { "name": "云南", "province": "云南省", "status": "planned" },
+    "xizang": { "name": "西藏", "province": "西藏自治区", "status": "planned" }
+  }
+}

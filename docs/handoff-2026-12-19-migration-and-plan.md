@@ -65,7 +65,7 @@
 - 建议把 `PROJECT_ROOT` 统一成「脚本相对仓库根推导」（`Path(__file__).resolve().parents[1]` 或环境变量 `TRIPMAP_ROOT`），避免再写死盘符。
 - 完成判据：`grep -r "G:\\\\SH_tripmap"` 在 `skill-tripmap/` 与部署副本中 0 命中；核心管线脚本 0 命中；lint 通过。
 
-### P2 · 多区域架构收敛（1–2 天，全国扩展的前置）
+### P2 · 多区域架构收敛（1–2 天，全国扩展的前置）—— ✅ 已完成（2026-12-19，提交 `195c4f2`/`5119dd3`/`6ae83eb`；见 `docs/handoff-2026-12-19-p2-multi-region.md`）
 
 现状：每省复制一整套 `build/` 或 `build_hn/`，再用一次性 `apply_hn_patch.py` 覆盖手改（重跑会覆盖手改），二省已经出现分叉风险。
 目标：**一份共享模板 + 每区域配置/数据目录**。
@@ -76,7 +76,7 @@
 - 参数化构建/探针/部署：`build.py --region henan`、`probe.mjs --region <r>`、`deploy_aiec.py --region <r>`；不再为每省复制整套脚本。
 - 完成判据：用新模板**重出**河南版（不改数据），与现 `hntripmap.html` 语义/像素级对比（无头 Edge 探针截图 diff），门禁全绿；上海版待 P4 再迁。
 
-### P3 · 地图目录页（1 天）
+### P3 · 地图目录页（1 天）—— ✅ 已完成（2026-12-19，本地验收通过；见 `docs/handoff-2026-12-19-p3-map-index.md`；未部署 aiec.fun，待授权）
 
 - 结构（aiec.fun 站内 `https://www.aiec.fun/tripmap/`）：
   - `/tripmap/index.html` = 目录页（当前此 URL 是上海版 `index.html`，**需迁移**）

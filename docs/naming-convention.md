@@ -36,9 +36,10 @@
 | 景点数据 | `regions/<code>/spots.json` | `{meta, tiers, spots}` |
 | 区域资产 | `regions/<code>/assets/` | `admin_region.json`（行政区边界）、`ranges.json`（可选，山系）、`elev.json`、`atlas*.jpg`、`*mask.png`、`roads.json`、`places.json`、`*labels.json`、`ctrip*.json`、`photos.json` |
 | 打包产物 | `dist/<code>/index.html` | 单文件 HTML；线上地址 `https://www.aiec.fun/tripmap/<code>/index.html` |
-| 目录页（P3） | `dist/index.html` | 所有已发布区域的索引 |
+| 目录页 | `dist/index.html` | 所有区域的索引页（`shared/build_index.py` 生成；同目录产出 `dist/regions.json`） |
+| 目录元数据 | `regions/catalog.json` | 七大分区 + 34 个省级行政区的展示名 / 状态（`online`/`ready`/`wip`/`planned`）/ 版本日期 |
 | 生成脚本 | `build_<code>/` | 该区域**数据**的抓取/生成脚本（可选；河南为 `build_hn/`，上海为 `build/`） |
-| 共享运行时 | `shared/` | `index_template.html`、`app.js`、`app.css`、`vendor/three.min.js`、`build.py` —— 所有区域共用，禁止写入单一区域常量 |
+| 共享运行时 | `shared/` | `index_template.html`、`app.js`、`app.css`、`vendor/three.min.js`、`build.py`（区域打包器）、`build_index.py`（目录页生成器）、`probe_index.mjs`（目录页探针）—— 所有区域共用，禁止写入单一区域常量 |
 
 - 区域目录 `regions/<code>/` 只放三样：`region.json`、`spots.json`、`assets/`。不往里放脚本或临时文件。
 - 共享模板里只允许出现占位符 `{{TOKEN}}` 与 `window.__CFG` 读取，不允许出现某个省名/市名/车程阈值。
@@ -49,9 +50,12 @@
 ```
 python shared/build.py <code>            # → dist/<code>/index.html
 python shared/build.py henan --out dist/henan/index.html
+python shared/build_index.py            # → dist/index.html + dist/regions.json（目录页）
 ```
 
 `shared/build.py` 会校验 `region.json` 的 `code` 与目录名一致，并在产物里注入 `window.__CFG`。区域新增只走「加 `regions/<code>/` + 跑一次 build」这条路径，不许写一次性区域补丁脚本（老的 `apply_hn_patch.py` 已删除）。
+
+区域上线或状态变化时改 `regions/catalog.json` 后重跑 `python shared/build_index.py`：目录页卡片链接一律相对路径 `./<code>/index.html`（`file://`、exe、aiec.fun 三处通用）；标记 `online`/`ready` 的区域若缺 `dist/<code>/index.html` 构建直接失败。目录页验收：`node shared/probe_index.mjs`。
 
 ## 上海版的过渡状态（P2 → P4）
 

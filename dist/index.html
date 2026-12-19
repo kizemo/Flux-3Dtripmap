@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flux-3Dtripmap · 3D 旅行地图集</title>
+<meta name="description" content="中国各区域 A 级景区 3D 旅行地图目录：单文件、离线可用、双击即开。">
+<style>
+:root{
+  --bg0:#081420; --bg1:#0b1a2b; --bg2:#123047;
+  --panel:rgba(13,26,40,.82); --panel-hi:rgba(20,40,62,.92);
+  --line:rgba(255,255,255,.10); --line2:rgba(255,255,255,.20);
+  --txt:#eaf2f8; --txt2:#9fb3c4; --txt3:#7d94a8;
+  --acc:#f4a261; --ok:#37c989; --ready:#f4b942; --wip:#4d8fce;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  min-height:100vh; color:var(--txt); overflow-x:hidden;
+  background:
+    radial-gradient(1100px 560px at 85% -12%, rgba(43,75,99,.55), transparent 62%),
+    radial-gradient(820px 480px at -5% 0%, rgba(42,157,143,.16), transparent 58%),
+    linear-gradient(160deg,var(--bg1),var(--bg0) 72%);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:34px 22px 44px}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.24em;color:var(--acc)}
+h1{margin:10px 0 8px;font-size:clamp(26px,4vw,40px);line-height:1.15;letter-spacing:.01em}
+.sub{margin:0;color:var(--txt2);font-size:14px;line-height:1.65;max-width:640px}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.stat{display:flex;align-items:baseline;gap:6px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.stat b{font-size:18px;color:var(--txt)}
+.stat i{font-style:normal;font-size:12px;color:var(--txt2)}
+main{margin-top:26px;display:flex;flex-direction:column;gap:22px}
+.grp-head{display:flex;align-items:baseline;gap:10px;margin:0 0 10px;flex-wrap:wrap}
+.grp-head h2{margin:0;font-size:15px;letter-spacing:.06em;color:var(--txt)}
+.grp-n{font-size:12px;color:var(--txt3)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(224px,1fr));gap:12px}
+.card{
+  position:relative;display:flex;flex-direction:column;gap:7px;min-width:0;min-height:128px;
+  padding:14px 15px 12px;border-radius:13px;border:1px solid var(--line);
+  background:var(--panel);color:inherit;text-decoration:none;overflow:hidden;
+  transition:transform .16s ease,border-color .16s ease,background .16s ease;
+}
+.card.avail{cursor:pointer}
+.card.avail:hover,.card.avail:focus-visible{transform:translateY(-2px);border-color:rgba(244,162,97,.55);background:var(--panel-hi);outline:none}
+.card.st-online{border-left:3px solid var(--ok)}
+.card.st-ready{border-left:3px solid var(--ready)}
+.card.st-wip{border-left:3px solid var(--wip)}
+.card.st-planned{border-left:3px solid rgba(255,255,255,.14);opacity:.72}
+.card .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pname{margin:0;font-size:17px;font-weight:700;letter-spacing:.01em;overflow-wrap:anywhere}
+.badge{flex:none;font-size:11px;line-height:1;padding:4px 8px;border-radius:99px;border:1px solid transparent;white-space:nowrap}
+.badge.online{color:#0b2a1d;background:var(--ok)}
+.badge.ready{color:#2b1f00;background:var(--ready)}
+.badge.wip{color:#081a2b;background:var(--wip)}
+.badge.planned{color:var(--txt3);border-color:var(--line2);background:rgba(255,255,255,.04)}
+.prov{font-size:12px;color:var(--txt2);line-height:1.45;overflow-wrap:anywhere}
+.nums{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--txt2);margin-top:1px}
+.nums b{color:var(--txt);font-weight:600}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;font-size:11px;color:var(--txt3);flex-wrap:wrap}
+.enter{color:var(--acc);font-weight:600}
+footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);font-size:11px;color:var(--txt3);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media (max-width:480px){
+  .wrap{padding:22px 12px 34px}
+  .grid{grid-template-columns:1fr;gap:10px}
+  .card{min-height:0;padding:13px 13px 11px}
+  .stats{gap:8px}
+  .stat{padding:7px 11px}
+  .sub{font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">FLUX · 3D TRIPMAP</div>
+    <h1>3D 旅行地图集</h1>
+    <p class="sub">把中国各区域的 A 级景区放在真实地形上 · 单文件、离线可用、双击即开</p>
+    <div class="stats" id="summary">
+      <span class="stat"><b>2</b><i>张地图已收录</i></span>
+      <span class="stat"><b>34</b><i>个省级行政区</i></span>
+      <span class="stat"><b>2,823</b><i>个景点</i></span>
+    </div>
+  </header>
+  <main id="groups">
+    <section class="grp" data-group="huadong">
+      <div class="grp-head"><h2>华东</h2><span class="grp-n">8 个省级行政区 · 1 张已收录</span></div>
+      <div class="grid">
+        <a class="card avail st-online" data-code="sh" data-status="online" href="./sh/index.html"><div class="top"><h3 class="pname">上海周边</h3><span class="badge online">已上线</span></div><div class="prov">上海市 · 周边 5 小时自驾圈</div><div class="nums"><span><b>2,578</b> 景点</span><span><b>31</b> 城市</span></div><div class="foot"><span>2026-12-19 · 28.3 MB</span><span class="enter">进入地图 →</span></div></a>
+        <div class="card st-planned" data-code="jiangsu" data-status="planned"><div class="top"><h3 class="pname">江苏</h3><span class="badge planned">未开始</span></div><div class="prov">江苏省</div><div class="nums"><span>暂未收录</span></div><div class="foot"><span>规划中</span></div></div>
+        <div class="card st-planned" data-code="zhejiang" data-status="planned"><div class="top"><h3 class="pname">浙江</h3><span class="badge planned">未开始</span></div><div class="prov">浙江省</div><div class="nums"><span>暂未收录</span></div><div class="foot"><span>规划中</span></div></div>
+        <div class="card st-planned" data-code="anhui" data-status="planned"><div class="top"><h3 class="pname">安徽</h3><span class="badge planned">未开始</span></div><div class="prov">安徽省</div><div class="nums"><span>暂未收录</span></div><div class="foot"><span>规划中</span></div></div>
+        <div class="card st-planned" data-code="fujian" data-status="planned"><div class="top"><h3 class="pname">福建</h3><span class="badge planned">未开始</span></div><div class="prov">福建省</div><div class="nums"><span>暂未收录</span></div><div class="foot"><span>规划中</span></div></div>
+        <div class="card st-planned" data-code="jiangxi" data-status="planned"><div class="top"><h3 class="pname">江西</h3><span class="badge planned">未开始</span></div><div class="prov">江西省</div><div class="nums"><span>暂未收录</span></div><div class="foot"><span>规划中</span></div></div>
+        <div class="card st-planned" data-code="shandong" data-status="planned"><div class="top"><h3 class="pname">山东</h3><span class="badge planned">未开始</span></div><div class="prov">山东省</div><div class="nums"><span>暂未收录</span></div><div class="foot"><span>规划中</span></div></div>
+        <div class="card st-planned" data-code="taiwan" data-status="planned"><div class="top"><h3 class="pname">台湾</h3><span class="badge planned">未开始</span></div><div class="prov">台湾省</div><div class="nums"><span>暂未收录</span></div><div class="foot"><span>规划中</span></div></div>
+      </div>
+    </section>
+    <section class="grp" data-group="huazhong">
+      <div class="grp-head"><h2>华中</h2><span class="grp-n">3 个省级行政区 · 1 张已收录</span></div>
+      <div class="grid">
+        <a class="card avail st-ready" data-code="henan" data-status="ready" href="./henan/index.html"><div class="top"><h3 class="pname">河南</h3><span class="badge ready">待上线</span></div><div class="prov">河南省</div><div class="nums"><span><b>245</b> 景点</span><span><b>18</b> 城市</span></div><div class="foot"><span>2026-12-19 · 12 MB</span><span class="enter">进入地图 →</span></div></a>
+        <div class="card st-planned" data-code="hubei" data-status="planned"><div class="top"><h3 class="pname">湖北</h3><span class="badge planned">未开始</span></div><div class="prov">湖北省</div><div class="nums"><span>暂未收录</span></div><div class="foot"><span>规划中</span></div></div>
+        <div class="card st-planned" data-code="hunan" data-status="planned"><div class="top"><h3 class="pname">湖南</h3><span class="badge planned">未开始</span></div><div class="prov">湖南省</div><div class="nums"><span>暂未收录</span></div><div class="foot"><span>规划中</span></div></div>
+      </div>
+    </section>
+    <section class="grp" data-group="huanan">
+      <div class="grp-head"><h2>华南</h2><span class="grp-n">5 个省级行政区 · 0 张已收录</span></div>
+      <div class="grid">
+        <div class="card st-planned" data-code="guangdong" data-status="planned"><div class="top"><h3 class="pname">广东</h3><span class="badge planned">未开始</span></div><div class="prov">广东省</div><div class="nums"><span>暂未收录</span></div><div class="foot"><span>规划中</span></div></div>
+        <div class="card st-planned" data-code="guangxi" data-status="planned"><div class="top"><h3 class="pname">广西</h3><span class="badge planned">未开始</span></div><div class="prov">广西壮族自治区</div><div class="nums"><span>暂未收录</span></div><div class="foot"><span>规划中</span></div></div>
+        <div class="card st-planned" data-code="hainan" data-status="planned"><div class="top"><h3 class="pname">海南</h3><span class="badge planned">未开始</span></div><div class="prov">海南省</div><div class="nums"><span>暂未收录</span></div><div class="foot"><span>规划中</span></div></div>
+        <div class="card st-planned" data-code="xianggang" data-status="planned"><div class="top"><h3 class="pname">香港</h3><span class="badge planned">未开始</span></div><div class="prov">香港特别行政区</div><div class="nums"><span>暂未收录</span></div><div class="foot"><span>规划中</span></div></div>
+        <div class="card st-planned" data-code="aomen" data-status="planned"><div class="top"><h3 class="pname">澳门</h3><span class="badge planned">未开始</span></div><div class="prov">澳门特别行政区</div><div class="nums"><span>暂未收录</span></div><div class="foot"><span>规划中</span></div></div>
+      </div>
+    </section>
+    <section class="grp" data-group="huabei">
+      <div class="grp-head"><h2>华北</h2><span class="grp-n">5 个省级行政区 · 0 张已收录</span></div>
+      <div class="grid">
+        <div class="card st-planned" data-code="beijing" data-status="planned"><div class="top"><h3 class="pname">北京</h3><span class="badge planned">未开始</span></div><div class="prov">北京市</div><div class="nums"><span>暂未收录</span></div><div class="foot"><span>规划中</span></div></div>
+        <div class="card st-planned" data-code="tianjin" data-status="planned"><div class="top"><h3 class="pname">天津</h3><span class="badge planned">未开始</span></div><div class="prov">天津市</div><div class="nums"><span>暂未收录</span></div><div class="foot"><span>规划中</span></div></div>
+        <div class="card st-planned" data-code="hebei" data-status="planned"><div class="top"><h3 class="pname">河北</h3><span class="badge planned">未开始</span></div><div class="prov">河北省</div><div class="nums"><span>暂未收录</span></div><div class="foot"><span>规划中</span></div></div>
+        <div class="card st-planned" data-code="shanxi" data-status="planned"><div class="top"><h3 class="pname">山西</h3><span class="badge planned">未开始</span></div><div class="prov">山西省</div><div class="nums"><span>暂未收录</span></div><div class="foot"><span>规划中</span></div></div>
+        <div class="card st-planned" data-code="neimenggu" data-status="planned"><div class="top"><h3 class="pname">内蒙古</h3><span class="badge planned">未开始</span></div><div class="prov">内蒙古自治区</div><div class="nums"><span>暂未收录</span></div><div class="foot"><span>规划中</span></div></div>
+      </div>
+    </section>
+    <section class="grp" data-group="dongbei">
+      <div class="grp-head"><h2>东北</h2><span class="grp-n">3 个省级行政区 · 0 张已收录</span></div>
+      <div class="grid">
+        <div class="card st-planned" data-code="liaoning" data-status="planned"><div class="top"><h3 class="pname">辽宁</h3><span class="badge planned">未开始</span></div><div class="prov">辽宁省</div><div class="nums"><span>暂未收录</span></div><div class="foot"><span>规划中</span></div></div>
+        <div class="card st-planned" data-code="jilin" data-status="planned"><div class="top"><h3 class="pname">吉林</h3><span class="badge planned">未开始</span></div><div class="prov">吉林省</div><div class="nums"><span>暂未收录</span></div><div class="foot"><span>规划中</span></div></div>
+        <div class="card st-planned" data-code="heilongjiang" data-status="planned"><div class="top"><h3 class="pname">黑龙江</h3><span class="badge planned">未开始</span></div><div class="prov">黑龙江省</div><div class="nums"><span>暂未收录</span></div><div class="foot"><span>规划中</span></div></div>
+      </div>
+    </section>
+    <section class="grp" data-group="xibei">
+      <div class="grp-head"><h2>西北</h2><span class="grp-n">5 个省级行政区 · 0 张已收录</span></div>
+      <div class="grid">
+        <div class="card st-planned" data-code="shaanxi" data-status="planned"><div class="top"><h3 class="pname">陕西</h3><span class="badge planned">未开始</span></div><div class="prov">陕西省</div><div class="nums"><span>暂未收录</span></div><div class="foot"><span>规划中</span></div></div>
+        <div class="card st-planned" data-code="gansu" data-status="planned"><div class="top"><h3 class="pname">甘肃</h3><span class="badge planned">未开始</span></div><div class="prov">甘肃省</div><div class="nums"><span>暂未收录</span></div><div class="foot"><span>规划中</span></div></div>
+        <div class="card st-planned" data-code="qinghai" data-status="planned"><div class="top"><h3 class="pname">青海</h3><span class="badge planned">未开始</span></div><div class="prov">青海省</div><div class="nums"><span>暂未收录</span></div><div class="foot"><span>规划中</span></div></div>
+        <div class="card st-planned" data-code="ningxia" data-status="planned"><div class="top"><h3 class="pname">宁夏</h3><span class="badge planned">未开始</span></div><div class="prov">宁夏回族自治区</div><div class="nums"><span>暂未收录</span></div><div class="foot"><span>规划中</span></div></div>
+        <div class="card st-planned" data-code="xinjiang" data-status="planned"><div class="top"><h3 class="pname">新疆</h3><span class="badge planned">未开始</span></div><div class="prov">新疆维吾尔自治区</div><div class="nums"><span>暂未收录</span></div><div class="foot"><span>规划中</span></div></div>
+      </div>
+    </section>
+    <section class="grp" data-group="xinan">
+      <div class="grp-head"><h2>西南</h2><span class="grp-n">5 个省级行政区 · 0 张已收录</span></div>
+      <div class="grid">
+        <div class="card st-planned" data-code="chongqing" data-status="planned"><div class="top"><h3 class="pname">重庆</h3><span class="badge planned">未开始</span></div><div class="prov">重庆市</div><div class="nums"><span>暂未收录</span></div><div class="foot"><span>规划中</span></div></div>
+        <div class="card st-planned" data-code="sichuan" data-status="planned"><div class="top"><h3 class="pname">四川</h3><span class="badge planned">未开始</span></div><div class="prov">四川省</div><div class="nums"><span>暂未收录</span></div><div class="foot"><span>规划中</span></div></div>
+        <div class="card st-planned" data-code="guizhou" data-status="planned"><div class="top"><h3 class="pname">贵州</h3><span class="badge planned">未开始</span></div><div class="prov">贵州省</div><div class="nums"><span>暂未收录</span></div><div class="foot"><span>规划中</span></div></div>
+        <div class="card st-planned" data-code="yunnan" data-status="planned"><div class="top"><h3 class="pname">云南</h3><span class="badge planned">未开始</span></div><div class="prov">云南省</div><div class="nums"><span>暂未收录</span></div><div class="foot"><span>规划中</span></div></div>
+        <div class="card st-planned" data-code="xizang" data-status="planned"><div class="top"><h3 class="pname">西藏</h3><span class="badge planned">未开始</span></div><div class="prov">西藏自治区</div><div class="nums"><span>暂未收录</span></div><div class="foot"><span>规划中</span></div></div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <span>Flux-3Dtripmap · 离线目录页 · 由 shared/build_index.py 生成</span>
+    <span>更新 2026-12-19</span>
+  </footer>
+</div>
+<script>window.__REGIONS={"generated":"2026-12-19","summary":{"available":2,"provinces":34,"spots":2823,"groups":7},"groups":[{"id":"huadong","name":"华东","regions":[{"code":"sh","name":"上海周边","province":"上海市 · 周边 5 小时自驾圈","status":"online","statusLabel":"已上线","date":"2026-12-19","spots":2578,"cities":31,"sizeMB":28.3,"href":"./sh/index.html"},{"code":"jiangsu","name":"江苏","province":"江苏省","status":"planned","statusLabel":"未开始","date":"","spots":null,"cities":null,"sizeMB":null,"href":null},{"code":"zhejiang","name":"浙江","province":"浙江省","status":"planned","statusLabel":"未开始","date":"","spots":null,"cities":null,"sizeMB":null,"href":null},{"code":"anhui","name":"安徽","province":"安徽省","status":"planned","statusLabel":"未开始","date":"","spots":null,"cities":null,"sizeMB":null,"href":null},{"code":"fujian","name":"福建","province":"福建省","status":"planned","statusLabel":"未开始","date":"","spots":null,"cities":null,"sizeMB":null,"href":null},{"code":"jiangxi","name":"江西","province":"江西省","status":"planned","statusLabel":"未开始","date":"","spots":null,"cities":null,"sizeMB":null,"href":null},{"code":"shandong","name":"山东","province":"山东省","status":"planned","statusLabel":"未开始","date":"","spots":null,"cities":null,"sizeMB":null,"href":null},{"code":"taiwan","name":"台湾","province":"台湾省","status":"planned","statusLabel":"未开始","date":"","spots":null,"cities":null,"sizeMB":null,"href":null}]},{"id":"huazhong","name":"华中","regions":[{"code":"henan","name":"河南","province":"河南省","status":"ready","statusLabel":"待上线","date":"2026-12-19","spots":245,"cities":18,"sizeMB":12.0,"href":"./henan/index.html"},{"code":"hubei","name":"湖北","province":"湖北省","status":"planned","statusLabel":"未开始","date":"","spots":null,"cities":null,"sizeMB":null,"href":null},{"code":"hunan","name":"湖南","province":"湖南省","status":"planned","statusLabel":"未开始","date":"","spots":null,"cities":null,"sizeMB":null,"href":null}]},{"id":"huanan","name":"华南","regions":[{"code":"guangdong","name":"广东","province":"广东省","status":"planned","statusLabel":"未开始","date":"","spots":null,"cities":null,"sizeMB":null,"href":null},{"code":"guangxi","name":"广西","province":"广西壮族自治区","status":"planned","statusLabel":"未开始","date":"","spots":null,"cities":null,"sizeMB":null,"href":null},{"code":"hainan","name":"海南","province":"海南省","status":"planned","statusLabel":"未开始","date":"","spots":null,"cities":null,"sizeMB":null,"href":null},{"code":"xianggang","name":"香港","province":"香港特别行政区","status":"planned","statusLabel":"未开始","date":"","spots":null,"cities":null,"sizeMB":null,"href":null},{"code":"aomen","name":"澳门","province":"澳门特别行政区","status":"planned","statusLabel":"未开始","date":"","spots":null,"cities":null,"sizeMB":null,"href":null}]},{"id":"huabei","name":"华北","regions":[{"code":"beijing","name":"北京","province":"北京市","status":"planned","statusLabel":"未开始","date":"","spots":null,"cities":null,"sizeMB":null,"href":null},{"code":"tianjin","name":"天津","province":"天津市","status":"planned","statusLabel":"未开始","date":"","spots":null,"cities":null,"sizeMB":null,"href":null},{"code":"hebei","name":"河北","province":"河北省","status":"planned","statusLabel":"未开始","date":"","spots":null,"cities":null,"sizeMB":null,"href":null},{"code":"shanxi","name":"山西","province":"山西省","status":"planned","statusLabel":"未开始","date":"","spots":null,"cities":null,"sizeMB":null,"href":null},{"code":"neimenggu","name":"内蒙古","province":"内蒙古自治区","status":"planned","statusLabel":"未开始","date":"","spots":null,"cities":null,"sizeMB":null,"href":null}]},{"id":"dongbei","name":"东北","regions":[{"code":"liaoning","name":"辽宁","province":"辽宁省","status":"planned","statusLabel":"未开始","date":"","spots":null,"cities":null,"sizeMB":null,"href":null},{"code":"jilin","name":"吉林","province":"吉林省","status":"planned","statusLabel":"未开始","date":"","spots":null,"cities":null,"sizeMB":null,"href":null},{"code":"heilongjiang","name":"黑龙江","province":"黑龙江省","status":"planned","statusLabel":"未开始","date":"","spots":null,"cities":null,"sizeMB":null,"href":null}]},{"id":"xibei","name":"西北","regions":[{"code":"shaanxi","name":"陕西","province":"陕西省","status":"planned","statusLabel":"未开始","date":"","spots":null,"cities":null,"sizeMB":null,"href":null},{"code":"gansu","name":"甘肃","province":"甘肃省","status":"planned","statusLabel":"未开始","date":"","spots":null,"cities":null,"sizeMB":null,"href":null},{"code":"qinghai","name":"青海","province":"青海省","status":"planned","statusLabel":"未开始","date":"","spots":null,"cities":null,"sizeMB":null,"href":null},{"code":"ningxia","name":"宁夏","province":"宁夏回族自治区","status":"planned","statusLabel":"未开始","date":"","spots":null,"cities":null,"sizeMB":null,"href":null},{"code":"xinjiang","name":"新疆","province":"新疆维吾尔自治区","status":"planned","statusLabel":"未开始","date":"","spots":null,"cities":null,"sizeMB":null,"href":null}]},{"id":"xinan","name":"西南","regions":[{"code":"chongqing","name":"重庆","province":"重庆市","status":"planned","statusLabel":"未开始","date":"","spots":null,"cities":null,"sizeMB":null,"href":null},{"code":"sichuan","name":"四川","province":"四川省","status":"planned","statusLabel":"未开始","date":"","spots":null,"cities":null,"sizeMB":null,"href":null},{"code":"guizhou","name":"贵州","province":"贵州省","status":"planned","statusLabel":"未开始","date":"","spots":null,"cities":null,"sizeMB":null,"href":null},{"code":"yunnan","name":"云南","province":"云南省","status":"planned","statusLabel":"未开始","date":"","spots":null,"cities":null,"sizeMB":null,"href":null},{"code":"xizang","name":"西藏","province":"西藏自治区","status":"planned","statusLabel":"未开始","date":"","spots":null,"cities":null,"sizeMB":null,"href":null}]}]};</script>
+</body>
+</html>
