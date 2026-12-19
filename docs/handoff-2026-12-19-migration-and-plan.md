@@ -76,7 +76,7 @@
 - 参数化构建/探针/部署：`build.py --region henan`、`probe.mjs --region <r>`、`deploy_aiec.py --region <r>`；不再为每省复制整套脚本。
 - 完成判据：用新模板**重出**河南版（不改数据），与现 `hntripmap.html` 语义/像素级对比（无头 Edge 探针截图 diff），门禁全绿；上海版待 P4 再迁。
 
-### P3 · 地图目录页（1 天）—— ✅ 已完成（2026-12-19，本地验收通过；见 `docs/handoff-2026-12-19-p3-map-index.md`；未部署 aiec.fun，待授权）
+### P3 · 地图目录页（1 天）—— ✅ 已完成并上线（2026-12-19，本地探针 21/21 PASS + 线上回读 7/7 PASS；见 `docs/handoff-2026-12-19-p3-map-index.md`）
 
 - 结构（aiec.fun 站内 `https://www.aiec.fun/tripmap/`）：
   - `/tripmap/index.html` = 目录页（当前此 URL 是上海版 `index.html`，**需迁移**）

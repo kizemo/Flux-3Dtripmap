@@ -4,7 +4,15 @@ import re
 import urllib.request
 
 SRC = r"E:\办公文件\L1网站\.claude\purge_all.py"
-URLS = ["https://www.aiec.fun/tripmap/", "https://www.aiec.fun/tripmap/index.html"]
+URLS = [
+    "https://www.aiec.fun/tripmap/",
+    "https://www.aiec.fun/tripmap/index.html",
+    "https://www.aiec.fun/tripmap/regions.json",
+    "https://www.aiec.fun/tripmap/sh/",
+    "https://www.aiec.fun/tripmap/sh/index.html",
+    "https://www.aiec.fun/tripmap/henan/",
+    "https://www.aiec.fun/tripmap/henan/index.html",
+]
 
 txt = open(SRC, encoding="utf-8", errors="ignore").read()
 key = re.search(r"CF_API_KEY\s*=\s*['\"]([^'\"]+)", txt).group(1)

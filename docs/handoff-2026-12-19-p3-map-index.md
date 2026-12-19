@@ -2,8 +2,8 @@
 
 > 自包含交接卡。上一阶段：`docs/handoff-2026-12-19-p2-multi-region.md`（P2 多区域架构收敛）。
 > 计划全文：`docs/handoff-2026-12-19-migration-and-plan.md`（P0–P6 路线图 + 待用户拍板项）。
-> 本轮完成 **P3 地图目录页**（`regions/catalog.json` + `shared/build_index.py` → `dist/index.html` + `dist/regions.json`），补了无头 Edge 验收探针 `shared/probe_index.mjs`（21/21 PASS），并把 `build/deploy_aiec.py` 重写为多区域布局（**未执行上传**）。**未部署 aiec.fun**（待用户授权），P4–P6 未开始。
-> **P3 提交回执**：实现+文档提交 `4f779c8be94bcd03901ff32936e3a11c2077b2a7`（`feat(p3): add map directory page, catalog and multi-region deploy script`，10 文件）；已 push 到 `origin/main`（`6ae83eb..4f779c8`，远端 main 回读 `4f779c8be94bcd03901ff32936e3a11c2077b2a7`）；本回执文档提交见 `git log -- docs/handoff-2026-12-19-p3-map-index.md` 最新一条。
+> 本轮完成 **P3 地图目录页**（`regions/catalog.json` + `shared/build_index.py` → `dist/index.html` + `dist/regions.json`），补了无头 Edge 验收探针 `shared/probe_index.mjs`（21/21 PASS），把 `build/deploy_aiec.py` 重写为多区域布局；并按用户授权**已部署 aiec.fun**（4 文件上传远端 sha256 全 OK、Cloudflare 清缓存成功、线上回读 7/7 PASS）。P4–P6 未开始。
+> **P3 提交回执**：实现+文档提交 `4f779c8be94bcd03901ff32936e3a11c2077b2a7`（`feat(p3): add map directory page, catalog and multi-region deploy script`，10 文件）+ 回执文档提交 `7e3d3da9296383b26acdc828207b4de703016ef8`（`docs(p3): record commit and push receipts in handoff`），均已 push 到 `origin/main`；部署收口（本文件更新 + `_purge_cf.py` + `online_check_p3.py`）提交见 `git log -- docs/handoff-2026-12-19-p3-map-index.md` 最新一条。
 
 ## 1. 背景与目标
 
@@ -23,7 +23,9 @@
 | `build/deploy_aiec.py` | 6,090 B | `1991EA742569…` | 重写为多区域部署脚本：默认部署目录页 + `regions.json` + 全部 `dist/<code>/index.html`；支持 `--index`、`--region <code>`、`--dry`、`--list`；远端逐文件 sha256 回读 |
 | `README.md` | — | — | 更新目录结构表；订正上海版口径为 `2,578 个景点 · 31 个城市 · 约 28 MB`（原 `1005 / 33 / 约 27 MB` 是 r85 基线旧值） |
 | `docs/naming-convention.md` | — | — | 增补 `regions/catalog.json`、目录页生成命令、探针与状态约定 |
-| `docs/handoff-2026-12-19-migration-and-plan.md` | — | — | P2 标 ✅、P3 标 ✅（本地验收通过，待部署） |
+| `build/_purge_cf.py` | — | — | 清缓存 URL 列表由 2 条扩为 7 条（目录页、`regions.json`、`sh`/`henan` 的目录与 `index.html`） |
+| `build/online_check_p3.py` | 5,267 B | — | P3 线上回读：7 个 URL 流式拉取 + 剔除 Jetpack/CF 注入后与 `dist/` 比 sha256，报告写 `build/logs/online_check_p3.json` |
+| `docs/handoff-2026-12-19-migration-and-plan.md` | — | — | P2 标 ✅、P3 标 ✅（已上线，线上回读 7/7 PASS） |
 
 ## 3. 本轮改动详情
 
@@ -68,10 +70,13 @@
 | 探针异常计数 | `consoleErrors=[]`、`pageErrors=[]`、`failedReq=[]` |
 | 截图 | `build_hn/logs/p3_index.png`、`p3_index_375.png`、`p3_enter_sh.png`、`p3_enter_henan.png` |
 | 语法/脚本检查 | `python -m py_compile build\deploy_aiec.py shared\build_index.py` → exit 0；`python build\deploy_aiec.py --list` → 列出 `/tripmap/index.html`(23,732 B)、`/tripmap/regions.json`(11,692 B)、`/tripmap/henan/index.html`(12,019,341 B)、`/tripmap/sh/index.html`(28,273,886 B)，exit 0 |
+| 部署上传（`python build\deploy_aiec.py`，用户授权后执行） | 4 文件本地镜像 `E:\办公文件\L1网站\tripmap\` 就位并 SFTP 上传 `/var/www/wordpress/tripmap/`，远端 sha256 全部 OK，exit 0：`index.html` 23,732 B / `760d2709b0c17db7…`（0.1s）；`regions.json` 11,692 B / `cdb8eb5fecac7787…`（0.1s）；`henan/index.html` 12,019,341 B / `c04e4d1c99e9f1b8…`（7.5s）；`sh/index.html` 28,273,886 B / `9a78d2c1f2df4219…`（18.0s） |
+| 清 CF 缓存（`python build\_purge_cf.py`） | `PURGE_SUCCESS= True ERRORS= []`，exit 0（7 个 URL 一次 purge） |
+| 线上回读（`python build\online_check_p3.py`） | **7/7 PASS**，mismatched=0 / fetch_failed=0，exit 0，报告 `build/logs/online_check_p3.json`；全部 200：`/tripmap/` 与 `/tripmap/index.html` 24,204 B（delta +472，剔除 Jetpack link + CF beacon 后 23,732 B = 本地 `760d2709b0c17db7…`，raw `6426186f7e19a20b…`）；`/tripmap/regions.json` 11,692 B（delta 0 = `cdb8eb5fecac7787…`）；`/tripmap/sh/` 与 `/tripmap/sh/index.html` 28,274,358 B（delta +472 → 28,273,886 B = `9a78d2c1f2df4219…`，raw `eb15700bccf4cab5…`）；`/tripmap/henan/` 与 `/tripmap/henan/index.html` 12,019,813 B（delta +472 → 12,019,341 B = `c04e4d1c99e9f1b8…`，raw `fbbe327457916c97…`） |
 
 ## 5. 未做 / 未验证
 
-- **未部署 aiec.fun**（无授权）：线上 `https://www.aiec.fun/tripmap/` 仍是上海版旧页面；旧直链兼容/线上回读 200 的 curl 验证未做；`build/deploy_aiec.py` 的上传路径（`--dry`/`put`/远端 sha 回读）只做了 `--list` 与 `py_compile`，未实跑。
+- **已上线**（用户授权后完成）：`https://www.aiec.fun/tripmap/` 现为目录页（旧直链不再直达上海版），上海版 `https://www.aiec.fun/tripmap/sh/`、河南版 `https://www.aiec.fun/tripmap/henan/`、`https://www.aiec.fun/tripmap/regions.json` 均 200 且剔除服务器注入后与本地 sha256 一致。未在**线上 URL** 上跑浏览器点击测试（线上剔除注入后与本地逐字节相同，本地探针 21/21 已覆盖）；未保留旧线上文件的显式备份（远端原 `index.html` 被目录页覆盖；本地上海产物仍为 `dist/sh/index.html`）；`--dry` 模式未单独实跑（因为 `--dry` 会写站点本地镜像，直接跑了默认全量上传）。
 - **P2 遗留项仍有 3 项未做**：`shared/probe.mjs --region <code>` 统一探针（仍是河南专用 `build_hn/probe_hn.mjs`）；`fit_view.mjs` 自动默认视角推导接入；模板统一（太阳方位 315° vs 着色器≈216°、`SAT_TINT` 注释 32% vs 0.28、车程色硬编码 4 处）。P2 遗留中的 `deploy_aiec.py` 多项参数化本轮已完成。
 - 目录页只跑了无头 Edge + SwiftShader 数值/结构断言与截图，**未肉眼复核**桌面与 375px 截图；未在真机移动浏览器实测。
 - `skill-tripmap/` 与部署副本 `D:\Users\Duanyi\.minimax\skills\tripmap\` 本轮未改（共享地图模板/运行时代码未变，技能内容仍准确）。
@@ -80,7 +85,7 @@
 
 ## 6. 下阶段建议
 
-1. **P3 上线验收（需用户授权）**：`python build\deploy_aiec.py`（或先 `--dry` 看本地镜像）→ `python build\_purge_cf.py`（如站点有 CF 缓存）→ curl/脚本回读 `https://www.aiec.fun/tripmap/`、`/tripmap/sh/`、`/tripmap/henan/`、`/tripmap/regions.json` 均为 200，并比对 sha256（剔除 Jetpack/CF 注入）；确认旧直链进入目录页并可点入上海版。
+1. **P3 已上线**（2026-12-19）：`https://www.aiec.fun/tripmap/` 目录页 + `/tripmap/sh/` + `/tripmap/henan/` + `/tripmap/regions.json` 回读 200 且剔注入后 sha 与本地一致。后续每次部署：`python build\deploy_aiec.py`（全部）或 `--region <code>`（单区域）→ `python build\_purge_cf.py` → `python build\online_check_p3.py`；注意 `online_check_p3.py` 的 `TARGETS` 与 `_purge_cf.py` 的 `URLS` 目前写死 P3 这批路径，新增区域时同步追加。
 2. **P2 遗留收口**：`shared/probe.mjs --region <code>` 统一探针；`fit_view.mjs` 接入推导；模板统一太阳方位/`SAT_TINT`/车程色硬编码。
 3. **P4**：上海版迁入 `regions/sh/` + 共享模板（同时 `dist/sh/index.html` 由 `shared/build.py sh` 产出）；按批扩展江苏/浙江/安徽；每新增一省更新 `regions/catalog.json`（改状态/日期）并重跑 `python shared\build_index.py`。
 4. **P5**：通道 A 多文件部署（`deploy_aiec.py` 已具备多区域骨架，补备份/回滚与 `_purge_cf.py` + 线上回读参数化）；通道 B Tauri v2 壳加载 `dist/` 目录页；待用户拍板项见计划 §3（exe 体积策略、大省范围、港澳台）。

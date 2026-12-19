@@ -7,8 +7,8 @@
 
 | 区域 | 代码 | 产物 | 内容 | 状态 |
 | --- | --- | --- | --- | --- |
-| 上海周边（5 小时自驾圈） | `sh` | `dist/sh/index.html` | 2,578 个景点 · 31 个城市 · 约 28 MB | 已上线：<https://www.aiec.fun/tripmap/> |
-| 河南 | `henan` | `dist/henan/index.html` | 245 个景点 · 18 个地市 · 9 条山系 · 约 12 MB | 已生成，待部署 |
+| 上海周边（5 小时自驾圈） | `sh` | `dist/sh/index.html` | 2,578 个景点 · 31 个城市 · 约 28 MB | 已上线：<https://www.aiec.fun/tripmap/sh/> |
+| 河南 | `henan` | `dist/henan/index.html` | 245 个景点 · 18 个地市 · 9 条山系 · 约 12 MB | 已上线：<https://www.aiec.fun/tripmap/henan/> |
 
 区域代码与目录命名规范见 [`docs/naming-convention.md`](docs/naming-convention.md)：每个区域一个
 `regions/<code>/`（`region.json` 区域参数 + `spots.json` 景点 + `assets/` 资产），用
@@ -16,8 +16,8 @@
 
 **地图目录页**：`dist/index.html`（同目录 `dist/regions.json`），按七大分区索引 34 个省级行政区，
 卡片链接均为相对路径（`file://` 与线上通用）；由 `python shared/build_index.py` 生成，目录元数据在
-`regions/catalog.json`。当前线上旧直链仍是上海版，目录页待部署（目标布局 `/tripmap/index.html` +
-`/tripmap/<code>/index.html`）。全国省份扩展路线图见
+`regions/catalog.json`。已上线：<https://www.aiec.fun/tripmap/>（旧直链现为目录页，各区域在
+`/tripmap/<code>/`）。全国省份扩展路线图见
 [`docs/handoff-2026-12-19-migration-and-plan.md`](docs/handoff-2026-12-19-migration-and-plan.md)。
 
 ## 它能帮你决定什么
