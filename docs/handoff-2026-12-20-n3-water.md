@@ -146,4 +146,6 @@
 
 ## 9. 提交回执
 
-- （待提交后回填）
+- 提交：`cde83e5a39eb3d2fc2cdbe296e7c8427cb88c328`（`feat(n3): add 61 national water labels with view-scoped visibility and rep-based mask fallback`），10 个文件（白名单显式 `git add`）：`shared/app.js`、`build_cn/make_cn_assets.py`、`build_cn/make_cn_water.py`、`regions/cn/assets/water_labels.json`、`regions/cn/region.json`、`dist/cn/index.html`、`dist/cn/data/waterlabels.js`、`docs/handoff-2026-12-20-n3-water.md`、`docs/plan-national-map-2026-12-20.md`、`README.md`。
+- 推送：`db3b1ae..cde83e5 main -> main`；`git ls-remote origin refs/heads/main` 回读 `cde83e5a39eb3d2fc2cdbe296e7c8427cb88c328`，与本地 HEAD 一致。
+- 本节回填后另有 docs 提交仅记录回执（`docs(n3): record commit cde83e5 push receipt in handoff`），不影响上述代码提交。
