@@ -18,6 +18,8 @@ const CFG = Object.assign({
   // N2 山系层：rangeGate[rank] = 该等级山系可见的最大镜头距离（1 全国级常显 / 2 省级 / 3 地方级）；
   // peakLabelGate = 山区景区山名可见的最大距离（全国总览不显山名，推近到省视图才显）。
   rangeGate: [0, 1e9, 3200, 1500], peakLabelGate: 3000,
+  // N3 水系层：waterGate[rank] = 该等级水系名称可见的最大镜头距离（0 地标级常显 / 1 省级 / 2 地方级）
+  waterGate: [1e9, 3600, 1500],
   statSuffix: ''
 }, window.__CFG || {});
 /* 海拔分档设色（GLSL 片段：8 档色带由 CFG.elevBaseColor + CFG.elevBands 生成，阈值与色值按区域配置） */
@@ -1090,12 +1092,18 @@ function drawRoadLabels(w, h) {
      重投影（make_water_region.py 产出，注入 window.__WATERREGION），落在圈内才显示；
      没有代表点的整条隐藏。 */
 const WL = (WATERLABELS && WATERLABELS.items ? WATERLABELS.items : []).map(it => {
-  const uv = uvOfLonLat(it[1], it[2]);
+  // N3：兼容两种条目格式 —— 旧分省 5 元组 [kind, lon, lat, name, rank]（henan / sh），
+  // 新全国对象 { kind, lon, lat, name, rank, provs, reps }。
+  const a = Array.isArray(it) ? it : [it.kind, it.lon, it.lat, it.name, it.rank];
+  const uv = uvOfLonLat(a[1], a[2]);
   const w = worldOfUV(uv[0], uv[1]);
-  // 注意：rank=0 是「地标级」（长江 / 太湖），不能用 `it[4] || 2` —— 0 会被当成假值降级成 rank2，
+  // 注意：rank=0 是「地标级」（长江 / 太湖），不能用 `a[4] || 2` —— 0 会被当成假值降级成 rank2，
   // 远景（只放 rank0）就一条水系名都画不出来。
-  const rk = (it[4] === undefined || it[4] === null) ? 2 : it[4];
-  return { kind: it[0], lon: it[1], lat: it[2], name: it[3], rank: rk,
+  const rk = (a[4] === undefined || a[4] === null) ? 2 : a[4];
+  const provs = (!Array.isArray(it) && Array.isArray(it.provs)) ? it.provs.slice() : null;
+  const reps = (!Array.isArray(it) && Array.isArray(it.reps)) ? it.reps.slice() : null;
+  return { kind: a[0], lon: a[1], lat: a[2], name: a[3], rank: rk,
+           provs, reps,
            u: uv[0], v: uv[1], x: w.x, y: w.y, z: w.z,
            el: null, sx: 0, sy: 0, usedRep: false, drawn: false };
 });
@@ -1167,17 +1175,39 @@ function layoutWaterLabels(w, h) {
     const hw = isoHalfWidth(l);
     boxes.push([l.sx - hw, l.sy - 28, l.sx + hw, l.sy - 4]);
   });
+  // N3 全国水系层：当前视图省份集合（全国视图 / 无 filter.provinces 时为 null = 不过滤省份）
+  const vf = NATIONAL && state.viewFilter && Array.isArray(state.viewFilter.provinces) && state.viewFilter.provinces.length
+    ? state.viewFilter.provinces : null;
+  const WaterGate = CFG.waterGate || [1e9, 3600, 1500];
   const lim = waterRankLimit(state.cur.dist);
   const cand = [];
   for (let i = 0; i < WL.length; i++) {
     const x = WL[i];
-    if (x.rank > lim) continue;                                // 远景不放次要水系
+    // 缩放限级：全国模式按 CFG.waterGate[rank] 距离门控（0 地标级常显 / 1 省级 / 2 地方级）；
+    // 分省模式沿用旧 waterRankLimit 口径（620 / 260）。
+    if (NATIONAL) {
+      if (state.cur.dist > (WaterGate[x.rank] != null ? WaterGate[x.rank] : 1500)) continue;
+      // N3 视图省份过滤：当前视图省份 ∩ 水系 provs 为空 ⇒ 不显示（全国视图 vf=null 不过滤）
+      if (vf && x.provs && x.provs.length && !x.provs.some(p => vf.indexOf(p) >= 0)) continue;
+    } else if (x.rank > lim) continue;                         // 远景不放次要水系
     let lon = x.lon, lat = x.lat, u = x.u, v = x.v;
     // 需求 2：5 小时遮罩对**全等级**生效（此前 rank0 被硬编码豁免，圈外的湖河名照样显示）。
     // 锚点在圈外 ⇒ 改用「该水体在圈内的代表点」重投影（make_water_region.py 产出）；
-    // 没有代表点 ⇒ 整条隐藏，不再给地标级开口子。
+    // N3 全国模式：条目自带 reps（跨省大河每省一个代表点），优先挑落在遮罩内的点；
+    // 找不到再退回旧 waterRepOf；没有代表点 ⇒ 整条隐藏，不再给地标级开口子。
     if (state.maskOn && maskAt(u, v) > 0.5) {
-      const rep = waterRepOf(x);
+      let rep = null;
+      if (NATIONAL && x.reps && x.reps.length) {
+        for (let k = 0; k < x.reps.length; k++) {
+          const rk = x.reps[k];
+          const rlon = Array.isArray(rk) ? rk[1] : rk.lon;
+          const rlat = Array.isArray(rk) ? rk[2] : rk.lat;
+          const ruv = uvOfLonLat(rlon, rlat);
+          if (maskAt(ruv[0], ruv[1]) <= 0.5) { rep = [rlon, rlat]; break; }
+        }
+      } else {
+        rep = waterRepOf(x);
+      }
       if (!rep) continue;
       const ruv = uvOfLonLat(rep[0], rep[1]);
       if (maskAt(ruv[0], ruv[1]) > 0.5) continue;
@@ -2870,7 +2900,11 @@ async function boot() {
         on: () => state.waterNameOn, set: setWaterName,
         stats: () => ({ total: waterLabelStats.total, cand: waterLabelStats.cand,
                         drawn: waterLabelStats.drawn, names: waterLabelStats.names.slice(),
-                        boxes: waterLabelStats.boxes.slice() })
+                        boxes: waterLabelStats.boxes.slice(), rep: waterLabelStats.rep }),
+        list: () => WL.map(x => ({ kind: x.kind, name: x.name, lon: x.lon, lat: x.lat, rank: x.rank,
+          provs: x.provs ? x.provs.slice() : [], reps: x.reps ? x.reps.length : 0 })),
+        visible: () => WL.filter(x => x.drawn && x.el && x.el.style.display !== 'none')
+          .map(x => x.name)
       },
       base: {
         on: () => state.baseOn, set: setBase,

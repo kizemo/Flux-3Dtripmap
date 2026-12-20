@@ -543,6 +543,16 @@ def gen_views():
         rl = rd.get("ranges", []) if isinstance(rd, dict) else rd
         rng_total = len(rl)
         rng_henan = sum(1 for r in rl if "henan" in (r.get("provs") or []))
+    # N3：about 文案里的水系条数从盘上 water_labels.json 回读
+    wtr_path = os.path.join(ROOT, "regions", "cn", "assets", "water_labels.json")
+    wtr_total, wtr_rank0, wtr_rank1 = 0, 0, 0
+    if os.path.exists(wtr_path):
+        with open(wtr_path, "r", encoding="utf-8") as f:
+            wd = json.load(f)
+        wl = wd.get("items", []) if isinstance(wd, dict) else wd
+        wtr_total = len(wl)
+        wtr_rank0 = sum(1 for w in wl if w.get("rank") == 0)
+        wtr_rank1 = sum(1 for w in wl if w.get("rank") == 1)
     cfg = {
         "code": "cn",
         "mode": "national",
@@ -593,12 +603,15 @@ def gen_views():
         # rank2=3600 覆盖完整省域拟合后最远的省级视图（内蒙古 dist≈3322，贺兰山）。
         "rangeGate": [0, 1000000000, 3600, 1500],
         "peakLabelGate": 3000,
+        # N3 水系层：waterGate[rank] = 该等级水系名称可见的最大镜头距离
+        # （rank0 地标级常显，rank1 省级，rank2 地方级）
+        "waterGate": [1000000000, 3600, 1500],
         "statSuffix": "全国",
         "about": [
-            "<p><b>全国统一图（N1 景点层 + N2 山系层）</b>：一张全国运行时 + 视图预设。左上角标题可下拉切换区域：切换 = 相机定位 + 区域遮罩重绘 + 景点/清单/导览按省份收窄。景点数据 = 上海周边 2,578 站 + 河南 245 站去重合并（共 2,822 站，覆盖沪苏浙皖赣豫 49 城）。山系层共 %d 条（河南 %d 条并入全国主要山系）：全国总览只显示全国级（喜马拉雅 / 昆仑山 / 天山 / 秦岭 / 太行山 等），切到省视图按省份 + 遮罩收窄并放出省级 / 地方级山系，悬停可看主峰海拔与简介。</p>" % (rng_total, rng_henan),
+            "<p><b>全国统一图（N1 景点层 + N2 山系层 + N3 水系层）</b>：一张全国运行时 + 视图预设。左上角标题可下拉切换区域：切换 = 相机定位 + 区域遮罩重绘 + 景点/清单/导览按省份收窄。景点数据 = 上海周边 2,578 站 + 河南 245 站去重合并（共 2,822 站，覆盖沪苏浙皖赣豫 49 城）。山系层共 %d 条（河南 %d 条并入全国主要山系）：全国总览只显示全国级（喜马拉雅 / 昆仑山 / 天山 / 秦岭 / 太行山 等），切到省视图按省份 + 遮罩收窄并放出省级 / 地方级山系，悬停可看主峰海拔与简介。水系层共 %d 条（地标级 %d / 省级 %d / 地方级 %d）：全国总览只显示地标级（长江 / 黄河 / 珠江 / 黑龙江 / 塔里木河 / 雅鲁藏布江 / 澜沧江 / 太湖 / 鄱阳湖 / 洞庭湖 / 青海湖），切到省视图按省份 + 遮罩收窄并逐级放出省级 / 地方级湖河名称（带水滴图标，可开关）。</p>" % (rng_total, rng_henan, wtr_total, wtr_rank0, wtr_rank1, wtr_total - wtr_rank0 - wtr_rank1),
             "<p><b>地形/底图</b>：地图模式底图由 OpenFreeMap 矢量瓦片（z6 概览级）在构建期重新渲染（水体 / 水道 / 地表覆盖 / 土地利用 / 公园），不含道路与文字；卫星模式底图 © Esri World Imagery；高程 © AWS terrain-tiles / Mapzen terrarium（CC-BY）；行政区划边界来自阿里云 DataV GeoAtlas（省级外环简化）。</p>",
             "<p><b>区域遮罩</b>：所选区域 = 对应省级行政区外环的并集（上海周边含沪苏浙皖 + 上饶市），范围外渲染为画布背景色；全国视图不遮罩。</p>",
-            "<p><b>交互</b>：纯前端分片数据包（dist/cn/index.html + data/*.js），离线可双击打开；景点为无图占位卡（暂无实拍照片），后续按 N3–N9 补水系、5A/4A 名录与公路网图层。</p>",
+            "<p><b>交互</b>：纯前端分片数据包（dist/cn/index.html + data/*.js），离线可双击打开；景点为无图占位卡（暂无实拍照片），后续按 N4–N9 补 5A/4A 名录与公路网图层。</p>",
         ],
     }
     rp = os.path.join(ROOT, "regions", "cn", "region.json")

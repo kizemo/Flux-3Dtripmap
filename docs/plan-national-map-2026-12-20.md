@@ -156,8 +156,16 @@ regions/cn/
 
 ---
 
-## 9. 盘上现状（2026-12-20，N2 完成后更新）
+## 9. 盘上现状（2026-12-20，N3 完成后更新）
 
+- **N3 已完成并落盘**（详见 `docs/handoff-2026-12-20-n3-water.md`，自包含）：
+  - 数据：新增 `build_cn/make_cn_water.py`（12,976 B）与 `regions/cn/assets/water_labels.json`（17,309 B），共 **61 条水系**；rank0 11（长江, 黄河, 珠江, 黑龙江, 塔里木河, 雅鲁藏布江, 澜沧江, 鄱阳湖, 洞庭湖, 太湖, 青海湖）/ rank1 25 / rank2 25；湖泊 31 / 河流 30；覆盖 32 个省级代码，`unknownOrBad` 空。生成报告 `reports/n3_water_report.json`。
+  - 运行时 `shared/app.js`（补丁 `reports/patch_n3.py`）：CFG 加 `waterGate [1e9, 3600, 1500]`；WL 映射兼容旧 5 元组与新对象（`provs` / `reps`）；`layoutWaterLabels` 全国分支按视图省份过滤 + `waterGate` 距离门控 + 遮罩外优先遍历 `reps` 找代表点（找不到退回 `waterRepOf`）；分省模式维持 `waterRankLimit`（620/260）旧逻辑；`__app.layers.waterLabels` 增加 `list()/visible()` 与 `stats().rep`。
+  - 配置：`regions/cn/region.json`（4,708 B）顶层写入 `waterGate [1000000000,3600,1500]`（L153）；`views.json` 相机未变（35 视图 / 10,466 B）。
+  - 锚点调整：黄河 anchor `110.50,37.50`（henan rep `115.60,35.90`）；雅鲁藏布江 anchor 与 xizang rep `94.60,29.40`；淮河 henan rep `115.30,32.45`。
+  - 产物 `dist/cn/`：`index.html` 810,290 B + `data/{base,elev,ranges,region,spots,waterlabels}.js` 6 文件 5,329,960 B（≈5.33 MB；单层 ≤ 8 MB、首屏 ≤ 30 MB 均达标）；`data/waterlabels.js` 9,187 B（`window.__WATERLABELS=61`）。
+  - 门禁：`reports/n3_probe.mjs` **42/42 PASS**（全国总览 8 条 rank0 不重叠、黑龙江视图 3/3、河南 2/2、湖北 3/3、青海 5/5 且 `rep=4`、`#lyWaterName` 开关、console error 0）；回归 `reports/n2_probe.mjs` **35/35 PASS**、`reports/n1_probe.mjs` **29/29 PASS**、`reports/n1_regress.mjs` **20/20 PASS**、`reports/n0_probe.mjs` **TOTAL=30 FAIL=0**。截图 `reports/n3_{all,heilongjiang,henan,hubei,qinghai}.png` 已肉眼复核。
+  - 已知项：全国总览黑龙江投影出屏（改在黑龙江视图核验）；鄱阳湖 / 太湖在华东密集区被避让（不硬断言）；rank2（≤1500）在 `dist>1500` 的大省视图不显示（内蒙古 / 新疆 / 黑龙江 / 海南 / 甘肃 / 西藏）；避让优先级为既有设计，不改。
 - **N2 已完成并落盘**（详见 `docs/handoff-2026-12-20-n2-ranges.md`，自包含）：
   - 数据：新增 `build_cn/make_cn_ranges.py`（15,692 B）与 `regions/cn/assets/ranges.json`（22,837 B），共 **59 条山系** = 河南 9（嵩山, 太行山, 伏牛山, 桐柏山, 大别山, 崤山, 熊耳山, 外方山, 小秦岭）+ 全国 50；rank1 13 / rank2 34 / rank3 12；覆盖 30 个省级代码，`unknownProvs` 空。生成报告 `reports/n2_ranges_report.json`。
   - 运行时 `shared/app.js`（补丁 `reports/patch_n2.py`）：新增 `rangeGate` / `peakLabelGate`，`buildPeakLabels` 全国模式为山系与山区景区山名建标签，`tick()` 按「视图省份 + 遮罩 + 距离门控 + rank 避让」动态判定可见性；`__app.layers.ranges` 与 `peaks.labels()` 暴露断言字段；非全国模式旧路径不变。
@@ -175,7 +183,7 @@ regions/cn/
   - 门禁：`reports/n1_probe.mjs` **29/29 PASS**（全国/河南/上海周边/浙江视图过滤、分级分档、10 站分层抽样详情、`#/region=henan/spot=hn-131` 深链冷启动、裸 `#henan`、console error 0）；`reports/n1_regress.mjs` **20/20 PASS**（`build/smoke/n1_regress_*.html` 临时副本：sh 2,578 站 / 旧 `#bund` 深链、henan 245 站 / 旧 `#hn-189` 深链，均 console error 0；**未覆盖 `dist/sh`、`dist/henan`**）。截图 `reports/n1_{all,henan,sh,deeplink}.png`。
   - 已知项：`driveMin` 双基准（上海 / 郑州）不可横向比较；tier 已按全国统一分钟阈值重算（原值留 `srcTier`）；未评级占 42.6%；`panoPitch=π/2` 未改；全国图暂无照片（无图占位卡）。
 - **部署未授权**：未动 aiec.fun，`dist/cn/` 未上传，旧目录页/旧省目录未改；`dist/sh` / `dist/henan` 未重打包（正式产物仍是旧共享运行时；本轮改动对分省路径无行为影响，回归 20/20 已证）。
-- **git**：N1 提交 `c71656c`；N2 改动按白名单显式 `git add`（禁止 `git add -A`）：`shared/app.js`、`build_cn/{make_cn_assets.py,make_cn_ranges.py}`、`regions/cn/{region.json,views.json,assets/ranges.json}`、`dist/cn/{index.html,data/ranges.js}`、`docs/{handoff-2026-12-20-n2-ranges.md,plan-national-map-2026-12-20.md}`、`README.md`；提交回执见 `docs/handoff-2026-12-20-n2-ranges.md` §9。`build/verify/*`、`build/smoke/`、`reports/`、`build_cn/cache/`、`build_hn/_*` 不入库。
+- **git**：N1 提交 `c71656c`；N2 提交 `592ecb2`（docs 回执 `db3b1ae`）；N3 改动按白名单显式 `git add`（禁止 `git add -A`）：`shared/app.js`、`build_cn/{make_cn_assets.py,make_cn_water.py}`、`regions/cn/{region.json,assets/water_labels.json}`、`dist/cn/{index.html,data/waterlabels.js}`、`docs/{handoff-2026-12-20-n3-water.md,plan-national-map-2026-12-20.md}`、`README.md`；提交回执见 `docs/handoff-2026-12-20-n3-water.md` §9。`build/verify/*`、`build/smoke/`、`reports/`、`build_cn/cache/`、`build_hn/_*` 不入库。
 
 ---
 
@@ -183,7 +191,7 @@ regions/cn/
 
 1. （已完成）N1 景点合入 + 视图按省过滤 + 全国尺度阈值，门禁 29/29 + 20/20。
 2. （已完成）**N2 山系名称**：`regions/cn/assets/ranges.json` 59 条、`dist/cn/data/ranges.js` 已生成、按视图收窄 + 相机拟合修复，门禁 35/35 + 29/29 + 20/20 + 30/30（详见 `docs/handoff-2026-12-20-n2-ranges.md`）。
-3. **N3 水系名称（下一棒）**：`regions/cn/assets/water_labels.json`（长江、黄河、珠江、鄱阳湖、太湖、青海湖等），LOD 阈值按全国尺度调；参照 N2 的视图省份 + 距离门控口径，注意省级视图新 `dist` 范围 870–3322。
-4. **N4 全国 5A 名录**（约 350 家量级）并入 `regions/cn/spots.json`，补齐当前 176 站覆盖的省份空白；N4 收口时记录「单层体积 / 首屏时间实测」（§7 预算）。
+3. （已完成）**N3 水系名称**：`regions/cn/assets/water_labels.json` 61 条（11/25/25）、`dist/cn/data/waterlabels.js` 已生成、`waterGate [1e9,3600,1500]` + 视图省份 + `reps` 代表点回落，门禁 42/42 + 35/35 + 29/29 + 20/20 + 30/30（详见 `docs/handoff-2026-12-20-n3-water.md`）。
+4. **N4 全国 5A 名录（下一棒）**（约 350 家量级）并入 `regions/cn/spots.json`，补齐当前 176 站覆盖的省份空白；扩展 `build_cn/merge_cn_spots.py`；N4 收口时记录「单层体积 / 首屏时间实测」（§7 预算）。
 5. 之后按 §6 顺序 N5 4A → N6 3A/2A → N7 高速 → N8 国道 → N9 省道。
 6. （需用户授权，勿自行动）重打包 `dist/sh` / `dist/henan`；部署 `dist/cn/` 到 aiec.fun。
