@@ -53,6 +53,19 @@ def remote_sha256(sftp, remote_path):
     return h.hexdigest()
 
 
+def region_files(code):
+    """区域产物全部文件（index.html + data/*.js 等分片），index.html 排最前。"""
+    root = os.path.join(DIST, code)
+    out = []
+    for dp, _, fns in os.walk(root):
+        for fn in sorted(fns):
+            src = os.path.join(dp, fn)
+            rel = os.path.relpath(src, DIST).replace(os.sep, "/")
+            out.append((rel, src))
+    out.sort(key=lambda x: (0 if x[0] == "%s/index.html" % code else 1, x[0]))
+    return out
+
+
 def collect_files(args):
     """返回 [(相对 tripmap/ 的路径, 本地源绝对路径)]。"""
     index_pair = [("index.html", os.path.join(DIST, "index.html")),
@@ -64,12 +77,12 @@ def collect_files(args):
     if args.region:
         if args.region not in code_dirs:
             sys.exit("!! 缺区域产物: dist/%s/index.html（先运行 python shared/build.py %s）" % (args.region, args.region))
-        return [("%s/index.html" % args.region, os.path.join(DIST, args.region, "index.html"))]
+        return region_files(args.region)
     if args.index:
         return list(index_pair)
     files = list(index_pair)
     for code in code_dirs:
-        files.append(("%s/index.html" % code, os.path.join(DIST, code, "index.html")))
+        files.extend(region_files(code))
     return files
 
 

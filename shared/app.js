@@ -1908,9 +1908,17 @@ function setTopDown(on) {
 
 /* ---------- 拾取 ---------- */
 const v3 = new THREE.Vector3();
+// 每帧缓存画布 CSS 尺寸：screenOf 被数千次调用，若直接读 canvas.clientWidth/clientHeight，
+// 会与同帧内的标签 display 写入交替触发强制重排（N5 实测 6,761 站时 pinVis 循环 41.6s）。
+let VIEW_W = 0, VIEW_H = 0;
+function syncViewSize() {
+  VIEW_W = canvas.clientWidth; VIEW_H = canvas.clientHeight;
+  return [VIEW_W, VIEW_H];
+}
 function screenOf(world) {
+  if (!VIEW_W || !VIEW_H) syncViewSize();
   v3.set(world.x, world.y, world.z).project(camera);
-  return { x: (v3.x * 0.5 + 0.5) * canvas.clientWidth, y: (-v3.y * 0.5 + 0.5) * canvas.clientHeight, z: v3.z };
+  return { x: (v3.x * 0.5 + 0.5) * VIEW_W, y: (-v3.y * 0.5 + 0.5) * VIEW_H, z: v3.z };
 }
 
 function camTargetWorld() {
@@ -2500,7 +2508,7 @@ function tick() {
   updateCamera();
 
   const dist = c.dist;
-  const w = canvas.clientWidth, h = canvas.clientHeight;
+  const [w, h] = syncViewSize();
   syncTopBtn();
   syncZoomBtn();
   // 1) 边界 / 山峰标签：先算屏幕位置，它们的占位框要参与图钉标签避让
