@@ -506,7 +506,8 @@ def gen_views():
             v = fit_view(bb)
             # 上海周边沿用 sh 基线视角距离（略近于纯俯视整幅，保持与旧图一致感）
             views.append({"code": "sh", "name": "上海周边", "title": "上海周边 · 3D 旅行地图",
-                          "view": v, "maskUnits": codes, "filter": {"provinces": ["sh", "shanghai"]}})
+                          "view": v, "maskUnits": codes,
+                          "filter": {"provinces": ["sh", "jiangsu", "zhejiang", "anhui", "jiangxi"]}})
             continue
         pname = info["province"]
         u = by_name.get(pname)
@@ -566,14 +567,16 @@ def gen_views():
         "nameFix": {},
         "noPhotoNote": "暂无实拍照片 · 文字介绍来自公开名录",
         "ctripFallback": "https://you.ctrip.com/",
-        "lvGate": [1000000000, 1000000000, 650, 500, 380, 380],
-        "nameGate": [380, 380, 300, 250, 210, 210],
+        # 全国尺度阈值：全国视图（dist≈5304）只显示 5A/4A 徽标；
+        # 推近到省视图（dist≈540–690）才出现 3A/2A/1A 与名称。
+        "lvGate": [1000000000, 1000000000, 1200, 1000, 900, 900],
+        "nameGate": [1200, 1200, 900, 700, 600, 600],
         "statSuffix": "全国",
         "about": [
-            "<p><b>全国统一图（N0 骨架）</b>：一张全国运行时 + 视图预设。左上角标题可下拉切换区域：切换 = 相机定位 + 区域遮罩重绘 + 列表收窄（后续图层按 N1–N9 逐层补齐）。</p>",
+            "<p><b>全国统一图（N1 景点层）</b>：一张全国运行时 + 视图预设。左上角标题可下拉切换区域：切换 = 相机定位 + 区域遮罩重绘 + 景点/清单/导览按省份收窄。景点数据 = 上海周边 2,578 站 + 河南 245 站去重合并（共 2,822 站，覆盖沪苏浙皖赣豫 49 城）。</p>",
             "<p><b>地形/底图</b>：地图模式底图由 OpenFreeMap 矢量瓦片（z6 概览级）在构建期重新渲染（水体 / 水道 / 地表覆盖 / 土地利用 / 公园），不含道路与文字；卫星模式底图 © Esri World Imagery；高程 © AWS terrain-tiles / Mapzen terrarium（CC-BY）；行政区划边界来自阿里云 DataV GeoAtlas（省级外环简化）。</p>",
             "<p><b>区域遮罩</b>：所选区域 = 对应省级行政区外环的并集（上海周边含沪苏浙皖 + 上饶市），范围外渲染为画布背景色；全国视图不遮罩。</p>",
-            "<p><b>交互</b>：纯前端分片数据包（dist/cn/index.html + data/*.js），离线可双击打开；本版 N0 尚无景点数据（N1 合入 sh/henan 既有景点）。</p>",
+            "<p><b>交互</b>：纯前端分片数据包（dist/cn/index.html + data/*.js），离线可双击打开；景点为无图占位卡（暂无实拍照片），后续按 N2–N9 补山系、水系、5A/4A 名录与公路网图层。</p>",
         ],
     }
     rp = os.path.join(ROOT, "regions", "cn", "region.json")

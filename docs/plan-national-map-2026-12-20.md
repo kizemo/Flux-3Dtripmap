@@ -156,24 +156,26 @@ regions/cn/
 
 ---
 
-## 9. 盘上现状（2026-12-20，N0 完成后更新）
+## 9. 盘上现状（2026-12-20，N1 完成后更新）
 
-- **12:17 复核**：HEAD `edab4de`，`origin/main` 一致；N0 完成、全量 verify PASS；部署未授权、`dist/sh`/`dist/henan` 未用新共享运行时重打包、N1 未开始（`regions/cn/spots.json` 不存在）。下一步直接从 §10 第 3 条 N1 开始；阶段收口详情见 `docs/handoff-2026-12-20-n0-skeleton.md` §0 与 §7。
-- **N0 已完成并落盘**（详见 `docs/handoff-2026-12-20-n0-skeleton.md`，自包含）：
-  - 资产 `regions/cn/`：`region.json` 3,748 B、`views.json` 10,414 B（35 个视图：`all` + 34 个 catalog codes，`missing=[]`）、`assets/admin_region.json` 350,671 B（35 units = 34 省级 + 上饶市 361100）、`assets/elev.json` 400,475 B（720×417，z6，missing=0）、`assets/atlas_clean.jpg` 459,717 B、`assets/atlas_sat.jpg` 1,253,767 B；生成脚本 `build_cn/make_cn_assets.py`（25,179 B，缓存 `build_cn/cache/` 326 文件 / 23,462,998 B 未入库）。
-  - 运行时：`shared/app.js`（NATIONAL 分支、`applyView/parseViewHash/initNationalUI`、`DIST_MAX` 全国 6630、`selectSpot` hash）、`shared/index_template.html`（`#brandTitle` + `#regionSel`）、`shared/app.css`（`.region-sel`）、`shared/build.py`（`--single` + national 分片输出 `dist/cn/data/{base,elev,region}.js`）；补丁脚本 `reports/patch_n0.py`。
-  - 产物 `dist/cn/`：`index.html` 798,602 B（壳 ≤ 2 MB 达标）+ `data/base.js` 2,897,743 B + `elev.js` 400,477 B + `region.js` 350,690 B（首层 3 文件 3.65 MB ≤ 8 MB 达标）。
-  - 门禁：`reports/n0_probe.mjs` **30/30 PASS**（初始 all、切河南/上海周边相机+遮罩 `maskAtGeo`、下拉、hash 深链、hashchange、console errors=0，日志 `reports/n0_probe.log`，截图 `reports/n0_{all,henan,sh}.png`）；`reports/n0_regress.mjs` **10/10 PASS**（用 `--out build/smoke/*.html` 构建的 sh 2,578 站 / henan 245 站临时副本，旧 `#<spot>` 深链仍生效，日志 `reports/n0_regress.log`；未覆盖 `dist/sh`）。
-  - 已知项：`panoPitch=π/2` 使「恢复视角」仍为俯视（只解锁 `topLock`）；`lvGate/nameGate` 与图钉缩放仍是分省口径，N1 需按全国重调；`dist/cn` 暂无景点（`SPOTS=[]`），图钉/清单为空。
-- **第四次全量 `build/verify.mjs`：已结束并 PASS**（11:04:17 完成，PID 230668 已退出）：`reports/p4_gate5_verify.out.log` 末行 `stations checked: 2578 | fails: 0 | pageErrors: 0 | consoleErrors: 0`；`build/verify/report.json`（556,132 B，11:04:17）回读 `stations=2578`、`fails=[]`、`errors=[]`、`consoleErrors=[]`，`extra` 为 `ready 10.3 s`、`cameraWait p50 1249/p90 8751/max 13505`、`flicker {maxDiff:765,maxChangedRatio:0.0145,meanChangedRatio:0.002,labelDriftPx:0}`、`fps 2`；`p4_gate5_verify.err.log` 0 B。该轮针对 `dist/sh/index.html`（旧共享运行时产物，未受 N0 改动影响）。
-- **部署未授权**：未动 aiec.fun，`dist/cn/` 未上传，旧目录页/旧省目录未改。
-- 提交：上一轮 `50524fb`（`832b3da..50524fb`）已推送；本轮 N0 按白名单提交 `shared/*`、`build_cn/make_cn_assets.py`、`regions/cn/*`、`dist/cn/*`、`docs/*`、`README.md`（禁止 `git add -A`；`build/verify/*`、`build/smoke/`、`reports/`、`build_cn/cache/` 不入库）。
+- **N1 已完成并落盘**（详见 `docs/handoff-2026-12-20-n1-spots.md`，自包含）：
+  - 数据：新增 `build_cn/merge_cn_spots.py`（9,599 B）与 `regions/cn/spots.json`（1,657,563 B）；`regions/sh/spots.json` 2,578 + `regions/henan/spots.json` 245 去重合并 ⇒ **全国 2,822 站 / 49 城**（分省：浙 1,207 / 苏 799 / 皖 312 / 豫 245 / 沪 226 / 赣 33；分级：5A 176 / 4A 861 / 3A 488 / 2A 95 / 1A 1 / 未评级 1,201）。去重命中 1 条（合肥「巢湖市博物馆」同城相距 20.42 km，保留带 3A 的一条）。合并报告 `reports/n1_merge_report.json`。
+  - 运行时 `shared/app.js`（补丁 `reports/patch_n1.py`）：新增 `viewHit`（按 `filter.provinces` 收窄图钉/清单/导览）、`updateStat`（顶栏显示「当前视图可见 / 全国总数」）、`focusSpot` 全国尺度聚焦；修掉两个真实缺陷 —— `applyView` 重写 hash 抹掉 `/spot=` 段导致深链选不中景点、切换区域后残留外省站点详情。`window.__app` 增加 `spots/tiers/cfg/spotVisible/viewHit/updateStat` 出口。
+  - 视图口径：`sh` 视图 filter 由 `["sh","shanghai"]` 改为 `["sh","jiangsu","zhejiang","anhui","jiangxi"]`（与其遮罩单元沪苏浙皖+上饶对齐）。
+  - 全国尺度阈值：`lvGate` → `[1e9,1e9,1200,1000,900,900]`，`nameGate` → `[1200,1200,900,700,600,600]`。
+  - 产物 `dist/cn/`：`index.html` 801,974 B + `data/{base,elev,region,spots}.js` = 4 文件 5,305,858 B（≈5.31 MB；单层 ≤ 8 MB、首屏 ≤ 30 MB 均达标）。
+  - 门禁：`reports/n1_probe.mjs` **29/29 PASS**（全国/河南/上海周边/浙江视图过滤、分级分档、10 站分层抽样详情、`#/region=henan/spot=hn-131` 深链冷启动、裸 `#henan`、console error 0）；`reports/n1_regress.mjs` **20/20 PASS**（`build/smoke/n1_regress_*.html` 临时副本：sh 2,578 站 / 旧 `#bund` 深链、henan 245 站 / 旧 `#hn-189` 深链，均 console error 0；**未覆盖 `dist/sh`、`dist/henan`**）。截图 `reports/n1_{all,henan,sh,deeplink}.png`。
+  - 已知项：`driveMin` 双基准（上海 / 郑州）不可横向比较；tier 已按全国统一分钟阈值重算（原值留 `srcTier`）；未评级占 42.6%；`panoPitch=π/2` 未改；全国图暂无照片（无图占位卡）。
+- **部署未授权**：未动 aiec.fun，`dist/cn/` 未上传，旧目录页/旧省目录未改；`dist/sh` / `dist/henan` 未重打包（正式产物仍是旧共享运行时；本轮改动对分省路径无行为影响，回归 20/20 已证）。
+- **git**：上一提交 `b1f1b51`；本轮 N1 改动按白名单显式 `git add`（禁止 `git add -A`）：`shared/app.js`、`build_cn/{make_cn_assets.py,merge_cn_spots.py}`、`regions/cn/{region.json,views.json,spots.json}`、`dist/cn/{index.html,data/*}`、`docs/{handoff-2026-12-20-n1-spots.md,plan-national-map-2026-12-20.md}`、`README.md`。`build/verify/*`、`build/smoke/`、`reports/`、`build_cn/cache/` 不入库。
 
 ---
 
 ## 10. 执行顺序建议（下一棒）
 
-1. （已完成）第四次全量 verify PASS（见 §9）。
-2. （如用户授权重打包/部署）重跑 `python shared/build.py sh`、`python shared/build.py henan` 让共享运行时改动进正式单文件产物（会覆盖已跟踪的 `dist/sh/index.html` 28 MB、`dist/henan/index.html` 12 MB）并复跑 smoke / verify；部署前先问用户，未授权不动线上。
-3. 开始 **N1（景点合入）**：合并 `regions/sh/spots.json`（2,578）与 `regions/henan/spots.json`（245）去重进 `regions/cn/spots.json`，按 `state.viewFilter`（`provinces`）与遮罩收窄图钉/清单/导览；按全国尺度重调图钉缩放与 `lvGate/nameGate`；抽样站门禁；按 §7 体积预算实测。
-4. 之后按 §6 顺序 N2 山系 → N3 水系 → N4 5A → N5 4A → N7 高速 → N8 国道 → N9 省道。
+1. （已完成）N1 景点合入 + 视图按省过滤 + 全国尺度阈值，门禁 29/29 + 20/20。
+2. **N2 山系名称**：把 `regions/henan/assets/ranges.json`（9 条河南山系）并入 `regions/cn/assets/ranges.json`，再补全国主要山系（太行山、秦岭、燕山、天山、昆仑山、喜马拉雅等）；注意 `shared/build.py` 已有 `ranges.js` 分片分支，但 `regions/cn/assets/ranges.json` 缺失 ⇒ 本轮 `dist/cn/data/` 只有 4 个文件；运行时 `buildPeakLabels` 需能按视图收窄。
+3. **N3 水系名称**：`regions/cn/assets/water_labels.json`（长江、黄河、珠江、鄱阳湖、太湖、青海湖等），LOD 阈值按全国尺度调。
+4. **N4 全国 5A 名录**（约 350 家量级）并入 `regions/cn/spots.json`，补齐当前 176 站覆盖的省份空白；N4 收口时记录「单层体积 / 首屏时间实测」（§7 预算）。
+5. 之后按 §6 顺序 N5 4A → N6 3A/2A → N7 高速 → N8 国道 → N9 省道。
+6. （需用户授权，勿自行动）重打包 `dist/sh` / `dist/henan`；部署 `dist/cn/` 到 aiec.fun。

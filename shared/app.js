@@ -556,6 +556,24 @@ function parseViewHash() {
   }
   return null;
 }
+/* 顶栏统计：全国模式显示「当前视图可见 / 全国总数」 */
+function updateStat() {
+  const el = document.getElementById('stat');
+  if (!el) return;
+  if (NATIONAL && !SPOTS.length) {
+    el.textContent = `${VIEWS.length} 个区域视图 · ${CFG.statSuffix || '全国'}`;
+    return;
+  }
+  if (!NATIONAL) {
+    el.textContent = `${SPOTS.length} 景点 · ${new Set(SPOTS.map(s => s.city)).size} 城市${CFG.statSuffix ? ' · ' + CFG.statSuffix : ''}`;
+    return;
+  }
+  const vis = SPOTS.filter(viewHit);
+  const cities = new Set(vis.map(s => s.city)).size;
+  const label = currentView ? (currentView.title || currentView.name || '') : '';
+  el.textContent = `${vis.length} 站 · ${cities} 城市${label ? ' · ' + label : ''}`
+    + (vis.length !== SPOTS.length ? `（全国共 ${SPOTS.length} 站）` : '');
+}
 function applyView(code, opts) {
   opts = opts || {};
   const v = VIEWS.find(x => x.code === code) || VIEWS.find(x => x.code === 'all') || VIEWS[0];
@@ -595,11 +613,28 @@ function applyView(code, opts) {
   if (v.title) document.title = v.title;
   if (!opts.noHash) {
     try {
-      const keepSpot = (opts.keepSpot && state.active) ? '/spot=' + encodeURIComponent(state.active) : '';
+      // keepSpot：切换区域时保留当前选中景点的深链段（该景点仍在新视图内时才保留）
+      let keepSpot = '';
+      if (opts.keepSpot && state.active) {
+        const cur = SPOTS.find(x => x.id === state.active);
+        if (cur && viewHit(cur)) keepSpot = '/spot=' + encodeURIComponent(state.active);
+      }
       history.replaceState(null, '', '#/region=' + v.code + keepSpot);
     } catch (e) { /* file:// 个别内核会拒绝，忽略 */ }
   }
-  if (!opts.initial) applyFilters(true);
+  if (!opts.initial) {
+    applyFilters(true);
+    // 切换区域后，原选中景点若不在新视图范围内 ⇒ 清掉选中与详情面板（别留着外省景点）
+    if (state.active) {
+      const cur = SPOTS.find(x => x.id === state.active);
+      if (!cur || !viewHit(cur)) {
+        state.active = null;
+        const d = document.getElementById('detail');
+        if (d) d.classList.add('hidden');
+      }
+    }
+  }
+  updateStat();
   syncTopBtn();
   syncZoomBtn();
   const reg = window.__app && window.__app.region;
@@ -1936,7 +1971,14 @@ function driveText(min) {
 function kmText(min) { return Math.round(min * 1.45); }
 
 const lvKey = s => (s.level && LEVELS[s.level]) ? s.level : '无';
-const spotVisible = s => !!state.tierFilter[s.tier] && !!state.lvFilter[lvKey(s)];
+/* 全国模式：按当前区域视图的 filter.provinces 收窄（省份代码与 spots.prov 对齐） */
+const viewHit = s => {
+  if (!NATIONAL) return true;
+  const f = state.viewFilter;
+  if (!f || !f.provinces || !f.provinces.length) return true;
+  return f.provinces.indexOf(s.prov) >= 0;
+};
+const spotVisible = s => !!state.tierFilter[s.tier] && !!state.lvFilter[lvKey(s)] && viewHit(s);
 
 function sortedSpots() {
   let arr = SPOTS.filter(s => spotVisible(s) && queryHit(s));
@@ -2123,7 +2165,10 @@ function focusSpot(id) {
   if (!s) return;
   const tier = TIERS[s.tier];
   state.cam.lon = s.lon; state.cam.lat = s.lat;
-  state.cam.dist = { A: 62, B: 92, C: 128, D: 168 }[s.tier];
+  // 全国模式：按当前视图的取景距离等比拉近（全国尺度远大于分省，固定 62–168 不够看）
+  state.cam.dist = NATIONAL
+    ? clamp(((currentView && currentView.view && currentView.view.dist) || PANO_DIST) * 0.18, 40, DIST_MAX)
+    : { A: 62, B: 92, C: 128, D: 168 }[s.tier];
   state.cam.pitch = topLocked() ? TOP_PITCH : 0.95;   // 俯视锁定 ⇒ 点图钉也不切回有角度的视图
 }
 function step(dir) {
@@ -2640,10 +2685,12 @@ async function boot() {
   buildPins();
   buildLabels();
   let maskInfo;
+  let bootHash = null;
   if (NATIONAL) {
     // 全国统一图：先装配区域下拉，再按 hash（或默认「全国」）应用首个视图（遮罩 + 相机定位）
     initNationalUI();
     const hv0 = parseViewHash();
+    bootHash = hv0;                       // 原始 hash（applyView 重写前）——供后续 /spot= 深链使用
     maskInfo = applyView(hv0 ? hv0.code : 'all', { initial: true, instant: true });
   } else {
     maskInfo = (await loadMask()) || buildMaskTexture();
@@ -2659,12 +2706,11 @@ async function boot() {
   state.order = SPOTS.filter(spotVisible).sort((a, b) => a.driveMin - b.driveMin).map(s => s.id);
   renderList();
   updateTourUI();
-  document.getElementById('stat').textContent = (NATIONAL && !SPOTS.length)
-    ? `${VIEWS.length} 个区域视图 · ${CFG.statSuffix || '全国'}`
-    : `${SPOTS.length} 景点 · ${new Set(SPOTS.map(s => s.city)).size} 城市${CFG.statSuffix ? ' · ' + CFG.statSuffix : ''}`;
+  updateStat();
   if (NATIONAL) {
     // 全国模式：相机 / 遮罩已由 applyView 设置；hash 带 spot= 时落到对应景点（N1 起有景点后生效）
-    const hv = parseViewHash();
+    // 注意：applyView 会 replaceState 重写 hash（丢掉 /spot= 段），所以这里用 boot 前捕获的原始 hash。
+    const hv = bootHash || parseViewHash();
     const wantN = hv && hv.spot ? SPOTS.find(x => x.id === hv.spot) : null;
     if (wantN) selectSpot(wantN.id, true);
   } else {
@@ -2690,6 +2736,7 @@ async function boot() {
   window.__app = {
     state, pins, camera, scene, renderer,
     select: selectSpot, focus: focusSpot, step,
+    spots: SPOTS, tiers: TIERS, cfg: CFG, spotVisible, viewHit, updateStat,
     views: VIEWS, applyView: (c, o) => applyView(c, o || {}),
     currentView: () => (currentView ? currentView.code : ''),
     viewFilter: () => state.viewFilter,

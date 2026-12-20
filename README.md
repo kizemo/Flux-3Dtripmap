@@ -9,7 +9,7 @@
 | --- | --- | --- | --- | --- |
 | 上海周边（5 小时自驾圈） | `sh` | `dist/sh/index.html` | 2,578 个景点 · 31 个城市 · 约 28 MB | 已上线：<https://www.aiec.fun/tripmap/sh/> |
 | 河南 | `henan` | `dist/henan/index.html` | 245 个景点 · 18 个地市 · 9 条山系 · 约 12 MB | 已上线：<https://www.aiec.fun/tripmap/henan/> |
-| 全国统一图（N0 骨架） | `cn` | `dist/cn/index.html` + `dist/cn/data/*.js` | 35 个区域视图（全国 + 34 省/区域）· 区域遮罩 · 左上角下拉切换 · 暂无景点 | 本地已构建（门禁 30/30 通过），未上线 |
+| 全国统一图（N1 景点层） | `cn` | `dist/cn/index.html` + `dist/cn/data/*.js` | 35 个区域视图（全国 + 34 省/区域）· 区域遮罩 · 左上角下拉切换 · 2,822 个景点 · 49 城市 · 覆盖沪苏浙皖赣豫 | 本地已构建（门禁通过），未上线 |
 
 区域代码与目录命名规范见 [`docs/naming-convention.md`](docs/naming-convention.md)：每个区域一个
 `regions/<code>/`（`region.json` 区域参数 + `spots.json` 景点 + `assets/` 资产），用

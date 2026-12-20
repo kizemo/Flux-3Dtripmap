@@ -32,7 +32,10 @@
   "filter": {
    "provinces": [
     "sh",
-    "shanghai"
+    "jiangsu",
+    "zhejiang",
+    "anhui",
+    "jiangxi"
    ]
   }
  },
