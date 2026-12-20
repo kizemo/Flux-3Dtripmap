@@ -164,7 +164,7 @@ regions/cn/
   - 配置：`build_cn/make_cn_assets.py` 回读 `5a_spots.json`/`spots.json` 更新 about 文案；`regions/cn/region.json` 与 `views.json`（35 视图不变）重生成。
   - **运行时修复 `shared/app.js`（N4 触发）**：新增 284 个全国 5A 图钉后，水系标签仍按单点贪心排最后，全国总览 10 条 rank0 候选全部被新增图钉标签挡住（湖北长江/汉江也被新建 5A 三峡大坝/古隆中挡住）。修复：`layoutWaterLabels` 保留同一避让体系（仍不重叠），被挡时按 7×7 邻近网格回退；rank0 地标水系仍无空位时允许压掉冲突的纯等级小徽标（`lvlonly`，未选中态，逐帧重算）。修复后 n3 探针 42/42（全国总览 10/10 地标水系可见：长江/黄河/珠江/塔里木河/雅鲁藏布江/澜沧江/鄱阳湖/洞庭湖/太湖/青海湖；湖北 3/3；青海 5/5 含青海湖）。
   - 产物 `dist/cn/`：`index.html` 813,179 B + `data/{base,elev,ranges,region,spots,waterlabels}.js` 6 文件 5,553,056 B（≈5.30 MiB / 5.55 MB；单层最大 spots 1,880,044 B ≤ 8 MB、壳 0.78 MiB ≤ 2 MB、首屏 ≈5.55 MB ≤ 30 MB）。
-  - 门禁：`reports/n4_probe.mjs`（本轮新增）20/21→修抽样后重跑见 `docs/handoff-2026-12-20-n4-5a.md` §3.4；回归 `n3_probe` **42/42 PASS**（修复后）、`n2_probe` **35/35 PASS**、`n1_probe` **29/29 PASS**、`n1_regress` **20/20 PASS**、`n0_probe` **TOTAL=30 FAIL=0**；首屏 `__READY` 实测约 14.1 s（预算 ≤20 s，`reports/n4_probe.json` readyMs）。
+  - 门禁：`reports/n4_probe.mjs`（本轮新增，抽样华东 `sh`→`shandong` 后）**21/21 PASS**；回归 `n3_probe` **42/42 PASS**（修复后）、`n2_probe` **35/35 PASS**、`n1_probe` **29/29 PASS**、`n1_regress` **20/20 PASS**、`n0_probe` **TOTAL=30 FAIL=0**；首屏 `__READY` 实测 **18278 ms**（预算 ≤20 s，`reports/n4_probe.json` readyMs）。
   - 已知项：旧 5A 降级 101 条（组合条目按得分匹配到其中一个代表，其余旧子景点降为无等级但保留站点）；新 5A 重名 2 条（华侨城、洪泽湖湿地）；官方名录截止 2025-03-11。
   - N5 体积预估：按 N4 系数（1,880,044 / 3,106 ≈ 605 B/站），4A 约 +3,500 家 ≈ +2.1 MB ⇒ `spots.js` 约 4 MB，仍 ≤8 MB。
 - **N3 已完成并落盘**（详见 `docs/handoff-2026-12-20-n3-water.md`，自包含）：
@@ -192,7 +192,7 @@ regions/cn/
   - 门禁：`reports/n1_probe.mjs` **29/29 PASS**（全国/河南/上海周边/浙江视图过滤、分级分档、10 站分层抽样详情、`#/region=henan/spot=hn-131` 深链冷启动、裸 `#henan`、console error 0）；`reports/n1_regress.mjs` **20/20 PASS**（`build/smoke/n1_regress_*.html` 临时副本：sh 2,578 站 / 旧 `#bund` 深链、henan 245 站 / 旧 `#hn-189` 深链，均 console error 0；**未覆盖 `dist/sh`、`dist/henan`**）。截图 `reports/n1_{all,henan,sh,deeplink}.png`。
   - 已知项：`driveMin` 双基准（上海 / 郑州）不可横向比较；tier 已按全国统一分钟阈值重算（原值留 `srcTier`）；未评级占 42.6%；`panoPitch=π/2` 未改；全国图暂无照片（无图占位卡）。
 - **部署未授权**：未动 aiec.fun，`dist/cn/` 未上传，旧目录页/旧省目录未改；`dist/sh` / `dist/henan` 未重打包（正式产物仍是旧共享运行时；本轮改动对分省路径无行为影响，回归 20/20 已证）。
-- **git**：N1 提交 `c71656c`；N2 提交 `592ecb2`（docs 回执 `db3b1ae`）；N3 改动按白名单显式 `git add`（禁止 `git add -A`）：`shared/app.js`、`build_cn/{make_cn_assets.py,make_cn_water.py}`、`regions/cn/{region.json,assets/water_labels.json}`、`dist/cn/{index.html,data/waterlabels.js}`、`docs/{handoff-2026-12-20-n3-water.md,plan-national-map-2026-12-20.md}`、`README.md`；提交回执见 `docs/handoff-2026-12-20-n3-water.md` §9。`build/verify/*`、`build/smoke/`、`reports/`、`build_cn/cache/`、`build_hn/_*` 不入库。
+- **git**：N1 提交 `c71656c`；N2 提交 `592ecb2`（docs 回执 `db3b1ae`）；N3 改动按白名单显式 `git add`（禁止 `git add -A`）：`shared/app.js`、`build_cn/{make_cn_assets.py,make_cn_water.py}`、`regions/cn/{region.json,assets/water_labels.json}`、`dist/cn/{index.html,data/waterlabels.js}`、`docs/{handoff-2026-12-20-n3-water.md,plan-national-map-2026-12-20.md}`、`README.md`；提交回执见 `docs/handoff-2026-12-20-n3-water.md` §9。`build/verify/*`、`build/smoke/`、`reports/`、`build_cn/cache/`、`build_hn/_*` 不入库。N4 提交 `2d344f6`（`feat(cn): ingest national 5A directory (N4) and fix water label fallback`，11 文件 +741/−42，已 push `c64a371..2d344f6`），后续 docs 回执提交见 `docs/handoff-2026-12-20-n4-5a.md` §9。
 
 ---
 
@@ -201,6 +201,6 @@ regions/cn/
 1. （已完成）N1 景点合入 + 视图按省过滤 + 全国尺度阈值，门禁 29/29 + 20/20。
 2. （已完成）**N2 山系名称**：`regions/cn/assets/ranges.json` 59 条、`dist/cn/data/ranges.js` 已生成、按视图收窄 + 相机拟合修复，门禁 35/35 + 29/29 + 20/20 + 30/30（详见 `docs/handoff-2026-12-20-n2-ranges.md`）。
 3. （已完成）**N3 水系名称**：`regions/cn/assets/water_labels.json` 61 条（11/25/25）、`dist/cn/data/waterlabels.js` 已生成、`waterGate [1e9,3600,1500]` + 视图省份 + `reps` 代表点回落，门禁 42/42 + 35/35 + 29/29 + 20/20 + 30/30（详见 `docs/handoff-2026-12-20-n3-water.md`）。
-4. （已完成）**N4 全国 5A 名录**：`regions/cn/assets/5a_spots.json` 359 条、`merge_5a` 并出 3,106 站（5A 359 / 31 省 / 231 城）、`shared/app.js` 水系标签回退修复、n3 42/42 + n2 35/35 + n1 29/29 + n1_regress 20/20 + n0 30/30 + n4 探针，单层 1.80 MB / 首屏 ≈5.55 MB / `__READY` ≈14.1 s（详见 `docs/handoff-2026-12-20-n4-5a.md`）。
+4. （已完成）**N4 全国 5A 名录**：`regions/cn/assets/5a_spots.json` 359 条、`merge_5a` 并出 3,106 站（5A 359 / 31 省 / 231 城）、`shared/app.js` 水系标签回退修复、n3 42/42 + n2 35/35 + n1 29/29 + n1_regress 20/20 + n0 30/30 + n4 21/21，单层 1.80 MB / 首屏 ≈5.55 MB / `__READY` 18278 ms（详见 `docs/handoff-2026-12-20-n4-5a.md`）。
 5. **N5 全国 4A 名录（下一棒）**（约 3,000–4,000 家量级）：先定数据源与去重/坐标口径，可把 `merge_5a` 扩成通用 `merge_level(level)`；注意 `spots.js` 体积预算 ≤8 MB（预估 4A 后约 4 MB）。之后按 §6 顺序 N6 3A/2A → N7 高速 → N8 国道 → N9 省道。
 6. （需用户授权，勿自行动）重打包 `dist/sh` / `dist/henan`；部署 `dist/cn/` 到 aiec.fun。
