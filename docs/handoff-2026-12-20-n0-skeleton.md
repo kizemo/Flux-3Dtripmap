@@ -4,6 +4,14 @@
 > 上游规划：`docs/plan-national-map-2026-12-20.md` · 命名：`docs/naming-convention.md` · 上一棒：`docs/handoff-2026-12-20-p4-sh-migration.md`
 > 本文件自包含：背景、目标、裁决、已完成、盘上数字、证据路径、未完成、已知项、工具坑、下一棒计划。
 
+## 0. 当前状态（2026-12-20 12:17 盘上复核）
+
+- **本会话阶段任务已全部结束**：N0（全国骨架 + 区域遮罩 + 左上角下拉 + hash 深链）完成；第四次全量 `build/verify.mjs` 已 PASS（2578 站，`fails=[]`、`errors=[]`、`consoleErrors=[]`，11:04:17 完成，PID 230668 已退出）。
+- **git**：HEAD `edab4de`（`docs(n0): record full verify PASS (2578 stations, fails 0)`），`origin/main` 回读 `edab4de1e2f43442ec3e6e6a11a3a6bb71e3d656`；白名单文件无未提交改动（`git status` 只剩历史遗留的 `build_hn/` 下未跟踪脚本等，与本轮无关）。
+- **未做 / 待授权**：① 部署 aiec.fun 未获授权，线上与 `dist/cn/` 均未上传；② `dist/sh/index.html`、`dist/henan/index.html` 尚未用 N0 修改后的共享运行时重打包（当前已提交版本仍是旧共享运行时产物，verify 也是针对它跑的）；③ **N1（景点合入）尚未开始**，`regions/cn/spots.json` 不存在（`Test-Path` = False）。
+- **下阶段入口**：按本文 §7 与 `docs/plan-national-map-2026-12-20.md` §6 从 N1 开始（合并 `regions/sh/spots.json` 2,578 + `regions/henan/spots.json` 245 进 `regions/cn/spots.json`，按视图过滤，按全国尺度重调图钉缩放与 `lvGate/nameGate`，抽样站门禁）。
+- **进展汇报口径**：本会话在 N0 构建/探针/回归（9:2x）、verify 运行中（10:02、10:20、10:48）与 verify PASS（11:08）均按节点汇报并落盘；11:08 之后本会话无在途进程、N1 未开工，故无新增变化可报，直到 12:17 复核并补写本节。
+
 ## 1. 背景与目标
 
 - 2026-12-20 用户指示：放弃分省地图，统一做**一份全国 3D 旅行地图**（`regions/cn/`，code `cn`，产物 `dist/cn/`）；省份/区域 = 视图预设（相机定位）+ 区域遮罩；左上角标题区域改为**下拉切换**；已完成工作不重复；逐层推进顺序：区域遮罩 → 景点 → 山系名称 → 水系名称 → 5A → 4A → … → 高速 → 国道 → 省道。

@@ -158,6 +158,7 @@ regions/cn/
 
 ## 9. 盘上现状（2026-12-20，N0 完成后更新）
 
+- **12:17 复核**：HEAD `edab4de`，`origin/main` 一致；N0 完成、全量 verify PASS；部署未授权、`dist/sh`/`dist/henan` 未用新共享运行时重打包、N1 未开始（`regions/cn/spots.json` 不存在）。下一步直接从 §10 第 3 条 N1 开始；阶段收口详情见 `docs/handoff-2026-12-20-n0-skeleton.md` §0 与 §7。
 - **N0 已完成并落盘**（详见 `docs/handoff-2026-12-20-n0-skeleton.md`，自包含）：
   - 资产 `regions/cn/`：`region.json` 3,748 B、`views.json` 10,414 B（35 个视图：`all` + 34 个 catalog codes，`missing=[]`）、`assets/admin_region.json` 350,671 B（35 units = 34 省级 + 上饶市 361100）、`assets/elev.json` 400,475 B（720×417，z6，missing=0）、`assets/atlas_clean.jpg` 459,717 B、`assets/atlas_sat.jpg` 1,253,767 B；生成脚本 `build_cn/make_cn_assets.py`（25,179 B，缓存 `build_cn/cache/` 326 文件 / 23,462,998 B 未入库）。
   - 运行时：`shared/app.js`（NATIONAL 分支、`applyView/parseViewHash/initNationalUI`、`DIST_MAX` 全国 6630、`selectSpot` hash）、`shared/index_template.html`（`#brandTitle` + `#regionSel`）、`shared/app.css`（`.region-sel`）、`shared/build.py`（`--single` + national 分片输出 `dist/cn/data/{base,elev,region}.js`）；补丁脚本 `reports/patch_n0.py`。
