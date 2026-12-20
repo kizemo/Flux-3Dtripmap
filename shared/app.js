@@ -15,6 +15,9 @@ const CFG = Object.assign({
   ctripFallback: 'https://you.ctrip.com/',
   viewCity: { label: '', lon: 0, lat: 0, dist: 150, pitch: 1.02 },
   lvGate: [1e9, 1e9, 650, 500, 380, 380], nameGate: [380, 380, 300, 250, 210, 210],
+  // N2 山系层：rangeGate[rank] = 该等级山系可见的最大镜头距离（1 全国级常显 / 2 省级 / 3 地方级）；
+  // peakLabelGate = 山区景区山名可见的最大距离（全国总览不显山名，推近到省视图才显）。
+  rangeGate: [0, 1e9, 3200, 1500], peakLabelGate: 3000,
   statSuffix: ''
 }, window.__CFG || {});
 /* 海拔分档设色（GLSL 片段：8 档色带由 CFG.elevBaseColor + CFG.elevBands 生成，阈值与色值按区域配置） */
@@ -1355,7 +1358,8 @@ function addIsoLabel(kind, text, u, v, icon, opts) {
   }
   labelHost.appendChild(el);
   const w = worldOfUV(u, v);
-  isoLabels.push({ el, world: w, kind });
+  isoLabels.push({ el, world: w, kind,
+    range: o.range || null, uv: o.uv || [u, v], prov: o.prov || '', peakname: !!o.peakname });
   if (kind === 'peakname') {
     // 2026-12-18 r92 需求 2：山系标签可悬停（CSS .lbl:hover{z-index:999!important} 把它提到标签层最前）。
     // 但装饰标签在画布之上，会把 pointerdown 吞掉 ⇒ 这里手动转发给画布，
@@ -1472,10 +1476,13 @@ function buildPeakLabels() {
   RANGES.forEach(r => {
     if (typeof r.lon !== 'number' || typeof r.lat !== 'number') return;
     const [ru, rv] = uvOfLonLat(r.lon, r.lat);
-    if (maskAt(ru, rv) > 0.5) return;
+    // N2 全国模式：构建期全量建立，可见性（遮罩 / 视图省份 / 缩放门控 / 碰撞避让）由 tick() 每帧动态判定；
+    // 分省模式沿用旧口径：圈外直接不建。
+    if (!NATIONAL && maskAt(ru, rv) > 0.5) return;
     const tip = [r.alias, r.peak ? ('主峰 ' + r.peak + (r.elev ? ' · ' + r.elev + ' m' : '')) : '', r.desc]
       .filter(Boolean).join(' · ');
-    addIsoLabel('peakname', r.name, ru, rv, MOUNTAIN_ICON_SVG, { cls: 'range', title: tip });
+    addIsoLabel('peakname', r.name, ru, rv, MOUNTAIN_ICON_SVG, { cls: 'range', title: tip,
+      uv: [ru, rv], range: { provs: Array.isArray(r.provs) ? r.provs : [], rank: r.rank || 2 } });
     rangeCount++;
   });
   // 山峰：局部极大值，范围内且 ≥700 m
@@ -1513,11 +1520,13 @@ function buildPeakLabels() {
     });
     if (best) {
       best.named = true;
-      addIsoLabel('peakname', shortName(s), best.u, best.v, MOUNTAIN_ICON_SVG);
+      addIsoLabel('peakname', shortName(s), best.u, best.v, MOUNTAIN_ICON_SVG,
+        { uv: [best.u, best.v], prov: s.prov || '', peakname: true });
     } else {
       // 景区附近没有 ≥700 m 的独立山峰（如金山、茅山）：直接标在景区坐标上
       const [u, v] = uvOfSpot(s);
-      if (maskAt(u, v) <= 0.5) addIsoLabel('peakname', shortName(s), u, v, MOUNTAIN_ICON_SVG);
+      if (NATIONAL || maskAt(u, v) <= 0.5) addIsoLabel('peakname', shortName(s), u, v, MOUNTAIN_ICON_SVG,
+        { uv: [u, v], prov: s.prov || '', peakname: true });
     }
   });
 
@@ -2424,19 +2433,73 @@ function tick() {
   syncZoomBtn();
   // 1) 边界 / 山峰标签：先算屏幕位置，它们的占位框要参与图钉标签避让
   const isoBoxes = [];
+  // N2 山系层：当前视图省份集合（全国视图 / 无 filter.provinces 时为 null = 不过滤省份）
+  const vf = NATIONAL && state.viewFilter && Array.isArray(state.viewFilter.provinces) && state.viewFilter.provinces.length
+    ? state.viewFilter.provinces : null;
+  const RangeGate = CFG.rangeGate || [0, 1e9, 3600, 1500];
+  const PeakLabelGate = CFG.peakLabelGate || 3000;
+  // 显示并实测：返回 [x0, y0, x1, y1]（与 placeLabel 的 translate(-w/2, -h) 口径一致）
+  const isoMeasure = l => {
+    l.el.style.display = 'block';
+    placeLabel(l.el, l.sx, l.sy - 12);
+    const ew = l.el._w || isoHalfWidth(l) * 2, eh = l.el._h || 16;
+    return [l.sx - ew / 2, l.sy - 12 - eh, l.sx + ew / 2, l.sy - 12];
+  };
+  const boxesOverlap = (a, b, pad) => !(a[2] + pad < b[0] || b[2] + pad < a[0] || a[3] + pad < b[1] || b[3] + pad < a[1]);
   isoLabels.forEach(l => {
     const wp = l.world;
     const s = screenOf({ x: wp.x, y: wp.y, z: wp.z * state.vex + 0.4 });
     let vis = s.z < 1 && s.x > -70 && s.x < w + 70 && s.y > -30 && s.y < h + 30;
     // 2026-12-18 需求 2（r91）：山名标签可单独关掉（海拔标签 lbl.peak 不受影响）
     if (l.kind === 'peakname' && !state.peakNameOn) vis = false;
+    if (vis && NATIONAL) {
+      if (l.range) {
+        // N2 山系层：当前视图省份过滤 + 遮罩（所选区域外不显） + 缩放门控（rank 1 全国级 / 2 省级 / 3 地方级）
+        const rg = l.range;
+        if (vf && rg.provs.length && !rg.provs.some(p => vf.indexOf(p) >= 0)) vis = false;
+        else if (state.maskOn && maskAt(l.uv[0], l.uv[1]) > 0.5) vis = false;
+        else if (dist > (RangeGate[rg.rank] != null ? RangeGate[rg.rank] : 3200)) vis = false;
+      } else if (l.peakname) {
+        // N2：山区景区山名 —— 全国总览（dist > peakLabelGate）不显；推近到省视图按当前视图省份 + 遮罩显示
+        if (dist > PeakLabelGate) vis = false;
+        else if (vf && l.prov && vf.indexOf(l.prov) < 0) vis = false;
+        else if (state.maskOn && maskAt(l.uv[0], l.uv[1]) > 0.5) vis = false;
+      }
+    }
     l.sx = s.x; l.sy = s.y; l.vis = vis;
+    if (vis && NATIONAL) return;                    // 全国模式：延后到避让阶段统一落位
     if (vis) {
       l.el.style.display = 'block'; placeLabel(l.el, s.x, s.y - 12);
       const hw = isoHalfWidth(l);
       isoBoxes.push([s.x - hw, s.y - 28, s.x + hw, s.y - 4]);
     } else hideLabel(l.el);
   });
+  if (NATIONAL) {
+    // N2 全国模式避让：山系按 rank 升序占位（全国级优先），后到的山系与已占位山系重叠（边距 4px）则让位；
+    // 山名（山区景区）与已占位山系重叠（边距 2px）则让位给山系。
+    const rangeBoxes = [];
+    isoLabels.filter(l => l.vis && l.range)
+      .sort((a, b) => a.range.rank - b.range.rank || a.sy - b.sy || a.sx - b.sx)
+      .forEach(l => {
+        const box = isoMeasure(l);
+        if (rangeBoxes.some(b => boxesOverlap(box, b, 4))) { l.vis = false; hideLabel(l.el); return; }
+        l._box = box; rangeBoxes.push(box);
+        const hw = isoHalfWidth(l);
+        isoBoxes.push([l.sx - hw, l.sy - 28, l.sx + hw, l.sy - 4]);
+      });
+    isoLabels.forEach(l => {
+      if (!l.vis || l.range) return;
+      if (l.kind === 'peakname' && rangeBoxes.length) {
+        const box = isoMeasure(l);
+        if (rangeBoxes.some(b => boxesOverlap(box, b, 2))) { l.vis = false; hideLabel(l.el); return; }
+        l._box = box;
+      } else {
+        l.el.style.display = 'block'; placeLabel(l.el, l.sx, l.sy - 12);
+      }
+      const hw = isoHalfWidth(l);
+      isoBoxes.push([l.sx - hw, l.sy - 28, l.sx + hw, l.sy - 4]);
+    });
+  }
   // 2) 图钉：算屏幕位置 → 标签避让。旧做法按镜头距离整层隐藏（zoomGate：B<520 / C<330 / D<235），
   //    全景下只剩 A 层 15 个名称，安徽的景点全是 D 层 ⇒ 一个名称都不显示。
   //    现在所有层级都参与，按「当前站 > A>B>C>D > 车程近」优先占位；原位冲突时依次试 上/下/右/左，
@@ -2819,10 +2882,15 @@ async function boot() {
       },
       ranges: { present: RANGES.length > 0, total: RANGES.length,
                 on: () => state.peakNameOn,
-                list: () => RANGES.map(r => ({ name: r.name, alias: r.alias || '', lon: r.lon, lat: r.lat, peak: r.peak || '', elev: r.elev || 0 })) },
+                list: () => RANGES.map(r => ({ name: r.name, alias: r.alias || '', lon: r.lon, lat: r.lat, peak: r.peak || '', elev: r.elev || 0,
+                  provs: Array.isArray(r.provs) ? r.provs.slice() : [], rank: r.rank || 0 })),
+                visible: () => isoLabels.filter(l => l.range && l.vis && l.el.style.display !== 'none')
+                  .map(l => (l.el.textContent || '').trim()) },
       peaks: { stats: () => Object.assign({}, peakLabelStats),
                on: () => state.peakNameOn, set: setPeakName,
-               labels: () => isoLabels.map(l => ({ kind: l.kind, text: l.el.textContent, cls: l.el.className })) }
+               labels: () => isoLabels.map(l => ({ kind: l.kind, text: l.el.textContent, cls: l.el.className,
+                 range: !!l.range, rank: l.range ? l.range.rank : 0, prov: l.prov || '', uv: l.uv,
+                 sx: l.sx, sy: l.sy, vis: !!l.vis, shown: l.el.style.display !== 'none' })) }
     },
     setMask: on => {
       state.maskOn = !!on; uni.uMaskOn.value = on ? 1 : 0;

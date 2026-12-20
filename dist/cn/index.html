@@ -401,22 +401,23 @@ canvas#geo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   <div id="about" style="position:absolute;inset:0;background:rgba(4,10,18,.82);backdrop-filter:blur(8px);z-index:70;display:none;align-items:center;justify-content:center">
     <div style="max-width:640px;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:26px 30px;line-height:1.8;font-size:13px">
       <h3 style="font-size:17px;margin-bottom:10px">数据与图片来源</h3>
-      <p><b>全国统一图（N1 景点层）</b>：一张全国运行时 + 视图预设。左上角标题可下拉切换区域：切换 = 相机定位 + 区域遮罩重绘 + 景点/清单/导览按省份收窄。景点数据 = 上海周边 2,578 站 + 河南 245 站去重合并（共 2,822 站，覆盖沪苏浙皖赣豫 49 城）。</p>
+      <p><b>全国统一图（N1 景点层 + N2 山系层）</b>：一张全国运行时 + 视图预设。左上角标题可下拉切换区域：切换 = 相机定位 + 区域遮罩重绘 + 景点/清单/导览按省份收窄。景点数据 = 上海周边 2,578 站 + 河南 245 站去重合并（共 2,822 站，覆盖沪苏浙皖赣豫 49 城）。山系层共 59 条（河南 9 条并入全国主要山系）：全国总览只显示全国级（喜马拉雅 / 昆仑山 / 天山 / 秦岭 / 太行山 等），切到省视图按省份 + 遮罩收窄并放出省级 / 地方级山系，悬停可看主峰海拔与简介。</p>
       <p><b>地形/底图</b>：地图模式底图由 OpenFreeMap 矢量瓦片（z6 概览级）在构建期重新渲染（水体 / 水道 / 地表覆盖 / 土地利用 / 公园），不含道路与文字；卫星模式底图 © Esri World Imagery；高程 © AWS terrain-tiles / Mapzen terrarium（CC-BY）；行政区划边界来自阿里云 DataV GeoAtlas（省级外环简化）。</p>
       <p><b>区域遮罩</b>：所选区域 = 对应省级行政区外环的并集（上海周边含沪苏浙皖 + 上饶市），范围外渲染为画布背景色；全国视图不遮罩。</p>
-      <p><b>交互</b>：纯前端分片数据包（dist/cn/index.html + data/*.js），离线可双击打开；景点为无图占位卡（暂无实拍照片），后续按 N2–N9 补山系、水系、5A/4A 名录与公路网图层。</p>
+      <p><b>交互</b>：纯前端分片数据包（dist/cn/index.html + data/*.js），离线可双击打开；景点为无图占位卡（暂无实拍照片），后续按 N3–N9 补水系、5A/4A 名录与公路网图层。</p>
       <button class="tbtn" id="aboutClose" style="margin-top:10px">关闭</button>
     </div>
   </div>
 </div>
 
-<script>window.__CFG={"code":"cn","mode":"national","name":"中国","bbox":[67.5,16.636191878397653,135.0,55.7765730186677],"title":"中国 3D 旅行地图 · 全国统一版","desc":"全国统一 3D 旅行地图：左上角切换区域（视图定位 + 区域遮罩），按图层逐步补全景点、山系、水系、景区等级与公路网。","brand":"中国 · 3D 旅行地图","origin":"","scopeLabel":"全国","rangeLabel":"区域遮罩","rangeTitle":"显示 / 隐藏 当前区域遮罩（区域外与画布同色）","maskNote":"区域外 = 画布背景色（与画布同色，无边界 · 按所选区域的行政区划近似）","subtitle":"全国统一地图 · 区域 = 视图定位 + 区域遮罩","viewCity":{"label":"上海周边","lon":104.299,"lat":31.9513,"dist":5304,"pitch":0.74},"hints":{"water":"水系名称（标签图层：长江 / 黄河 / 鄱阳湖 等湖泊与河流名称）","peak":"山名标签（标签图层：秦岭 / 太行山 / 喜马拉雅 等山系名称）"},"elevScale":["0","200","500","1000","2000","3000","4000","5000+"],"elevSwatches":["#4f8547","#8bb963","#d1ce6b","#eebd58","#de914d","#ba6542","#8a4a3e","#efece9"],"elevBaseColor":[0.31,0.522,0.278],"elevBands":[[200,500,[0.545,0.725,0.388]],[500,1000,[0.82,0.808,0.42]],[1000,2000,[0.933,0.741,0.345]],[2000,3000,[0.871,0.569,0.302]],[3000,4000,[0.729,0.396,0.259]],[4000,5000,[0.541,0.29,0.243]],[5000,6500,[0.937,0.925,0.914]]],"vex":20,"panoDlat":0,"panoDist":5304,"panoPitch":1.5707963267948966,"roadZoomFar":5200,"roadZoomNear":420,"nameFix":{},"noPhotoNote":"暂无实拍照片 · 文字介绍来自公开名录","ctripFallback":"https://you.ctrip.com/","lvGate":[1000000000,1000000000,1200,1000,900,900],"nameGate":[1200,1200,900,700,600,600],"statSuffix":"全国","about":["<p><b>全国统一图（N1 景点层）</b>：一张全国运行时 + 视图预设。左上角标题可下拉切换区域：切换 = 相机定位 + 区域遮罩重绘 + 景点/清单/导览按省份收窄。景点数据 = 上海周边 2,578 站 + 河南 245 站去重合并（共 2,822 站，覆盖沪苏浙皖赣豫 49 城）。</p>","<p><b>地形/底图</b>：地图模式底图由 OpenFreeMap 矢量瓦片（z6 概览级）在构建期重新渲染（水体 / 水道 / 地表覆盖 / 土地利用 / 公园），不含道路与文字；卫星模式底图 © Esri World Imagery；高程 © AWS terrain-tiles / Mapzen terrarium（CC-BY）；行政区划边界来自阿里云 DataV GeoAtlas（省级外环简化）。</p>","<p><b>区域遮罩</b>：所选区域 = 对应省级行政区外环的并集（上海周边含沪苏浙皖 + 上饶市），范围外渲染为画布背景色；全国视图不遮罩。</p>","<p><b>交互</b>：纯前端分片数据包（dist/cn/index.html + data/*.js），离线可双击打开；景点为无图占位卡（暂无实拍照片），后续按 N2–N9 补山系、水系、5A/4A 名录与公路网图层。</p>"]};
-window.__VIEWS=[{"code":"all","name":"全国","title":"中国 · 3D 旅行地图","view":{"lon":104.299,"lat":31.9513,"dist":5304,"pitch":1.5707963267948966},"maskUnits":"all","filter":null},{"code":"sh","name":"上海周边","title":"上海周边 · 3D 旅行地图","view":{"lon":118.8595,"lat":31.2177,"dist":685,"pitch":1.5707963267948966},"maskUnits":[310000,320000,330000,340000,361100],"filter":{"provinces":["sh","jiangsu","zhejiang","anhui","jiangxi"]}},{"code":"jiangsu","name":"江苏","title":"江苏 · 3D 旅行地图","view":{"lon":119.1693,"lat":32.9683,"dist":483,"pitch":1.5707963267948966},"maskUnits":[320000],"filter":{"provinces":["jiangsu"]}},{"code":"zhejiang","name":"浙江","title":"浙江 · 3D 旅行地图","view":{"lon":120.432,"lat":29.1804,"dist":414,"pitch":1.5707963267948966},"maskUnits":[330000],"filter":{"provinces":["zhejiang"]}},{"code":"anhui","name":"安徽","title":"安徽 · 3D 旅行地图","view":{"lon":117.2661,"lat":32.0609,"dist":410,"pitch":1.5707963267948966},"maskUnits":[340000],"filter":{"provinces":["anhui"]}},{"code":"fujian","name":"福建","title":"福建 · 3D 旅行地图","view":{"lon":118.1586,"lat":25.9553,"dist":397,"pitch":1.5707963267948966},"maskUnits":[350000],"filter":{"provinces":["fujian"]}},{"code":"jiangxi","name":"江西","title":"江西 · 3D 旅行地图","view":{"lon":116.0296,"lat":27.3167,"dist":422,"pitch":1.5707963267948966},"maskUnits":[360000],"filter":{"provinces":["jiangxi"]}},{"code":"shandong","name":"山东","title":"山东 · 3D 旅行地图","view":{"lon":118.7665,"lat":36.4019,"dist":680,"pitch":1.5707963267948966},"maskUnits":[370000],"filter":{"provinces":["shandong"]}},{"code":"taiwan","name":"台湾","title":"台湾 · 3D 旅行地图","view":{"lon":122.0029,"lat":23.9284,"dist":445,"pitch":1.5707963267948966},"maskUnits":[710000],"filter":{"provinces":["taiwan"]}},{"code":"henan","name":"河南","title":"河南 · 3D 旅行地图","view":{"lon":113.5021,"lat":33.9098,"dist":541,"pitch":1.5707963267948966},"maskUnits":[410000],"filter":{"provinces":["henan"]}},{"code":"hubei","name":"湖北","title":"湖北 · 3D 旅行地图","view":{"lon":112.2533,"lat":31.1762,"dist":669,"pitch":1.5707963267948966},"maskUnits":[420000],"filter":{"provinces":["hubei"]}},{"code":"hunan","name":"湖南","title":"湖南 · 3D 旅行地图","view":{"lon":111.5219,"lat":27.416,"dist":470,"pitch":1.5707963267948966},"maskUnits":[430000],"filter":{"provinces":["hunan"]}},{"code":"guangdong","name":"广东","title":"广东 · 3D 旅行地图","view":{"lon":113.4241,"lat":22.8865,"dist":649,"pitch":1.5707963267948966},"maskUnits":[440000],"filter":{"provinces":["guangdong"]}},{"code":"guangxi","name":"广西","title":"广西 · 3D 旅行地图","view":{"lon":108.2746,"lat":23.728,"dist":652,"pitch":1.5707963267948966},"maskUnits":[450000],"filter":{"provinces":["guangxi"]}},{"code":"hainan","name":"海南","title":"海南 · 3D 旅行地图","view":{"lon":113.215,"lat":12.1186,"dist":796,"pitch":1.5707963267948966},"maskUnits":[460000],"filter":{"provinces":["hainan"]}},{"code":"xianggang","name":"香港","title":"香港 · 3D 旅行地图","view":{"lon":114.1248,"lat":22.3687,"dist":120.0,"pitch":1.5707963267948966},"maskUnits":[810000],"filter":{"provinces":["xianggang"]}},{"code":"aomen","name":"澳门","title":"澳门 · 3D 旅行地图","view":{"lon":113.5692,"lat":22.1599,"dist":120.0,"pitch":1.5707963267948966},"maskUnits":[820000],"filter":{"provinces":["aomen"]}},{"code":"beijing","name":"北京","title":"北京 · 3D 旅行地图","view":{"lon":116.4706,"lat":40.2558,"dist":180,"pitch":1.5707963267948966},"maskUnits":[110000],"filter":{"provinces":["beijing"]}},{"code":"tianjin","name":"天津","title":"天津 · 3D 旅行地图","view":{"lon":117.3864,"lat":39.4077,"dist":120.0,"pitch":1.5707963267948966},"maskUnits":[120000],"filter":{"provinces":["tianjin"]}},{"code":"hebei","name":"河北","title":"河北 · 3D 旅行地图","view":{"lon":116.6686,"lat":39.4095,"dist":552,"pitch":1.5707963267948966},"maskUnits":[130000],"filter":{"provinces":["hebei"]}},{"code":"shanxi","name":"山西","title":"山西 · 3D 旅行地图","view":{"lon":112.3992,"lat":37.7242,"dist":374,"pitch":1.5707963267948966},"maskUnits":[140000],"filter":{"provinces":["shanxi"]}},{"code":"neimenggu","name":"内蒙古","title":"内蒙古 · 3D 旅行地图","view":{"lon":111.6207,"lat":45.9403,"dist":2488,"pitch":1.5707963267948966},"maskUnits":[150000],"filter":{"provinces":["neimenggu"]}},{"code":"liaoning","name":"辽宁","title":"辽宁 · 3D 旅行地图","view":{"lon":122.3187,"lat":41.1491,"dist":598,"pitch":1.5707963267948966},"maskUnits":[210000],"filter":{"provinces":["liaoning"]}},{"code":"jilin","name":"吉林","title":"吉林 · 3D 旅行地图","view":{"lon":126.4814,"lat":43.6468,"dist":833,"pitch":1.5707963267948966},"maskUnits":[220000],"filter":{"provinces":["jilin"]}},{"code":"heilongjiang","name":"黑龙江","title":"黑龙江 · 3D 旅行地图","view":{"lon":128.1389,"lat":48.7493,"dist":1198,"pitch":1.5707963267948966},"maskUnits":[230000],"filter":{"provinces":["heilongjiang"]}},{"code":"shaanxi","name":"陕西","title":"陕西 · 3D 旅行地图","view":{"lon":108.3716,"lat":35.7436,"dist":495,"pitch":1.5707963267948966},"maskUnits":[610000],"filter":{"provinces":["shaanxi"]}},{"code":"gansu","name":"甘肃","title":"甘肃 · 3D 旅行地图","view":{"lon":100.5258,"lat":37.8708,"dist":1410,"pitch":1.5707963267948966},"maskUnits":[620000],"filter":{"provinces":["gansu"]}},{"code":"qinghai","name":"青海","title":"青海 · 3D 旅行地图","view":{"lon":96.2357,"lat":35.4891,"dist":1177,"pitch":1.5707963267948966},"maskUnits":[630000],"filter":{"provinces":["qinghai"]}},{"code":"ningxia","name":"宁夏","title":"宁夏 · 3D 旅行地图","view":{"lon":105.9732,"lat":37.3386,"dist":290,"pitch":1.5707963267948966},"maskUnits":[640000],"filter":{"provinces":["ningxia"]}},{"code":"xinjiang","name":"新疆","title":"新疆 · 3D 旅行地图","view":{"lon":84.9444,"lat":42.1887,"dist":1971,"pitch":1.5707963267948966},"maskUnits":[650000],"filter":{"provinces":["xinjiang"]}},{"code":"chongqing","name":"重庆","title":"重庆 · 3D 旅行地图","view":{"lon":107.7482,"lat":30.2028,"dist":422,"pitch":1.5707963267948966},"maskUnits":[500000],"filter":{"provinces":["chongqing"]}},{"code":"sichuan","name":"四川","title":"四川 · 3D 旅行地图","view":{"lon":102.9473,"lat":30.2663,"dist":964,"pitch":1.5707963267948966},"maskUnits":[510000],"filter":{"provinces":["sichuan"]}},{"code":"guizhou","name":"贵州","title":"贵州 · 3D 旅行地图","view":{"lon":106.5992,"lat":26.9415,"dist":516,"pitch":1.5707963267948966},"maskUnits":[520000],"filter":{"provinces":["guizhou"]}},{"code":"yunnan","name":"云南","title":"云南 · 3D 旅行地图","view":{"lon":101.8605,"lat":25.2507,"dist":746,"pitch":1.5707963267948966},"maskUnits":[530000],"filter":{"provinces":["yunnan"]}},{"code":"xizang","name":"西藏","title":"西藏 · 3D 旅行地图","view":{"lon":88.7545,"lat":31.7937,"dist":1784,"pitch":1.5707963267948966},"maskUnits":[540000],"filter":{"provinces":["xizang"]}}];
+<script>window.__CFG={"code":"cn","mode":"national","name":"中国","bbox":[67.5,16.636191878397653,135.0,55.7765730186677],"title":"中国 3D 旅行地图 · 全国统一版","desc":"全国统一 3D 旅行地图：左上角切换区域（视图定位 + 区域遮罩），按图层逐步补全景点、山系、水系、景区等级与公路网。","brand":"中国 · 3D 旅行地图","origin":"","scopeLabel":"全国","rangeLabel":"区域遮罩","rangeTitle":"显示 / 隐藏 当前区域遮罩（区域外与画布同色）","maskNote":"区域外 = 画布背景色（与画布同色，无边界 · 按所选区域的行政区划近似）","subtitle":"全国统一地图 · 区域 = 视图定位 + 区域遮罩","viewCity":{"label":"上海周边","lon":104.299,"lat":31.9513,"dist":5304,"pitch":0.74},"hints":{"water":"水系名称（标签图层：长江 / 黄河 / 鄱阳湖 等湖泊与河流名称）","peak":"山名标签（标签图层：秦岭 / 太行山 / 喜马拉雅 等山系名称）"},"elevScale":["0","200","500","1000","2000","3000","4000","5000+"],"elevSwatches":["#4f8547","#8bb963","#d1ce6b","#eebd58","#de914d","#ba6542","#8a4a3e","#efece9"],"elevBaseColor":[0.31,0.522,0.278],"elevBands":[[200,500,[0.545,0.725,0.388]],[500,1000,[0.82,0.808,0.42]],[1000,2000,[0.933,0.741,0.345]],[2000,3000,[0.871,0.569,0.302]],[3000,4000,[0.729,0.396,0.259]],[4000,5000,[0.541,0.29,0.243]],[5000,6500,[0.937,0.925,0.914]]],"vex":20,"panoDlat":0,"panoDist":5304,"panoPitch":1.5707963267948966,"roadZoomFar":5200,"roadZoomNear":420,"nameFix":{},"noPhotoNote":"暂无实拍照片 · 文字介绍来自公开名录","ctripFallback":"https://you.ctrip.com/","lvGate":[1000000000,1000000000,1200,1000,900,900],"nameGate":[1200,1200,900,700,600,600],"rangeGate":[0,1000000000,3600,1500],"peakLabelGate":3000,"statSuffix":"全国","about":["<p><b>全国统一图（N1 景点层 + N2 山系层）</b>：一张全国运行时 + 视图预设。左上角标题可下拉切换区域：切换 = 相机定位 + 区域遮罩重绘 + 景点/清单/导览按省份收窄。景点数据 = 上海周边 2,578 站 + 河南 245 站去重合并（共 2,822 站，覆盖沪苏浙皖赣豫 49 城）。山系层共 59 条（河南 9 条并入全国主要山系）：全国总览只显示全国级（喜马拉雅 / 昆仑山 / 天山 / 秦岭 / 太行山 等），切到省视图按省份 + 遮罩收窄并放出省级 / 地方级山系，悬停可看主峰海拔与简介。</p>","<p><b>地形/底图</b>：地图模式底图由 OpenFreeMap 矢量瓦片（z6 概览级）在构建期重新渲染（水体 / 水道 / 地表覆盖 / 土地利用 / 公园），不含道路与文字；卫星模式底图 © Esri World Imagery；高程 © AWS terrain-tiles / Mapzen terrarium（CC-BY）；行政区划边界来自阿里云 DataV GeoAtlas（省级外环简化）。</p>","<p><b>区域遮罩</b>：所选区域 = 对应省级行政区外环的并集（上海周边含沪苏浙皖 + 上饶市），范围外渲染为画布背景色；全国视图不遮罩。</p>","<p><b>交互</b>：纯前端分片数据包（dist/cn/index.html + data/*.js），离线可双击打开；景点为无图占位卡（暂无实拍照片），后续按 N3–N9 补水系、5A/4A 名录与公路网图层。</p>"]};
+window.__VIEWS=[{"code":"all","name":"全国","title":"中国 · 3D 旅行地图","view":{"lon":104.299,"lat":31.9513,"dist":5304,"pitch":1.5707963267948966},"maskUnits":"all","filter":null},{"code":"sh","name":"上海周边","title":"上海周边 · 3D 旅行地图","view":{"lon":118.8595,"lat":31.2177,"dist":1354,"pitch":1.5707963267948966},"maskUnits":[310000,320000,330000,340000,361100],"filter":{"provinces":["sh","jiangsu","zhejiang","anhui","jiangxi"]}},{"code":"jiangsu","name":"江苏","title":"江苏 · 3D 旅行地图","view":{"lon":119.1693,"lat":32.9683,"dist":755,"pitch":1.5707963267948966},"maskUnits":[320000],"filter":{"provinces":["jiangsu"]}},{"code":"zhejiang","name":"浙江","title":"浙江 · 3D 旅行地图","view":{"lon":120.432,"lat":29.1804,"dist":671,"pitch":1.5707963267948966},"maskUnits":[330000],"filter":{"provinces":["zhejiang"]}},{"code":"anhui","name":"安徽","title":"安徽 · 3D 旅行地图","view":{"lon":117.2661,"lat":32.0609,"dist":900,"pitch":1.5707963267948966},"maskUnits":[340000],"filter":{"provinces":["anhui"]}},{"code":"fujian","name":"福建","title":"福建 · 3D 旅行地图","view":{"lon":118.1586,"lat":25.9553,"dist":768,"pitch":1.5707963267948966},"maskUnits":[350000],"filter":{"provinces":["fujian"]}},{"code":"jiangxi","name":"江西","title":"江西 · 3D 旅行地图","view":{"lon":116.0296,"lat":27.3167,"dist":913,"pitch":1.5707963267948966},"maskUnits":[360000],"filter":{"provinces":["jiangxi"]}},{"code":"shandong","name":"山东","title":"山东 · 3D 旅行地图","view":{"lon":118.7665,"lat":36.4019,"dist":720,"pitch":1.5707963267948966},"maskUnits":[370000],"filter":{"provinces":["shandong"]}},{"code":"taiwan","name":"台湾","title":"台湾 · 3D 旅行地图","view":{"lon":122.0029,"lat":23.9284,"dist":644,"pitch":1.5707963267948966},"maskUnits":[710000],"filter":{"provinces":["taiwan"]}},{"code":"henan","name":"河南","title":"河南 · 3D 旅行地图","view":{"lon":113.5021,"lat":33.9098,"dist":870,"pitch":1.5707963267948966},"maskUnits":[410000],"filter":{"provinces":["henan"]}},{"code":"hubei","name":"湖北","title":"湖北 · 3D 旅行地图","view":{"lon":112.2533,"lat":31.1762,"dist":720,"pitch":1.5707963267948966},"maskUnits":[420000],"filter":{"provinces":["hubei"]}},{"code":"hunan","name":"湖南","title":"湖南 · 3D 旅行地图","view":{"lon":111.5219,"lat":27.416,"dist":897,"pitch":1.5707963267948966},"maskUnits":[430000],"filter":{"provinces":["hunan"]}},{"code":"guangdong","name":"广东","title":"广东 · 3D 旅行地图","view":{"lon":113.4241,"lat":22.8865,"dist":834,"pitch":1.5707963267948966},"maskUnits":[440000],"filter":{"provinces":["guangdong"]}},{"code":"guangxi","name":"广西","title":"广西 · 3D 旅行地图","view":{"lon":108.2746,"lat":23.728,"dist":851,"pitch":1.5707963267948966},"maskUnits":[450000],"filter":{"provinces":["guangxi"]}},{"code":"hainan","name":"海南","title":"海南 · 3D 旅行地图","view":{"lon":113.215,"lat":12.1186,"dist":2432,"pitch":1.5707963267948966},"maskUnits":[460000],"filter":{"provinces":["hainan"]}},{"code":"xianggang","name":"香港","title":"香港 · 3D 旅行地图","view":{"lon":114.1248,"lat":22.3687,"dist":120.0,"pitch":1.5707963267948966},"maskUnits":[810000],"filter":{"provinces":["xianggang"]}},{"code":"aomen","name":"澳门","title":"澳门 · 3D 旅行地图","view":{"lon":113.5692,"lat":22.1599,"dist":120.0,"pitch":1.5707963267948966},"maskUnits":[820000],"filter":{"provinces":["aomen"]}},{"code":"beijing","name":"北京","title":"北京 · 3D 旅行地图","view":{"lon":116.4706,"lat":40.2558,"dist":307,"pitch":1.5707963267948966},"maskUnits":[110000],"filter":{"provinces":["beijing"]}},{"code":"tianjin","name":"天津","title":"天津 · 3D 旅行地图","view":{"lon":117.3864,"lat":39.4077,"dist":318,"pitch":1.5707963267948966},"maskUnits":[120000],"filter":{"provinces":["tianjin"]}},{"code":"hebei","name":"河北","title":"河北 · 3D 旅行地图","view":{"lon":116.6686,"lat":39.4095,"dist":1232,"pitch":1.5707963267948966},"maskUnits":[130000],"filter":{"provinces":["hebei"]}},{"code":"shanxi","name":"山西","title":"山西 · 3D 旅行地图","view":{"lon":112.3992,"lat":37.7242,"dist":1129,"pitch":1.5707963267948966},"maskUnits":[140000],"filter":{"provinces":["shanxi"]}},{"code":"neimenggu","name":"内蒙古","title":"内蒙古 · 3D 旅行地图","view":{"lon":111.6207,"lat":45.9403,"dist":3322,"pitch":1.5707963267948966},"maskUnits":[150000],"filter":{"provinces":["neimenggu"]}},{"code":"liaoning","name":"辽宁","title":"辽宁 · 3D 旅行地图","view":{"lon":122.3187,"lat":41.1491,"dist":919,"pitch":1.5707963267948966},"maskUnits":[210000],"filter":{"provinces":["liaoning"]}},{"code":"jilin","name":"吉林","title":"吉林 · 3D 旅行地图","view":{"lon":126.4814,"lat":43.6468,"dist":1090,"pitch":1.5707963267948966},"maskUnits":[220000],"filter":{"provinces":["jilin"]}},{"code":"heilongjiang","name":"黑龙江","title":"黑龙江 · 3D 旅行地图","view":{"lon":128.1389,"lat":48.7493,"dist":2229,"pitch":1.5707963267948966},"maskUnits":[230000],"filter":{"provinces":["heilongjiang"]}},{"code":"shaanxi","name":"陕西","title":"陕西 · 3D 旅行地图","view":{"lon":108.3716,"lat":35.7436,"dist":1409,"pitch":1.5707963267948966},"maskUnits":[610000],"filter":{"provinces":["shaanxi"]}},{"code":"gansu","name":"甘肃","title":"甘肃 · 3D 旅行地图","view":{"lon":100.5258,"lat":37.8708,"dist":1875,"pitch":1.5707963267948966},"maskUnits":[620000],"filter":{"provinces":["gansu"]}},{"code":"qinghai","name":"青海","title":"青海 · 3D 旅行地图","view":{"lon":96.2357,"lat":35.4891,"dist":1354,"pitch":1.5707963267948966},"maskUnits":[630000],"filter":{"provinces":["qinghai"]}},{"code":"ningxia","name":"宁夏","title":"宁夏 · 3D 旅行地图","view":{"lon":105.9732,"lat":37.3386,"dist":756,"pitch":1.5707963267948966},"maskUnits":[640000],"filter":{"provinces":["ningxia"]}},{"code":"xinjiang","name":"新疆","title":"新疆 · 3D 旅行地图","view":{"lon":84.9444,"lat":42.1887,"dist":2907,"pitch":1.5707963267948966},"maskUnits":[650000],"filter":{"provinces":["xinjiang"]}},{"code":"chongqing","name":"重庆","title":"重庆 · 3D 旅行地图","view":{"lon":107.7482,"lat":30.2028,"dist":678,"pitch":1.5707963267948966},"maskUnits":[500000],"filter":{"provinces":["chongqing"]}},{"code":"sichuan","name":"四川","title":"四川 · 3D 旅行地图","view":{"lon":102.9473,"lat":30.2663,"dist":1389,"pitch":1.5707963267948966},"maskUnits":[510000],"filter":{"provinces":["sichuan"]}},{"code":"guizhou","name":"贵州","title":"贵州 · 3D 旅行地图","view":{"lon":106.5992,"lat":26.9415,"dist":749,"pitch":1.5707963267948966},"maskUnits":[520000],"filter":{"provinces":["guizhou"]}},{"code":"yunnan","name":"云南","title":"云南 · 3D 旅行地图","view":{"lon":101.8605,"lat":25.2507,"dist":1296,"pitch":1.5707963267948966},"maskUnits":[530000],"filter":{"provinces":["yunnan"]}},{"code":"xizang","name":"西藏","title":"西藏 · 3D 旅行地图","view":{"lon":88.7545,"lat":31.7937,"dist":1784,"pitch":1.5707963267948966},"maskUnits":[540000],"filter":{"provinces":["xizang"]}}];
 </script>
 <script src="data/region.js"></script>
 <script src="data/elev.js"></script>
 <script src="data/base.js"></script>
 <script src="data/spots.js"></script>
+<script src="data/ranges.js"></script>
 <script>/**
  * @license
  * Copyright 2010-2023 Three.js Authors
@@ -441,6 +442,9 @@ const CFG = Object.assign({
   ctripFallback: 'https://you.ctrip.com/',
   viewCity: { label: '', lon: 0, lat: 0, dist: 150, pitch: 1.02 },
   lvGate: [1e9, 1e9, 650, 500, 380, 380], nameGate: [380, 380, 300, 250, 210, 210],
+  // N2 山系层：rangeGate[rank] = 该等级山系可见的最大镜头距离（1 全国级常显 / 2 省级 / 3 地方级）；
+  // peakLabelGate = 山区景区山名可见的最大距离（全国总览不显山名，推近到省视图才显）。
+  rangeGate: [0, 1e9, 3200, 1500], peakLabelGate: 3000,
   statSuffix: ''
 }, window.__CFG || {});
 /* 海拔分档设色（GLSL 片段：8 档色带由 CFG.elevBaseColor + CFG.elevBands 生成，阈值与色值按区域配置） */
@@ -1781,7 +1785,8 @@ function addIsoLabel(kind, text, u, v, icon, opts) {
   }
   labelHost.appendChild(el);
   const w = worldOfUV(u, v);
-  isoLabels.push({ el, world: w, kind });
+  isoLabels.push({ el, world: w, kind,
+    range: o.range || null, uv: o.uv || [u, v], prov: o.prov || '', peakname: !!o.peakname });
   if (kind === 'peakname') {
     // 2026-12-18 r92 需求 2：山系标签可悬停（CSS .lbl:hover{z-index:999!important} 把它提到标签层最前）。
     // 但装饰标签在画布之上，会把 pointerdown 吞掉 ⇒ 这里手动转发给画布，
@@ -1898,10 +1903,13 @@ function buildPeakLabels() {
   RANGES.forEach(r => {
     if (typeof r.lon !== 'number' || typeof r.lat !== 'number') return;
     const [ru, rv] = uvOfLonLat(r.lon, r.lat);
-    if (maskAt(ru, rv) > 0.5) return;
+    // N2 全国模式：构建期全量建立，可见性（遮罩 / 视图省份 / 缩放门控 / 碰撞避让）由 tick() 每帧动态判定；
+    // 分省模式沿用旧口径：圈外直接不建。
+    if (!NATIONAL && maskAt(ru, rv) > 0.5) return;
     const tip = [r.alias, r.peak ? ('主峰 ' + r.peak + (r.elev ? ' · ' + r.elev + ' m' : '')) : '', r.desc]
       .filter(Boolean).join(' · ');
-    addIsoLabel('peakname', r.name, ru, rv, MOUNTAIN_ICON_SVG, { cls: 'range', title: tip });
+    addIsoLabel('peakname', r.name, ru, rv, MOUNTAIN_ICON_SVG, { cls: 'range', title: tip,
+      uv: [ru, rv], range: { provs: Array.isArray(r.provs) ? r.provs : [], rank: r.rank || 2 } });
     rangeCount++;
   });
   // 山峰：局部极大值，范围内且 ≥700 m
@@ -1939,11 +1947,13 @@ function buildPeakLabels() {
     });
     if (best) {
       best.named = true;
-      addIsoLabel('peakname', shortName(s), best.u, best.v, MOUNTAIN_ICON_SVG);
+      addIsoLabel('peakname', shortName(s), best.u, best.v, MOUNTAIN_ICON_SVG,
+        { uv: [best.u, best.v], prov: s.prov || '', peakname: true });
     } else {
       // 景区附近没有 ≥700 m 的独立山峰（如金山、茅山）：直接标在景区坐标上
       const [u, v] = uvOfSpot(s);
-      if (maskAt(u, v) <= 0.5) addIsoLabel('peakname', shortName(s), u, v, MOUNTAIN_ICON_SVG);
+      if (NATIONAL || maskAt(u, v) <= 0.5) addIsoLabel('peakname', shortName(s), u, v, MOUNTAIN_ICON_SVG,
+        { uv: [u, v], prov: s.prov || '', peakname: true });
     }
   });
 
@@ -2850,19 +2860,73 @@ function tick() {
   syncZoomBtn();
   // 1) 边界 / 山峰标签：先算屏幕位置，它们的占位框要参与图钉标签避让
   const isoBoxes = [];
+  // N2 山系层：当前视图省份集合（全国视图 / 无 filter.provinces 时为 null = 不过滤省份）
+  const vf = NATIONAL && state.viewFilter && Array.isArray(state.viewFilter.provinces) && state.viewFilter.provinces.length
+    ? state.viewFilter.provinces : null;
+  const RangeGate = CFG.rangeGate || [0, 1e9, 3600, 1500];
+  const PeakLabelGate = CFG.peakLabelGate || 3000;
+  // 显示并实测：返回 [x0, y0, x1, y1]（与 placeLabel 的 translate(-w/2, -h) 口径一致）
+  const isoMeasure = l => {
+    l.el.style.display = 'block';
+    placeLabel(l.el, l.sx, l.sy - 12);
+    const ew = l.el._w || isoHalfWidth(l) * 2, eh = l.el._h || 16;
+    return [l.sx - ew / 2, l.sy - 12 - eh, l.sx + ew / 2, l.sy - 12];
+  };
+  const boxesOverlap = (a, b, pad) => !(a[2] + pad < b[0] || b[2] + pad < a[0] || a[3] + pad < b[1] || b[3] + pad < a[1]);
   isoLabels.forEach(l => {
     const wp = l.world;
     const s = screenOf({ x: wp.x, y: wp.y, z: wp.z * state.vex + 0.4 });
     let vis = s.z < 1 && s.x > -70 && s.x < w + 70 && s.y > -30 && s.y < h + 30;
     // 2026-12-18 需求 2（r91）：山名标签可单独关掉（海拔标签 lbl.peak 不受影响）
     if (l.kind === 'peakname' && !state.peakNameOn) vis = false;
+    if (vis && NATIONAL) {
+      if (l.range) {
+        // N2 山系层：当前视图省份过滤 + 遮罩（所选区域外不显） + 缩放门控（rank 1 全国级 / 2 省级 / 3 地方级）
+        const rg = l.range;
+        if (vf && rg.provs.length && !rg.provs.some(p => vf.indexOf(p) >= 0)) vis = false;
+        else if (state.maskOn && maskAt(l.uv[0], l.uv[1]) > 0.5) vis = false;
+        else if (dist > (RangeGate[rg.rank] != null ? RangeGate[rg.rank] : 3200)) vis = false;
+      } else if (l.peakname) {
+        // N2：山区景区山名 —— 全国总览（dist > peakLabelGate）不显；推近到省视图按当前视图省份 + 遮罩显示
+        if (dist > PeakLabelGate) vis = false;
+        else if (vf && l.prov && vf.indexOf(l.prov) < 0) vis = false;
+        else if (state.maskOn && maskAt(l.uv[0], l.uv[1]) > 0.5) vis = false;
+      }
+    }
     l.sx = s.x; l.sy = s.y; l.vis = vis;
+    if (vis && NATIONAL) return;                    // 全国模式：延后到避让阶段统一落位
     if (vis) {
       l.el.style.display = 'block'; placeLabel(l.el, s.x, s.y - 12);
       const hw = isoHalfWidth(l);
       isoBoxes.push([s.x - hw, s.y - 28, s.x + hw, s.y - 4]);
     } else hideLabel(l.el);
   });
+  if (NATIONAL) {
+    // N2 全国模式避让：山系按 rank 升序占位（全国级优先），后到的山系与已占位山系重叠（边距 4px）则让位；
+    // 山名（山区景区）与已占位山系重叠（边距 2px）则让位给山系。
+    const rangeBoxes = [];
+    isoLabels.filter(l => l.vis && l.range)
+      .sort((a, b) => a.range.rank - b.range.rank || a.sy - b.sy || a.sx - b.sx)
+      .forEach(l => {
+        const box = isoMeasure(l);
+        if (rangeBoxes.some(b => boxesOverlap(box, b, 4))) { l.vis = false; hideLabel(l.el); return; }
+        l._box = box; rangeBoxes.push(box);
+        const hw = isoHalfWidth(l);
+        isoBoxes.push([l.sx - hw, l.sy - 28, l.sx + hw, l.sy - 4]);
+      });
+    isoLabels.forEach(l => {
+      if (!l.vis || l.range) return;
+      if (l.kind === 'peakname' && rangeBoxes.length) {
+        const box = isoMeasure(l);
+        if (rangeBoxes.some(b => boxesOverlap(box, b, 2))) { l.vis = false; hideLabel(l.el); return; }
+        l._box = box;
+      } else {
+        l.el.style.display = 'block'; placeLabel(l.el, l.sx, l.sy - 12);
+      }
+      const hw = isoHalfWidth(l);
+      isoBoxes.push([l.sx - hw, l.sy - 28, l.sx + hw, l.sy - 4]);
+    });
+  }
   // 2) 图钉：算屏幕位置 → 标签避让。旧做法按镜头距离整层隐藏（zoomGate：B<520 / C<330 / D<235），
   //    全景下只剩 A 层 15 个名称，安徽的景点全是 D 层 ⇒ 一个名称都不显示。
   //    现在所有层级都参与，按「当前站 > A>B>C>D > 车程近」优先占位；原位冲突时依次试 上/下/右/左，
@@ -3245,10 +3309,15 @@ async function boot() {
       },
       ranges: { present: RANGES.length > 0, total: RANGES.length,
                 on: () => state.peakNameOn,
-                list: () => RANGES.map(r => ({ name: r.name, alias: r.alias || '', lon: r.lon, lat: r.lat, peak: r.peak || '', elev: r.elev || 0 })) },
+                list: () => RANGES.map(r => ({ name: r.name, alias: r.alias || '', lon: r.lon, lat: r.lat, peak: r.peak || '', elev: r.elev || 0,
+                  provs: Array.isArray(r.provs) ? r.provs.slice() : [], rank: r.rank || 0 })),
+                visible: () => isoLabels.filter(l => l.range && l.vis && l.el.style.display !== 'none')
+                  .map(l => (l.el.textContent || '').trim()) },
       peaks: { stats: () => Object.assign({}, peakLabelStats),
                on: () => state.peakNameOn, set: setPeakName,
-               labels: () => isoLabels.map(l => ({ kind: l.kind, text: l.el.textContent, cls: l.el.className })) }
+               labels: () => isoLabels.map(l => ({ kind: l.kind, text: l.el.textContent, cls: l.el.className,
+                 range: !!l.range, rank: l.range ? l.range.rank : 0, prov: l.prov || '', uv: l.uv,
+                 sx: l.sx, sy: l.sy, vis: !!l.vis, shown: l.el.style.display !== 'none' })) }
     },
     setMask: on => {
       state.maskOn = !!on; uni.uMaskOn.value = on ? 1 : 0;

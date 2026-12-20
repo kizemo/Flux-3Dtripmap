@@ -9,7 +9,7 @@
 | --- | --- | --- | --- | --- |
 | 上海周边（5 小时自驾圈） | `sh` | `dist/sh/index.html` | 2,578 个景点 · 31 个城市 · 约 28 MB | 已上线：<https://www.aiec.fun/tripmap/sh/> |
 | 河南 | `henan` | `dist/henan/index.html` | 245 个景点 · 18 个地市 · 9 条山系 · 约 12 MB | 已上线：<https://www.aiec.fun/tripmap/henan/> |
-| 全国统一图（N1 景点层） | `cn` | `dist/cn/index.html` + `dist/cn/data/*.js` | 35 个区域视图（全国 + 34 省/区域）· 区域遮罩 · 左上角下拉切换 · 2,822 个景点 · 49 城市 · 覆盖沪苏浙皖赣豫 | 本地已构建（门禁通过），未上线 |
+| 全国统一图（N2 景点 + 山系层） | `cn` | `dist/cn/index.html` + `dist/cn/data/*.js` | 35 个区域视图（全国 + 34 省/区域）· 区域遮罩 · 左上角下拉切换 · 2,822 个景点 · 49 城市 · 覆盖沪苏浙皖赣豫 · 59 条山系名称（按视图收窄） | 本地已构建（门禁通过），未上线 |
 
 区域代码与目录命名规范见 [`docs/naming-convention.md`](docs/naming-convention.md)：每个区域一个
 `regions/<code>/`（`region.json` 区域参数 + `spots.json` 景点 + `assets/` 资产），用
@@ -59,7 +59,7 @@
 | 路径 | 说明 |
 | --- | --- |
 | `shared/` | 多区域共享层：`index_template.html`、`build.py`（区域打包器）、`build_index.py`（目录页生成器）、`app.js`、`app.css`、`vendor/three.min.js`；目录页探针 `probe_index.mjs` |
-| `regions/<code>/` | 每个区域一份数据：`region.json`（区域参数）、`spots.json`（景点）、`assets/`（高程、底图、路网、遮罩等）。`regions/cn/` 是全国统一图：`region.json`（`mode:"national"`）、`views.json`（35 个视图预设）、`assets/`（行政区边界、高程、底图），脚本在 `build_cn/make_cn_assets.py` |
+| `regions/<code>/` | 每个区域一份数据：`region.json`（区域参数）、`spots.json`（景点）、`assets/`（高程、底图、路网、遮罩等）。`regions/cn/` 是全国统一图：`region.json`（`mode:"national"`）、`views.json`（35 个视图预设）、`assets/`（行政区边界、高程、底图、山系 `ranges.json`），脚本在 `build_cn/make_cn_assets.py` 与 `build_cn/make_cn_ranges.py` |
 | `regions/catalog.json` | 地图目录元数据：七大分区、34 个省级行政区的展示名 / 状态 / 版本日期 |
 | `dist/index.html`、`dist/regions.json` | 地图目录页与目录数据（由 `python shared/build_index.py` 生成） |
 | `dist/<code>/index.html` | 各区域产物（单文件、自包含）：`dist/sh/index.html`（上海周边）、`dist/henan/index.html`（河南）；全国图 `dist/cn/index.html` 为壳页 + `dist/cn/data/*.js` 分片数据包（`python shared/build.py cn`，`--single` 可单文件） |

@@ -465,14 +465,20 @@ def gen_views():
     U0, U1 = (LON0 + 180) / 360, (LON1 + 180) / 360
     V0, V1 = lat_to_v(LAT_TOP), lat_to_v(LAT_BOT)
 
-    def fit_view(bbox):
+    def fit_view(bbox, width_only=False):
         lon_min, lat_min, lon_max, lat_max = bbox
         u0 = (lon_min + 180) / 360; u1 = (lon_max + 180) / 360
         va = lat_to_v(lat_max); vb = lat_to_v(lat_min)
         # 世界坐标里 uv 按图幅归一到 0..1（见 app.js uvOfLonLat / worldOfUV）
         w = (u1 - u0) / (U1 - U0) * MW
-        h = (va - vb) / (V1 - V0) * MH
-        dist = max(w / (0.828 * ASPECT), h / 0.828) * 1.08
+        # lat_to_v 随纬度增大而减小 ⇒ va < vb，高度必须用 vb - va。
+        # 2026-12-20 N2 修：原写法 va - vb 恒为负，max() 永远选宽度项，窄长省份视图上下被裁切
+        # （陕西南缘秦岭、河南北缘太行山 / 南缘大别山都落到视口外）。
+        h = (vb - va) / (V1 - V0) * MH
+        if width_only:
+            dist = w / (0.828 * ASPECT) * 1.08
+        else:
+            dist = max(w / (0.828 * ASPECT), h / 0.828) * 1.08
         dist = max(120.0, round(dist))
         lon = round((lon_min + lon_max) / 2, 4)
         lat = round(v_to_lat((va + vb) / 2), 4)
@@ -485,9 +491,11 @@ def gen_views():
         return [min(b[0] for b in bbs), min(b[1] for b in bbs), max(b[2] for b in bbs), max(b[3] for b in bbs)]
 
     # 全国视角：按省级单元并集 bbox
+    # 注意：并集 bbox 含南海诸岛（lat_min≈3.8°），按高度拟合会把大陆缩到约 57% 宽；
+    # 保留宽度拟合的全国取景（dist=5304，与 N0/N1 基线一致，ZOOM_REF/DIST_MAX 也以它为基准）。
     prov_units = [u for u in adm["units"] if not u.get("parent")]
     all_bbox = union_bbox(prov_units)
-    all_view = fit_view(all_bbox)
+    all_view = fit_view(all_bbox, width_only=True)
 
     views = [{
         "code": "all", "name": "全国", "title": "中国 · 3D 旅行地图",
@@ -526,6 +534,15 @@ def gen_views():
         json.dump(views, f, ensure_ascii=False, indent=1)
     log("[views] saved %s %.2f KB" % (vp, os.path.getsize(vp) / 1024))
 
+    # N2：about 文案里的山系条数从盘上 ranges.json 回读，避免写死漂移
+    rng_path = os.path.join(ROOT, "regions", "cn", "assets", "ranges.json")
+    rng_total, rng_henan = 0, 0
+    if os.path.exists(rng_path):
+        with open(rng_path, "r", encoding="utf-8") as f:
+            rd = json.load(f)
+        rl = rd.get("ranges", []) if isinstance(rd, dict) else rd
+        rng_total = len(rl)
+        rng_henan = sum(1 for r in rl if "henan" in (r.get("provs") or []))
     cfg = {
         "code": "cn",
         "mode": "national",
@@ -571,12 +588,17 @@ def gen_views():
         # 推近到省视图（dist≈540–690）才出现 3A/2A/1A 与名称。
         "lvGate": [1000000000, 1000000000, 1200, 1000, 900, 900],
         "nameGate": [1200, 1200, 900, 700, 600, 600],
+        # N2 山系层：rangeGate[rank] = 该等级山系可见的最大镜头距离
+        # （rank1 全国级常显，rank2 省级，rank3 地方级）；peakLabelGate = 山区景区山名可见的最大距离。
+        # rank2=3600 覆盖完整省域拟合后最远的省级视图（内蒙古 dist≈3322，贺兰山）。
+        "rangeGate": [0, 1000000000, 3600, 1500],
+        "peakLabelGate": 3000,
         "statSuffix": "全国",
         "about": [
-            "<p><b>全国统一图（N1 景点层）</b>：一张全国运行时 + 视图预设。左上角标题可下拉切换区域：切换 = 相机定位 + 区域遮罩重绘 + 景点/清单/导览按省份收窄。景点数据 = 上海周边 2,578 站 + 河南 245 站去重合并（共 2,822 站，覆盖沪苏浙皖赣豫 49 城）。</p>",
+            "<p><b>全国统一图（N1 景点层 + N2 山系层）</b>：一张全国运行时 + 视图预设。左上角标题可下拉切换区域：切换 = 相机定位 + 区域遮罩重绘 + 景点/清单/导览按省份收窄。景点数据 = 上海周边 2,578 站 + 河南 245 站去重合并（共 2,822 站，覆盖沪苏浙皖赣豫 49 城）。山系层共 %d 条（河南 %d 条并入全国主要山系）：全国总览只显示全国级（喜马拉雅 / 昆仑山 / 天山 / 秦岭 / 太行山 等），切到省视图按省份 + 遮罩收窄并放出省级 / 地方级山系，悬停可看主峰海拔与简介。</p>" % (rng_total, rng_henan),
             "<p><b>地形/底图</b>：地图模式底图由 OpenFreeMap 矢量瓦片（z6 概览级）在构建期重新渲染（水体 / 水道 / 地表覆盖 / 土地利用 / 公园），不含道路与文字；卫星模式底图 © Esri World Imagery；高程 © AWS terrain-tiles / Mapzen terrarium（CC-BY）；行政区划边界来自阿里云 DataV GeoAtlas（省级外环简化）。</p>",
             "<p><b>区域遮罩</b>：所选区域 = 对应省级行政区外环的并集（上海周边含沪苏浙皖 + 上饶市），范围外渲染为画布背景色；全国视图不遮罩。</p>",
-            "<p><b>交互</b>：纯前端分片数据包（dist/cn/index.html + data/*.js），离线可双击打开；景点为无图占位卡（暂无实拍照片），后续按 N2–N9 补山系、水系、5A/4A 名录与公路网图层。</p>",
+            "<p><b>交互</b>：纯前端分片数据包（dist/cn/index.html + data/*.js），离线可双击打开；景点为无图占位卡（暂无实拍照片），后续按 N3–N9 补水系、5A/4A 名录与公路网图层。</p>",
         ],
     }
     rp = os.path.join(ROOT, "regions", "cn", "region.json")

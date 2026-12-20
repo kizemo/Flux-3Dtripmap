@@ -156,8 +156,16 @@ regions/cn/
 
 ---
 
-## 9. 盘上现状（2026-12-20，N1 完成后更新）
+## 9. 盘上现状（2026-12-20，N2 完成后更新）
 
+- **N2 已完成并落盘**（详见 `docs/handoff-2026-12-20-n2-ranges.md`，自包含）：
+  - 数据：新增 `build_cn/make_cn_ranges.py`（15,692 B）与 `regions/cn/assets/ranges.json`（22,837 B），共 **59 条山系** = 河南 9（嵩山, 太行山, 伏牛山, 桐柏山, 大别山, 崤山, 熊耳山, 外方山, 小秦岭）+ 全国 50；rank1 13 / rank2 34 / rank3 12；覆盖 30 个省级代码，`unknownProvs` 空。生成报告 `reports/n2_ranges_report.json`。
+  - 运行时 `shared/app.js`（补丁 `reports/patch_n2.py`）：新增 `rangeGate` / `peakLabelGate`，`buildPeakLabels` 全国模式为山系与山区景区山名建标签，`tick()` 按「视图省份 + 遮罩 + 距离门控 + rank 避让」动态判定可见性；`__app.layers.ranges` 与 `peaks.labels()` 暴露断言字段；非全国模式旧路径不变。
+  - 配置：`regions/cn/region.json` 写入 `rangeGate [0,1000000000,3600,1500]`、`peakLabelGate 3000`。
+  - **相机拟合修复**：`build_cn/make_cn_assets.py` 的 `fit_view` 高度项符号修正（省级视图按完整省域拟合；全国 `all` 保留 `width_only=True`，`dist` 保持 5304）。重生成 `regions/cn/views.json`（10,466 B / 35 视图），31 个省级视图距离增大（河南 870、陕西 1409、四川 1389、上海周边 1354、内蒙古 3322 等）。
+  - 产物 `dist/cn/`：`index.html` 807,065 B + `data/{base,elev,ranges,region,spots}.js` = 5 文件 5,320,773 B（≈5.32 MB；单层 ≤ 8 MB、首屏 ≤ 30 MB 均达标）；`data/ranges.js` 14,915 B 已落盘（`window.__RANGES=59`）。
+  - 门禁：`reports/n2_probe.mjs` **35/35 PASS**（全国 rank1 12 条不重叠、河南 9/9、陕西 3/3、四川 5/5、`#lyPeakName` 开关、console error 0）；回归 `reports/n1_probe.log` **29/29 PASS**、`reports/n1_regress.log` **20/20 PASS**、`reports/n0_probe.log` **30/30 PASS**。截图 `reports/n2_{all,henan,shaanxi,sichuan}.png` 已肉眼复核。
+  - 已知项：省级视图拉远后（dist 870–3322）N1 的 `lvGate/nameGate`（旧标定 540–690）未重新标定，大省视图 3A 及以下名称 / 图钉可能不显示；`all` 视图 `width_only=True` 为有意保留。
 - **N1 已完成并落盘**（详见 `docs/handoff-2026-12-20-n1-spots.md`，自包含）：
   - 数据：新增 `build_cn/merge_cn_spots.py`（9,599 B）与 `regions/cn/spots.json`（1,657,563 B）；`regions/sh/spots.json` 2,578 + `regions/henan/spots.json` 245 去重合并 ⇒ **全国 2,822 站 / 49 城**（分省：浙 1,207 / 苏 799 / 皖 312 / 豫 245 / 沪 226 / 赣 33；分级：5A 176 / 4A 861 / 3A 488 / 2A 95 / 1A 1 / 未评级 1,201）。去重命中 1 条（合肥「巢湖市博物馆」同城相距 20.42 km，保留带 3A 的一条）。合并报告 `reports/n1_merge_report.json`。
   - 运行时 `shared/app.js`（补丁 `reports/patch_n1.py`）：新增 `viewHit`（按 `filter.provinces` 收窄图钉/清单/导览）、`updateStat`（顶栏显示「当前视图可见 / 全国总数」）、`focusSpot` 全国尺度聚焦；修掉两个真实缺陷 —— `applyView` 重写 hash 抹掉 `/spot=` 段导致深链选不中景点、切换区域后残留外省站点详情。`window.__app` 增加 `spots/tiers/cfg/spotVisible/viewHit/updateStat` 出口。
@@ -167,15 +175,15 @@ regions/cn/
   - 门禁：`reports/n1_probe.mjs` **29/29 PASS**（全国/河南/上海周边/浙江视图过滤、分级分档、10 站分层抽样详情、`#/region=henan/spot=hn-131` 深链冷启动、裸 `#henan`、console error 0）；`reports/n1_regress.mjs` **20/20 PASS**（`build/smoke/n1_regress_*.html` 临时副本：sh 2,578 站 / 旧 `#bund` 深链、henan 245 站 / 旧 `#hn-189` 深链，均 console error 0；**未覆盖 `dist/sh`、`dist/henan`**）。截图 `reports/n1_{all,henan,sh,deeplink}.png`。
   - 已知项：`driveMin` 双基准（上海 / 郑州）不可横向比较；tier 已按全国统一分钟阈值重算（原值留 `srcTier`）；未评级占 42.6%；`panoPitch=π/2` 未改；全国图暂无照片（无图占位卡）。
 - **部署未授权**：未动 aiec.fun，`dist/cn/` 未上传，旧目录页/旧省目录未改；`dist/sh` / `dist/henan` 未重打包（正式产物仍是旧共享运行时；本轮改动对分省路径无行为影响，回归 20/20 已证）。
-- **git**：上一提交 `b1f1b51`；本轮 N1 改动按白名单显式 `git add`（禁止 `git add -A`）：`shared/app.js`、`build_cn/{make_cn_assets.py,merge_cn_spots.py}`、`regions/cn/{region.json,views.json,spots.json}`、`dist/cn/{index.html,data/*}`、`docs/{handoff-2026-12-20-n1-spots.md,plan-national-map-2026-12-20.md}`、`README.md`。`build/verify/*`、`build/smoke/`、`reports/`、`build_cn/cache/` 不入库。
+- **git**：N1 提交 `c71656c`；N2 改动按白名单显式 `git add`（禁止 `git add -A`）：`shared/app.js`、`build_cn/{make_cn_assets.py,make_cn_ranges.py}`、`regions/cn/{region.json,views.json,assets/ranges.json}`、`dist/cn/{index.html,data/ranges.js}`、`docs/{handoff-2026-12-20-n2-ranges.md,plan-national-map-2026-12-20.md}`、`README.md`；提交回执见 `docs/handoff-2026-12-20-n2-ranges.md` §9。`build/verify/*`、`build/smoke/`、`reports/`、`build_cn/cache/`、`build_hn/_*` 不入库。
 
 ---
 
 ## 10. 执行顺序建议（下一棒）
 
 1. （已完成）N1 景点合入 + 视图按省过滤 + 全国尺度阈值，门禁 29/29 + 20/20。
-2. **N2 山系名称**：把 `regions/henan/assets/ranges.json`（9 条河南山系）并入 `regions/cn/assets/ranges.json`，再补全国主要山系（太行山、秦岭、燕山、天山、昆仑山、喜马拉雅等）；注意 `shared/build.py` 已有 `ranges.js` 分片分支，但 `regions/cn/assets/ranges.json` 缺失 ⇒ 本轮 `dist/cn/data/` 只有 4 个文件；运行时 `buildPeakLabels` 需能按视图收窄。
-3. **N3 水系名称**：`regions/cn/assets/water_labels.json`（长江、黄河、珠江、鄱阳湖、太湖、青海湖等），LOD 阈值按全国尺度调。
+2. （已完成）**N2 山系名称**：`regions/cn/assets/ranges.json` 59 条、`dist/cn/data/ranges.js` 已生成、按视图收窄 + 相机拟合修复，门禁 35/35 + 29/29 + 20/20 + 30/30（详见 `docs/handoff-2026-12-20-n2-ranges.md`）。
+3. **N3 水系名称（下一棒）**：`regions/cn/assets/water_labels.json`（长江、黄河、珠江、鄱阳湖、太湖、青海湖等），LOD 阈值按全国尺度调；参照 N2 的视图省份 + 距离门控口径，注意省级视图新 `dist` 范围 870–3322。
 4. **N4 全国 5A 名录**（约 350 家量级）并入 `regions/cn/spots.json`，补齐当前 176 站覆盖的省份空白；N4 收口时记录「单层体积 / 首屏时间实测」（§7 预算）。
 5. 之后按 §6 顺序 N5 4A → N6 3A/2A → N7 高速 → N8 国道 → N9 省道。
 6. （需用户授权，勿自行动）重打包 `dist/sh` / `dist/henan`；部署 `dist/cn/` 到 aiec.fun。
