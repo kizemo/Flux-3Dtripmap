@@ -562,7 +562,8 @@ def gen_views():
         n4_total = len(ad.get("spots", []))
         n4_asof = (ad.get("meta", {}) or {}).get("dataAsOf") or n4_asof
     sp_total, sp_provs, sp_cities, sp_5a, sp_new5a, sp_4a = 0, 0, 0, 0, 0, 0
-    n5 = {}
+    sp_3a = sp_2a = sp_1a = 0
+    n5, n6 = {}, {}
     sp_path = os.path.join(ROOT, "regions", "cn", "spots.json")
     if os.path.exists(sp_path):
         with open(sp_path, "r", encoding="utf-8") as f:
@@ -574,8 +575,20 @@ def gen_views():
         sp_5a = sum(1 for s in sl if s.get("level") == "5A")
         sp_new5a = sum(1 for s in sl if str(s.get("id", "")).startswith("cn5a-"))
         sp_4a = sum(1 for s in sl if s.get("level") == "4A")
+        sp_3a = sum(1 for s in sl if s.get("level") == "3A")
+        sp_2a = sum(1 for s in sl if s.get("level") == "2A")
+        sp_1a = sum(1 for s in sl if s.get("level") == "1A")
         if isinstance(sd, dict):
-            n5 = ((sd.get("meta") or {}).get("merge") or {}).get("n5") or {}
+            mg = (sd.get("meta") or {}).get("merge") or {}
+            n5 = mg.get("n5") or {}
+            n6 = mg.get("n6") or {}
+    a123_path = os.path.join(ROOT, "regions", "cn", "assets", "123a_spots.json")
+    n6_doc_levels, n6_asof = {}, ""
+    if os.path.exists(a123_path):
+        with open(a123_path, "r", encoding="utf-8") as f:
+            ad6 = json.load(f)
+        n6_doc_levels = (ad6.get("meta") or {}).get("levels") or {}
+        n6_asof = (ad6.get("meta") or {}).get("dataAsOf") or ""
     n4_reuse = max(0, n4_total - sp_new5a)
     n5_placed = n5.get("placed", 0)
     n5_matched4 = n5.get("matchedExisting4A", 0)
@@ -583,6 +596,11 @@ def gen_views():
     n5_added = n5.get("addedNew", 0)
     n5_skip5a = n5.get("skipped5A", 0)
     n5_noc = n5.get("noCoord", 0)
+    n6_total = n6.get("directoryCount", sum(n6_doc_levels.values()))
+    n6_matched = n6.get("matchedExisting", 0)
+    n6_upgraded = n6.get("upgradedExisting", 0)
+    n6_added = n6.get("addedNew", 0)
+    n6_skip = n6.get("skippedHigh", 0)
     cfg = {
         "code": "cn",
         "mode": "national",
@@ -625,8 +643,9 @@ def gen_views():
         "noPhotoNote": "暂无实拍照片 · 文字介绍来自公开名录",
         "ctripFallback": "https://you.ctrip.com/",
         # 全国尺度阈值：全国视图（dist≈5304）只显示 5A/4A 徽标；
-        # 推近到省视图（dist≈540–690）才出现 3A/2A/1A 与名称。
-        "lvGate": [1000000000, 1000000000, 1200, 1000, 900, 900],
+        # N6 重标定：3A/2A/1A 推近到任一省视图（dist≤3600，含内蒙古 3322 / 新疆 2907）即显示等级徽标，
+        # 名称仍按 nameGate 分级（小省视图先出名称，大省视图先出徽标、推近再出名称）。
+        "lvGate": [1000000000, 1000000000, 3600, 3600, 3600, 900],
         "nameGate": [1200, 1200, 900, 700, 600, 600],
         # N2 山系层：rangeGate[rank] = 该等级山系可见的最大镜头距离
         # （rank1 全国级常显，rank2 省级，rank3 地方级）；peakLabelGate = 山区景区山名可见的最大距离。
@@ -638,14 +657,16 @@ def gen_views():
         "waterGate": [1000000000, 3600, 1500],
         "statSuffix": "全国",
         "about": [
-            "<p><b>全国统一图（N1 景点层 + N2 山系层 + N3 水系层 + N4 全国 5A 名录 + N5 全国 4A 名录）</b>：一张全国运行时 + 视图预设。左上角标题可下拉切换区域：切换 = 相机定位 + 区域遮罩重绘 + 景点/清单/导览按省份收窄。景点数据 = 上海周边 2,578 站 + 河南 245 站去重合并（2,822 站），再并入文旅部全国 5A 名录（截至 %s，%d 条：新增 %d 站 + 对应既有 5A 条目 %d 条），并在 N5 并入公园网全国 4A 名录（%d 条有坐标：认领既有 4A %d 条 + 升级 %d 条 + 新建 %d 条；与 5A 重合跳过 %d 条；另有 %d 条缺坐标未上图），共 %s 站，覆盖 %d 个省级行政区 / %d 城；其中 5A 级 %d 条（1:1 对应官方名录）、4A 级 %d 条（1:1 对应名录有坐标条目）。山系层共 %d 条（河南 %d 条并入全国主要山系）：全国总览只显示全国级（喜马拉雅 / 昆仑山 / 天山 / 秦岭 / 太行山 等），切到省视图按省份 + 遮罩收窄并放出省级 / 地方级山系，悬停可看主峰海拔与简介。水系层共 %d 条（地标级 %d / 省级 %d / 地方级 %d）：全国总览只显示地标级（长江 / 黄河 / 珠江 / 黑龙江 / 塔里木河 / 雅鲁藏布江 / 澜沧江 / 太湖 / 鄱阳湖 / 洞庭湖 / 青海湖），切到省视图按省份 + 遮罩收窄并逐级放出省级 / 地方级湖河名称（带水滴图标，可开关）。</p>" % (
+            "<p><b>全国统一图（N1 景点层 + N2 山系层 + N3 水系层 + N4 全国 5A 名录 + N5 全国 4A 名录 + N6 全国 3A/2A/1A 名录）</b>：一张全国运行时 + 视图预设。左上角标题可下拉切换区域：切换 = 相机定位 + 区域遮罩重绘 + 景点/清单/导览按省份收窄。景点数据 = 上海周边 2,578 站 + 河南 245 站去重合并（2,822 站），再并入文旅部全国 5A 名录（截至 %s，%d 条：新增 %d 站 + 对应既有 5A 条目 %d 条），并在 N5 并入公园网全国 4A 名录（%d 条有坐标：认领既有 4A %d 条 + 升级 %d 条 + 新建 %d 条；与 5A 重合跳过 %d 条；另有 %d 条缺坐标未上图），并在 N6 并入 roam 开源景区数据集（siya-xing-hu/roam，各省文旅厅公开名录，截至 %s）的 3A/2A/1A 名录（%d 条有坐标：3A %d / 2A %d / 1A %d；认领既有同级 %d 条 + 升级既有 %d 条 + 新建 %d 条；与更高等级重合跳过 %d 条），共 %s 站，覆盖 %d 个省级行政区 / %d 城；其中 5A 级 %d 条（1:1 对应官方名录）、4A 级 %d 条（1:1 对应名录有坐标条目）、3A 级 %d 条、2A 级 %d 条、1A 级 %d 条。山系层共 %d 条（河南 %d 条并入全国主要山系）：全国总览只显示全国级（喜马拉雅 / 昆仑山 / 天山 / 秦岭 / 太行山 等），切到省视图按省份 + 遮罩收窄并放出省级 / 地方级山系，悬停可看主峰海拔与简介。水系层共 %d 条（地标级 %d / 省级 %d / 地方级 %d）：全国总览只显示地标级（长江 / 黄河 / 珠江 / 黑龙江 / 塔里木河 / 雅鲁藏布江 / 澜沧江 / 太湖 / 鄱阳湖 / 洞庭湖 / 青海湖），切到省视图按省份 + 遮罩收窄并逐级放出省级 / 地方级湖河名称（带水滴图标，可开关）。</p>" % (
                 n4_asof, n4_total, sp_new5a, n4_reuse,
                 n5_placed, n5_matched4, n5_upgraded, n5_added, n5_skip5a, n5_noc,
-                format(sp_total, ","), sp_provs, sp_cities, sp_5a, sp_4a,
+                n6_asof, n6_total, n6_doc_levels.get("3A", 0), n6_doc_levels.get("2A", 0), n6_doc_levels.get("1A", 0),
+                n6_matched, n6_upgraded, n6_added, n6_skip,
+                format(sp_total, ","), sp_provs, sp_cities, sp_5a, sp_4a, sp_3a, sp_2a, sp_1a,
                 rng_total, rng_henan, wtr_total, wtr_rank0, wtr_rank1, wtr_total - wtr_rank0 - wtr_rank1),
-            "<p><b>地形/底图</b>：地图模式底图由 OpenFreeMap 矢量瓦片（z6 概览级）在构建期重新渲染（水体 / 水道 / 地表覆盖 / 土地利用 / 公园），不含道路与文字；卫星模式底图 © Esri World Imagery；高程 © AWS terrain-tiles / Mapzen terrarium（CC-BY）；行政区划边界来自阿里云 DataV GeoAtlas（省级外环简化）。</p>",
-            "<p><b>区域遮罩</b>：所选区域 = 对应省级行政区外环的并集（上海周边含沪苏浙皖 + 上饶市），范围外渲染为画布背景色；全国视图不遮罩。</p>",
-            "<p><b>交互</b>：纯前端分片数据包（dist/cn/index.html + data/*.js），离线可双击打开；景点为无图占位卡（暂无实拍照片），景区等级已含全国 5A（N4）与 4A（N5）名录，后续按 N6–N9 补公路网等图层。</p>",
+            "<p><b>地形/底图</b>：地图模式底图由 OpenFreeMap 矢量瓦片（z6 概览级）在构建期重新渲染（水体 / 水道 / 地表覆盖 / 土地利用 / 公园），不含道路与文字；卫星模式底图 © Esri World Imagery；高程 © AWS terrain-tiles / Mapzen terrarium（CC-BY）；行政区划边界来自阿里云 DataV GeoAtlas（省级外环简化）；3A/2A/1A 名录与坐标来自 siya-xing-hu/roam 开源数据集（各省文旅厅公开名录；坐标 © OpenStreetMap contributors，ODbL-1.0，已统一为 WGS84）。</p>",
+            "<p><b>区域遮罩</b>：所选区域 = 对应省级行政区外环的并集（上海周边含沪苏浙皖 + 上饶市），范围外渲染为画布背景色；全国视图按全国省级行政区外环并集遮罩，超出中国范围的区域同样置为画布背景色。</p>",
+            "<p><b>交互</b>：纯前端分片数据包（dist/cn/index.html + data/*.js），离线可双击打开；景点为无图占位卡（暂无实拍照片），景区等级已含全国 5A（N4）、4A（N5）与 3A/2A/1A（N6）名录，后续按 N7–N9 补公路网等图层。</p>",
         ],
     }
     rp = os.path.join(ROOT, "regions", "cn", "region.json")

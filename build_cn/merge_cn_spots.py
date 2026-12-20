@@ -41,6 +41,8 @@ REPORTS = os.path.join(ROOT, "reports")
 OUT = os.path.join(ROOT, "regions", "cn", "spots.json")
 ASSET_5A = os.path.join(ROOT, "regions", "cn", "assets", "5a_spots.json")
 ASSET_4A = os.path.join(ROOT, "regions", "cn", "assets", "4a_spots.json")
+ASSET_123 = os.path.join(ROOT, "regions", "cn", "assets", "123a_spots.json")
+LV_RANK = {"": 0, "1A": 1, "2A": 2, "3A": 3, "4A": 4, "5A": 5}
 
 # ---- 源区域 → 城市 → 省级代码（上海周边历史特例代码 sh） ----
 CITY_PROV = {}
@@ -342,6 +344,166 @@ def merge_4a(recs, assets_doc):
     return recs, info, len(active)
 
 
+def new_spot_from_123(a):
+    lv = a["level"]
+    raw = a.get("rawName") or a["name"]
+    yr = a.get("year") or ""
+    return {
+        "id": a["id"],
+        "name": a["name"],
+        "en": "",
+        "lat": a["lat"],
+        "lon": a["lon"],
+        "city": a["city"],
+        "level": lv,
+        "area": raw,
+        "lvConf": "high",
+        "driveMin": a["driveMin"],
+        "tag": "国家%s级旅游景区" % lv,
+        "spot": "国家%s级旅游景区（公开名录%s；N6 低等级名录入库，暂无详细图文介绍）。" % (
+            lv, "，发布年份 %s" % yr if yr else ""),
+        "tips": "名录收录信息，暂无详细游玩攻略；出行前请查询景区官方开放与预约信息。",
+        "q": [a["name"], raw, a["city"] + a["name"]],
+        "prov": a["prov"],
+        "srcRegion": "roam123a",
+        "srcTier": None,
+        "driveRef": a["driveRef"],
+        "src": "roam123a:official",
+        "n6AssetId": a["id"],
+        "n6RawName": raw,
+    }
+
+
+def merge_low(recs, assets_doc):
+    """N6：把 roam 公开名录的 3A/2A/1A 并入站点集合（增量口径，不降级既有低等级站）。
+      · 既有更高等级（rank > asset）：同省 ≤5km 且 sim5≥0.92 ⇒ 该名录条跳过（skippedHigh），不另建；
+      · 既有同级：同省 ≤40km，sim5≥0.72 或（sim5≥0.55 且 ≤8km）⇒ 认领既有站（一对一贪心，得分 +0.25）；
+      · 既有更低等级（含空等级）：同省 ≤10km 且 sim5≥0.85 ⇒ 升级为该等级（原等级存 srcLevel）；
+      · 未匹配 ⇒ 新建 cn3a-*/cn2a-*/cn1a-*（srcRegion="roam123a"，id 取自资产）；
+      · 既有低等级站未被认领 ⇒ 保留不动（公开名录为部分省份口径，非全量权威名录，不做降级）；
+      · 处理顺序 3A → 2A → 1A（高等级优先占位）；按等级断言对账。"""
+    assets = assets_doc.get("spots") or []
+    assert len(assets) == assets_doc["meta"]["count"], "123a asset count mismatch"
+
+    order = {"3A": 0, "2A": 1, "1A": 2}
+    assets_sorted = sorted(assets, key=lambda a: order.get(a["level"], 9))
+    by_prov = defaultdict(list)
+    for r in recs:
+        by_prov[r.get("prov")].append(r)
+
+    before_lv = Counter((r.get("level") or "") for r in recs)
+    existed_low = [r for r in recs if (r.get("level") or "") in ("3A", "2A", "1A")]
+
+    info = {"skippedHigh": [], "matchedExisting": [], "upgradedExisting": [], "addedNew": [],
+            "keptExistingUnclaimed": []}
+    active = []
+    for a in assets_sorted:
+        an = norm5(a["name"])
+        ar = LV_RANK.get(a["level"], 0)
+        hit = None
+        for s in by_prov.get(a["prov"], []):
+            sr = LV_RANK.get(s.get("level") or "", 0)
+            if sr <= ar:
+                continue
+            d = haversine_km(s, a)
+            if d <= 5.0 and sim5(an, norm5(s["name"])) >= 0.92:
+                hit = (s, d)
+                break
+        if hit:
+            s, d = hit
+            info["skippedHigh"].append({
+                "assetId": a["id"], "name": a["name"], "rawName": a.get("rawName"), "level": a["level"],
+                "prov": a["prov"], "highId": s["id"], "highName": s["name"], "highLevel": s.get("level"),
+                "sim": round(sim5(an, norm5(s["name"])), 2), "km": round(d, 1),
+            })
+        else:
+            active.append(a)
+
+    pairs = []
+    for ai, a in enumerate(active):
+        an = norm5(a["name"])
+        ar = LV_RANK.get(a["level"], 0)
+        for r in by_prov.get(a["prov"], []):
+            sr = LV_RANK.get(r.get("level") or "", 0)
+            d = haversine_km(r, a)
+            if d > 40:
+                continue
+            rn = norm5(r.get("name"))
+            ra = norm5(r.get("area") or "")
+            ns = max(sim5(an, rn), sim5(an, ra) if ra else 0.0)
+            if sr == ar:
+                if not (ns >= 0.72 or (ns >= 0.55 and d <= 8)):
+                    continue
+                sc = ns + max(0.0, 1.0 - d / 40.0) * 0.25 + 0.25
+            elif sr < ar:
+                if ns < 0.85 or d > 10:
+                    continue
+                sc = ns + max(0.0, 1.0 - d / 40.0) * 0.25
+            else:
+                continue
+            pairs.append((sc, ns, d, ai, r))
+    pairs.sort(key=lambda x: -x[0])
+    used_a, used_r = {}, {}
+    for sc, ns, d, ai, r in pairs:
+        if ai in used_a or r["id"] in used_r:
+            continue
+        used_a[ai] = (sc, ns, d, r)
+        used_r[r["id"]] = ai
+
+    for ai, a in enumerate(active):
+        if ai in used_a:
+            sc, ns, d, r = used_a[ai]
+            prev = r.get("level") or ""
+            base = {"assetId": a["id"], "name": a["name"], "rawName": a.get("rawName"), "level": a["level"],
+                    "spotId": r["id"], "spotName": r["name"], "prov": a["prov"],
+                    "sim": round(ns, 2), "km": round(d, 1)}
+            if prev == a["level"]:
+                info["matchedExisting"].append(base)
+            else:
+                r["level"] = a["level"]
+                r["lvConf"] = "high"
+                r["srcLevel"] = prev
+                r["n6Upgraded"] = True
+                base["prevLevel"] = prev
+                info["upgradedExisting"].append(base)
+                if not r.get("tag"):
+                    r["tag"] = "国家%s级旅游景区" % a["level"]
+            r["n6AssetId"] = a["id"]
+            r["n6RawName"] = a.get("rawName") or a["name"]
+            if not r.get("area"):
+                r["area"] = a.get("rawName") or a["name"]
+        else:
+            nr = new_spot_from_123(a)
+            recs.append(nr)
+            info["addedNew"].append({
+                "assetId": a["id"], "name": a["name"], "rawName": a.get("rawName"),
+                "level": a["level"], "prov": a["prov"], "city": a["city"],
+            })
+
+    for r in existed_low:
+        if r["id"] not in used_r:
+            info["keptExistingUnclaimed"].append({
+                "id": r["id"], "name": r["name"], "level": r.get("level"),
+                "prov": r.get("prov"), "city": r.get("city"),
+            })
+
+    # ---- 对账断言 ----
+    after_lv = Counter((r.get("level") or "") for r in recs)
+    for lv in ("3A", "2A", "1A"):
+        n_asset = sum(1 for a in assets if a["level"] == lv)
+        n_skip = sum(1 for x in info["skippedHigh"] if x["level"] == lv)
+        n_match = sum(1 for x in info["matchedExisting"] if x["level"] == lv)
+        n_up = sum(1 for x in info["upgradedExisting"] if x["level"] == lv)
+        n_new = sum(1 for x in info["addedNew"] if x["level"] == lv)
+        assert n_asset == n_skip + n_match + n_up + n_new, (
+            "%s asset reconcile mismatch: %d vs %d" % (lv, n_asset, n_skip + n_match + n_up + n_new))
+        up_in = n_up
+        up_out = sum(1 for x in info["upgradedExisting"] if x.get("prevLevel") == lv)
+        assert after_lv[lv] == before_lv[lv] + n_new + up_in - up_out, (
+            "%s level count mismatch: %d vs %d" % (lv, after_lv[lv], before_lv[lv] + n_new + up_in - up_out))
+    return recs, info
+
+
 def merge_5a(recs, assets):
     """把 359 条官方 5A 名录并入站点集合，保证 level=='5A' 恰为名录条数。
     返回 (recs, info)；info 含对账明细。"""
@@ -451,6 +613,12 @@ def main():
     kept, info4, active4 = merge_4a(kept, a4doc)
     after_n5 = len(kept)
 
+    # ---- N6：并入 roam 公开名录 3A / 2A / 1A（有坐标 917 条） ----
+    with io.open(ASSET_123, encoding="utf-8") as f:
+        a123doc = json.load(f)
+    kept, info6 = merge_low(kept, a123doc)
+    after_n6 = len(kept)
+
     # 车程分档（全国统一）
     for r in kept:
         dm = float(r.get("driveMin") or 0)
@@ -472,7 +640,8 @@ def main():
     # 输出字段（保持与既有 spots.json 结构兼容 + 全国新增字段）
     out_spots = []
     keep_ext = ["mctName", "mctYear", "srcLevel", "n4Upgraded", "n4Dedup",
-                "n5AssetId", "n5RawName", "n5Year", "n5Upgraded", "n5Dedup"]
+                "n5AssetId", "n5RawName", "n5Year", "n5Upgraded", "n5Dedup",
+                "n6AssetId", "n6RawName", "n6Upgraded"]
     for r in kept:
         o = {k: r[k] for k in ["id", "name", "en", "lat", "lon", "city", "level", "area",
                               "lvConf", "tier", "driveMin", "tag", "spot", "tips", "q"]
@@ -496,14 +665,17 @@ def main():
 
     five_spots = [o for o in out_spots if o.get("level") == "5A"]
     four_spots = [o for o in out_spots if o.get("level") == "4A"]
+    three_spots = [o for o in out_spots if o.get("level") == "3A"]
+    two_spots = [o for o in out_spots if o.get("level") == "2A"]
+    one_spots = [o for o in out_spots if o.get("level") == "1A"]
     meta = {
-        "origin": {"name": "多源合并（上海周边 / 河南 / 文旅部全国5A名录 / 公园网全国4A名录）", "lat": None, "lon": None},
+        "origin": {"name": "多源合并（上海周边 / 河南 / 文旅部全国5A名录 / 公园网全国4A名录 / roam公开名录3A-2A-1A）", "lat": None, "lon": None},
         "note": "driveMin 为各景点相对其所属基准点的估算单程车程：上海周边与河南沿用 N1 基准（人民广场 / 二七广场），"
-                "其余省份新 5A / 4A 以所在省省会为基准（详见各站 driveRef），不同基准互不可直接比较；tier 已按全国统一分档重算。",
+                "其余省份新 5A / 4A / 3A / 2A / 1A 以所在省省会为基准（详见各站 driveRef），不同基准互不可直接比较；tier 已按全国统一分档重算。",
         "merge": {
             "generatedBy": "build_cn/merge_cn_spots.py",
             "sources": ["regions/sh/spots.json", "regions/henan/spots.json", "regions/cn/assets/5a_spots.json",
-                        "regions/cn/assets/4a_spots.json"],
+                        "regions/cn/assets/4a_spots.json", "regions/cn/assets/123a_spots.json"],
             "inputTotal": before,
             "outputTotal": len(out_spots),
             "deduped": len(dropped),
@@ -532,6 +704,19 @@ def main():
                 "addedNew": len(info4["addedNew"]),
                 "downgradedExisting4A": len(info4["downgradedExisting4A"]),
                 "level4AAfter": len(four_spots),
+            },
+            "n6": {
+                "asset": "regions/cn/assets/123a_spots.json",
+                "directoryCount": a123doc["meta"]["count"],
+                "levels": a123doc["meta"].get("levels"),
+                "skippedHigh": len(info6["skippedHigh"]),
+                "matchedExisting": len(info6["matchedExisting"]),
+                "upgradedExisting": len(info6["upgradedExisting"]),
+                "addedNew": len(info6["addedNew"]),
+                "keptExistingUnclaimed": len(info6["keptExistingUnclaimed"]),
+                "level3AAfter": len(three_spots),
+                "level2AAfter": len(two_spots),
+                "level1AAfter": len(one_spots),
             },
             "at": time.strftime("%Y-%m-%d %H:%M:%S"),
         },
@@ -565,6 +750,22 @@ def main():
             "addedNew": info5["addedNew"],
             "downgradedExisting5A": info5["downgradedExisting5A"],
         },
+        "n6": {
+            "directoryCount": a123doc["meta"]["count"],
+            "levels": a123doc["meta"].get("levels"),
+            "afterN6Total": after_n6,
+            "level3AAfter": len(three_spots),
+            "level2AAfter": len(two_spots),
+            "level1AAfter": len(one_spots),
+            "threeAByProv": dict(Counter(o["prov"] for o in three_spots)),
+            "twoAByProv": dict(Counter(o["prov"] for o in two_spots)),
+            "oneAByProv": dict(Counter(o["prov"] for o in one_spots)),
+            "skippedHigh": info6["skippedHigh"],
+            "matchedExisting": info6["matchedExisting"],
+            "upgradedExisting": info6["upgradedExisting"],
+            "addedNew": info6["addedNew"],
+            "keptExistingUnclaimed": info6["keptExistingUnclaimed"],
+        },
         "n5": {
             "directoryCount": a4doc["meta"]["count"],
             "placed": len(a4doc["spots"]),
@@ -595,6 +796,12 @@ def main():
         len(info4["upgradedExisting"]), len(info4["addedNew"]), len(info4["downgradedExisting4A"]),
         len(out_spots)))
     print("[merge] N5 skipped5A=%s" % [(x["name"], x["fiveName"], x["sim"], x["km"]) for x in info4["skipped5A"]])
+    print("[merge] N6 low=%d (assets=%s skippedHigh=%d matchedExisting=%d upgraded=%d new=%d keptUnclaimed=%d) 3A=%d 2A=%d 1A=%d total=%d" % (
+        len(a123doc["spots"]), a123doc["meta"].get("levels"), len(info6["skippedHigh"]),
+        len(info6["matchedExisting"]), len(info6["upgradedExisting"]), len(info6["addedNew"]),
+        len(info6["keptExistingUnclaimed"]), len(three_spots), len(two_spots), len(one_spots), len(out_spots)))
+    print("[merge] N6 skippedHigh=%s" % [(x["name"], x["level"], x["highName"], x["highLevel"], x["sim"], x["km"]) for x in info6["skippedHigh"]])
+    print("[merge] N6 upgraded=%s" % [(x["name"], x["level"], x["spotName"], x["prevLevel"], x["sim"], x["km"]) for x in info6["upgradedExisting"]])
     print("[merge] report -> %s" % rp)
 
 

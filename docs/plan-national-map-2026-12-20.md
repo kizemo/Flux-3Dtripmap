@@ -156,8 +156,16 @@ regions/cn/
 
 ---
 
-## 9. 盘上现状（2026-12-20，N5 完成后更新）
+## 9. 盘上现状（2026-12-20，N6 完成后更新）
 
+- **N6 已完成并落盘**（详见 `docs/handoff-2026-12-20-n5-4a.md` §7 之后的 `docs/handoff-2026-12-20-n6-321a.md`，自包含）：
+  - 数据：新增 `build_cn/make_cn_123a.py` 与 `regions/cn/assets/123a_spots.json`（326,946 B；roam 开源景区数据集 917 条有坐标：3A 775 / 2A 132 / 1A 10，覆盖 24 省；坐标 roam_osm 633 / roam_gcj2wgs 284）。
+  - 合并：`build_cn/merge_cn_spots.py` 新增 `merge_low`（跳过与更高等级重合 5 条；认领既有同级 149 条；升级既有空等级 3 条；新建 `cn3a-*` 635 / `cn2a-*` 115 / `cn1a-*` 10 共 760 条；既有低等级 432 条未认领保留不降级；按等级断言对账）。合并后 `regions/cn/spots.json` **7,521 站 / 378 城 / 31 省级行政区**（5,103,647 B）；分级 5A 359 / 4A 4,231 / 3A 1,123 / 2A 210 / 1A 11 / 空级 1,587；tier A 987 / B 1,239 / C 2,119 / D 3,176。
+  - 配置：`regions/cn/region.json` 5,881 B（`lvGate` 重标定为 `[1e9,1e9,3600,3600,3600,900]`，about 文案更新为 N1–N6、区域遮罩段改写）；`regions/cn/views.json` 35 视图未变。
+  - 运行时 `shared/app.js`：`applyView` 全国视图 `maskOn=true`（以全国省级行政区并集为遮罩，超出中国范围置为画布背景色）；`tick()` 相机缓动改为时间步长 `k=1-exp(-9*dt)`（修复低帧率下「全景」回位缓慢/看似无效）。
+  - 产物 `dist/cn/`：`index.html` 815,458 B + `data/` 6 文件 8,775,034 B（spots 5,102,022 B ≈ 4.87 MiB ≤ 8 MB；壳 0.78 MiB ≤ 2 MB；首屏合计 9,590,492 B ≈ 9.15 MiB ≤ 30 MB）。体积评估：+561,431 B，余量约 2.9 MB，N6 无需 LOD/分片/裁剪。
+  - 门禁：`n6_probe` 27/27、`n4_probe` 22/22、`n1_probe` 29/29、`n2_probe` 35/35、`n3_probe` 42/42、`n1_regress` 20/20、`n0_probe` TOTAL=31 FAIL=0；首屏 `__READY` 16.7–18.5 s（预算 ≤20 s）。用户追加项验证：全国遮罩（中国外=1，北京/郑州=0）、「全景」按钮（河南→全国 view/hash/sel/相机目标 + 缓动收敛）。
+  - **未部署**（本轮无授权）：线上仍为 N5 版本；`dist/regions.json` 未登记 cn；`dist/sh` / `dist/henan` 未重打包。
 - **N5 已完成并落盘**（详见 `docs/handoff-2026-12-20-n5-4a.md`，自包含）：
   - 数据：新增 `build_cn/make_cn_4a.py` 与 `regions/cn/assets/4a_spots.json`（1,246,492 B；公园网 gjgy.com 全国 4A 31 省分页 5,090 条，有坐标 4,235 / 无坐标 `noCoord` 855；坐标来源 park 4087 / existing 22 / roam 96 / atlas 1 / fuzzy_existing 5 / fuzzy_roam 23 / fuzzy_atlas 1）。
   - 合并：`build_cn/merge_cn_spots.py` 新增 `merge_4a`（5A 优先跳过 4 条；认领既有 4A 564 + 升级既有 12 + 新建 `cn4a-####` 3655；未认领既有 4A 降级 297 保留站点；断言 4A==4231）。合并后 `regions/cn/spots.json` **6,761 站 / 370 城 / 31 省级行政区**（4,541,870 B）；分级 4A 4,231 / 5A 359 / 3A 485 / 2A 95 / 1A 1 / 空级 1,590；tier A 825 / B 1,122 / C 1,986 / D 2,828。
@@ -213,5 +221,6 @@ regions/cn/
 3. （已完成）**N3 水系名称**：`regions/cn/assets/water_labels.json` 61 条（11/25/25）、`dist/cn/data/waterlabels.js` 已生成、`waterGate [1e9,3600,1500]` + 视图省份 + `reps` 代表点回落，门禁 42/42 + 35/35 + 29/29 + 20/20 + 30/30（详见 `docs/handoff-2026-12-20-n3-water.md`）。
 4. （已完成）**N4 全国 5A 名录**：`regions/cn/assets/5a_spots.json` 359 条、`merge_5a` 并出 3,106 站（5A 359 / 31 省 / 231 城）、`shared/app.js` 水系标签回退修复、n3 42/42 + n2 35/35 + n1 29/29 + n1_regress 20/20 + n0 30/30 + n4 21/21，单层 1.80 MB / 首屏 ≈5.55 MB / `__READY` 18278 ms（详见 `docs/handoff-2026-12-20-n4-5a.md`）。
 5. （已完成）**N5 全国 4A 名录**：`regions/cn/assets/4a_spots.json` 5,090 条（有坐标 4,235）、`merge_4a` 并出 6,761 站（4A 4,231 / 31 省 / 370 城）、`shared/app.js` 视口缓存修复首屏、n4 22/22 + n3 42/42 + n2 35/35 + n1 29/29 + n1_regress 20/20 + n0 30/30，单层 4.33 MiB / 首屏 ≈8.61 MiB / `__READY` 10901 ms（详见 `docs/handoff-2026-12-20-n5-4a.md`）。
-6. **N6 3A / 2A / 1A（下一棒）**：先评估 `spots.js` 体积余量（当前 4.33 MiB，预算 ≤8 MB），必要时按 plan §7 做 LOD/分片或按等级裁剪；之后 N7 高速 → N8 国道 → N9 省道。
-7. （部署已完成，用户 2026-12-20 授权）`dist/cn/` 已部署 aiec.fun：`https://www.aiec.fun/tripmap/cn/index.html`；仍待确认：目录页 `dist/regions.json` 是否登记 cn、重打包 `dist/sh` / `dist/henan`（需用户授权，勿自行动）。
+6. （已完成）**N6 全国 3A/2A/1A 名录**：`regions/cn/assets/123a_spots.json` 917 条（3A 775 / 2A 132 / 1A 10）、`merge_low` 并出 7,521 站（5A 359 / 4A 4,231 / 3A 1,123 / 2A 210 / 1A 11）、`spots.js` 5.10 MB（余量约 2.9 MB，无需 LOD/分片）、全国视图遮罩（超出中国范围置为背景色）+「全景」按钮相机缓动时间化、n6 27/27 + n4 22/22 + n1 29/29 + n2 35/35 + n3 42/42 + n1_regress 20/20 + n0 31/31，首屏 ≈9.15 MiB / `__READY` 16.7–18.5 s（详见 `docs/handoff-2026-12-20-n6-321a.md`）。
+7. **N7 高速（下一棒）**：`regions/cn/assets/roads_motorway.json`（OpenFreeMap MVT）→ N8 国道 → N9 省道。
+8. （部署待授权）线上 `dist/cn/` 当前为 N5 版本（`https://www.aiec.fun/tripmap/cn/index.html`）；N6 产物未上传；仍待确认：目录页 `dist/regions.json` 是否登记 cn、重打包 `dist/sh` / `dist/henan`（需用户授权，勿自行动）。

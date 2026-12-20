@@ -592,7 +592,8 @@ function applyView(code, opts) {
     units = allUnits.filter(u => want.has(String(u.adcode)));
   }
   const mi = buildMaskTexture(units);
-  const maskOn = v.maskUnits !== 'all';           // 全国视图不遮罩；省 / 区域视图开启遮罩
+  // 全国视图以全国省级行政区划并集为遮罩：超出中国范围的区域渲染为画布背景色（与省 / 区域视图同口径）
+  const maskOn = true;
   state.maskOn = maskOn;
   uni.uMaskOn.value = maskOn ? 1 : 0;
   const isoBtn = document.getElementById('isoBtn');
@@ -2497,9 +2498,15 @@ function placeLabelMode(el, x, y, mode) {
   const tx = moving ? ax : Math.round(ax), ty = moving ? ay : Math.round(ay);
   el.style.transform = `translate3d(${tx - ox}px,${ty - oy}px,0)`;
 }
+let lastTickT = 0;
 function tick() {
   raf = requestAnimationFrame(tick);
-  const c = state.cur, t = state.cam, k = 0.14;
+  // 相机缓动按真实时间步长计算（旧写法固定每帧 0.14，低帧率环境下飞行/「全景」回位会被拖慢到十几秒）；
+  // 9/s 的指数收敛在 60fps 下每帧 k≈0.14，与旧手感一致；单步上限 0.25s 防切后台后瞬移。
+  const nowT = performance.now();
+  const dt = lastTickT ? Math.min(0.25, Math.max(0.001, (nowT - lastTickT) / 1000)) : 1 / 60;
+  lastTickT = nowT;
+  const c = state.cur, t = state.cam, k = 1 - Math.exp(-9 * dt);
   c.lon = lerp(c.lon, t.lon, k);
   c.lat = lerp(c.lat, t.lat, k);
   c.bearing = lerp(c.bearing, t.bearing, k);
