@@ -164,7 +164,7 @@ regions/cn/
   - 产物 `dist/cn/`：`index.html` 798,602 B（壳 ≤ 2 MB 达标）+ `data/base.js` 2,897,743 B + `elev.js` 400,477 B + `region.js` 350,690 B（首层 3 文件 3.65 MB ≤ 8 MB 达标）。
   - 门禁：`reports/n0_probe.mjs` **30/30 PASS**（初始 all、切河南/上海周边相机+遮罩 `maskAtGeo`、下拉、hash 深链、hashchange、console errors=0，日志 `reports/n0_probe.log`，截图 `reports/n0_{all,henan,sh}.png`）；`reports/n0_regress.mjs` **10/10 PASS**（用 `--out build/smoke/*.html` 构建的 sh 2,578 站 / henan 245 站临时副本，旧 `#<spot>` 深链仍生效，日志 `reports/n0_regress.log`；未覆盖 `dist/sh`）。
   - 已知项：`panoPitch=π/2` 使「恢复视角」仍为俯视（只解锁 `topLock`）；`lvGate/nameGate` 与图钉缩放仍是分省口径，N1 需按全国重调；`dist/cn` 暂无景点（`SPOTS=[]`），图钉/清单为空。
-- **第四次全量 `build/verify.mjs`：PID 230668 仍在运行**（08:33:56 启动），日志 `reports/p4_gate5_verify.out.log`；最新回读约 **1080/2578 站**（「杭州湘湖跨湖桥景区」），**FAIL_lines=0**；`build/verify/report.json` 仍是 03:51:29 旧结果（进程结束才覆盖）。下一棒先回收（`Get-Process -Id 230668`、日志末行、`Select-String FAIL`、新 `report.json` 的 `fails`）。期间勿杀无头 Edge、勿覆盖 `dist/sh/`。
+- **第四次全量 `build/verify.mjs`：已结束并 PASS**（11:04:17 完成，PID 230668 已退出）：`reports/p4_gate5_verify.out.log` 末行 `stations checked: 2578 | fails: 0 | pageErrors: 0 | consoleErrors: 0`；`build/verify/report.json`（556,132 B，11:04:17）回读 `stations=2578`、`fails=[]`、`errors=[]`、`consoleErrors=[]`，`extra` 为 `ready 10.3 s`、`cameraWait p50 1249/p90 8751/max 13505`、`flicker {maxDiff:765,maxChangedRatio:0.0145,meanChangedRatio:0.002,labelDriftPx:0}`、`fps 2`；`p4_gate5_verify.err.log` 0 B。该轮针对 `dist/sh/index.html`（旧共享运行时产物，未受 N0 改动影响）。
 - **部署未授权**：未动 aiec.fun，`dist/cn/` 未上传，旧目录页/旧省目录未改。
 - 提交：上一轮 `50524fb`（`832b3da..50524fb`）已推送；本轮 N0 按白名单提交 `shared/*`、`build_cn/make_cn_assets.py`、`regions/cn/*`、`dist/cn/*`、`docs/*`、`README.md`（禁止 `git add -A`；`build/verify/*`、`build/smoke/`、`reports/`、`build_cn/cache/` 不入库）。
 
@@ -172,7 +172,7 @@ regions/cn/
 
 ## 10. 执行顺序建议（下一棒）
 
-1. 回收 PID 230668 的 verify 结果（进程结束 / `out.log` 末行 + `report.json` 的 `fails`），把结论写进新的 handoff / 本文件 §9。
-2. （如用户授权重打包/部署）重跑 `python shared/build.py sh`、`python shared/build.py henan` 让共享运行时改动进正式单文件产物，并复跑 smoke；部署前先问用户，未授权不动线上。
+1. （已完成）第四次全量 verify PASS（见 §9）。
+2. （如用户授权重打包/部署）重跑 `python shared/build.py sh`、`python shared/build.py henan` 让共享运行时改动进正式单文件产物（会覆盖已跟踪的 `dist/sh/index.html` 28 MB、`dist/henan/index.html` 12 MB）并复跑 smoke / verify；部署前先问用户，未授权不动线上。
 3. 开始 **N1（景点合入）**：合并 `regions/sh/spots.json`（2,578）与 `regions/henan/spots.json`（245）去重进 `regions/cn/spots.json`，按 `state.viewFilter`（`provinces`）与遮罩收窄图钉/清单/导览；按全国尺度重调图钉缩放与 `lvGate/nameGate`；抽样站门禁；按 §7 体积预算实测。
 4. 之后按 §6 顺序 N2 山系 → N3 水系 → N4 5A → N5 4A → N7 高速 → N8 国道 → N9 省道。

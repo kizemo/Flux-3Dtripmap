@@ -70,7 +70,7 @@
 
 ## 4. 本轮未完成 / 未验证
 
-- **全量 verify 仍未结束**：PID **230668**（`node build/verify.mjs`）最后一次回读（约 09:2x）：**仍 ALIVE**，`reports/p4_gate5_verify.out.log` 末行 `...1080/2578 杭州湘湖跨湖桥景区 wait=610ms`，日志 `FAIL_lines=0`，`build/verify/report.json` 仍是 03:51:29 旧结果（进程结束才覆盖）。**下一棒先回收**：`Get-Process -Id 230668` / 日志末尾 / `Select-String FAIL` / 回读新 `report.json` 的 `fails` 与 `consoleErrors`。预计还需约 1 小时+（后期站点 wait 变大）。**门禁期间不要杀无头 Edge、不要重写 `dist/sh/`。**
+- **第四次全量 verify 已结束并 PASS**（11:04:17 完成，PID 230668 已退出）：`reports/p4_gate5_verify.out.log` 末行 `stations checked: 2578 | fails: 0 | pageErrors: 0 | consoleErrors: 0`；`build/verify/report.json`（556,132 B，11:04:17 覆盖）回读：`stations=2578`、`fails=[]`、`errors=[]`、`consoleErrors=[]`；`extra`：`ready 10.3 s`、`cameraWait p50=1249 / p90=8751 / max=13505`、`flicker {maxDiff:765, maxChangedRatio:0.0145, meanChangedRatio:0.002, labelDriftPx:0}`、`flickerStableFrames=3`、`fps=2`（SwiftShader 参考）。注意日志里 `FAIL_lines=1` 若用不区分大小写匹配是匹配到摘要行 `fails: 0`，区分大小写 `FAIL` 为 0。
 - **部署未授权**：未动 aiec.fun；`dist/cn/` 未上传；旧 `dist/sh/`、`dist/henan/`、`dist/index.html` 未改。
 - **N1 未开始**：`regions/cn/spots.json` 尚未生成，`dist/cn` 当前 `SPOTS=[]`、图钉/清单/导览为空实现（空数组安全）。
 - **旧路径回归只做了 smoke 副本**：`dist/sh/index.html` 与 `dist/henan/index.html` 仍是旧源码产物（未被本轮 shared 改动影响）；等 verify 结束后若要发布共享运行时改动，需要重跑正式 `python shared/build.py sh` / `henan`（会覆盖 dist 产物）。
@@ -114,5 +114,4 @@
 - 主提交 `e86fef8`（`e86fef8c15bc75fc4347d300617d07d5c86d3314`）：`feat: N0 national map skeleton (region masks, view dropdown, hash deep links)`，19 files changed，5013 insertions(+)，37 deletions(-)。
 - 白名单文件：`shared/{app.js,app.css,index_template.html,build.py}`、`build_cn/make_cn_assets.py`、`regions/cn/{region.json,views.json,assets/*}`、`dist/cn/{index.html,data/*}`、`docs/{handoff-2026-12-20-n0-skeleton.md,plan-national-map-2026-12-20.md,naming-convention.md}`、`README.md`。未入库：`build/verify/*`、`build/smoke/`、`reports/`、`build_cn/cache/`。
 - 推送：`git push origin main` → `516a1f4..e86fef8  main -> main`（PUSH_EXIT=0）；`git ls-remote origin refs/heads/main` 回读 `e86fef8c15bc75fc4347d300617d07d5c86d3314`。
-- 收尾时 verify 快照：PID 230668 仍 ALIVE，进度约 1110/2578（「老虎岭遗址公园」），`FAIL_lines=0`，`build/verify/report.json` 仍为 03:51:29 旧结果。部署未动。
-- 10:02:43 定时回读：PID 230668 仍 ALIVE（`out.log` 8,625 B，末行 `...1710/2578 鸡鸣寺 wait=8405ms`），`FAIL_lines=0`，`err.log` 0 B，`report.json` 仍 03:51:29 旧结果；按约 19 站/分估计还需 ~45 分钟（约 10:45–10:55 结束）。
+- 第四次全量 verify 最终结果（11:04:17，PID 230668 已退出）：**PASS** — `stations 2578 | fails 0 | pageErrors 0 | consoleErrors 0`；`report.json` 556,132 B（11:04:17），`fails=[]`、`errors=[]`、`consoleErrors=[]`；`ready 10.3 s`、`cameraWait p50 1249 / p90 8751 / max 13505 ms`、`flicker.maxChangedRatio 0.0145 / meanChangedRatio 0.002 / labelDriftPx 0`、`flickerStableFrames 3`、`fps 2`。日志 `p4_gate5_verify.err.log` 0 B。该轮跑的是**当前 `dist/sh/index.html`**（N0 改动后的共享运行时尚未重打进 `dist/sh`，故未受本轮 shared 修改影响）。部署未动。
