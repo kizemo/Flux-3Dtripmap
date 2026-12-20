@@ -115,3 +115,4 @@
 - 白名单文件：`shared/{app.js,app.css,index_template.html,build.py}`、`build_cn/make_cn_assets.py`、`regions/cn/{region.json,views.json,assets/*}`、`dist/cn/{index.html,data/*}`、`docs/{handoff-2026-12-20-n0-skeleton.md,plan-national-map-2026-12-20.md,naming-convention.md}`、`README.md`。未入库：`build/verify/*`、`build/smoke/`、`reports/`、`build_cn/cache/`。
 - 推送：`git push origin main` → `516a1f4..e86fef8  main -> main`（PUSH_EXIT=0）；`git ls-remote origin refs/heads/main` 回读 `e86fef8c15bc75fc4347d300617d07d5c86d3314`。
 - 收尾时 verify 快照：PID 230668 仍 ALIVE，进度约 1110/2578（「老虎岭遗址公园」），`FAIL_lines=0`，`build/verify/report.json` 仍为 03:51:29 旧结果。部署未动。
+- 10:02:43 定时回读：PID 230668 仍 ALIVE（`out.log` 8,625 B，末行 `...1710/2578 鸡鸣寺 wait=8405ms`），`FAIL_lines=0`，`err.log` 0 B，`report.json` 仍 03:51:29 旧结果；按约 19 站/分估计还需 ~45 分钟（约 10:45–10:55 结束）。
