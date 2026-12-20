@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
-"""把 sh / henan 既有景点数据合并为全国图景点层（N1）。
+"""把 sh / henan 既有景点数据与全国 5A 名录合并为全国图景点层（N1 + N4）。
 
 用法：
     python build_cn/merge_cn_spots.py
 
 产物：
     regions/cn/spots.json          全国景点数据 {meta, tiers, spots}
-    reports/n1_merge_report.json   合并报告（去重明细 / 冲突 / 分档统计）
+    reports/n1_merge_report.json   合并报告（去重明细 / 冲突 / 分档统计 / N4 5A 对账）
 
-口径（与 docs/plan-national-map-2026-12-20.md §6 N1 对齐）：
+口径（与 docs/plan-national-map-2026-12-20.md §6 N1 / N4 对齐）：
     · 去重：同名 + 同城市 + 直线距离 < 25 km ⇒ 同一处，保留信息更全的一条；
             跨源同名 + 直线距离 < 15 km ⇒ 同一处。
     · province（prov）：景点所属省级行政区代码，取自 regions/catalog.json 的区域代码表；
@@ -16,8 +16,18 @@
     · tier：全国统一分档，按各景点自身 driveMin（相对所属区域基准点的估算车程）
       统一重算：A ≤60 min，B ≤120 min，C ≤210 min，D >210 min。
       原始 tier 保留在 srcTier 字段，便于追溯。
-    · driveMin / driveRef：车程与基准点来自各自源区域（上海 / 郑州），互不可直接比较。
+    · driveMin / driveRef：上海周边与河南沿用 N1 基准（人民广场 / 二七广场）；
+      其余省份新 5A 以所在省省会为基准（见 regions/cn/assets/5a_spots.json）。
+    · N4 5A 名录（文旅部，截止 2025-03-11，359 条）：
+        1 条官方名录 ⇔ 盘上 1 条 level=="5A"。
+        优先复用既有站点作为官方代表（不新增重复图钉）：
+          · 既有 5A 站点匹配上官方条目 ⇒ 保留并补 mctName / mctYear；
+          · 既有低等级（4A 等）站点匹配上 ⇒ 升级为 5A（原等级存 srcLevel）；
+          · 未匹配上 ⇒ 以 5a_spots.json 新建（srcRegion="mct5a"，id=cn5a-###）。
+        未被官方名录认领的既有 5A 条目（同景区拆分/子景点重复计数）⇒ 降级为非 5A：
+          level 置空，原等级存 srcLevel="5A"，n4Dedup 记录原因，不删站点。
 """
+import difflib
 import io
 import json
 import math
@@ -29,6 +39,7 @@ from collections import Counter, defaultdict
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPORTS = os.path.join(ROOT, "reports")
 OUT = os.path.join(ROOT, "regions", "cn", "spots.json")
+ASSET_5A = os.path.join(ROOT, "regions", "cn", "assets", "5a_spots.json")
 
 # ---- 源区域 → 城市 → 省级代码（上海周边历史特例代码 sh） ----
 CITY_PROV = {}
@@ -52,7 +63,7 @@ DUP_KM_CROSS = 15.0
 
 TIERS = {
     "A": {"name": "近程 · ≤1h", "color": "#f4a261", "height": 3.4,
-          "desc": "距所属区域基准点（上海 / 郑州）车程估算 ≤1 小时"},
+          "desc": "距所属基准点（见 driveRef）车程估算 ≤1 小时"},
     "B": {"name": "中程 · 1–2h", "color": "#2a9d8f", "height": 2.6,
           "desc": "车程估算 1–2 小时"},
     "C": {"name": "远程 · 2–3.5h", "color": "#4d8fce", "height": 2.0,
@@ -60,6 +71,9 @@ TIERS = {
     "D": {"name": "极限 · >3.5h", "color": "#9a6fb8", "height": 1.5,
           "desc": "车程估算超过 3.5 小时"},
 }
+
+STOP = ["风景名胜区", "旅游景区", "旅游区", "风景区", "景区", "旅游", "文化旅游区", "文化", "生态",
+        "世界文化遗产", "国家公园", "国家", "博物院", "博物馆", "度假区", "游览区", "公园", "古镇", "古城"]
 
 
 def haversine_km(a, b):
@@ -72,6 +86,23 @@ def haversine_km(a, b):
 
 def norm_name(n):
     return re.sub(r"[\s　·・,，。.、:：;；'\"“”‘’()（）\[\]【】-]", "", (n or "").strip().lower())
+
+
+def norm5(n):
+    s = re.sub(r"[（(].*?[)）]", "", n or "")
+    s = re.sub(r"[\s·•\-—–、,，.。:：;；'\"/]", "", s)
+    for w in STOP:
+        s = s.replace(w, "")
+    return s
+
+
+def sim5(a, b):
+    if not a or not b:
+        return 0.0
+    r = difflib.SequenceMatcher(None, a, b).ratio()
+    if a in b or b in a:
+        r = max(r, 0.62 + 0.38 * min(len(a), len(b)) / max(len(a), len(b)))
+    return r
 
 
 def tier_of(drive_min):
@@ -134,6 +165,119 @@ def dedupe(recs):
     return kept, dropped
 
 
+def new_spot_from_5a(a):
+    yr = a.get("year") or ""
+    return {
+        "id": a["id"],
+        "name": a["name"],
+        "en": "",
+        "lat": a["lat"],
+        "lon": a["lon"],
+        "city": a["city"],
+        "level": "5A",
+        "area": a["mctName"],
+        "lvConf": "high",
+        "driveMin": a["driveMin"],
+        "tag": "国家5A级旅游景区",
+        "spot": "国家5A级旅游景区（文旅部全国5A名录，评定年份 %s；N4 全国名录入库，暂无详细图文介绍）。" % (yr or "见名录"),
+        "tips": "名录收录信息，暂无详细游玩攻略；出行前请查询景区官方开放与预约信息。",
+        "q": [a["name"], a["mctName"], a["city"] + a["name"]],
+        "prov": a["prov"],
+        "srcRegion": "mct5a",
+        "srcTier": None,
+        "driveRef": a["driveRef"],
+        "src": "mct5a:2025-03-11",
+        "mctName": a["mctName"],
+        "mctYear": yr,
+    }
+
+
+def merge_5a(recs, assets):
+    """把 359 条官方 5A 名录并入站点集合，保证 level=='5A' 恰为名录条数。
+    返回 (recs, info)；info 含对账明细。"""
+    by_prov = defaultdict(list)
+    for r in recs:
+        by_prov[r.get("prov")].append(r)
+
+    # ---- 淘汰赛：为每条官方名录找最合适的既有站点（一对一） ----
+    pairs = []
+    for ai, a in enumerate(assets):
+        an = norm5(a["name"])
+        am = norm5(a["mctName"])
+        for r in by_prov.get(a["prov"], []):
+            d = haversine_km(r, a)
+            if d > 40:
+                continue
+            rn = norm5(r.get("name"))
+            ra = norm5(r.get("area") or "")
+            ns = max(sim5(an, rn), sim5(am, rn), sim5(an, ra) if ra else 0.0)
+            if ns < 0.30 or (ns < 0.72 and d > 35):
+                continue
+            # 既有低等级站点仅在「近同名且同址」时才升级为 5A；否则新建 5A 站点（避免把湖泊/索道等误升）
+            if r.get("level") != "5A" and (ns < 0.85 or d > 10):
+                continue
+            sc = ns + max(0.0, 1.0 - d / 40.0) * 0.25 + (0.40 if r.get("level") == "5A" else 0.0)
+            pairs.append((sc, ns, d, ai, r))
+    pairs.sort(key=lambda x: -x[0])
+    used_a, used_r = {}, {}
+    for sc, ns, d, ai, r in pairs:
+        if ai in used_a or r["id"] in used_r:
+            continue
+        used_a[ai] = (sc, ns, d, r)
+        used_r[r["id"]] = ai
+
+    info = {"matchedExisting5A": [], "upgradedExisting": [], "addedNew": [], "downgradedExisting5A": []}
+    existed = list(recs)
+    matched_existing = {}
+    for ai, a in enumerate(assets):
+        if ai in used_a:
+            sc, ns, d, r = used_a[ai]
+            matched_existing[ai] = r
+            if r.get("level") == "5A":
+                info["matchedExisting5A"].append({
+                    "assetId": a["id"], "mctName": a["mctName"], "spotId": r["id"],
+                    "spotName": r["name"], "prov": a["prov"], "sim": round(ns, 2), "km": round(d, 1),
+                })
+            else:
+                prev = r.get("level") or ""
+                r["level"] = "5A"
+                r["lvConf"] = "high"
+                if not r.get("area"):
+                    r["area"] = a["mctName"]
+                r["srcLevel"] = prev
+                r["n4Upgraded"] = True
+                info["upgradedExisting"].append({
+                    "assetId": a["id"], "mctName": a["mctName"], "spotId": r["id"],
+                    "spotName": r["name"], "prov": a["prov"], "prevLevel": prev,
+                    "sim": round(ns, 2), "km": round(d, 1),
+                })
+            r["mctName"] = a["mctName"]
+            r["mctYear"] = a.get("year") or ""
+            if r.get("level") == "5A":
+                r["level"] = "5A"
+        else:
+            nr = new_spot_from_5a(a)
+            recs.append(nr)
+            info["addedNew"].append({"assetId": a["id"], "mctName": a["mctName"], "name": a["name"],
+                                     "prov": a["prov"], "city": a["city"]})
+
+    # ---- 未被官方名录认领的既有 5A ⇒ 降级为普通站点（保留、不删） ----
+    for r in existed:
+        if r.get("level") == "5A" and r["id"] not in used_r:
+            r["srcLevel"] = "5A"
+            r["level"] = ""
+            r["n4Dedup"] = "原文旅5A条目，N4 并入文旅部全国5A名录（未单列）"
+            info["downgradedExisting5A"].append({
+                "id": r["id"], "name": r["name"], "prov": r.get("prov"), "city": r.get("city"),
+                "area": r.get("area"),
+            })
+
+    # 保持 <= 1:1：校验
+    five = [r for r in recs if r.get("level") == "5A"]
+    assert len(five) == len(assets), "5A count mismatch: %d vs asset %d" % (len(five), len(assets))
+    return recs, info
+
+
 def main():
     t0 = time.time()
     sh_doc, sh_recs = load_source("sh", "上海市中心（人民广场）")
@@ -144,9 +288,17 @@ def main():
     unknown_city = sorted({(r.get("city") or "?") for r in recs if not r.get("prov")})
     kept, dropped = dedupe(recs)
 
+    # ---- N4：并入文旅部全国 5A 名录（359 条） ----
+    with io.open(ASSET_5A, encoding="utf-8") as f:
+        a5doc = json.load(f)
+    assets = a5doc["spots"]
+    kept, info5 = merge_5a(kept, assets)
+    after_n4 = len(kept)
+
     # 车程分档（全国统一）
     for r in kept:
-        r["tier"] = tier_of(float(r.get("driveMin") or 0))
+        dm = float(r.get("driveMin") or 0)
+        r["tier"] = tier_of(dm)
 
     # id 唯一性（不同源前缀已不同，仍做兜底）
     seen = {}
@@ -163,6 +315,7 @@ def main():
 
     # 输出字段（保持与既有 spots.json 结构兼容 + 全国新增字段）
     out_spots = []
+    keep_ext = ["mctName", "mctYear", "srcLevel", "n4Upgraded", "n4Dedup"]
     for r in kept:
         o = {k: r[k] for k in ["id", "name", "en", "lat", "lon", "city", "level", "area",
                               "lvConf", "tier", "driveMin", "tag", "spot", "tips", "q"]
@@ -171,6 +324,9 @@ def main():
         o["srcRegion"] = r["srcRegion"]
         o["srcTier"] = r["srcTier"]
         o["driveRef"] = r["driveRef"]
+        for k in keep_ext:
+            if k in r and r[k] is not None and r[k] != "":
+                o[k] = r[k]
         if "src" in r:
             o["src"] = r["src"]
         if "ctripBiz" in r:
@@ -181,13 +337,14 @@ def main():
     out_spots.sort(key=lambda o: (prov_order.index(o["prov"]) if o["prov"] else 99,
                                    o.get("city") or "", float(o.get("driveMin") or 0)))
 
+    five_spots = [o for o in out_spots if o.get("level") == "5A"]
     meta = {
-        "origin": {"name": "多源合并（上海周边 / 河南）", "lat": None, "lon": None},
-        "note": "driveMin 为各景点相对其所属区域基准点（上海 / 郑州）的估算单程车程，"
-                "两套基准互不可直接比较；tier 已按全国统一分档重算。",
+        "origin": {"name": "多源合并（上海周边 / 河南 / 文旅部全国5A名录）", "lat": None, "lon": None},
+        "note": "driveMin 为各景点相对其所属基准点的估算单程车程：上海周边与河南沿用 N1 基准（人民广场 / 二七广场），"
+                "其余省份新 5A 以所在省省会为基准（详见各站 driveRef），不同基准互不可直接比较；tier 已按全国统一分档重算。",
         "merge": {
             "generatedBy": "build_cn/merge_cn_spots.py",
-            "sources": ["regions/sh/spots.json", "regions/henan/spots.json"],
+            "sources": ["regions/sh/spots.json", "regions/henan/spots.json", "regions/cn/assets/5a_spots.json"],
             "inputTotal": before,
             "outputTotal": len(out_spots),
             "deduped": len(dropped),
@@ -195,6 +352,16 @@ def main():
             "tierBands": {"A": "<=60min", "B": "<=120min", "C": "<=210min", "D": ">210min"},
             "unknownCities": unknown_city,
             "idRenamed": id_renamed,
+            "n4": {
+                "asset": "regions/cn/assets/5a_spots.json",
+                "assetCount": len(assets),
+                "dataAsOf": a5doc.get("meta", {}).get("dataAsOf"),
+                "matchedExisting5A": len(info5["matchedExisting5A"]),
+                "upgradedExisting": len(info5["upgradedExisting"]),
+                "addedNew": len(info5["addedNew"]),
+                "downgradedExisting5A": len(info5["downgradedExisting5A"]),
+                "level5AAfter": len(five_spots),
+            },
             "at": time.strftime("%Y-%m-%d %H:%M:%S"),
         },
     }
@@ -217,6 +384,16 @@ def main():
         "tierChanged": sum(1 for o in out_spots if o["tier"] != o["srcTier"]),
         "bytes": os.path.getsize(OUT),
         "elapsed": round(time.time() - t0, 1),
+        "n4": {
+            "assetCount": len(assets),
+            "afterN4Total": after_n4,
+            "level5AAfter": len(five_spots),
+            "fiveAByProv": dict(Counter(o["prov"] for o in five_spots)),
+            "matchedExisting5A": info5["matchedExisting5A"],
+            "upgradedExisting": info5["upgradedExisting"],
+            "addedNew": info5["addedNew"],
+            "downgradedExisting5A": info5["downgradedExisting5A"],
+        },
     }
     os.makedirs(REPORTS, exist_ok=True)
     rp = os.path.join(REPORTS, "n1_merge_report.json")
@@ -224,8 +401,9 @@ def main():
         json.dump(stats, f, ensure_ascii=False, indent=1)
     print("[merge] total=%d (in=%d dedup=%d) prov=%s tier=%s level=%s" % (
         stats["total"], before, len(dropped), stats["byProvince"], stats["byTier"], stats["byLevel"]))
-    print("[merge] tierChanged=%d cities=%d bytes=%d -> %s" % (
-        stats["tierChanged"], stats["cities"], stats["bytes"], OUT))
+    print("[merge] N4 5A=%d (matched5A=%d upgraded=%d new=%d downgradedOld=%d) cities=%d bytes=%d" % (
+        len(five_spots), len(info5["matchedExisting5A"]), len(info5["upgradedExisting"]),
+        len(info5["addedNew"]), len(info5["downgradedExisting5A"]), stats["cities"], stats["bytes"]))
     print("[merge] report -> %s" % rp)
 
 

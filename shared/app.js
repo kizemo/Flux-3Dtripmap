@@ -1165,10 +1165,12 @@ function layoutWaterLabels(w, h) {
   }
   if (!WL.length || !state.waterNameOn) return;
   const boxes = (placeStats.boxes || []).slice();               // 地名优先占位
+  const softPins = [];   // 纯等级小徽标（lvlonly，未选中）：地标级水系无空位时可让其让位
   pins.forEach(p => {
     const el = p.label;
     if (!el || el.style.display === 'none' || !el._w || !p.screen.vis || !p.lbox) return;
     boxes.push(p.lbox);
+    if (el.classList.contains('lvlonly') && !el.classList.contains('act')) softPins.push({ box: p.lbox, el });
   });
   isoLabels.forEach(l => {
     if (!l.vis) return;
@@ -1233,16 +1235,56 @@ function layoutWaterLabels(w, h) {
     const hw = (el._w || 48) / 2 + 3;
     const hh = el._h || 18;
     const px = x.sx, py = x.sy;
-    const top = py - hh - 2, bot = py + 4;
-    let hit = false;
-    for (let k = 0; k < boxes.length; k++) {
-      const b = boxes[k];
-      if (px + hw > b[0] && px - hw < b[2] && bot > b[1] && top < b[3]) { hit = true; break; }
+    // 2026-12-20 N4 修复：水系标签仍走同一避让体系（与其他标签一律不重叠），但锚点上方
+    // 单个位置被挡时，沿相邻方位（更高一行 / 下方 / 左右 / 四角）有限回退。5A 名录补全后
+    // 全国图钉变密，单点贪心会把地标水系整片挤掉（曾导致全国总览 10 条 rank0 候选全被挡）。
+    const OFFS = [];
+    const orows = [0, -(hh + 6), hh + 10, -(2 * hh + 12), 2 * hh + 16,
+                   -(3 * hh + 18), 3 * hh + 22];
+    const ocols = [0, -(hw + 10), hw + 10, -(2 * hw + 20), 2 * hw + 20,
+                   -(3 * hw + 30), 3 * hw + 30];
+    for (let oi = 0; oi < orows.length; oi++) {
+      for (let oj = 0; oj < ocols.length; oj++) OFFS.push([ocols[oj], orows[oi]]);
+    }
+    let hit = true, qx = px, qy = py;
+    for (let o = 0; o < OFFS.length; o++) {
+      const cx = px + OFFS[o][0], cy = py + OFFS[o][1];
+      const l = cx - hw, r = cx + hw, top = cy - hh - 2, bot = cy + 4;
+      if (o > 0 && (l < -40 || r > w + 40 || top < 60 || bot > h + 20)) continue;
+      let h2 = false;
+      for (let k = 0; k < boxes.length; k++) {
+        const b = boxes[k];
+        if (r > b[0] && l < b[2] && bot > b[1] && top < b[3]) { h2 = true; break; }
+      }
+      if (!h2) { hit = false; qx = cx; qy = cy; break; }
+    }
+    // 最后一级回退（仅 rank0 地标水系）：邻近网格仍无空位时，允许压掉冲突的纯等级小徽标
+    if (hit && x.rank === 0 && softPins.length) {
+      const softSet = new Set(softPins.map(s => s.box));
+      for (let o = 0; o < OFFS.length && hit; o++) {
+        const cx = px + OFFS[o][0], cy = py + OFFS[o][1];
+        const l = cx - hw, r = cx + hw, top = cy - hh - 2, bot = cy + 4;
+        if (o > 0 && (l < -40 || r > w + 40 || top < 60 || bot > h + 20)) continue;
+        let h2 = false;
+        for (let k = 0; k < boxes.length; k++) {
+          const b = boxes[k];
+          if (softSet.has(b)) continue;
+          if (r > b[0] && l < b[2] && bot > b[1] && top < b[3]) { h2 = true; break; }
+        }
+        if (!h2) {
+          hit = false; qx = cx; qy = cy;
+          for (let k = 0; k < softPins.length; k++) {
+            const b = softPins[k].box;
+            if (r > b[0] && l < b[2] && bot > b[1] && top < b[3]) hideLabel(softPins[k].el);
+          }
+        }
+      }
     }
     if (hit) { hideLabel(el); continue; }
-    boxes.push([px - hw, top, px + hw, bot]);
-    if (waterLabelStats.boxes.length < 800) waterLabelStats.boxes.push([px - hw, top, px + hw, bot]);
-    placeLabel(el, px, py);
+    const box = [qx - hw, qy - hh - 2, qx + hw, qy + 4];
+    boxes.push(box);
+    if (waterLabelStats.boxes.length < 800) waterLabelStats.boxes.push(box);
+    placeLabel(el, qx, qy);
     x.drawn = true;
     waterLabelStats.drawn++;
     if (waterLabelStats.names.length < 800) waterLabelStats.names.push([x.kind, x._lon, x._lat, x.name, x.rank, Math.round(px), Math.round(py)]);

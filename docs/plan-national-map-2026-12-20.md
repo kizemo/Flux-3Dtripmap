@@ -156,8 +156,17 @@ regions/cn/
 
 ---
 
-## 9. 盘上现状（2026-12-20，N3 完成后更新）
+## 9. 盘上现状（2026-12-20，N4 完成后更新）
 
+- **N4 已完成并落盘**（详见 `docs/handoff-2026-12-20-n4-5a.md`，自包含）：
+  - 数据：新增 `build_cn/make_cn_5a.py` 与 `regions/cn/assets/5a_spots.json`（359 条 / 109,724 B / cities=224；文旅部数据服务 359 条，dataAsOf 2025-03-11；坐标 airmole 305 / tuansuwu 52 / manual 2）。
+  - 合并：`build_cn/merge_cn_spots.py` 新增 `merge_5a`（1 条官方名录 ⇔ 1 条 `level=="5A"`：复用既有 75 + 新建 `cn5a-001..` 284 + 未认领旧 5A 降级 101 + 非 5A 升级 0；断言 5A==359）。合并后 `regions/cn/spots.json` **3,106 站 / 231 城 / 31 省级行政区**；分级 5A 359 / 4A 861 / 3A 488 / 2A 95 / 1A 1 / 未评级 1,302。
+  - 配置：`build_cn/make_cn_assets.py` 回读 `5a_spots.json`/`spots.json` 更新 about 文案；`regions/cn/region.json` 与 `views.json`（35 视图不变）重生成。
+  - **运行时修复 `shared/app.js`（N4 触发）**：新增 284 个全国 5A 图钉后，水系标签仍按单点贪心排最后，全国总览 10 条 rank0 候选全部被新增图钉标签挡住（湖北长江/汉江也被新建 5A 三峡大坝/古隆中挡住）。修复：`layoutWaterLabels` 保留同一避让体系（仍不重叠），被挡时按 7×7 邻近网格回退；rank0 地标水系仍无空位时允许压掉冲突的纯等级小徽标（`lvlonly`，未选中态，逐帧重算）。修复后 n3 探针 42/42（全国总览 10/10 地标水系可见：长江/黄河/珠江/塔里木河/雅鲁藏布江/澜沧江/鄱阳湖/洞庭湖/太湖/青海湖；湖北 3/3；青海 5/5 含青海湖）。
+  - 产物 `dist/cn/`：`index.html` 813,179 B + `data/{base,elev,ranges,region,spots,waterlabels}.js` 6 文件 5,553,056 B（≈5.30 MiB / 5.55 MB；单层最大 spots 1,880,044 B ≤ 8 MB、壳 0.78 MiB ≤ 2 MB、首屏 ≈5.55 MB ≤ 30 MB）。
+  - 门禁：`reports/n4_probe.mjs`（本轮新增）20/21→修抽样后重跑见 `docs/handoff-2026-12-20-n4-5a.md` §3.4；回归 `n3_probe` **42/42 PASS**（修复后）、`n2_probe` **35/35 PASS**、`n1_probe` **29/29 PASS**、`n1_regress` **20/20 PASS**、`n0_probe` **TOTAL=30 FAIL=0**；首屏 `__READY` 实测约 14.1 s（预算 ≤20 s，`reports/n4_probe.json` readyMs）。
+  - 已知项：旧 5A 降级 101 条（组合条目按得分匹配到其中一个代表，其余旧子景点降为无等级但保留站点）；新 5A 重名 2 条（华侨城、洪泽湖湿地）；官方名录截止 2025-03-11。
+  - N5 体积预估：按 N4 系数（1,880,044 / 3,106 ≈ 605 B/站），4A 约 +3,500 家 ≈ +2.1 MB ⇒ `spots.js` 约 4 MB，仍 ≤8 MB。
 - **N3 已完成并落盘**（详见 `docs/handoff-2026-12-20-n3-water.md`，自包含）：
   - 数据：新增 `build_cn/make_cn_water.py`（12,976 B）与 `regions/cn/assets/water_labels.json`（17,309 B），共 **61 条水系**；rank0 11（长江, 黄河, 珠江, 黑龙江, 塔里木河, 雅鲁藏布江, 澜沧江, 鄱阳湖, 洞庭湖, 太湖, 青海湖）/ rank1 25 / rank2 25；湖泊 31 / 河流 30；覆盖 32 个省级代码，`unknownOrBad` 空。生成报告 `reports/n3_water_report.json`。
   - 运行时 `shared/app.js`（补丁 `reports/patch_n3.py`）：CFG 加 `waterGate [1e9, 3600, 1500]`；WL 映射兼容旧 5 元组与新对象（`provs` / `reps`）；`layoutWaterLabels` 全国分支按视图省份过滤 + `waterGate` 距离门控 + 遮罩外优先遍历 `reps` 找代表点（找不到退回 `waterRepOf`）；分省模式维持 `waterRankLimit`（620/260）旧逻辑；`__app.layers.waterLabels` 增加 `list()/visible()` 与 `stats().rep`。
@@ -192,6 +201,6 @@ regions/cn/
 1. （已完成）N1 景点合入 + 视图按省过滤 + 全国尺度阈值，门禁 29/29 + 20/20。
 2. （已完成）**N2 山系名称**：`regions/cn/assets/ranges.json` 59 条、`dist/cn/data/ranges.js` 已生成、按视图收窄 + 相机拟合修复，门禁 35/35 + 29/29 + 20/20 + 30/30（详见 `docs/handoff-2026-12-20-n2-ranges.md`）。
 3. （已完成）**N3 水系名称**：`regions/cn/assets/water_labels.json` 61 条（11/25/25）、`dist/cn/data/waterlabels.js` 已生成、`waterGate [1e9,3600,1500]` + 视图省份 + `reps` 代表点回落，门禁 42/42 + 35/35 + 29/29 + 20/20 + 30/30（详见 `docs/handoff-2026-12-20-n3-water.md`）。
-4. **N4 全国 5A 名录（下一棒）**（约 350 家量级）并入 `regions/cn/spots.json`，补齐当前 176 站覆盖的省份空白；扩展 `build_cn/merge_cn_spots.py`；N4 收口时记录「单层体积 / 首屏时间实测」（§7 预算）。
-5. 之后按 §6 顺序 N5 4A → N6 3A/2A → N7 高速 → N8 国道 → N9 省道。
+4. （已完成）**N4 全国 5A 名录**：`regions/cn/assets/5a_spots.json` 359 条、`merge_5a` 并出 3,106 站（5A 359 / 31 省 / 231 城）、`shared/app.js` 水系标签回退修复、n3 42/42 + n2 35/35 + n1 29/29 + n1_regress 20/20 + n0 30/30 + n4 探针，单层 1.80 MB / 首屏 ≈5.55 MB / `__READY` ≈14.1 s（详见 `docs/handoff-2026-12-20-n4-5a.md`）。
+5. **N5 全国 4A 名录（下一棒）**（约 3,000–4,000 家量级）：先定数据源与去重/坐标口径，可把 `merge_5a` 扩成通用 `merge_level(level)`；注意 `spots.js` 体积预算 ≤8 MB（预估 4A 后约 4 MB）。之后按 §6 顺序 N6 3A/2A → N7 高速 → N8 国道 → N9 省道。
 6. （需用户授权，勿自行动）重打包 `dist/sh` / `dist/henan`；部署 `dist/cn/` 到 aiec.fun。

@@ -553,6 +553,26 @@ def gen_views():
         wtr_total = len(wl)
         wtr_rank0 = sum(1 for w in wl if w.get("rank") == 0)
         wtr_rank1 = sum(1 for w in wl if w.get("rank") == 1)
+    # N4：about 文案里的 5A 名录条数 / 站点总数 / 覆盖城市从盘上回读
+    a5_path = os.path.join(ROOT, "regions", "cn", "assets", "5a_spots.json")
+    n4_total, n4_asof = 0, "2025-03-11"
+    if os.path.exists(a5_path):
+        with open(a5_path, "r", encoding="utf-8") as f:
+            ad = json.load(f)
+        n4_total = len(ad.get("spots", []))
+        n4_asof = (ad.get("meta", {}) or {}).get("dataAsOf") or n4_asof
+    sp_total, sp_provs, sp_cities, sp_5a, sp_new5a = 0, 0, 0, 0, 0
+    sp_path = os.path.join(ROOT, "regions", "cn", "spots.json")
+    if os.path.exists(sp_path):
+        with open(sp_path, "r", encoding="utf-8") as f:
+            sd = json.load(f)
+        sl = sd.get("spots", []) if isinstance(sd, dict) else sd
+        sp_total = len(sl)
+        sp_provs = len({s.get("prov") for s in sl if s.get("prov")})
+        sp_cities = len({s.get("city") for s in sl if s.get("city")})
+        sp_5a = sum(1 for s in sl if s.get("level") == "5A")
+        sp_new5a = sum(1 for s in sl if str(s.get("id", "")).startswith("cn5a-"))
+    n4_reuse = max(0, n4_total - sp_new5a)
     cfg = {
         "code": "cn",
         "mode": "national",
@@ -608,10 +628,12 @@ def gen_views():
         "waterGate": [1000000000, 3600, 1500],
         "statSuffix": "全国",
         "about": [
-            "<p><b>全国统一图（N1 景点层 + N2 山系层 + N3 水系层）</b>：一张全国运行时 + 视图预设。左上角标题可下拉切换区域：切换 = 相机定位 + 区域遮罩重绘 + 景点/清单/导览按省份收窄。景点数据 = 上海周边 2,578 站 + 河南 245 站去重合并（共 2,822 站，覆盖沪苏浙皖赣豫 49 城）。山系层共 %d 条（河南 %d 条并入全国主要山系）：全国总览只显示全国级（喜马拉雅 / 昆仑山 / 天山 / 秦岭 / 太行山 等），切到省视图按省份 + 遮罩收窄并放出省级 / 地方级山系，悬停可看主峰海拔与简介。水系层共 %d 条（地标级 %d / 省级 %d / 地方级 %d）：全国总览只显示地标级（长江 / 黄河 / 珠江 / 黑龙江 / 塔里木河 / 雅鲁藏布江 / 澜沧江 / 太湖 / 鄱阳湖 / 洞庭湖 / 青海湖），切到省视图按省份 + 遮罩收窄并逐级放出省级 / 地方级湖河名称（带水滴图标，可开关）。</p>" % (rng_total, rng_henan, wtr_total, wtr_rank0, wtr_rank1, wtr_total - wtr_rank0 - wtr_rank1),
+            "<p><b>全国统一图（N1 景点层 + N2 山系层 + N3 水系层 + N4 全国 5A 名录）</b>：一张全国运行时 + 视图预设。左上角标题可下拉切换区域：切换 = 相机定位 + 区域遮罩重绘 + 景点/清单/导览按省份收窄。景点数据 = 上海周边 2,578 站 + 河南 245 站去重合并（2,822 站），再并入文旅部全国 5A 名录（截至 %s，%d 条：新增 %d 站 + 对应既有 5A 条目 %d 条），共 %s 站，覆盖 %d 个省级行政区 / %d 城；其中 5A 级 %d 条（1:1 对应官方名录）。山系层共 %d 条（河南 %d 条并入全国主要山系）：全国总览只显示全国级（喜马拉雅 / 昆仑山 / 天山 / 秦岭 / 太行山 等），切到省视图按省份 + 遮罩收窄并放出省级 / 地方级山系，悬停可看主峰海拔与简介。水系层共 %d 条（地标级 %d / 省级 %d / 地方级 %d）：全国总览只显示地标级（长江 / 黄河 / 珠江 / 黑龙江 / 塔里木河 / 雅鲁藏布江 / 澜沧江 / 太湖 / 鄱阳湖 / 洞庭湖 / 青海湖），切到省视图按省份 + 遮罩收窄并逐级放出省级 / 地方级湖河名称（带水滴图标，可开关）。</p>" % (
+                n4_asof, n4_total, sp_new5a, n4_reuse, format(sp_total, ","), sp_provs, sp_cities, sp_5a,
+                rng_total, rng_henan, wtr_total, wtr_rank0, wtr_rank1, wtr_total - wtr_rank0 - wtr_rank1),
             "<p><b>地形/底图</b>：地图模式底图由 OpenFreeMap 矢量瓦片（z6 概览级）在构建期重新渲染（水体 / 水道 / 地表覆盖 / 土地利用 / 公园），不含道路与文字；卫星模式底图 © Esri World Imagery；高程 © AWS terrain-tiles / Mapzen terrarium（CC-BY）；行政区划边界来自阿里云 DataV GeoAtlas（省级外环简化）。</p>",
             "<p><b>区域遮罩</b>：所选区域 = 对应省级行政区外环的并集（上海周边含沪苏浙皖 + 上饶市），范围外渲染为画布背景色；全国视图不遮罩。</p>",
-            "<p><b>交互</b>：纯前端分片数据包（dist/cn/index.html + data/*.js），离线可双击打开；景点为无图占位卡（暂无实拍照片），后续按 N4–N9 补 5A/4A 名录与公路网图层。</p>",
+            "<p><b>交互</b>：纯前端分片数据包（dist/cn/index.html + data/*.js），离线可双击打开；景点为无图占位卡（暂无实拍照片），景区等级已含全国 5A 名录（N4），后续按 N5–N9 补 4A 名录与公路网图层。</p>",
         ],
     }
     rp = os.path.join(ROOT, "regions", "cn", "region.json")
