@@ -166,7 +166,8 @@ regions/cn/
   - 部署脚本：`build/deploy_aiec.py` 新增 `region_files(code)` 递归收集 `dist/<code>/**`（含 `data/*.js`）；`--region cn --list` 列出 7 文件；**未执行上传**。
   - 产物 `dist/cn/`：`index.html` 814,095 B + `data/{base,elev,ranges,region,spots,waterlabels}.js` 6 文件 8,213,603 B（≈8.21 MB；单层最大 spots 4,540,591 B ≈ 4.33 MiB ≤ 8 MB、壳 0.78 MiB ≤ 2 MB、首屏 ≈9,027,698 B ≈ 8.61 MiB ≤ 30 MB）。
   - 门禁：`reports/n4_probe.mjs` **22/22 PASS**（`readyMs=10901`）；回归 `n3_probe` **42/42 PASS**、`n2_probe` **35/35 PASS**、`n1_probe` **29/29 PASS**、`n1_regress` **20/20 PASS**、`n0_probe` **TOTAL=30 FAIL=0**（日志 `reports/gate_run_n5.log`）。
-  - 已知项：855 条无坐标未上图；297 条既有 4A 降级保留站点；`dist/cn` 未部署（全国页面线上链接待授权后提供）。
+  - 已知项：855 条无坐标未上图；297 条既有 4A 降级保留站点。
+  - **已部署上线（用户当轮授权）**：`python -X utf8 build\deploy_aiec.py --region cn` 上传 7 文件、远端 sha256 逐文件 OK；线上 `https://www.aiec.fun/tripmap/cn/index.html` HTTP 200 含 N5 文案，`data/spots.js` 线上 sha256 与本地一致（日志 `reports/deploy_n5_cn.log`）；目录页 `dist/regions.json` 未登记 cn。
 - **N4 已完成并落盘**（详见 `docs/handoff-2026-12-20-n4-5a.md`，自包含）：
   - 数据：新增 `build_cn/make_cn_5a.py` 与 `regions/cn/assets/5a_spots.json`（359 条 / 109,724 B / cities=224；文旅部数据服务 359 条，dataAsOf 2025-03-11；坐标 airmole 305 / tuansuwu 52 / manual 2）。
   - 合并：`build_cn/merge_cn_spots.py` 新增 `merge_5a`（1 条官方名录 ⇔ 1 条 `level=="5A"`：复用既有 75 + 新建 `cn5a-001..` 284 + 未认领旧 5A 降级 101 + 非 5A 升级 0；断言 5A==359）。合并后 `regions/cn/spots.json` **3,106 站 / 231 城 / 31 省级行政区**；分级 5A 359 / 4A 861 / 3A 488 / 2A 95 / 1A 1 / 未评级 1,302。
@@ -213,4 +214,4 @@ regions/cn/
 4. （已完成）**N4 全国 5A 名录**：`regions/cn/assets/5a_spots.json` 359 条、`merge_5a` 并出 3,106 站（5A 359 / 31 省 / 231 城）、`shared/app.js` 水系标签回退修复、n3 42/42 + n2 35/35 + n1 29/29 + n1_regress 20/20 + n0 30/30 + n4 21/21，单层 1.80 MB / 首屏 ≈5.55 MB / `__READY` 18278 ms（详见 `docs/handoff-2026-12-20-n4-5a.md`）。
 5. （已完成）**N5 全国 4A 名录**：`regions/cn/assets/4a_spots.json` 5,090 条（有坐标 4,235）、`merge_4a` 并出 6,761 站（4A 4,231 / 31 省 / 370 城）、`shared/app.js` 视口缓存修复首屏、n4 22/22 + n3 42/42 + n2 35/35 + n1 29/29 + n1_regress 20/20 + n0 30/30，单层 4.33 MiB / 首屏 ≈8.61 MiB / `__READY` 10901 ms（详见 `docs/handoff-2026-12-20-n5-4a.md`）。
 6. **N6 3A / 2A / 1A（下一棒）**：先评估 `spots.js` 体积余量（当前 4.33 MiB，预算 ≤8 MB），必要时按 plan §7 做 LOD/分片或按等级裁剪；之后 N7 高速 → N8 国道 → N9 省道。
-7. （需用户授权，勿自行动）部署 `dist/cn/` 到 aiec.fun（`python build/deploy_aiec.py --region cn`，授权后全国页面链接 `https://www.aiec.fun/tripmap/cn/index.html`）；重打包 `dist/sh` / `dist/henan`。
+7. （部署已完成，用户 2026-12-20 授权）`dist/cn/` 已部署 aiec.fun：`https://www.aiec.fun/tripmap/cn/index.html`；仍待确认：目录页 `dist/regions.json` 是否登记 cn、重打包 `dist/sh` / `dist/henan`（需用户授权，勿自行动）。
