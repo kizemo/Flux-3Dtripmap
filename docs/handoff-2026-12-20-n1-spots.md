@@ -7,7 +7,7 @@
 ## 0. 当前状态（2026-12-20 盘上复核）
 
 - **本会话阶段任务已完成**：N1（全国景点合入 + 视图按省过滤 + 全国尺度阈值）落地；N1 探针 **29/29 PASS**、旧路径回归 **20/20 PASS**（详见 §3.4）。
-- **git**：本轮改动**尚未提交**（工作区有改动，见 §3.6 白名单）；上一提交 `b1f1b51`（`docs(n0): add 12:17 status refresh and relay note to handoff/plan`）。
+- **git**：本轮改动**已提交并推送** —— 提交 `c71656c`（`feat(n1): merge 2822 national spots into cn map with province-scoped filtering`）；`git ls-remote origin refs/heads/main` 回读 `c71656c00f226cecf3d446d9a6204d7a4233a8ab`，与本地 HEAD 一致。提交按白名单显式 `git add`（禁止 `git add -A`），共 11 个文件。
 - **未做 / 待授权**：① 部署 aiec.fun 未获授权，线上与 `dist/cn/` 均未上传；② `dist/sh/index.html`、`dist/henan/index.html` 未用新共享运行时重打包（本轮回归用的是 `build/smoke/n1_regress_*.html` 临时副本，正式产物未被覆盖）；③ **N2（山系名称）未开始**。
 - **下阶段入口**：按本文 §7 与 `docs/plan-national-map-2026-12-20.md` §6 从 N2 开始（全国山系名称层）。
 
