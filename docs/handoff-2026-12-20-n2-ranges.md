@@ -142,4 +142,6 @@
 
 ## 9. 提交回执
 
-- 提交：见下方提交后回填行（提交哈希 + `git ls-remote origin refs/heads/main` 远端一致回读）。
+- 提交：`592ecb2670eee88a5ba29ac1b363c276393d7d6d`（`feat(n2): add 59 national range labels with view-scoped visibility and fix province camera fit`），11 个文件（白名单显式 `git add`）。
+- 推送：`4e3b5e0..592ecb2 main -> main`；`git ls-remote origin refs/heads/main` 回读 `592ecb2670eee88a5ba29ac1b363c276393d7d6d`，与本地 HEAD 一致。
+- 本节回填后另有 docs 提交仅记录回执（`docs(n2): record commit 592ecb2 push receipt in handoff`），不影响上述代码提交。
