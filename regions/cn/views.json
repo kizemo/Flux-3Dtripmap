@@ -1,0 +1,666 @@
+[
+ {
+  "code": "all",
+  "name": "全国",
+  "title": "中国 · 3D 旅行地图",
+  "view": {
+   "lon": 104.299,
+   "lat": 31.9513,
+   "dist": 5304,
+   "pitch": 1.5707963267948966
+  },
+  "maskUnits": "all",
+  "filter": null
+ },
+ {
+  "code": "sh",
+  "name": "上海周边",
+  "title": "上海周边 · 3D 旅行地图",
+  "view": {
+   "lon": 118.8595,
+   "lat": 31.2177,
+   "dist": 685,
+   "pitch": 1.5707963267948966
+  },
+  "maskUnits": [
+   310000,
+   320000,
+   330000,
+   340000,
+   361100
+  ],
+  "filter": {
+   "provinces": [
+    "sh",
+    "shanghai"
+   ]
+  }
+ },
+ {
+  "code": "jiangsu",
+  "name": "江苏",
+  "title": "江苏 · 3D 旅行地图",
+  "view": {
+   "lon": 119.1693,
+   "lat": 32.9683,
+   "dist": 483,
+   "pitch": 1.5707963267948966
+  },
+  "maskUnits": [
+   320000
+  ],
+  "filter": {
+   "provinces": [
+    "jiangsu"
+   ]
+  }
+ },
+ {
+  "code": "zhejiang",
+  "name": "浙江",
+  "title": "浙江 · 3D 旅行地图",
+  "view": {
+   "lon": 120.432,
+   "lat": 29.1804,
+   "dist": 414,
+   "pitch": 1.5707963267948966
+  },
+  "maskUnits": [
+   330000
+  ],
+  "filter": {
+   "provinces": [
+    "zhejiang"
+   ]
+  }
+ },
+ {
+  "code": "anhui",
+  "name": "安徽",
+  "title": "安徽 · 3D 旅行地图",
+  "view": {
+   "lon": 117.2661,
+   "lat": 32.0609,
+   "dist": 410,
+   "pitch": 1.5707963267948966
+  },
+  "maskUnits": [
+   340000
+  ],
+  "filter": {
+   "provinces": [
+    "anhui"
+   ]
+  }
+ },
+ {
+  "code": "fujian",
+  "name": "福建",
+  "title": "福建 · 3D 旅行地图",
+  "view": {
+   "lon": 118.1586,
+   "lat": 25.9553,
+   "dist": 397,
+   "pitch": 1.5707963267948966
+  },
+  "maskUnits": [
+   350000
+  ],
+  "filter": {
+   "provinces": [
+    "fujian"
+   ]
+  }
+ },
+ {
+  "code": "jiangxi",
+  "name": "江西",
+  "title": "江西 · 3D 旅行地图",
+  "view": {
+   "lon": 116.0296,
+   "lat": 27.3167,
+   "dist": 422,
+   "pitch": 1.5707963267948966
+  },
+  "maskUnits": [
+   360000
+  ],
+  "filter": {
+   "provinces": [
+    "jiangxi"
+   ]
+  }
+ },
+ {
+  "code": "shandong",
+  "name": "山东",
+  "title": "山东 · 3D 旅行地图",
+  "view": {
+   "lon": 118.7665,
+   "lat": 36.4019,
+   "dist": 680,
+   "pitch": 1.5707963267948966
+  },
+  "maskUnits": [
+   370000
+  ],
+  "filter": {
+   "provinces": [
+    "shandong"
+   ]
+  }
+ },
+ {
+  "code": "taiwan",
+  "name": "台湾",
+  "title": "台湾 · 3D 旅行地图",
+  "view": {
+   "lon": 122.0029,
+   "lat": 23.9284,
+   "dist": 445,
+   "pitch": 1.5707963267948966
+  },
+  "maskUnits": [
+   710000
+  ],
+  "filter": {
+   "provinces": [
+    "taiwan"
+   ]
+  }
+ },
+ {
+  "code": "henan",
+  "name": "河南",
+  "title": "河南 · 3D 旅行地图",
+  "view": {
+   "lon": 113.5021,
+   "lat": 33.9098,
+   "dist": 541,
+   "pitch": 1.5707963267948966
+  },
+  "maskUnits": [
+   410000
+  ],
+  "filter": {
+   "provinces": [
+    "henan"
+   ]
+  }
+ },
+ {
+  "code": "hubei",
+  "name": "湖北",
+  "title": "湖北 · 3D 旅行地图",
+  "view": {
+   "lon": 112.2533,
+   "lat": 31.1762,
+   "dist": 669,
+   "pitch": 1.5707963267948966
+  },
+  "maskUnits": [
+   420000
+  ],
+  "filter": {
+   "provinces": [
+    "hubei"
+   ]
+  }
+ },
+ {
+  "code": "hunan",
+  "name": "湖南",
+  "title": "湖南 · 3D 旅行地图",
+  "view": {
+   "lon": 111.5219,
+   "lat": 27.416,
+   "dist": 470,
+   "pitch": 1.5707963267948966
+  },
+  "maskUnits": [
+   430000
+  ],
+  "filter": {
+   "provinces": [
+    "hunan"
+   ]
+  }
+ },
+ {
+  "code": "guangdong",
+  "name": "广东",
+  "title": "广东 · 3D 旅行地图",
+  "view": {
+   "lon": 113.4241,
+   "lat": 22.8865,
+   "dist": 649,
+   "pitch": 1.5707963267948966
+  },
+  "maskUnits": [
+   440000
+  ],
+  "filter": {
+   "provinces": [
+    "guangdong"
+   ]
+  }
+ },
+ {
+  "code": "guangxi",
+  "name": "广西",
+  "title": "广西 · 3D 旅行地图",
+  "view": {
+   "lon": 108.2746,
+   "lat": 23.728,
+   "dist": 652,
+   "pitch": 1.5707963267948966
+  },
+  "maskUnits": [
+   450000
+  ],
+  "filter": {
+   "provinces": [
+    "guangxi"
+   ]
+  }
+ },
+ {
+  "code": "hainan",
+  "name": "海南",
+  "title": "海南 · 3D 旅行地图",
+  "view": {
+   "lon": 113.215,
+   "lat": 12.1186,
+   "dist": 796,
+   "pitch": 1.5707963267948966
+  },
+  "maskUnits": [
+   460000
+  ],
+  "filter": {
+   "provinces": [
+    "hainan"
+   ]
+  }
+ },
+ {
+  "code": "xianggang",
+  "name": "香港",
+  "title": "香港 · 3D 旅行地图",
+  "view": {
+   "lon": 114.1248,
+   "lat": 22.3687,
+   "dist": 120.0,
+   "pitch": 1.5707963267948966
+  },
+  "maskUnits": [
+   810000
+  ],
+  "filter": {
+   "provinces": [
+    "xianggang"
+   ]
+  }
+ },
+ {
+  "code": "aomen",
+  "name": "澳门",
+  "title": "澳门 · 3D 旅行地图",
+  "view": {
+   "lon": 113.5692,
+   "lat": 22.1599,
+   "dist": 120.0,
+   "pitch": 1.5707963267948966
+  },
+  "maskUnits": [
+   820000
+  ],
+  "filter": {
+   "provinces": [
+    "aomen"
+   ]
+  }
+ },
+ {
+  "code": "beijing",
+  "name": "北京",
+  "title": "北京 · 3D 旅行地图",
+  "view": {
+   "lon": 116.4706,
+   "lat": 40.2558,
+   "dist": 180,
+   "pitch": 1.5707963267948966
+  },
+  "maskUnits": [
+   110000
+  ],
+  "filter": {
+   "provinces": [
+    "beijing"
+   ]
+  }
+ },
+ {
+  "code": "tianjin",
+  "name": "天津",
+  "title": "天津 · 3D 旅行地图",
+  "view": {
+   "lon": 117.3864,
+   "lat": 39.4077,
+   "dist": 120.0,
+   "pitch": 1.5707963267948966
+  },
+  "maskUnits": [
+   120000
+  ],
+  "filter": {
+   "provinces": [
+    "tianjin"
+   ]
+  }
+ },
+ {
+  "code": "hebei",
+  "name": "河北",
+  "title": "河北 · 3D 旅行地图",
+  "view": {
+   "lon": 116.6686,
+   "lat": 39.4095,
+   "dist": 552,
+   "pitch": 1.5707963267948966
+  },
+  "maskUnits": [
+   130000
+  ],
+  "filter": {
+   "provinces": [
+    "hebei"
+   ]
+  }
+ },
+ {
+  "code": "shanxi",
+  "name": "山西",
+  "title": "山西 · 3D 旅行地图",
+  "view": {
+   "lon": 112.3992,
+   "lat": 37.7242,
+   "dist": 374,
+   "pitch": 1.5707963267948966
+  },
+  "maskUnits": [
+   140000
+  ],
+  "filter": {
+   "provinces": [
+    "shanxi"
+   ]
+  }
+ },
+ {
+  "code": "neimenggu",
+  "name": "内蒙古",
+  "title": "内蒙古 · 3D 旅行地图",
+  "view": {
+   "lon": 111.6207,
+   "lat": 45.9403,
+   "dist": 2488,
+   "pitch": 1.5707963267948966
+  },
+  "maskUnits": [
+   150000
+  ],
+  "filter": {
+   "provinces": [
+    "neimenggu"
+   ]
+  }
+ },
+ {
+  "code": "liaoning",
+  "name": "辽宁",
+  "title": "辽宁 · 3D 旅行地图",
+  "view": {
+   "lon": 122.3187,
+   "lat": 41.1491,
+   "dist": 598,
+   "pitch": 1.5707963267948966
+  },
+  "maskUnits": [
+   210000
+  ],
+  "filter": {
+   "provinces": [
+    "liaoning"
+   ]
+  }
+ },
+ {
+  "code": "jilin",
+  "name": "吉林",
+  "title": "吉林 · 3D 旅行地图",
+  "view": {
+   "lon": 126.4814,
+   "lat": 43.6468,
+   "dist": 833,
+   "pitch": 1.5707963267948966
+  },
+  "maskUnits": [
+   220000
+  ],
+  "filter": {
+   "provinces": [
+    "jilin"
+   ]
+  }
+ },
+ {
+  "code": "heilongjiang",
+  "name": "黑龙江",
+  "title": "黑龙江 · 3D 旅行地图",
+  "view": {
+   "lon": 128.1389,
+   "lat": 48.7493,
+   "dist": 1198,
+   "pitch": 1.5707963267948966
+  },
+  "maskUnits": [
+   230000
+  ],
+  "filter": {
+   "provinces": [
+    "heilongjiang"
+   ]
+  }
+ },
+ {
+  "code": "shaanxi",
+  "name": "陕西",
+  "title": "陕西 · 3D 旅行地图",
+  "view": {
+   "lon": 108.3716,
+   "lat": 35.7436,
+   "dist": 495,
+   "pitch": 1.5707963267948966
+  },
+  "maskUnits": [
+   610000
+  ],
+  "filter": {
+   "provinces": [
+    "shaanxi"
+   ]
+  }
+ },
+ {
+  "code": "gansu",
+  "name": "甘肃",
+  "title": "甘肃 · 3D 旅行地图",
+  "view": {
+   "lon": 100.5258,
+   "lat": 37.8708,
+   "dist": 1410,
+   "pitch": 1.5707963267948966
+  },
+  "maskUnits": [
+   620000
+  ],
+  "filter": {
+   "provinces": [
+    "gansu"
+   ]
+  }
+ },
+ {
+  "code": "qinghai",
+  "name": "青海",
+  "title": "青海 · 3D 旅行地图",
+  "view": {
+   "lon": 96.2357,
+   "lat": 35.4891,
+   "dist": 1177,
+   "pitch": 1.5707963267948966
+  },
+  "maskUnits": [
+   630000
+  ],
+  "filter": {
+   "provinces": [
+    "qinghai"
+   ]
+  }
+ },
+ {
+  "code": "ningxia",
+  "name": "宁夏",
+  "title": "宁夏 · 3D 旅行地图",
+  "view": {
+   "lon": 105.9732,
+   "lat": 37.3386,
+   "dist": 290,
+   "pitch": 1.5707963267948966
+  },
+  "maskUnits": [
+   640000
+  ],
+  "filter": {
+   "provinces": [
+    "ningxia"
+   ]
+  }
+ },
+ {
+  "code": "xinjiang",
+  "name": "新疆",
+  "title": "新疆 · 3D 旅行地图",
+  "view": {
+   "lon": 84.9444,
+   "lat": 42.1887,
+   "dist": 1971,
+   "pitch": 1.5707963267948966
+  },
+  "maskUnits": [
+   650000
+  ],
+  "filter": {
+   "provinces": [
+    "xinjiang"
+   ]
+  }
+ },
+ {
+  "code": "chongqing",
+  "name": "重庆",
+  "title": "重庆 · 3D 旅行地图",
+  "view": {
+   "lon": 107.7482,
+   "lat": 30.2028,
+   "dist": 422,
+   "pitch": 1.5707963267948966
+  },
+  "maskUnits": [
+   500000
+  ],
+  "filter": {
+   "provinces": [
+    "chongqing"
+   ]
+  }
+ },
+ {
+  "code": "sichuan",
+  "name": "四川",
+  "title": "四川 · 3D 旅行地图",
+  "view": {
+   "lon": 102.9473,
+   "lat": 30.2663,
+   "dist": 964,
+   "pitch": 1.5707963267948966
+  },
+  "maskUnits": [
+   510000
+  ],
+  "filter": {
+   "provinces": [
+    "sichuan"
+   ]
+  }
+ },
+ {
+  "code": "guizhou",
+  "name": "贵州",
+  "title": "贵州 · 3D 旅行地图",
+  "view": {
+   "lon": 106.5992,
+   "lat": 26.9415,
+   "dist": 516,
+   "pitch": 1.5707963267948966
+  },
+  "maskUnits": [
+   520000
+  ],
+  "filter": {
+   "provinces": [
+    "guizhou"
+   ]
+  }
+ },
+ {
+  "code": "yunnan",
+  "name": "云南",
+  "title": "云南 · 3D 旅行地图",
+  "view": {
+   "lon": 101.8605,
+   "lat": 25.2507,
+   "dist": 746,
+   "pitch": 1.5707963267948966
+  },
+  "maskUnits": [
+   530000
+  ],
+  "filter": {
+   "provinces": [
+    "yunnan"
+   ]
+  }
+ },
+ {
+  "code": "xizang",
+  "name": "西藏",
+  "title": "西藏 · 3D 旅行地图",
+  "view": {
+   "lon": 88.7545,
+   "lat": 31.7937,
+   "dist": 1784,
+   "pitch": 1.5707963267948966
+  },
+  "maskUnits": [
+   540000
+  ],
+  "filter": {
+   "provinces": [
+    "xizang"
+   ]
+  }
+ }
+]

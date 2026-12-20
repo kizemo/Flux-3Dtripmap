@@ -156,16 +156,23 @@ regions/cn/
 
 ---
 
-## 9. 本轮盘上现状（2026-12-20）
+## 9. 盘上现状（2026-12-20，N0 完成后更新）
 
-- 第四次全量 `build/verify.mjs`：**独立进程 PID 230668**（`Start-Process`，08:33:56 启动），日志 `reports/p4_gate5_verify.out.log` / `.err.log`。08:55 回读：跑到 **710/2578 站**（「龙头渚风景区」），日志 **FAIL=0**；`build/verify/report.json` 仍是 03:51 的旧结果（`fails: "DOM 标签抖动 50px @label#195"`），要等进程结束才会被覆盖。按当前速率（约 32 站/分）预计 09:50–10:10 跑完；需下一轮先看 `Get-Process -Id 230668` 与 `out.log` 末行。
-- 提交：2026-12-20 按白名单提交并推送 `50524fb`（`832b3da..50524fb`）；门禁截图等 `build/verify/*`、`build/smoke/`、`build/logs/` 产物未入库（留在工作区）。
-- 新增：本文件 `docs/plan-national-map-2026-12-20.md`。
+- **N0 已完成并落盘**（详见 `docs/handoff-2026-12-20-n0-skeleton.md`，自包含）：
+  - 资产 `regions/cn/`：`region.json` 3,748 B、`views.json` 10,414 B（35 个视图：`all` + 34 个 catalog codes，`missing=[]`）、`assets/admin_region.json` 350,671 B（35 units = 34 省级 + 上饶市 361100）、`assets/elev.json` 400,475 B（720×417，z6，missing=0）、`assets/atlas_clean.jpg` 459,717 B、`assets/atlas_sat.jpg` 1,253,767 B；生成脚本 `build_cn/make_cn_assets.py`（25,179 B，缓存 `build_cn/cache/` 326 文件 / 23,462,998 B 未入库）。
+  - 运行时：`shared/app.js`（NATIONAL 分支、`applyView/parseViewHash/initNationalUI`、`DIST_MAX` 全国 6630、`selectSpot` hash）、`shared/index_template.html`（`#brandTitle` + `#regionSel`）、`shared/app.css`（`.region-sel`）、`shared/build.py`（`--single` + national 分片输出 `dist/cn/data/{base,elev,region}.js`）；补丁脚本 `reports/patch_n0.py`。
+  - 产物 `dist/cn/`：`index.html` 798,602 B（壳 ≤ 2 MB 达标）+ `data/base.js` 2,897,743 B + `elev.js` 400,477 B + `region.js` 350,690 B（首层 3 文件 3.65 MB ≤ 8 MB 达标）。
+  - 门禁：`reports/n0_probe.mjs` **30/30 PASS**（初始 all、切河南/上海周边相机+遮罩 `maskAtGeo`、下拉、hash 深链、hashchange、console errors=0，日志 `reports/n0_probe.log`，截图 `reports/n0_{all,henan,sh}.png`）；`reports/n0_regress.mjs` **10/10 PASS**（用 `--out build/smoke/*.html` 构建的 sh 2,578 站 / henan 245 站临时副本，旧 `#<spot>` 深链仍生效，日志 `reports/n0_regress.log`；未覆盖 `dist/sh`）。
+  - 已知项：`panoPitch=π/2` 使「恢复视角」仍为俯视（只解锁 `topLock`）；`lvGate/nameGate` 与图钉缩放仍是分省口径，N1 需按全国重调；`dist/cn` 暂无景点（`SPOTS=[]`），图钉/清单为空。
+- **第四次全量 `build/verify.mjs`：PID 230668 仍在运行**（08:33:56 启动），日志 `reports/p4_gate5_verify.out.log`；最新回读约 **1080/2578 站**（「杭州湘湖跨湖桥景区」），**FAIL_lines=0**；`build/verify/report.json` 仍是 03:51:29 旧结果（进程结束才覆盖）。下一棒先回收（`Get-Process -Id 230668`、日志末行、`Select-String FAIL`、新 `report.json` 的 `fails`）。期间勿杀无头 Edge、勿覆盖 `dist/sh/`。
+- **部署未授权**：未动 aiec.fun，`dist/cn/` 未上传，旧目录页/旧省目录未改。
+- 提交：上一轮 `50524fb`（`832b3da..50524fb`）已推送；本轮 N0 按白名单提交 `shared/*`、`build_cn/make_cn_assets.py`、`regions/cn/*`、`dist/cn/*`、`docs/*`、`README.md`（禁止 `git add -A`；`build/verify/*`、`build/smoke/`、`reports/`、`build_cn/cache/` 不入库）。
 
 ---
 
 ## 10. 执行顺序建议（下一棒）
 
-1. 回收 PID 230668 的 verify 结果（若已结束：`out.log` 末行 + `report.json` 的 `fails` 应为空/通过）；未授权前不动 git。
-2. 用户拍板 §8 两项后：按白名单 commit/push；若需部署按 `build/deploy_aiec.py` 流程。
-3. 开始 **N0**（骨架 + 区域遮罩 + 下拉），按 §6 门禁验收后写 `docs/handoff-<日期>-n0-skeleton.md`。
+1. 回收 PID 230668 的 verify 结果（进程结束 / `out.log` 末行 + `report.json` 的 `fails`），把结论写进新的 handoff / 本文件 §9。
+2. （如用户授权重打包/部署）重跑 `python shared/build.py sh`、`python shared/build.py henan` 让共享运行时改动进正式单文件产物，并复跑 smoke；部署前先问用户，未授权不动线上。
+3. 开始 **N1（景点合入）**：合并 `regions/sh/spots.json`（2,578）与 `regions/henan/spots.json`（245）去重进 `regions/cn/spots.json`，按 `state.viewFilter`（`provinces`）与遮罩收窄图钉/清单/导览；按全国尺度重调图钉缩放与 `lvGate/nameGate`；抽样站门禁；按 §7 体积预算实测。
+4. 之后按 §6 顺序 N2 山系 → N3 水系 → N4 5A → N5 4A → N7 高速 → N8 国道 → N9 省道。

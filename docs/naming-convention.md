@@ -45,11 +45,21 @@
 - 共享模板里只允许出现占位符 `{{TOKEN}}` 与 `window.__CFG` 读取，不允许出现某个省名/市名/车程阈值。
 - `assets/region.json` 这个旧名（行政区边界几何，注入 `window.__REGION`）一律改叫 `assets/admin_region.json`，避免与配置 `region.json` 混淆。
 
+## 全国统一图（code `cn`，2026-12-20 起）
+
+- `cn` 是**特例代码**（不进 34 省代码表）：全国统一图，区域目录 `regions/cn/`，产物 `dist/cn/`。
+- 省份 / 区域不再各自建 `regions/<省>/`，而是作为 `regions/cn/views.json` 中的**视图预设**：代码沿用上表省级代码（`sh`、`henan`、`jiangsu`…）+ `all`（全国概览）。每个视图含 `title`、`view{lon,lat,dist,pitch}`、`maskUnits`（`"all"` 或 adcode 列表，`sh` 含 310000/320000/330000/340000/361100）、`filter`（如 `{"provinces":["henan"]}`）。
+- 运行模式 `mode: "national"`（见 `regions/cn/region.json`）：左上角标题改为 `#regionSel` 下拉切换视图；hash 约定 `#/region=<code>`（带景点 `#/region=<code>/spot=<id>`，兼容裸 `#<code>`）。
+- 打包采用「分片数据包 + 可选单文件」：`python shared/build.py cn` 输出壳 `dist/cn/index.html`（内联 CSS/THREE/APP/`__CFG`/`__VIEWS`）+ `dist/cn/data/*.js`（`region.js`、`elev.js`、`base.js`，后续 `spots.js`、`roads.js`…）；`--single` 可强制全内联。旧单省 `regions/sh/`、`regions/henan/` 与单文件产物保持不变。
+- 资产：`regions/cn/assets/`（`admin_region.json` 35 units、`elev.json`、`atlas_clean.jpg`、`atlas_sat.jpg`）；生成脚本 `build_cn/make_cn_assets.py`（缓存 `build_cn/cache/` 不入库）。
+
 ## 打包与校验
 
 ```
 python shared/build.py <code>            # → dist/<code>/index.html
 python shared/build.py henan --out dist/henan/index.html
+python shared/build.py cn                # 全国图：→ dist/cn/index.html + dist/cn/data/*.js
+python shared/build.py cn --single       # 全国图强制单文件
 python shared/build_index.py            # → dist/index.html + dist/regions.json（目录页）
 ```
 

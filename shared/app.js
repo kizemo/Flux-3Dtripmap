@@ -28,7 +28,7 @@ const HYPO_GLSL = (function () {
   s += '        return c;' + '\n' + '      }';
   return s;
 })();
-const SPOTS = window.__SPOTS, TIERS = window.__TIERS;
+const SPOTS = window.__SPOTS || [], TIERS = window.__TIERS || {};
 const PHOTOS = window.__PHOTOS || {};
 const ATLAS_URL = window.__ATLAS, ELEV = window.__ELEV;
 const CLEAN_URL = window.__ATLAS_CLEAN || null;  // 无路无字的矢量渲染底图（make_cleanbase.py）
@@ -39,6 +39,9 @@ const SAT_URL = window.__ATLAS_SAT || null;        // 卫星影像图集（make_
 const ROADLABELS = window.__ROADLABELS || null;    // 公路名称标注（make_road_labels.py：transportation_name 层的 ref / name）
 const WATERLABELS = window.__WATERLABELS || null;  // 水系标注（make_water_labels.py：OSM natural=water / waterway=river|canal 的名称）
 const RANGES = window.__RANGES || [];             // 山系图层（regions/<code>/assets/ranges.json，可选）
+const NATIONAL = CFG.mode === 'national';         // 全国统一图（regions/cn：视图预设 + 动态遮罩）
+const VIEWS = NATIONAL && Array.isArray(window.__VIEWS) ? window.__VIEWS : [];
+let currentView = null;                           // 当前区域视图（{code,name,title,view,maskUnits,filter}）
 const WATER_MAX = 1.5;                   // 高程 ≤ 该值视为水面（仅用于山峰标注时排除水面）
 
 const R_EARTH = 6371.0, EARTH_CIRC = 40030.173;   // km
@@ -140,6 +143,7 @@ const state = {
   order: [], tierFilter: { A: true, B: true, C: true, D: true }, query: '', sortBy: 'drive',
   // 2026-12-17：等级筛选（只看 5A / 只看 4A…）与列表分片加载
   lvFilter: { '5A': true, '4A': true, '3A': true, '2A': true, '1A': true, '无': true },
+  viewFilter: null,      // 全国模式：当前区域视图的景点过滤条件（N1 起生效）
   listLimit: 150
 };
 state.cur = Object.assign({}, state.cam);
@@ -151,6 +155,7 @@ state.cur.dist = state.cam.dist;
 // Ctrl/Shift+点击逐级缩小；导览速度单独保留在「导览 1×」上。
 const ZOOM_REF = PANO_DIST;                             // 1× = 默认视角（= 全景取景距离 PANO_DIST）
 const ZOOM_STEPS = [0.5, 1, 1.5, 2, 3, 5, 8];
+const DIST_MIN = 26, DIST_MAX = NATIONAL ? Math.max(1700, PANO_DIST * 1.25) : 1700;   // 全国视图视距远大于分省
 const zoomRatio = () => ZOOM_REF / Math.max(1, state.cur.dist);
 function fmtZoom(r) {
   const v = r >= 10 ? Math.round(r) : Math.round(r * 10) / 10;
@@ -432,14 +437,15 @@ function fillEnclosedHoles(out, W, H) {
   return filled;
 }
 
-function buildMaskTexture() {
+function buildMaskTexture(units) {
   const W = 2048, H = 2048;
+  const list = units || (REGION && REGION.units) || [];
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const g = cv.getContext('2d', { willReadFrequently: true });
   g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);              // 白 = 范围外（渲染为深蓝）
-  if (REGION && REGION.units) {
+  if (list.length) {
     g.fillStyle = '#000000';                                     // 黑 = 范围内
-    REGION.units.forEach(u => (u.polygons || []).forEach(ring => {
+    list.forEach(u => (u.polygons || []).forEach(ring => {
       g.beginPath();
       ring.forEach((p, i) => {
         const x = (lonToU(p[0]) - U0) / (U1 - U0) * W;
@@ -534,6 +540,96 @@ function maskAt(u, v) {
   const px = clamp(Math.floor(u * maskState.W), 0, maskState.W - 1);
   const py = clamp(Math.floor(v * maskState.H), 0, maskState.H - 1);
   return maskState.data[py * maskState.W + px] / 255;
+}
+
+/* ---------- 全国统一图：区域视图（相机定位 + 区域遮罩 + 景点过滤）---------- */
+/* hash 格式：#/region=<code> 或 #/region=<code>/spot=<id>；也兼容裸 #<code>（code 须是视图代码） */
+function parseViewHash() {
+  const raw = (location.hash || '').replace(/^#\/?/, '');
+  if (!raw) return null;
+  const rm = raw.match(/(?:^|\/)region=([a-z0-9_-]+)/i);
+  const sm = raw.match(/(?:^|\/)spot=([^/&]+)/);
+  if (rm) return { code: rm[1].toLowerCase(), spot: sm ? decodeURIComponent(sm[1]) : null };
+  if (raw.indexOf('=') < 0) {
+    const bare = decodeURIComponent(raw.split('/')[0]).toLowerCase();
+    if (VIEWS.some(v => v.code === bare)) return { code: bare, spot: null };
+  }
+  return null;
+}
+function applyView(code, opts) {
+  opts = opts || {};
+  const v = VIEWS.find(x => x.code === code) || VIEWS.find(x => x.code === 'all') || VIEWS[0];
+  if (!v) return null;
+  currentView = v;
+  const allUnits = (REGION && REGION.units) || [];
+  let units;
+  if (v.maskUnits === 'all') units = allUnits;
+  else {
+    const want = new Set((v.maskUnits || []).map(String));
+    units = allUnits.filter(u => want.has(String(u.adcode)));
+  }
+  const mi = buildMaskTexture(units);
+  const maskOn = v.maskUnits !== 'all';           // 全国视图不遮罩；省 / 区域视图开启遮罩
+  state.maskOn = maskOn;
+  uni.uMaskOn.value = maskOn ? 1 : 0;
+  const isoBtn = document.getElementById('isoBtn');
+  if (isoBtn) isoBtn.classList.toggle('on', maskOn);
+  const vw = v.view || {};
+  const cam = state.cam;
+  if (vw.lon != null) cam.lon = vw.lon;
+  if (vw.lat != null) cam.lat = vw.lat;
+  if (vw.dist != null) cam.dist = vw.dist;
+  cam.pitch = vw.pitch != null ? vw.pitch : TOP_PITCH;
+  cam.bearing = -0.35;
+  state.topLock = true;
+  pitchBeforeTop = null;
+  if (opts.instant) {
+    state.cur.lon = cam.lon; state.cur.lat = cam.lat; state.cur.dist = cam.dist;
+    state.cur.pitch = cam.pitch; state.cur.bearing = cam.bearing;
+  }
+  state.viewFilter = v.filter || null;
+  const sel = document.getElementById('regionSel');
+  if (sel && sel.value !== v.code) sel.value = v.code;
+  const bt = document.getElementById('brandTitle');
+  if (bt) bt.textContent = v.title || CFG.brand || '';
+  if (v.title) document.title = v.title;
+  if (!opts.noHash) {
+    try {
+      const keepSpot = (opts.keepSpot && state.active) ? '/spot=' + encodeURIComponent(state.active) : '';
+      history.replaceState(null, '', '#/region=' + v.code + keepSpot);
+    } catch (e) { /* file:// 个别内核会拒绝，忽略 */ }
+  }
+  if (!opts.initial) applyFilters(true);
+  syncTopBtn();
+  syncZoomBtn();
+  const reg = window.__app && window.__app.region;
+  if (reg) {
+    reg.outsideRatio = mi.ratio; reg.holeFilled = mi.holeFilled || 0;
+    reg.view = v.code; reg.title = v.title || v.name || '';
+    reg.maskUnits = v.maskUnits; reg.maskOn = maskOn; reg.activeUnits = units.length;
+  }
+  return { view: v.code, ratio: mi.ratio, holeFilled: mi.holeFilled || 0, units: units.length, maskOn };
+}
+function onRegionHashChange() {
+  if (!NATIONAL) return;
+  const h = parseViewHash();
+  if (!h) return;
+  if (!currentView || h.code !== currentView.code) applyView(h.code, { keepSpot: true });
+  if (h.spot && SPOTS.some(s => s.id === h.spot)) selectSpot(h.spot, true);
+}
+function initNationalUI() {
+  const sel = document.getElementById('regionSel'), bt = document.getElementById('brandTitle');
+  if (bt) bt.style.display = 'none';                 // 标题文字并入下拉，避免重复
+  if (!sel) return;
+  sel.innerHTML = '';
+  VIEWS.forEach(v => {
+    const o = document.createElement('option');
+    o.value = v.code; o.textContent = v.title || v.name || v.code;
+    sel.appendChild(o);
+  });
+  sel.style.display = 'inline-block';
+  sel.addEventListener('change', () => { if (sel.value) applyView(sel.value, {}); });
+  window.addEventListener('hashchange', onRegionHashChange);
 }
 
 
@@ -1782,7 +1878,7 @@ canvas.addEventListener('pointercancel', () => { dragging = false; canvas.classL
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 canvas.addEventListener('wheel', e => {
   e.preventDefault();
-  state.cam.dist = clamp(state.cam.dist * Math.exp(clamp(e.deltaY, -220, 220) * 0.0011), 26, 1700);
+  state.cam.dist = clamp(state.cam.dist * Math.exp(clamp(e.deltaY, -220, 220) * 0.0011), DIST_MIN, DIST_MAX);
 }, { passive: false });
 // 2026-12-15：滚轮缩放原来只挂在 WebGL 画布（canvas#gl）上，但 DOM 标签 .lbl 会吞掉滚轮
 // —— 标签在 #labels 里，与 canvas 是兄弟节点，事件冒泡到 #app，够不到 canvas
@@ -1794,7 +1890,7 @@ if (appRoot) {
     if (e.target === canvas) return;   // 画布自己的监听器已处理，避免同一次滚轮缩放两遍
     if (e.target && e.target.closest && e.target.closest('#sidebar,#detail,#legend,#about,#tourbar,#topbar')) return;
     e.preventDefault();
-    state.cam.dist = clamp(state.cam.dist * Math.exp(clamp(e.deltaY, -220, 220) * 0.0011), 26, 1700);
+    state.cam.dist = clamp(state.cam.dist * Math.exp(clamp(e.deltaY, -220, 220) * 0.0011), DIST_MIN, DIST_MAX);
   }, { passive: false });
 }
 
@@ -1808,7 +1904,7 @@ canvas.addEventListener('touchstart', e => {
 canvas.addEventListener('touchmove', e => {
   if (e.touches.length === 2 && pinch) {
     const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-    state.cam.dist = clamp(state.cam.dist * (pinch / d), 26, 1700);
+    state.cam.dist = clamp(state.cam.dist * (pinch / d), DIST_MIN, DIST_MAX);
     pinch = d;
   }
 }, { passive: true });
@@ -2011,7 +2107,11 @@ function selectSpot(id, fly) {
   if (!s) return;
   state.active = id;
   // 深链：把当前景点写进地址栏，刷新 / 复制链接回来还是这一站
-  try { history.replaceState(null, '', '#' + id); } catch (e) { /* file:// 下个别内核会拒绝，忽略即可 */ }
+  // 全国模式：#/region=<区域代码>/spot=<景点id>（区域视图与景点同时保留）
+  try {
+    if (NATIONAL && currentView) history.replaceState(null, '', '#/region=' + currentView.code + '/spot=' + encodeURIComponent(id));
+    else history.replaceState(null, '', '#' + id);
+  } catch (e) { /* file:// 下个别内核会拒绝，忽略即可 */ }
   renderDetail(s);
   renderList();
   pins.forEach(p => p.label.classList.toggle('act', p.spot.id === id));
@@ -2074,7 +2174,7 @@ function bindUI() {
       let target = down ? ZOOM_STEPS.filter(s => s < cur - 1e-6).pop()
                         : ZOOM_STEPS.find(s => s > cur + 1e-6);
       if (target === undefined) target = down ? 0.5 : 1;   // 已到最小/最大级 → 回到 1× / 0.5×
-      state.cam.dist = clamp(ZOOM_REF / target, 26, 1700);
+      state.cam.dist = clamp(ZOOM_REF / target, DIST_MIN, DIST_MAX);
     });
     syncZoomBtn();
   }
@@ -2097,6 +2197,7 @@ function bindUI() {
     if (e.target.closest('#closeDetail')) detail.classList.add('hidden');
   });
   document.getElementById('viewAll').addEventListener('click', () => {
+    if (NATIONAL) { applyView('all', {}); return; }
     const pv = panoramaView();
     clearTopLock();                        // 显式换视角 ⇒ 解除俯视锁定（否则按钮状态与实际视角不符）
     state.cam.lon = pv.lon; state.cam.lat = pv.lat; state.cam.dist = pv.dist; state.cam.pitch = pv.pitch;
@@ -2104,6 +2205,7 @@ function bindUI() {
     syncTopBtn();
   });
   document.getElementById('viewSH').addEventListener('click', () => {
+    if (NATIONAL) { applyView('sh', {}); return; }
     clearTopLock();
     const vc = CFG.viewCity; state.cam.lon = vc.lon; state.cam.lat = vc.lat; state.cam.dist = vc.dist; state.cam.pitch = vc.pitch;
     syncTopBtn();
@@ -2537,7 +2639,15 @@ async function boot() {
   buildTerrain();
   buildPins();
   buildLabels();
-  const maskInfo = (await loadMask()) || buildMaskTexture();
+  let maskInfo;
+  if (NATIONAL) {
+    // 全国统一图：先装配区域下拉，再按 hash（或默认「全国」）应用首个视图（遮罩 + 相机定位）
+    initNationalUI();
+    const hv0 = parseViewHash();
+    maskInfo = applyView(hv0 ? hv0.code : 'all', { initial: true, instant: true });
+  } else {
+    maskInfo = (await loadMask()) || buildMaskTexture();
+  }
   buildPeakLabels();
   buildWaterLabels();
   buildLevelLegend();
@@ -2549,20 +2659,29 @@ async function boot() {
   state.order = SPOTS.filter(spotVisible).sort((a, b) => a.driveMin - b.driveMin).map(s => s.id);
   renderList();
   updateTourUI();
-  document.getElementById('stat').textContent = `${SPOTS.length} 景点 · ${new Set(SPOTS.map(s => s.city)).size} 城市${CFG.statSuffix ? ' · ' + CFG.statSuffix : ''}`;
-  // 深链：地址栏带 #景点id 时直接落到那一站（分享 / 刷新后回到原处）
-  const wantId = (location.hash || '').replace(/^#/, '').trim();
-  const want = wantId ? SPOTS.find(x => x.id === wantId) : null;
-  selectSpot(want ? want.id : state.order[0], !!want);
-  if (!want) {
-    const dv = defaultView();
-    state.cam.lon = dv.lon; state.cam.lat = dv.lat; state.cam.dist = dv.dist;
-    state.cam.bearing = dv.bearing; state.cam.pitch = dv.pitch;
-    state.cur.lon = dv.lon; state.cur.lat = dv.lat; state.cur.dist = dv.dist;
-    state.cur.bearing = dv.bearing; state.cur.pitch = dv.pitch;
+  document.getElementById('stat').textContent = (NATIONAL && !SPOTS.length)
+    ? `${VIEWS.length} 个区域视图 · ${CFG.statSuffix || '全国'}`
+    : `${SPOTS.length} 景点 · ${new Set(SPOTS.map(s => s.city)).size} 城市${CFG.statSuffix ? ' · ' + CFG.statSuffix : ''}`;
+  if (NATIONAL) {
+    // 全国模式：相机 / 遮罩已由 applyView 设置；hash 带 spot= 时落到对应景点（N1 起有景点后生效）
+    const hv = parseViewHash();
+    const wantN = hv && hv.spot ? SPOTS.find(x => x.id === hv.spot) : null;
+    if (wantN) selectSpot(wantN.id, true);
   } else {
-    const c = state.cam;
-    state.cur.lon = c.lon; state.cur.lat = c.lat; state.cur.dist = c.dist; state.cur.pitch = c.pitch;
+    // 深链：地址栏带 #景点id 时直接落到那一站（分享 / 刷新后回到原处）
+    const wantId = (location.hash || '').replace(/^#/, '').trim();
+    const want = wantId ? SPOTS.find(x => x.id === wantId) : null;
+    selectSpot(want ? want.id : state.order[0], !!want);
+    if (!want) {
+      const dv = defaultView();
+      state.cam.lon = dv.lon; state.cam.lat = dv.lat; state.cam.dist = dv.dist;
+      state.cam.bearing = dv.bearing; state.cam.pitch = dv.pitch;
+      state.cur.lon = dv.lon; state.cur.lat = dv.lat; state.cur.dist = dv.dist;
+      state.cur.bearing = dv.bearing; state.cur.pitch = dv.pitch;
+    } else {
+      const c = state.cam;
+      state.cur.lon = c.lon; state.cur.lat = c.lat; state.cur.dist = c.dist; state.cur.pitch = c.pitch;
+    }
   }
 
   tick();
@@ -2571,6 +2690,9 @@ async function boot() {
   window.__app = {
     state, pins, camera, scene, renderer,
     select: selectSpot, focus: focusSpot, step,
+    views: VIEWS, applyView: (c, o) => applyView(c, o || {}),
+    currentView: () => (currentView ? currentView.code : ''),
+    viewFilter: () => state.viewFilter,
     screenOf, worldOfSpot,
     view: { topPitch: TOP_PITCH, isTopDown, setTopDown, locked: topLocked, clearLock: clearTopLock,
             pitch: () => ({ target: state.cam.pitch, cur: state.cur.pitch }) },
@@ -2582,6 +2704,10 @@ async function boot() {
       units: REGION ? REGION.units.length : 0,
       rings: REGION ? REGION.units.reduce((a, u) => a + (u.polygons || []).length, 0) : 0,
       outsideRatio: maskInfo.ratio, holeFilled: maskInfo.holeFilled || 0,
+      view: currentView ? currentView.code : '',
+      title: currentView ? (currentView.title || currentView.name || '') : '',
+      maskUnits: currentView ? currentView.maskUnits : null,
+      maskOn: state.maskOn,
       labels: isoLabels.length,
       method: REGION && REGION.meta ? REGION.meta.method : '',
       source: REGION && REGION.meta ? REGION.meta.source : '',

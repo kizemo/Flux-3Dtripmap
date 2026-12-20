@@ -1,0 +1,598 @@
+"""N0 全国统一地图资产生成：regions/cn/{region.json,views.json,assets/*}
+
+用法：
+    python build_cn/make_cn_assets.py admin     # DataV 全国省级边界 -> admin_region.json
+    python build_cn/make_cn_assets.py elev      # terrarium z6 -> elev.json（scale=32）
+    python build_cn/make_cn_assets.py sat       # Esri World Imagery z6 -> atlas_sat.jpg
+    python build_cn/make_cn_assets.py clean     # OpenFreeMap MVT z6 -> atlas_clean.jpg
+    python build_cn/make_cn_assets.py views     # catalog + admin + elev -> views.json / region.json
+    python build_cn/make_cn_assets.py all
+
+范围口径：BBOX 取 tile 对齐后的 elev 边界（与 atlas 严格同域，app 以 ELEV 边界做 UV 映射）。
+"""
+import base64
+import io
+import json
+import math
+import os
+import sys
+import time
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+
+import numpy as np
+from PIL import Image
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+B = os.path.dirname(os.path.abspath(__file__))
+ASSETS = os.path.join(ROOT, "regions", "cn", "assets")
+CACHE = os.path.join(B, "cache")
+sys.path.insert(0, os.path.join(ROOT, "build"))
+import mvt  # noqa: E402
+
+UA = {"User-Agent": "CN-trip-map/1.0 (personal 3D travel map build)"}
+DATAV = "https://geo.datav.aliyun.com/areas_v3/bound/%s.json"
+TILEJSON = "https://tiles.openfreemap.org/planet"
+TERRARIUM = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
+SAT_URL = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+
+Z = 6
+BBOX = {"lon_min": 73.0, "lon_max": 134.99, "lat_min": 18.0, "lat_max": 54.0}
+TOL_DEG = 0.012
+GRID_W = 720
+ELEV_SCALE = 32.0
+ASPECT = 1600.0 / 950.0
+TOP_PITCH = math.pi / 2
+
+
+def log(*a):
+    print(*a, flush=True)
+
+
+def http_get(url, timeout=60, tries=3):
+    last = None
+    for k in range(tries):
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read()
+        except Exception as e:  # noqa: BLE001
+            last = e
+            time.sleep(1.0 * (k + 1))
+    raise last
+
+
+# ---------------------------------------------------------------- 瓦片口径
+def deg2tile(lat, lon, z=Z):
+    n = 2 ** z
+    xt = int((lon + 180.0) / 360.0 * n)
+    lat_r = math.radians(lat)
+    yt = int((1.0 - math.log(math.tan(lat_r) + 1 / math.cos(lat_r)) / math.pi) / 2.0 * n)
+    return xt, yt
+
+
+def tile_range():
+    x0, y0 = deg2tile(BBOX["lat_max"], BBOX["lon_min"])
+    x1, y1 = deg2tile(BBOX["lat_min"], BBOX["lon_max"])
+    return x0, x1, y0, y1
+
+
+def tile_bounds():
+    x0, x1, y0, y1 = tile_range()
+    n = 2 ** Z
+    lon_left = x0 / n * 360 - 180
+    lon_right = (x1 + 1) / n * 360 - 180
+    lat_top = math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * y0 / n))))
+    lat_bot = math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * (y1 + 1) / n))))
+    return {"lon_left": lon_left, "lon_right": lon_right, "lat_top": lat_top, "lat_bot": lat_bot,
+            "z": Z, "x_min": x0, "x_max": x1, "y_min": y0, "y_max": y1,
+            "cols": x1 - x0 + 1, "rows": y1 - y0 + 1}
+
+
+# ---------------------------------------------------------------- 行政区边界
+def simplify_ring(pts, tol):
+    n = len(pts)
+    if n < 4:
+        return pts
+    keep = [False] * n
+    keep[0] = keep[-1] = True
+    stack = [(0, n - 1)]
+    t2 = tol * tol
+    while stack:
+        a, b = stack.pop()
+        if b <= a + 1:
+            continue
+        ax, ay = pts[a]
+        bx, by = pts[b]
+        dx, dy = bx - ax, by - ay
+        L2 = dx * dx + dy * dy
+        best, bi = -1.0, -1
+        for i in range(a + 1, b):
+            px, py = pts[i]
+            if L2 < 1e-18:
+                d2 = (px - ax) ** 2 + (py - ay) ** 2
+            else:
+                t = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / L2))
+                qx, qy = ax + t * dx, ay + t * dy
+                d2 = (px - qx) ** 2 + (py - qy) ** 2
+            if d2 > best:
+                best, bi = d2, i
+        if best > t2:
+            keep[bi] = True
+            stack.append((a, bi))
+            stack.append((bi, b))
+    out = [pts[i] for i in range(n) if keep[i]]
+    return out
+
+
+def ring_area_deg(pts):
+    s = 0.0
+    for i in range(len(pts)):
+        x1, y1 = pts[i]
+        x2, y2 = pts[(i + 1) % len(pts)]
+        s += x1 * y2 - x2 * y1
+    return abs(s) * 0.5
+
+
+def geom_rings(geom):
+    """只取外环（holes 不剪，遮罩运行时用 fillEnclosedHoles 统一处理）。"""
+    rings = []
+    if not geom:
+        return rings
+    t = geom.get("type")
+    c = geom.get("coordinates") or []
+    if t == "Polygon":
+        if c:
+            rings.append(c[0])
+    elif t == "MultiPolygon":
+        for poly in c:
+            if poly:
+                rings.append(poly[0])
+    return rings
+
+
+def build_unit(feat, tol=TOL_DEG, min_area=1e-4):
+    props = feat.get("properties") or {}
+    polys = []
+    xs, ys = [], []
+    for ring in geom_rings(feat.get("geometry")):
+        if len(ring) < 4:
+            continue
+        if abs(ring_area_deg(ring)) < min_area:
+            continue
+        s = simplify_ring(ring, tol)
+        if len(s) >= 4:
+            s = [[round(float(p[0]), 4), round(float(p[1]), 4)] for p in s]
+            polys.append(s)
+            for p in s:
+                xs.append(p[0]); ys.append(p[1])
+    if not polys:
+        return None
+    return {
+        "name": props.get("name") or "",
+        "adcode": props.get("adcode"),
+        "center": props.get("centroid") or props.get("center") or [round((min(xs) + max(xs)) / 2, 4), round((min(ys) + max(ys)) / 2, 4)],
+        "bbox": [round(min(xs), 4), round(min(ys), 4), round(max(xs), 4), round(max(ys), 4)],
+        "polygons": polys,
+    }
+
+
+def gen_admin():
+    os.makedirs(ASSETS, exist_ok=True)
+    os.makedirs(os.path.join(CACHE, "admin"), exist_ok=True)
+    raw = http_get(DATAV % "100000_full", timeout=90)
+    with open(os.path.join(CACHE, "admin", "100000_full.json"), "wb") as f:
+        f.write(raw)
+    fc = json.loads(raw)
+    units = []
+    for feat in fc["features"]:
+        nm = (feat.get("properties") or {}).get("name") or ""
+        if not nm:
+            continue  # 九段线（100000_JD）等无名字段不计入遮罩单元
+        u = build_unit(feat)
+        if u:
+            units.append(u)
+    # 上海周边预设需要上饶市（5 小时圈覆盖三清山 / 婺源片区），补一个地级单元
+    try:
+        raw = http_get(DATAV % "361100", timeout=60)
+        with open(os.path.join(CACHE, "admin", "361100.json"), "wb") as f:
+            f.write(raw)
+        gj = json.loads(raw)
+        feat = gj["features"][0] if gj.get("type") == "FeatureCollection" else gj
+        u = build_unit(feat, min_area=1e-4)
+        if u:
+            u["parent"] = 360000
+            u["note"] = "上海周边 5 小时圈覆盖的上饶片区"
+            units.append(u)
+    except Exception as e:  # noqa: BLE001
+        log("!! 上饶市补充失败:", e)
+    meta = {
+        "source": "阿里云 DataV GeoAtlas 行政区划边界（areas_v3/bound）",
+        "method": "省级行政区外环简化（Douglas-Peucker），含上饶市补充单元；遮罩按所选单元在运行时重绘",
+        "simplifyTolDeg": TOL_DEG,
+        "built": "build_cn/make_cn_assets.py",
+        "count": len(units),
+    }
+    out = os.path.join(ASSETS, "admin_region.json")
+    with open(out, "w", encoding="utf-8") as f:
+        json.dump({"meta": meta, "units": units}, f, ensure_ascii=False, separators=(",", ":"))
+    log("[admin] units=%d size=%.2f KB" % (len(units), os.path.getsize(out) / 1024))
+    log("[admin] names:", " / ".join("%s(%s)" % (u["name"], u["adcode"]) for u in units))
+
+
+# ---------------------------------------------------------------- 高程 / 底图
+def download(kind, url_tpl, ext):
+    x0, x1, y0, y1 = tile_range()
+    outdir = os.path.join(CACHE, "%s_z%d" % (kind, Z))
+    os.makedirs(outdir, exist_ok=True)
+    todo = []
+    for x in range(x0, x1 + 1):
+        for y in range(y0, y1 + 1):
+            p = os.path.join(outdir, "%d_%d_%d.%s" % (Z, x, y, ext))
+            if not (os.path.exists(p) and os.path.getsize(p) > 500):
+                todo.append((x, y, p))
+    log("[%s] z=%d tiles %d..%d x %d..%d total=%d todo=%d" % (kind, Z, x0, x1, y0, y1, (x1 - x0 + 1) * (y1 - y0 + 1), len(todo)))
+    fail = []
+
+    def job(t):
+        x, y, p = t
+        try:
+            data = http_get(url_tpl.format(z=Z, x=x, y=y), timeout=45)
+            if kind == "sat":
+                Image.open(io.BytesIO(data)).convert("RGB").save(p, "JPEG", quality=92)
+            else:
+                with open(p, "wb") as f:
+                    f.write(data)
+        except Exception as e:  # noqa: BLE001
+            fail.append((x, y, str(e)))
+
+    if todo:
+        done = 0
+        with ThreadPoolExecutor(max_workers=12) as ex:
+            for _ in ex.map(job, todo):
+                done += 1
+                if done % 25 == 0:
+                    log("[%s] %d/%d" % (kind, done, len(todo)))
+    log("[%s] failed=%d %s" % (kind, len(fail), fail[:5]))
+
+
+def gen_elev():
+    os.makedirs(ASSETS, exist_ok=True)
+    download("elev", TERRARIUM, "png")
+    tb = tile_bounds()
+    x0, y0, cols, rows = tb["x_min"], tb["y_min"], tb["cols"], tb["rows"]
+    W, H = cols * 256, rows * 256
+    mosaic = Image.new("RGB", (W, H), (0, 0, 0))
+    miss = 0
+    for ix in range(cols):
+        for iy in range(rows):
+            p = os.path.join(CACHE, "elev_z%d" % Z, "%d_%d_%d.png" % (Z, x0 + ix, y0 + iy))
+            try:
+                mosaic.paste(Image.open(p).convert("RGB"), (ix * 256, iy * 256))
+            except Exception:  # noqa: BLE001
+                miss += 1
+    grid_w = GRID_W
+    lon_span = tb["lon_right"] - tb["lon_left"]
+    lat_span = tb["lat_top"] - tb["lat_bot"]
+    grid_h = max(64, int(round(grid_w * lat_span / lon_span)))
+    px = mosaic.load()
+    out = bytearray()
+    mx_max = 0
+    for j in range(grid_h):
+        my = (j + 0.5) / grid_h * H
+        iy = min(int(my // 256), rows - 1)
+        fy = my - iy * 256
+        for i in range(grid_w):
+            mx = (i + 0.5) / grid_w * W
+            ix = min(int(mx // 256), cols - 1)
+            fx = mx - ix * 256
+            r, g, b = px[ix * 256 + int(fx), iy * 256 + int(fy)]
+            h = r * 256 + g + b / 256.0 - 32768.0
+            q = max(0, min(255, int(round(h / ELEV_SCALE))))
+            mx_max = max(mx_max, q)
+            out.append(q)
+    meta = {"grid_w": grid_w, "grid_h": grid_h, "scale": ELEV_SCALE,
+            "lat_top": tb["lat_top"], "lat_bot": tb["lat_bot"],
+            "lon_left": tb["lon_left"], "lon_right": tb["lon_right"],
+            "data": base64.b64encode(bytes(out)).decode()}
+    path = os.path.join(ASSETS, "elev.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(meta, f)
+    log("[elev] missing=%d grid=%dx%d maxq=%d size=%.2f KB bounds lon %.3f..%.3f lat %.3f..%.3f" % (
+        miss, grid_w, grid_h, mx_max, os.path.getsize(path) / 1024,
+        tb["lon_left"], tb["lon_right"], tb["lat_bot"], tb["lat_top"]))
+
+
+def gen_sat():
+    download("sat", SAT_URL, "jpg")
+    tb = tile_bounds()
+    x0, y0, cols, rows = tb["x_min"], tb["y_min"], tb["cols"], tb["rows"]
+    W, H = cols * 256, rows * 256
+    mosaic = Image.new("RGB", (W, H), (12, 20, 28))
+    miss = 0
+    for ix in range(cols):
+        for iy in range(rows):
+            p = os.path.join(CACHE, "sat_z%d" % Z, "%d_%d_%d.jpg" % (Z, x0 + ix, y0 + iy))
+            try:
+                mosaic.paste(Image.open(p).convert("RGB"), (ix * 256, iy * 256))
+            except Exception:  # noqa: BLE001
+                miss += 1
+    out = os.path.join(ASSETS, "atlas_sat.jpg")
+    mosaic.save(out, "JPEG", quality=72, optimize=True, progressive=True)
+    log("[sat] mosaic %dx%d missing=%d saved %.2f MB" % (W, H, miss, os.path.getsize(out) / 1e6))
+
+
+# ---------------------------------------------------------------- 无路无字干净底图（复用 build/make_cleanbase.py 口径）
+LAND = (242, 239, 233)
+WATER = (170, 211, 223)
+LANDCOVER = {"wood": (200, 216, 171), "grass": (211, 226, 187), "sand": (241, 231, 193),
+             "farmland": (224, 231, 201), "wetland": (214, 228, 210), "rock": (228, 224, 216)}
+LANDUSE = {"residential": (226, 225, 224), "commercial": (242, 218, 217), "industrial": (235, 219, 232),
+           "retail": (242, 218, 217), "military": (238, 224, 224), "cemetery": (221, 224, 208),
+           "hospital": (244, 238, 238), "school": (244, 238, 238), "university": (244, 238, 238),
+           "kindergarten": (244, 238, 238), "suburb": (228, 227, 226), "quarry": (233, 227, 215),
+           "college": (244, 238, 238), "theme_park": (213, 232, 198), "park": (213, 232, 198)}
+PARK = (213, 232, 198)
+DRAW_ORDER = ["landcover", "landuse", "park", "water", "waterway"]
+KEEP = set(DRAW_ORDER)
+
+
+def gen_clean():
+    import cv2
+    os.makedirs(ASSETS, exist_ok=True)
+    os.makedirs(os.path.join(CACHE, "mvt"), exist_ok=True)
+    tj = json.loads(http_get(TILEJSON, timeout=60))
+    tpl = tj["tiles"][0]
+    log("[clean] tilejson template:", tpl)
+    log("[clean] minzoom=%s maxzoom=%s" % (tj.get("minzoom"), tj.get("maxzoom")))
+    x0, x1, y0, y1 = tile_range()
+    jobs = []
+    for x in range(x0, x1 + 1):
+        for y in range(y0, y1 + 1):
+            p = os.path.join(CACHE, "mvt", "%d_%d_%d.pbf" % (Z, x, y))
+            if not (os.path.exists(p) and os.path.getsize(p) > 0):
+                jobs.append((x, y, p))
+    log("[clean] mvt todo=%d" % len(jobs))
+    fail = []
+
+    def job(t):
+        x, y, p = t
+        try:
+            raw = http_get(tpl.replace("{z}", str(Z)).replace("{x}", str(x)).replace("{y}", str(y)), timeout=45)
+            with open(p, "wb") as f:
+                f.write(raw)
+        except Exception as e:  # noqa: BLE001
+            fail.append((x, y, str(e)))
+
+    if jobs:
+        done = 0
+        with ThreadPoolExecutor(max_workers=10) as ex:
+            for _ in ex.map(job, jobs):
+                done += 1
+                if done % 25 == 0:
+                    log("[clean] %d/%d" % (done, len(jobs)))
+    log("[clean] mvt failed=%d %s" % (len(fail), fail[:5]))
+
+    tb = tile_bounds()
+    cols, rows = tb["cols"], tb["rows"]
+    W, H = cols * 256, rows * 256
+    img = np.empty((H, W, 3), np.uint8)
+    img[:] = LAND
+    for name in DRAW_ORDER:
+        n = 0
+        for x in range(x0, x1 + 1):
+            for y in range(y0, y1 + 1):
+                p = os.path.join(CACHE, "mvt", "%d_%d_%d.pbf" % (Z, x, y))
+                if not (os.path.exists(p) and os.path.getsize(p) > 0):
+                    continue
+                lay = mvt.decode_tile(open(p, "rb").read())
+                L = lay.get(name)
+                if not L:
+                    continue
+                ext = L.get("extent") or 4096
+                feats = []
+                for f in L["features"]:
+                    cls = f["tags"].get("class") or ""
+                    if name in ("landcover", "landuse") and cls not in (LANDCOVER if name == "landcover" else LANDUSE):
+                        continue
+                    if name == "water" and f["type"] != mvt.POLYGON:
+                        continue
+                    if name == "waterway" and f["type"] != mvt.LINESTRING:
+                        continue
+                    if name in ("landcover", "landuse", "park") and f["type"] != mvt.POLYGON:
+                        continue
+                    parts = []
+                    for part in f["parts"]:
+                        if len(part) < (2 if name == "waterway" else 3):
+                            continue
+                        arr = np.array(part, np.float64)
+                        gx = (x - x0) * 256.0 + arr[:, 0] / ext * 256.0
+                        gy = (y - y0) * 256.0 + arr[:, 1] / ext * 256.0
+                        parts.append(np.round(np.stack([gx, gy], 1)).astype(np.int32))
+                    if parts:
+                        feats.append((cls, parts))
+                for cls, parts in feats:
+                    if name == "water" or name == "waterway":
+                        color = WATER
+                    elif name == "park":
+                        color = PARK
+                    elif name == "landcover":
+                        color = LANDCOVER[cls]
+                    else:
+                        color = LANDUSE[cls]
+                    if name == "waterway":
+                        for line in parts:
+                            cv2.polylines(img, [line], False, color, 2, cv2.LINE_AA)
+                    else:
+                        cv2.fillPoly(img, parts, color, cv2.LINE_AA)
+                    n += 1
+        log("[clean] %-10s feats=%d" % (name, n))
+    out = os.path.join(ASSETS, "atlas_clean.jpg")
+    Image.fromarray(img).save(out, "JPEG", quality=78, optimize=True, progressive=True)
+    f = img.astype(np.float32)
+    lum = 0.299 * f[..., 0] + 0.587 * f[..., 1] + 0.114 * f[..., 2]
+    r, g, b = f[..., 0], f[..., 1], f[..., 2]
+    roadish = (r > 190) & (g > 110) & (g < 215) & (b < 175) & (r - b > 45)
+    water = (b - r > 25) & (b > 110)
+    log("[clean] saved %.2f MB lum_min=%.1f roadish=%d water_frac=%.4f" % (
+        os.path.getsize(out) / 1e6, float(lum.min()), int(roadish.sum()), float(water.mean())))
+    if lum.min() < 150 or roadish.sum() > 0:
+        raise SystemExit("!! 干净底图自检失败：出现深色或公路色像素")
+
+
+# ---------------------------------------------------------------- 视图预设 + region.json
+def lat_to_v(lat):
+    return 0.5 - math.log(math.tan(math.pi / 4 + lat * math.pi / 360)) / (2 * math.pi)
+
+
+def v_to_lat(v):
+    m = (0.5 - v) * 2 * math.pi
+    return (2 * math.atan(math.exp(m)) - math.pi / 2) * 180 / math.pi
+
+
+def gen_views():
+    elev = json.load(open(os.path.join(ASSETS, "elev.json"), encoding="utf-8"))
+    adm = json.load(open(os.path.join(ASSETS, "admin_region.json"), encoding="utf-8"))
+    cat = json.load(open(os.path.join(ROOT, "regions", "catalog.json"), encoding="utf-8"))
+    EARTH_CIRC = 40030.173
+    R_EARTH = 6371.0
+    LON0, LON1 = elev["lon_left"], elev["lon_right"]
+    LAT_TOP, LAT_BOT = elev["lat_top"], elev["lat_bot"]
+    MW = (LON1 - LON0) / 360 * EARTH_CIRC
+    MH = (math.log(math.tan(math.pi / 4 + LAT_TOP * math.pi / 360)) - math.log(math.tan(math.pi / 4 + LAT_BOT * math.pi / 360))) * R_EARTH
+    V0, V1 = lat_to_v(LAT_TOP), lat_to_v(LAT_BOT)
+
+    U0, U1 = (LON0 + 180) / 360, (LON1 + 180) / 360
+    V0, V1 = lat_to_v(LAT_TOP), lat_to_v(LAT_BOT)
+
+    def fit_view(bbox):
+        lon_min, lat_min, lon_max, lat_max = bbox
+        u0 = (lon_min + 180) / 360; u1 = (lon_max + 180) / 360
+        va = lat_to_v(lat_max); vb = lat_to_v(lat_min)
+        # 世界坐标里 uv 按图幅归一到 0..1（见 app.js uvOfLonLat / worldOfUV）
+        w = (u1 - u0) / (U1 - U0) * MW
+        h = (va - vb) / (V1 - V0) * MH
+        dist = max(w / (0.828 * ASPECT), h / 0.828) * 1.08
+        dist = max(120.0, round(dist))
+        lon = round((lon_min + lon_max) / 2, 4)
+        lat = round(v_to_lat((va + vb) / 2), 4)
+        return {"lon": lon, "lat": lat, "dist": dist, "pitch": TOP_PITCH}
+
+    by_name = {u["name"]: u for u in adm["units"]}
+
+    def union_bbox(units):
+        bbs = [u["bbox"] for u in units]
+        return [min(b[0] for b in bbs), min(b[1] for b in bbs), max(b[2] for b in bbs), max(b[3] for b in bbs)]
+
+    # 全国视角：按省级单元并集 bbox
+    prov_units = [u for u in adm["units"] if not u.get("parent")]
+    all_bbox = union_bbox(prov_units)
+    all_view = fit_view(all_bbox)
+
+    views = [{
+        "code": "all", "name": "全国", "title": "中国 · 3D 旅行地图",
+        "view": all_view, "maskUnits": "all", "filter": None,
+    }]
+    missing = []
+    order = []
+    for g in cat["groups"]:
+        order += g["codes"]
+    for code in order:
+        info = cat["regions"][code]
+        if code == "sh":
+            codes = [310000, 320000, 330000, 340000, 361100]
+            units = [u for u in adm["units"] if u["adcode"] in codes]
+            bb = union_bbox(units)
+            v = fit_view(bb)
+            # 上海周边沿用 sh 基线视角距离（略近于纯俯视整幅，保持与旧图一致感）
+            views.append({"code": "sh", "name": "上海周边", "title": "上海周边 · 3D 旅行地图",
+                          "view": v, "maskUnits": codes, "filter": {"provinces": ["sh", "shanghai"]}})
+            continue
+        pname = info["province"]
+        u = by_name.get(pname)
+        if not u:
+            missing.append((code, pname))
+            continue
+        views.append({
+            "code": code, "name": info["name"], "title": "%s · 3D 旅行地图" % info["name"],
+            "view": fit_view(u["bbox"]), "maskUnits": [u["adcode"]],
+            "filter": {"provinces": [code]},
+        })
+    log("[views] views=%d missing=%s" % (len(views), missing))
+    log("[views] all_view=%s" % (all_view,))
+    vp = os.path.join(ROOT, "regions", "cn", "views.json")
+    with open(vp, "w", encoding="utf-8") as f:
+        json.dump(views, f, ensure_ascii=False, indent=1)
+    log("[views] saved %s %.2f KB" % (vp, os.path.getsize(vp) / 1024))
+
+    cfg = {
+        "code": "cn",
+        "mode": "national",
+        "name": "中国",
+        "bbox": [LON0, LAT_BOT, LON1, LAT_TOP],
+        "title": "中国 3D 旅行地图 · 全国统一版",
+        "desc": "全国统一 3D 旅行地图：左上角切换区域（视图定位 + 区域遮罩），按图层逐步补全景点、山系、水系、景区等级与公路网。",
+        "brand": "中国 · 3D 旅行地图",
+        "origin": "",
+        "scopeLabel": "全国",
+        "rangeLabel": "区域遮罩",
+        "rangeTitle": "显示 / 隐藏 当前区域遮罩（区域外与画布同色）",
+        "maskNote": "区域外 = 画布背景色（与画布同色，无边界 · 按所选区域的行政区划近似）",
+        "subtitle": "全国统一地图 · 区域 = 视图定位 + 区域遮罩",
+        "viewCity": {"label": "上海周边", "lon": all_view["lon"], "lat": all_view["lat"],
+                     "dist": all_view["dist"], "pitch": round(0.74, 4)},
+        "hints": {
+            "water": "水系名称（标签图层：长江 / 黄河 / 鄱阳湖 等湖泊与河流名称）",
+            "peak": "山名标签（标签图层：秦岭 / 太行山 / 喜马拉雅 等山系名称）",
+        },
+        "elevScale": ["0", "200", "500", "1000", "2000", "3000", "4000", "5000+"],
+        "elevSwatches": ["#4f8547", "#8bb963", "#d1ce6b", "#eebd58", "#de914d", "#ba6542", "#8a4a3e", "#efece9"],
+        "elevBaseColor": [0.31, 0.522, 0.278],
+        "elevBands": [
+            [200, 500, [0.545, 0.725, 0.388]],
+            [500, 1000, [0.82, 0.808, 0.42]],
+            [1000, 2000, [0.933, 0.741, 0.345]],
+            [2000, 3000, [0.871, 0.569, 0.302]],
+            [3000, 4000, [0.729, 0.396, 0.259]],
+            [4000, 5000, [0.541, 0.29, 0.243]],
+            [5000, 6500, [0.937, 0.925, 0.914]],
+        ],
+        "vex": 20,
+        "panoDlat": 0,
+        "panoDist": all_view["dist"],
+        "panoPitch": 1.5707963267948966,
+        "roadZoomFar": 5200,
+        "roadZoomNear": 420,
+        "nameFix": {},
+        "noPhotoNote": "暂无实拍照片 · 文字介绍来自公开名录",
+        "ctripFallback": "https://you.ctrip.com/",
+        "lvGate": [1000000000, 1000000000, 650, 500, 380, 380],
+        "nameGate": [380, 380, 300, 250, 210, 210],
+        "statSuffix": "全国",
+        "about": [
+            "<p><b>全国统一图（N0 骨架）</b>：一张全国运行时 + 视图预设。左上角标题可下拉切换区域：切换 = 相机定位 + 区域遮罩重绘 + 列表收窄（后续图层按 N1–N9 逐层补齐）。</p>",
+            "<p><b>地形/底图</b>：地图模式底图由 OpenFreeMap 矢量瓦片（z6 概览级）在构建期重新渲染（水体 / 水道 / 地表覆盖 / 土地利用 / 公园），不含道路与文字；卫星模式底图 © Esri World Imagery；高程 © AWS terrain-tiles / Mapzen terrarium（CC-BY）；行政区划边界来自阿里云 DataV GeoAtlas（省级外环简化）。</p>",
+            "<p><b>区域遮罩</b>：所选区域 = 对应省级行政区外环的并集（上海周边含沪苏浙皖 + 上饶市），范围外渲染为画布背景色；全国视图不遮罩。</p>",
+            "<p><b>交互</b>：纯前端分片数据包（dist/cn/index.html + data/*.js），离线可双击打开；本版 N0 尚无景点数据（N1 合入 sh/henan 既有景点）。</p>",
+        ],
+    }
+    rp = os.path.join(ROOT, "regions", "cn", "region.json")
+    with open(rp, "w", encoding="utf-8") as f:
+        json.dump(cfg, f, ensure_ascii=False, indent=2)
+    log("[views] saved %s" % rp)
+
+
+if __name__ == "__main__":
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "all"
+    t0 = time.time()
+    if cmd in ("all", "admin"):
+        gen_admin()
+    if cmd in ("all", "elev"):
+        gen_elev()
+    if cmd in ("all", "sat"):
+        gen_sat()
+    if cmd in ("all", "clean"):
+        gen_clean()
+    if cmd in ("all", "views"):
+        gen_views()
+    log("DONE %s %.1fs" % (cmd, time.time() - t0))

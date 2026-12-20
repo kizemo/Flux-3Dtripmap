@@ -91,6 +91,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("code", help="区域代码（regions/<code>/ 的目录名）")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--single", action="store_true", help="全国模式也强制单文件内联（默认分片数据包）")
     a = ap.parse_args()
     code = a.code
     RDIR = os.path.join(ROOT, "regions", code)
@@ -99,11 +100,15 @@ def main():
         sys.exit("缺区域目录: " + RDIR)
 
     cfg = load_json(os.path.join(RDIR, "region.json"))
+    national = bool(cfg and cfg.get("mode") == "national")
     spots = load_json(os.path.join(RDIR, "spots.json"))
-    if not cfg or not spots:
+    if not cfg or (not spots and not national):
         sys.exit("缺 region.json 或 spots.json: " + RDIR)
+    if national and not spots:
+        spots = {"meta": {}, "tiers": {}, "spots": []}
     if cfg.get("code") != code:
         sys.exit("region.json 的 code=%r 与目录名 %r 不一致" % (cfg.get("code"), code))
+    views = load_json(os.path.join(RDIR, "views.json"), []) if national else []
 
     tpl = open(os.path.join(SHARED, "index_template.html"), encoding="utf-8").read()
     css = open(os.path.join(SHARED, "app.css"), encoding="utf-8").read()
@@ -175,8 +180,12 @@ def main():
                 "title": rec.get("title", ""), "w": rec.get("w"), "h": rec.get("h"),
             }
 
-    data_js = (
+    meta_js = (
         "window.__CFG=" + dump_js(cfg) + ";\n"
+        + ("window.__VIEWS=" + dump_js(views) + ";\n" if national else "")
+    )
+    data_js = (
+        meta_js +
         "window.__SPOTS=" + dump_js(spots["spots"]) + ";\n"
         "window.__TIERS=" + dump_js(spots["tiers"]) + ";\n"
         "window.__PHOTOS=" + dump_js(ph) + ";\n"
@@ -193,9 +202,62 @@ def main():
     )
 
     out = render_template(tpl, cfg, spots)
-    out = out.replace("/*CSS*/", css).replace("/*DATA*/", data_js).replace("/*THREE*/", three).replace("/*APP*/", app)
     dst = a.out or os.path.join(ROOT, "dist", code, "index.html")
     os.makedirs(os.path.dirname(dst), exist_ok=True)
+    out = out.replace("/*CSS*/", css)
+    if national and not a.single:
+        # 方案 A：壳 HTML（CSS + THREE + APP + 元数据）+ data/*.js 分片数据包
+        ddir = os.path.join(os.path.dirname(dst), "data")
+        os.makedirs(ddir, exist_ok=True)
+        base_js = ""
+        if os.path.exists(clean_path):
+            base_js += "window.__ATLAS_CLEAN='data:image/jpeg;base64," + clean_b64 + "';\n"
+        base_js += "window.__ATLAS='data:image/jpeg;base64," + atlas_b64 + "';\n"
+        if os.path.exists(sat_path):
+            base_js += "window.__ATLAS_SAT='data:image/jpeg;base64," + b64_file(sat_path) + "';\n"
+        chunks = [
+            ("region.js", "window.__REGION=" + dump_js(region) + ";\n"),
+            ("elev.js", "window.__ELEV=" + dump_js(elev) + ";\n"),
+            ("base.js", base_js),
+        ]
+        extra_js = sea_js + mask_js + roadmask_js + ctrip_js + ctrip_poi_js
+        opt = [
+            ("spots.js", os.path.exists(os.path.join(RDIR, "spots.json")),
+             "window.__SPOTS=" + dump_js(spots["spots"]) + ";\n"
+             "window.__TIERS=" + dump_js(spots["tiers"]) + ";\n"
+             "window.__PHOTOS=" + dump_js(ph) + ";\n"),
+            ("roads.js", roads is not None, "window.__ROADS=" + dump_js(roads) + ";\n"),
+            ("places.js", places is not None, "window.__PLACES=" + dump_js(places) + ";\n"),
+            ("roadlabels.js", road_labels is not None, "window.__ROADLABELS=" + dump_js(road_labels) + ";\n"),
+            ("waterlabels.js", water_labels is not None, "window.__WATERLABELS=" + dump_js(water_labels) + ";\n"),
+            ("waterregion.js", water_region is not None, "window.__WATERREGION=" + dump_js(water_region) + ";\n"),
+            ("ranges.js", bool(ranges), "window.__RANGES=" + dump_js(ranges) + ";\n"),
+            ("extra.js", bool(extra_js), extra_js),
+        ]
+        for fn, ok, js in opt:
+            if ok:
+                chunks.append((fn, js))
+        names = set()
+        for fn, js in chunks:
+            names.add(fn)
+            with open(os.path.join(ddir, fn), "w", encoding="utf-8") as f:
+                f.write(js)
+        for fn in os.listdir(ddir):
+            if fn.endswith(".js") and fn not in names:
+                os.remove(os.path.join(ddir, fn))
+        tags = "<script>" + meta_js + "</script>\n" + "\n".join(
+            '<script src="data/%s"></script>' % fn for fn, _ in chunks)
+        out = out.replace("<script>/*DATA*/</script>", tags)
+        out = out.replace("/*THREE*/", three).replace("/*APP*/", app)
+        with open(dst, "w", encoding="utf-8") as f:
+            f.write(out)
+        print("written (national split):", dst, round(os.path.getsize(dst) / 1e6, 2), "MB",
+              "| data", len(chunks), "files",
+              round(sum(os.path.getsize(os.path.join(ddir, fn)) for fn in names) / 1e6, 2), "MB",
+              "| views", len(views), "| regions", len(region.get("units", [])),
+              "| clean", os.path.exists(clean_path), "| sat", os.path.exists(sat_path))
+        return
+    out = out.replace("/*DATA*/", data_js).replace("/*THREE*/", three).replace("/*APP*/", app)
     with open(dst, "w", encoding="utf-8") as f:
         f.write(out)
     print("written:", dst, round(os.path.getsize(dst) / 1e6, 2), "MB",
