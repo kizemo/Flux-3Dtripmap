@@ -1,4 +1,4 @@
-"""生成「水系名称标注」图层（湖泊 / 河流名称）—— build/assets/water_labels.json。
+"""生成「水系名称标注」图层（湖泊 / 河流名称）—— regions/sh/assets/water_labels.json。
 
 数据源：OpenFreeMap 矢量瓦片（OpenMapTiles schema），与本项目 roads/places/road_labels
 同源（z10 全网格 + z12 定向补采）：
@@ -23,7 +23,7 @@
 长度口径：waterway 图层同名线要素长度求和（同一水系跨瓦片分段累加）。
 
 用法：
-  python make_water_labels.py            # 写 build/assets/water_labels.json
+  python make_water_labels.py            # 写 regions/sh/assets/water_labels.json
   python make_water_labels.py --report   # 只打印候选分布，不写文件
 """
 import io
@@ -37,7 +37,7 @@ from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
 B = os.path.dirname(os.path.abspath(__file__))
-A = os.path.join(B, "assets")
+A = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "regions", "sh", "assets")
 LOGS = os.path.join(B, "logs")
 CACHE = os.path.join(B, "cache", "mvt")
 

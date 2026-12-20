@@ -1,8 +1,8 @@
 """为每个景点联网抓取真实照片（Bing 图片搜索 -> 下载 -> 校验 -> 缩放）并记录来源。
 
 产出:
-  build/assets/photos/<id>.jpg     640px 宽 JPEG
-  build/assets/photos.json         {id: {file,w,h,source,sourceUrl,title,query}}
+  regions/sh/assets/photos/<id>.jpg     640px 宽 JPEG
+  regions/sh/assets/photos.json         {id: {file,w,h,source,sourceUrl,title,query}}
 """
 import html
 import io
@@ -18,7 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSETS = os.path.join(ROOT, "build", "assets")
+ASSETS = os.path.join(ROOT, "regions", "sh", "assets")
 PHOTO_DIR = os.path.join(ASSETS, "photos")
 os.makedirs(PHOTO_DIR, exist_ok=True)
 
@@ -195,7 +195,7 @@ def process(spot):
 
 
 def main():
-    with open(os.path.join(ROOT, "data", "spots.json"), encoding="utf-8") as f:
+    with open(os.path.join(ROOT, "regions", "sh", "spots.json"), encoding="utf-8") as f:
         data = json.load(f)
     spots = data["spots"]
     only = sys.argv[1:] if len(sys.argv) > 1 else None

@@ -128,6 +128,8 @@ for (let i = 0; i < order.length; i++) {
       title: (d.querySelector('h2') || {}).textContent,
       cap: (d.querySelector('.d-cap') || {}).textContent,
       imgW: img ? img.naturalWidth : 0,
+      hasPhoto: !!(window.__PHOTOS && window.__PHOTOS[s.active]),
+      nophoto: !!d.querySelector('.d-nophoto'),
       glow: a.glow(s.active),
       pin, dist: s.cur.dist, vex: s.vex,
       shown: Array.from(document.querySelectorAll('#labels .lbl')).filter(e => e.style.display !== 'none').length
@@ -137,8 +139,13 @@ for (let i = 0; i < order.length; i++) {
   report.stations.push({ i, id: st.active, name, title: st.title, imgW: st.imgW, glow: +st.glow.toFixed(2),
                          dist: Math.round(st.dist), shown: st.shown, waitMs, vis });
   if (st.title !== name) fail(`#${i} 标题不符: 面板「${st.title}」 vs 站点「${name}」`);
-  if (!(st.imgW > 0)) fail(`#${i} ${name} 照片未加载`);
-  if (!st.cap || st.cap.indexOf('来源') < 0) fail(`#${i} ${name} 缺少图片来源标注`);
+  // 2578 站里只有 76 站有实拍照片（其余走 .d-nophoto 占位卡）：有照片才要求照片加载与来源标注
+  if (st.hasPhoto) {
+    if (!(st.imgW > 0)) fail(`#${i} ${name} 照片未加载`);
+    if (!st.cap || st.cap.indexOf('来源') < 0) fail(`#${i} ${name} 缺少图片来源标注`);
+  } else if (!st.nophoto) {
+    fail(`#${i} ${name} 无照片但缺少占位卡 .d-nophoto`);
+  }
   if (!(st.glow > 0.15)) fail(`#${i} ${name} 图钉未发光 glow=${st.glow}`);
   if (!st.pin || !st.pin.vis) fail(`#${i} ${name} 图钉不在视野内 (wait ${waitMs}ms)`);
   if (shotIdx.has(i)) await shot(`${OUT}\\station_${String(i).padStart(2, '0')}_${name}.png`);
@@ -199,6 +206,19 @@ await settle();
 // 相机硬冻结后漂移 0）。叠加 app.js:1078「运动时小数坐标、静止时取整」的切换跳变（≤1px）。
 // 因此取样前先等标签 transform 连续 3 帧不变；判据阈值（0.12 / 1.2px）不动，
 // 只保证「相机确实静止」。若标签真的持续抖动，等不到稳定就会超时进入取样，照样判失败。
+// 2026-12-20：全量 verify 实测在 pre-stable 已报 3 帧不变之后仍出现 label#195 侧翻 50px
+// （up→down = 28 + 标签高）。根因：settle 的 d<0.0015 放行时相机离目标还有 ~1.6px 残差
+// （48.67×0.0014 世界单位 ×≈24px/单位），指数缓动尾段亚像素移动每帧还会让个别标签跨整数像素
+// 取整边界；避让算法没有滞回，切线上的一个 1px 变化就会把某标签换到另一个候选位（up↔down 正好
+// 50px）。冻结相机（cur←cam）后连测 60 帧 0 漂移，live 收敛到 1e-7 后 60 帧 0 漂移（reports/
+// p4_flicker_probe2.log）。所以取样前先等「相机真正收敛」（相对残差 < 2e-5 ≈ 0.01px），再数 3 帧
+// 标签不变——判据阈值（0.12 / 1.2px）不动。
+await page.waitForFunction(() => {
+  const s = window.__app.state, c = s.cur, g = s.cam;
+  const r = Math.abs(Math.log(c.dist / g.dist)) + Math.abs(c.lon - g.lon) + Math.abs(c.lat - g.lat) +
+            Math.abs(c.bearing - g.bearing) + Math.abs(c.pitch - g.pitch);
+  return r < 2e-5;
+}, null, { timeout: 120000 });
 const stableFrames = await page.evaluate(async () => {
   const snap = () => Array.from(document.querySelectorAll('#labels .lbl'))
     .map(e => (e.style.display === 'none' ? 'x' : (e.style.transform || ''))).join('|');

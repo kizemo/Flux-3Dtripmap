@@ -11,7 +11,7 @@
   - 上海市单独取 `310000.json`（全市轮廓）
 县级市（如宜兴）已被其所属设区市（无锡）覆盖，不重复纳入。
 
-输出 build/assets/region.json：
+输出 regions/sh/assets/region.json：
   {"meta": {...}, "units": [{"name","adcode","polygons":[[[lon,lat],...]]}]}
 由 build_html.py 注入为 window.__REGION，app.js 用它生成遮罩纹理。
 """
@@ -21,10 +21,10 @@ import os
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SPOTS = os.path.join(ROOT, "data", "spots.json")
-ELEV = os.path.join(ROOT, "build", "assets", "elev.json")
+SPOTS = os.path.join(ROOT, "regions", "sh", "spots.json")
+ELEV = os.path.join(ROOT, "regions", "sh", "assets", "elev.json")
 CACHE = os.path.join(ROOT, "build", "cache", "admin")
-OUT = os.path.join(ROOT, "build", "assets", "region.json")
+OUT = os.path.join(ROOT, "regions", "sh", "assets", "admin_region.json")
 BASE = "https://geo.datav.aliyun.com/areas_v3/bound/"
 
 PROVINCE = {"江苏": "320000", "浙江": "330000", "安徽": "340000"}

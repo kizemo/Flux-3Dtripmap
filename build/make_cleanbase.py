@@ -1,4 +1,4 @@
-"""生成「无路、无字」的干净底图图集 build/assets/atlas_clean.jpg。
+"""生成「无路、无字」的干净底图图集 regions/sh/assets/atlas_clean.jpg。
 
 为什么不再用抹除方案（2026-12-13e）：
   旧做法是在 OSM 栅格底图上按公路矢量几何「抹掉」四级公路（atlas_noroads.jpg），
@@ -27,7 +27,7 @@ import numpy as np
 from PIL import Image
 
 B = os.path.dirname(os.path.abspath(__file__))
-A = os.path.join(B, "assets")
+A = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "regions", "sh", "assets")
 CACHE_MVT = os.path.join(B, "cache", "mvt")
 
 sys.path.insert(0, B)

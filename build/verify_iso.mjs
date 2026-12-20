@@ -12,9 +12,9 @@ const PAGE = __p2u(__np.join(ROOT, 'dist/sh/index.html')).href;
 const OUT = __np.join(ROOT, 'build', 'verify');
 fs.mkdirSync(OUT, { recursive: true });
 
-const regionSpec = JSON.parse(fs.readFileSync(ROOT + '\\build\\assets\\region.json', 'utf8'));
-const elevSpec = JSON.parse(fs.readFileSync(ROOT + '\\build\\assets\\elev.json', 'utf8'));
-const spots = JSON.parse(fs.readFileSync(ROOT + '\\data\\spots.json', 'utf8')).spots;
+const regionSpec = JSON.parse(fs.readFileSync(ROOT + '\\regions\\sh\\assets\\admin_region.json', 'utf8'));
+const elevSpec = JSON.parse(fs.readFileSync(ROOT + '\\regions\\sh\\assets\\elev.json', 'utf8'));
+const spots = JSON.parse(fs.readFileSync(ROOT + '\\regions\\sh\\spots.json', 'utf8')).spots;
 
 const LON0 = elevSpec.lon_left, LON1 = elevSpec.lon_right;
 const LAT_TOP = elevSpec.lat_top, LAT_BOT = elevSpec.lat_bot;
@@ -312,7 +312,7 @@ console.log('LEAK_SAMPLES ' + JSON.stringify(leakSamples.slice(0, 40)));
  * 旧判据把这两类一律算 leak ⇒ 假红。新判据逐样本定性：不属于上述两类、且离区域边界 > 3 km
  * （栅格化误差容差，遮罩 0.19 km/px）的样本才算**真泄漏**。
  */
-const RESCUE_PNG = ROOT + '\\build\\assets\\rescue.png', HOLE_PNG = ROOT + '\\build\\assets\\hole.png';
+const RESCUE_PNG = ROOT + '\\regions\\sh\\assets\\rescue.png', HOLE_PNG = ROOT + '\\regions\\sh\\assets\\hole.png';
 let leakClass = [];
 if (leakSamples.length && fs.existsSync(RESCUE_PNG) && fs.existsSync(HOLE_PNG)) {
   const rescueB64 = fs.readFileSync(RESCUE_PNG).toString('base64');

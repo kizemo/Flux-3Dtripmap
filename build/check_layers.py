@@ -4,7 +4,7 @@ import json
 import os
 import struct
 
-A = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
+A = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "regions", "sh", "assets")
 
 r = json.load(open(os.path.join(A, "roads.json"), encoding="utf-8"))
 print("roads keys:", sorted(r.keys()))

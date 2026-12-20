@@ -17,7 +17,7 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 B = os.path.join(ROOT, "build")
-A = os.path.join(B, "assets")
+A = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "regions", "sh", "assets")
 CACHE = os.path.join(B, "cache", "attractions")
 sys.path.insert(0, B)
 import merge_spots as M  # noqa: E402  复用 in_region / drive_min / norm_name / hav_km
@@ -129,7 +129,7 @@ def main():
     print("  区域内存量等级: %s" % dict(collections.Counter(str(x["level"]) for x in inreg)))
 
     # 与当前 spots.json 比：能新增多少 3A/2A/1A
-    doc = json.load(open(os.path.join(ROOT, "data", "spots.json"), encoding="utf-8"))
+    doc = json.load(open(os.path.join(ROOT, "regions", "sh", "spots.json"), encoding="utf-8"))
     have = collections.Counter(str(s.get("level")) for s in doc["spots"])
     old_names = collections.defaultdict(list)
     for s in doc["spots"]:

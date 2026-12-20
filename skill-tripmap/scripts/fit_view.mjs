@@ -7,7 +7,7 @@
  *   供新区域设定开页默认「俯视 + 全景」。
  *
  * 用法
- *   node fit_view.mjs --html file:///G:/x/map.html --spots G:/x/data/spots.json --out G:/x/out.txt
+ *   node fit_view.mjs --html file:///G:/x/map.html --spots G:/x/regions/<code>/spots.json --out G:/x/out.txt
  *                     [--lons 119.5,119.9] [--lats 30.6,31.0] [--dists 800,1200]
  *                     [--edge "C:\...\msedge.exe"] [--verbose]
  *

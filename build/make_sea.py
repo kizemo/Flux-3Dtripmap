@@ -1,5 +1,5 @@
 ﻿# -*- coding: utf-8 -*-
-"""生成 (1) 海域闸门场 build/assets/sea.png  (2) 5 小时范围遮罩 build/assets/mask.png
+"""生成 (1) 海域闸门场 regions/sh/assets/sea.png  (2) 5 小时范围遮罩 regions/sh/assets/mask.png
 
 2026-12-16 用户需求：
   1. 海域不要浅蓝色，改用与「5 小时范围外」遮罩**完全相同**的深蓝（有 / 无遮罩时颜色一致）；
@@ -22,7 +22,7 @@
     ⇒ 近岸海岛 / 公路不被遮罩盖掉（需求 2）；
     圈外**水面**（湖、河流）一律不救援 ⇒ 边界外的湖、河流不显示（需求 3）。
 
-输出：build/assets/sea.png（R = 海域闸门）、sea.json、mask.png（255 = 范围外）、mask.json
+输出：regions/sh/assets/sea.png（R = 海域闸门）、sea.json、mask.png（255 = 范围外）、mask.json
 """
 import json
 import os
@@ -32,7 +32,7 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-A = os.path.join(ROOT, "build", "assets")
+A = os.path.join(ROOT, "regions", "sh", "assets")
 
 DOWN = 4                 # 海域闸门场的降采样倍数（1/4 网格：1408 x 1664，约 0.52 km/px）
 MASK_N = 4096            # 遮罩边长（与旧 buildMaskTexture 的 2048 同 UV 口径，分辨率翻倍）

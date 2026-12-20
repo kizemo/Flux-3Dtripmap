@@ -11,7 +11,7 @@ description: "为任意指定区域快速复刻一张单文件 WebGL 旅行地�
 > 事实来源：本仓库 `F:\soft\00selfmade\Flux_3Dtripmap` 的**当前代码与数据**，逐条带 `文件:行号`。
 > 所有视觉结论均来自**无头 Edge + SwiftShader 渲染**，**未经肉眼观感复核**——换区域后请补一次人工看图。
 
-> **多区域仓库布局（2026-12-19 P2 起）**：共享层 `shared/`（`index_template.html`、`build.py`、`app.js`、`app.css`、`vendor/three.min.js`）；每个区域一个 `regions/<code>/`（`region.json` 区域参数 + `spots.json` 景点 + `assets/` 资产）；产物 `dist/<code>/index.html`；打包命令 `python shared\build.py <code>`。区域代码命名规范见 `docs/naming-convention.md`（现有：`sh` = 上海周边、`henan` = 河南）。下文出现的 `build/*`、`data/` 是上海版的既有管线；**新区域一律走 `shared/` + `regions/<code>/`**，区域差异写进 `regions/<code>/region.json`（注入为 `window.__CFG`），不要在 `shared/app.js` 写死常量。
+> **多区域仓库布局（2026-12-19 P2 起）**：共享层 `shared/`（`index_template.html`、`build.py`、`app.js`、`app.css`、`vendor/three.min.js`）；每个区域一个 `regions/<code>/`（`region.json` 区域参数 + `spots.json` 景点 + `assets/` 资产）；产物 `dist/<code>/index.html`；打包命令 `python shared\build.py <code>`。区域代码命名规范见 `docs/naming-convention.md`（现有：`sh` = 上海周边、`henan` = 河南）。下文出现的 `build/*` 仅指上海版的数据抓取/生成脚本（输出 `regions/sh/assets/` 与 `regions/sh/spots.json`；运行时与构建已统一到 `shared/`）；**新区域一律走 `shared/` + `regions/<code>/`**，区域差异写进 `regions/<code>/region.json`（注入为 `window.__CFG`），不要在 `shared/app.js` 写死常量。
 
 ## 0. 先读这 4 个 reference（按需深入，不要凭记忆写）
 
@@ -42,7 +42,7 @@ description: "为任意指定区域快速复刻一张单文件 WebGL 旅行地�
 ### 第 1 步 定区域边界与内容范围
 - 先确定「图幅范围」（瓦片 bbox）→ 高程网格的 `lon_left/lon_right/lat_top/lat_bot` 就是全局坐标系原点与边界。
 - 再确定「内容范围」（实际有景点的经纬度包围盒）→ 两者**不一致**，默认取景必须按**内容范围**居中。
-- 判据：`build/assets/elev.json` 的 4 个边界值与 `data/spots.json` 里景点经纬度的 min/max 都要落盘。
+- 判据：`regions/<code>/assets/elev.json` 的 4 个边界值与 `regions/<code>/spots.json` 里景点经纬度的 min/max 都要落盘。
 
 ### 第 2 步 拉数据（来源见 `references/data-and-pipeline.md` §2）
 | 数据 | 来源 | 产物 |
@@ -52,10 +52,10 @@ description: "为任意指定区域快速复刻一张单文件 WebGL 旅行地�
 | 公路 | OpenFreeMap transportation 层 z10（secondary/primary/trunk/motorway） | `assets/roads.json` |
 | 地名 | 阿里云 DataV GeoAtlas（省/市/县）+ OpenFreeMap place=town（镇） | `assets/places.json` |
 | 路名/水系名 | 由上述矢量派生（路名 spacing 0.32°；水系 z10 全网格 + z12 重点补采） | `assets/road_labels.json`、`assets/water_labels.json` |
-| 景区名录 | 文旅部/省文旅厅 A 级名录 + 携程 POI（BD09→WGS84） | `data/spots.json`、`assets/ctrip_poi.json` |
+| 景区名录 | 文旅部/省文旅厅 A 级名录 + 携程 POI（BD09→WGS84） | `regions/<code>/spots.json`、`assets/ctrip_poi.json` |
 
 ### 第 3 步 数据管线（合并 → 等级 → 去重 → 车程 → 简称）
-1. **合并**：多来源合并到 `data/spots.json`（根是 dict：`meta` / `tiers` / `spots`）。
+1. **合并**：多来源合并到 `regions/<code>/spots.json`（根是 dict：`meta` / `tiers` / `spots`）。
 2. **等级合入**：官方名录给 `level`，其余为 `null`（**无等级是多数**，UI 必须兜住 null）。
 3. **去重**：4 阶段（初筛 / 归一 / 近邻 / 最终），阈值口径见 reference §6.7。
 4. **车程拟合**：`driveMin = a + b × 直线距离(km)`，**必须在新区域重新拟合**（本区域 a=46.358、b=0.6666、R²=0.9815、n=1005）。固定项 a 是拥堵/换乘经验值，直接搬会整体偏移。
@@ -93,7 +93,7 @@ state.cur.dist = 相机到目标的距离，单位 km
 图钉 = 底盘 + 光锥 + 头球 + 光晕 + 环（5A 双环）+ 光柱；高度按车程分档、颜色按景区等级。UI：顶栏按钮 + 右侧图层面板（底图模式分段 / 地名分级 / 4 个图层开关 / 景区等级图例 / 海拔分档 / 图钉层级）+ 侧栏列表 + 详情面板。
 
 ### 第 9 步 打包与冒烟
-`python shared\build.py <code>`（默认输出 `dist/<code>/index.html`；上海旧管线仍是 `python build\build_html.py` → `dist/sh/index.html`）→ 单文件 HTML → 立刻跑区域探针（河南：`node build_hn\probe_hn.mjs`；通用冒烟：`scripts/probe_smoke.mjs`）确认能开、无异常。
+`python shared\build.py <code>`（默认输出 `dist/<code>/index.html`；上海版 `sh` 自 P4 2026-12-20 起同样走此命令）→ 单文件 HTML → 立刻跑区域探针（河南：`node build_hn\probe_hn.mjs`；通用冒烟：`scripts/probe_smoke.mjs`）确认能开、无异常。
 
 ### 第 10 步 门禁与上线
 照 `references/gates-and-porting.md`：先跑专项探针，再跑全量门禁（每步一个探针，日志分目录落盘，末尾 `ALLDONE` 标记），**全绿**才部署。

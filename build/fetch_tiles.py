@@ -2,7 +2,7 @@
 
 底图: OSM 标准瓦片（多镜像轮询，失败回退 Esri World Topo）
 高程: AWS terrain-tiles terrarium PNG（elevation = R*256+G+B/256-32768）
-输出: build/cache/tiles_z{9,10}/<z>_<x>_<y>.png, build/assets/atlas.jpg, build/assets/elev.json
+输出: build/cache/tiles_z{9,10}/<z>_<x>_<y>.png, regions/sh/assets/atlas.jpg, regions/sh/assets/elev.json
 """
 import io
 import json
@@ -17,7 +17,7 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.path.join(ROOT, "build", "cache")
-ASSETS = os.path.join(ROOT, "build", "assets")
+ASSETS = os.path.join(ROOT, "regions", "sh", "assets")
 
 # 2026-12-13h：南界由 28.40 下推到 27.40 —— 原范围把丽水市（南缘 27.42）与台州市（南缘 28.03）
 # 从地图底边水平切断；下推 3 行瓦片（y 428..430，底边 27.37°）后 5 小时范围的南界恢复成

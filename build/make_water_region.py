@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""生成「水系标注 · 圈内代表点」表 —— build/assets/water_region.json。
+"""生成「水系标注 · 圈内代表点」表 —— regions/sh/assets/water_region.json。
 
 背景
 ----
-5 小时范围遮罩（build/assets/mask.png，灰度像素 >127 = 范围外）打开时，水系名称
+5 小时范围遮罩（regions/sh/assets/mask.png，灰度像素 >127 = 范围外）打开时，水系名称
 必须与地名一样被遮罩。但 rank0（长江 / 太湖 这类地标）的锚点常常落在圈外 ——
 长江锚点挂在安庆、鄱阳湖挂在九江、洪泽湖挂在洪泽 —— 而这些水体本身横跨 5h
 范围（长江口在上海境内、太湖伸到苏州）。一刀切全遮会把地标级方位锚点也弄没。
@@ -44,7 +44,7 @@ import numpy as np
 from PIL import Image
 
 B = os.path.dirname(os.path.abspath(__file__))
-A = os.path.join(B, "assets")
+A = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "regions", "sh", "assets")
 CACHE = os.path.join(B, "cache", "mvt")
 REPORTS = os.path.join(B, "reports")
 
@@ -584,7 +584,7 @@ def main():
     ap("  ├ 原锚点本就在圈内（原样保留）      ：%d" % n_inside)
     ap("  ├ 原锚点在圈外、圈内找到代表点（移位）：%d" % n_moved)
     ap("  └ 原锚点在圈外、圈内无代表点（整条隐藏）：%d" % n_hidden)
-    ap("  写出 build/assets/water_region.json    ：%d 条 [kind, name, inLon, inLat]" % len(region_items))
+    ap("  写出 regions/sh/assets/water_region.json    ：%d 条 [kind, name, inLon, inLat]" % len(region_items))
     ap("")
     ap("【自查 1】交叉核对不重不漏")
     ap("  圈内 %d + 有代表点 %d + 无代表点 %d = %d  （总条数 %d）→ %s"

@@ -2,7 +2,7 @@
 """check_shortnames.py —— 景区简称规则校验器（skill-tripmap 可复用脚本）
 
 用途
-    把 build/app.js 里的 cleanName() 规则原样搬到 Python，对一份 spots.json 逐条算
+    把 shared/app.js 里的 cleanName() 规则原样搬到 Python，对一份 spots.json 逐条算
     「原名 → 显示名」，再检查三类症状：
 
       1) 应剥未剥     显示名仍以 --strip 里的通用后缀结尾（多半是护栏挡住了剥离）

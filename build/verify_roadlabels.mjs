@@ -149,7 +149,7 @@ const outside = await page.evaluate(() => {
 add('5 小时范围外（深蓝区）不画路名标注', outside.bad === 0, `drawn=${outside.drawn} 越界=${outside.bad}`);
 
 /* ---------- 9. 资产侧：编号覆盖主要干线 ---------- */
-const asset = JSON.parse(fs.readFileSync(ROOT + '\\build\\assets\\road_labels.json', 'utf8'));
+const asset = JSON.parse(fs.readFileSync(ROOT + '\\regions\\sh\\assets\\road_labels.json', 'utf8'));
 const texts = new Set(asset.items.map(i => i[3]));
 const must = ['G2', 'G60', 'G15'];
 const miss = must.filter(m => !texts.has(m));

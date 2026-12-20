@@ -57,6 +57,7 @@ python shared/build_index.py            # → dist/index.html + dist/regions.jso
 
 区域上线或状态变化时改 `regions/catalog.json` 后重跑 `python shared/build_index.py`：目录页卡片链接一律相对路径 `./<code>/index.html`（`file://`、exe、aiec.fun 三处通用）；标记 `online`/`ready` 的区域若缺 `dist/<code>/index.html` 构建直接失败。目录页验收：`node shared/probe_index.mjs`。
 
-## 上海版的过渡状态（P2 → P4）
+## 上海版迁移记录（P2 → P4，2026-12-20 完成）
 
-上海版（`sh`）在本轮只改了**产物路径**：`SH_tripmap.html` → `dist/sh/index.html`，数据仍在 `data/`、管线仍在 `build/`（`python build/build_html.py` 输出到新路径）。P4 再把它迁到 `regions/sh/` + 共享模板。
+- P2：只改产物路径 `SH_tripmap.html` → `dist/sh/index.html`。
+- P4（2026-12-20）：数据迁入 `regions/sh/`（`region.json`、`spots.json`、`assets/`，其中原 `assets/region.json` 改名 `assets/admin_region.json`）；产物改由 `python shared/build.py sh` 从共享模板生成；旧 `build/build_html.py`、`build/app.js`、`build/app.css`、`build/index_template.html`、`build/vendor/three.min.js` 已删除；`build/` 只保留上海数据抓取/生成脚本（路径已指向 `regions/sh/`）。

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""独立复核 build/assets/water_region.json —— 不复用 make_water_region.py 的判定代码。
+"""独立复核 regions/sh/assets/water_region.json —— 不复用 make_water_region.py 的判定代码。
 
 复核四件事：
   ① 结构：条目名/类型必须来自 water_labels.json，且原锚点在圈外、代表点在圈内；
@@ -22,7 +22,7 @@ import numpy as np
 from PIL import Image
 
 B = os.path.dirname(os.path.abspath(__file__))
-A = os.path.join(B, "assets")
+A = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "regions", "sh", "assets")
 CACHE = os.path.join(B, "cache", "mvt")
 
 sys.path.insert(0, B)

@@ -11,7 +11,7 @@ import cv2
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-A = os.path.join(ROOT, "build", "assets")
+A = os.path.join(ROOT, "regions", "sh", "assets")
 
 
 def strict(a):

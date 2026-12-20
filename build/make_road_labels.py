@@ -1,6 +1,6 @@
 """生成「公路名称标注」资产（只读本地缓存的矢量瓦片，不联网）。
 
-  build/assets/road_labels.json  ← OpenFreeMap 矢量瓦片（z10）transportation_name 层
+  regions/sh/assets/road_labels.json  ← OpenFreeMap 矢量瓦片（z10）transportation_name 层
 
 用途：卫星模式底图上没有路名，导航时看不出这是哪条高速 / 国道。这里把
 transportation_name 层里的编号（ref，如 G2 / G60）与路名（name:zh）抽出来，
@@ -15,7 +15,7 @@ import re
 import sys
 
 B = os.path.dirname(os.path.abspath(__file__))
-A = os.path.join(B, "assets")
+A = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "regions", "sh", "assets")
 CACHE_MVT = os.path.join(B, "cache", "mvt")
 
 ROAD_CLASSES = ["secondary", "primary", "trunk", "motorway"]   # 顺序 = 优先级（后者优先占位）

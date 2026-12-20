@@ -15,7 +15,7 @@
 
 可重跑： python build/make_ctrip_links.py
 产出：
-    build/assets/ctrip_poi.json   {spotId: {url,poiId,businessId,districtId,name,level,match,km,src,...}}
+    regions/sh/assets/ctrip_poi.json   {spotId: {url,poiId,businessId,districtId,name,level,match,km,src,...}}
     build/reports/ctrip_links.json 结构化报告（含自查结果）
     build/reports/ctrip_links.txt  人类可读报告
 """
@@ -34,10 +34,10 @@ sys.path.insert(0, HERE)
 from make_ctrip_poi import clean_name, name_score, hav_km, bd2wgs  # noqa: E402
 from pypinyin import lazy_pinyin  # noqa: E402
 
-ASSETS = os.path.join(ROOT, "build", "assets")
+ASSETS = os.path.join(ROOT, "regions", "sh", "assets")
 CACHE = os.path.join(ROOT, "build", "cache")
 REPORTS = os.path.join(ROOT, "build", "reports")
-SPOTS = os.path.join(ROOT, "data", "spots.json")
+SPOTS = os.path.join(ROOT, "regions", "sh", "spots.json")
 HARVEST_REPORT = os.path.join(REPORTS, "ctrip_harvest.json")
 HARVEST_RAW_DIR = os.path.join(CACHE, "ctrip_harvest")
 KW_CACHE = os.path.join(CACHE, "ctrip_kw.json")
@@ -83,7 +83,7 @@ def pinyin_of(name):
 
 
 def load_known_slugs():
-    """build/assets/ctrip.json → {分区id: 城市名} / {分区id: 已知拼音前缀}。"""
+    """regions/sh/assets/ctrip.json → {分区id: 城市名} / {分区id: 已知拼音前缀}。"""
     city_of, prefix_of = {}, {}
     if not os.path.exists(CTRIP_CITY):
         return city_of, prefix_of
@@ -433,7 +433,7 @@ def main():
     bad_bid = [(k, v["businessId"]) for k, v in poi.items() if v["businessId"] not in bid_pool]
     ck("全部 businessId 来自候选卡片", not bad_bid, "异常 %d 条 %s" % (len(bad_bid), bad_bid[:5]))
 
-    # 旧口径基线：2026-12-18 覆盖前 build/assets/ctrip_poi.json 实测 876 条（首次运行读出，
+    # 旧口径基线：2026-12-18 覆盖前 regions/sh/assets/ctrip_poi.json 实测 876 条（首次运行读出，
     # 复跑时文件已被本脚本覆盖，故用常量锁定基线，prevFileEntries 仅作现场记录）。
     LEGACY_HITS = 876
     prev_path = OUT_POI

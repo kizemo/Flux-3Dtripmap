@@ -9,8 +9,8 @@
     「景区」二字的真景区）
   · 近重复清理：同名前 2 字相同且距离 < 0.8 km ⇒ 只留名字短的那个
 产出：
-  data/spots.json（备份 spots.backup-merge3.json）
-  build/assets/ctrip_poi.json（新增景点的携程详情页 URL）
+  regions/sh/spots.json（备份 spots.backup-merge3.json）
+  regions/sh/assets/ctrip_poi.json（新增景点的携程详情页 URL）
   build/reports/ctrip_missing.json（补记 added / skipped）
 用法：python build/add_missing_spots.py
 """
@@ -22,7 +22,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 B = os.path.join(ROOT, "build")
-A = os.path.join(B, "assets")
+A = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "regions", "sh", "assets")
 sys.path.insert(0, B)
 import make_ctrip_poi as M  # noqa: E402
 
@@ -50,7 +50,7 @@ def main():
     rep_p = os.path.join(B, "reports", "ctrip_missing.json")
     rep = json.load(open(rep_p, encoding="utf-8"))
     items = rep["items"]
-    doc = json.load(open(os.path.join(ROOT, "data", "spots.json"), encoding="utf-8"))
+    doc = json.load(open(os.path.join(ROOT, "regions", "sh", "spots.json"), encoding="utf-8"))
     spots = doc["spots"]
     ctrip_map = json.load(open(os.path.join(A, "ctrip.json"), encoding="utf-8"))
     poi_p = os.path.join(A, "ctrip_poi.json")
@@ -132,7 +132,7 @@ def main():
             poi.pop(d["id"], None)
 
     if added or dup_removed:
-        with open(os.path.join(ROOT, "data", "spots.json"), "r", encoding="utf-8") as f:
+        with open(os.path.join(ROOT, "regions", "sh", "spots.json"), "r", encoding="utf-8") as f:
             raw = f.read()
         with open(os.path.join(ROOT, "data", "spots.backup-merge3.json"), "w", encoding="utf-8") as f:
             f.write(raw)
@@ -144,7 +144,7 @@ def main():
         mm["note"] = (mm.get("note", "") +
                       " 2026-12-16 遗漏检查补入携程 4A/5A 景点（游乐/馆藏/商业类未收录），"
                       "并清理近重复点位 %d 个。" % len(dup_removed))
-        with open(os.path.join(ROOT, "data", "spots.json"), "w", encoding="utf-8") as f:
+        with open(os.path.join(ROOT, "regions", "sh", "spots.json"), "w", encoding="utf-8") as f:
             json.dump(doc, f, ensure_ascii=False, indent=1)
         with open(poi_p, "w", encoding="utf-8") as f:
             json.dump(poi, f, ensure_ascii=False, indent=1)

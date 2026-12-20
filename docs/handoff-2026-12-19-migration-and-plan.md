@@ -90,6 +90,8 @@
 
 ### P4 · 全国 34 个省级行政区扩展（按批推进，每批 1–2 省先验证再放量）
 
+> **进度（2026-12-20）**：前置步骤「上海版 `sh` 迁入 `regions/sh/` + 共享模板」已完成（`python shared/build.py sh`；见 `docs/handoff-2026-12-20-p4-sh-migration.md`）；省份扩展尚未开工（第 1 批江苏/浙江/安徽待开始）。
+
 - **数据口径**（统一脚本化，每省可复查）：
   - A 级景区名录：文旅部/省文旅厅公开名录 + 携程 POI/列表页交叉（河南 handoff 已提示待验证携程郑州链接 `https://you.ctrip.com/sight/zhengzhou159.html`）。
   - 字段沿用 `tripmap` 规范：名称、等级、坐标、车程分档、简介/图片/链接（可选）；去重阈值、简称校验、LV_GATE/NAME_GATE 走 P2 配置。

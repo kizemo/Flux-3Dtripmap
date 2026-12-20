@@ -1,7 +1,7 @@
 """生成两套底图资产：
 
-1. build/assets/atlas_sat.jpg     —— Esri World Imagery 卫星影像图集（与 atlas.jpg 同范围同分辨率）
-2. build/assets/atlas_noroads.jpg —— 在 atlas.jpg 上去掉「公路网图层同款四级公路」的底图
+1. regions/sh/assets/atlas_sat.jpg     —— Esri World Imagery 卫星影像图集（与 atlas.jpg 同范围同分辨率）
+2. regions/sh/assets/atlas_noroads.jpg —— 在 atlas.jpg 上去掉「公路网图层同款四级公路」的底图
    （用 roads.json 的矢量几何在图集上画掩膜，再做归一化卷积填充）
 
 为什么需要 2：公路网图层关掉后，OSM 栅格底图里自带的公路仍然在图上，
@@ -23,7 +23,7 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 B = os.path.join(ROOT, "build")
-A = os.path.join(B, "assets")
+A = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "regions", "sh", "assets")
 CACHE = os.path.join(B, "cache", "sat_z10")
 
 SAT_URL = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"

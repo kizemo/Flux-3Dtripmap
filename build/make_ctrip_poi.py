@@ -16,8 +16,8 @@
   URL 里的数字 = businessId（天目山 businessId=74700 与用户给的正确 URL 一致）。
 
 产出：
-  build/assets/ctrip_poi.json   {spotId: {url,poiId,businessId,districtId,name,match}}
-  build/assets/ctrip_area.json  上饶片区分区（547/446/1013/1558/2389）全量景点（遗漏检查用）
+  regions/sh/assets/ctrip_poi.json   {spotId: {url,poiId,businessId,districtId,name,match}}
+  regions/sh/assets/ctrip_area.json  上饶片区分区（547/446/1013/1558/2389）全量景点（遗漏检查用）
   build/cache/ctrip_kw.json     关键词 → 候选卡片（断点续跑缓存）
 """
 import json
@@ -32,9 +32,9 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-A = os.path.join(ROOT, "build", "assets")
+A = os.path.join(ROOT, "regions", "sh", "assets")
 CACHE = os.path.join(ROOT, "build", "cache")
-SPOTS = os.path.join(ROOT, "data", "spots.json")
+SPOTS = os.path.join(ROOT, "regions", "sh", "spots.json")
 API = "https://m.ctrip.com/restapi/soa2/18109/json/getAttractionList"
 
 HEADERS = {
@@ -45,7 +45,7 @@ HEADERS = {
     "Referer": "https://you.ctrip.com/",
 }
 
-# 分区 id → 携程 URL 前缀（城市级从 build/assets/ctrip.json 自动解析；县级手工补）
+# 分区 id → 携程 URL 前缀（城市级从 regions/sh/assets/ctrip.json 自动解析；县级手工补）
 EXTRA_SLUGS = {
     "547": "shangrao",    # 上饶市
     "446": "wuyuan",      # 婺源县
@@ -338,7 +338,7 @@ def main():
             _stats["hit"] += 1
         with open(os.path.join(A, "ctrip_poi.json"), "w", encoding="utf-8") as f:
             json.dump(poi, f, ensure_ascii=False, indent=1)
-        print("[A] 命中 %d / %d（未命中 %d）→ build/assets/ctrip_poi.json"
+        print("[A] 命中 %d / %d（未命中 %d）→ regions/sh/assets/ctrip_poi.json"
               % (_stats["hit"], len(spots), _stats["miss"]), flush=True)
 
     # ---------------- 阶段 B：上饶片区分区全量（遗漏检查） ----------------
@@ -374,7 +374,7 @@ def main():
             print("[B] 分区 %s：%d 条" % (did, len(keep)), flush=True)
         with open(os.path.join(A, "ctrip_area.json"), "w", encoding="utf-8") as f:
             json.dump(area, f, ensure_ascii=False, indent=1)
-        print("[B] → build/assets/ctrip_area.json", flush=True)
+        print("[B] → regions/sh/assets/ctrip_area.json", flush=True)
 
     print("done. req=%d block=%d fail=%d hit=%d miss=%d"
           % (_stats["req"], _stats["block"], _stats["fail"], _stats["hit"], _stats["miss"]), flush=True)

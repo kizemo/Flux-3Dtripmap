@@ -99,11 +99,11 @@ powershell -NoProfile -File .\build\_run_gates_r93.ps1
 | launch 参数 | `--allow-file-access-from-files --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --hide-scrollbars --force-device-scale-factor=1` | `build/_probe_r93.mjs:14-15`（同 `_probe_r92.mjs:12-13`、`_probe_r91.mjs` 等 12 支） |
 | 视口 | `1600 × 950` | `build/_probe_r93.mjs:17`（`_probe_r87_fold.mjs:19` 例外，用 1440×900 + `--use-gl=swiftshader --ignore-gpu-blocklist`） |
 | 加载等待 | `page.goto(PAGE, { waitUntil: 'load', timeout: 180000 })` | `build/_probe_r93.mjs:22` |
-| 就绪等待 | `page.waitForFunction(() => window.__READY === true, null, { timeout: 120000 })` | `build/_probe_r93.mjs:23`；`window.__READY = true` 由 `build/app.js:2630` 置位 |
+| 就绪等待 | `page.waitForFunction(() => window.__READY === true, null, { timeout: 120000 })` | `build/_probe_r93.mjs:23`；`window.__READY = true` 由 `shared/app.js:2664` 置位 |
 | 稳定等待 | `await page.waitForTimeout(2500)`（等首帧与底图落位） | `build/_probe_r93.mjs:24` |
 | 帧同步 | `frames(n)`：先在页面装 `window.__probeFrames` 计数器，再用 `waitForFunction(([t0,k]) => …, [t,n])` 等 n 帧 | `build/_probe_r89.mjs:44-53` |
 | 异常捕获 | `page.on('pageerror')` + `page.on('console', m => m.type()==='error')`，各截前 300 字符 | `build/_probe_r93.mjs:19-20` |
-| 页面取值 | 一律走 `window.__app.*`（`state`/`pins`/`projectGeo`/`layers`/`view`/`region`/`pinScreen`/`select`/`focus`）与 `window.__SPOTS` | `build/app.js:2540-2563`；`build/_probe_r89.mjs:59` |
+| 页面取值 | 一律走 `window.__app.*`（`state`/`pins`/`projectGeo`/`layers`/`view`/`region`/`pinScreen`/`select`/`focus`）与 `window.__SPOTS` | `shared/app.js:2571-2563`；`build/_probe_r89.mjs:59` |
 | 判据输出 | 每条一行 `[PASS]/[FAIL] <断言句>  \| <细节值>`，写进日志文件 | `build/_probe_r93.mjs:33-36,266` |
 | 结尾统计 | `==== 判据合计: PASS x / FAIL y ====` + `==== ALL PASS / HAS FAILURE ====` | `build/_probe_r93.mjs:263-264` |
 | 退出码 | `process.exit(FAILED === 0 ? 0 : 1)` | `build/_probe_r93.mjs:269` |
@@ -179,10 +179,10 @@ f_ = sum(1 for x in lines if x.startswith('[FAIL]'))
 
 | # | 陷阱 | 事实 | 后果 | 来源 |
 | --- | --- | --- | --- | --- |
-| T1 | **`projectGeo` ≠ `pin.screen`** | `projectGeo(lon,lat)` 只做几何投影并返回 `vis = s.z < 1`（在相机前方），**不受等级闸门影响**；`pins[i].screen.vis` 是渲染管线的产物：距离超 `LV_GATE[等级]`、被别的图钉遮挡、越界，**任一成立就置 false** | 用 `pin.screen` 判断「某景点是否在视口内」会漏判——低等级景点在全景下本就不可见；r93 的「看全整个区域」判据因此改用 `projectGeo` | `build/app.js:2283-2298`（LV_GATE/遮挡）、`build/app.js:2559-2562`（projectGeo）、`build/_probe_r93.mjs:110-133` |
+| T1 | **`projectGeo` ≠ `pin.screen`** | `projectGeo(lon,lat)` 只做几何投影并返回 `vis = s.z < 1`（在相机前方），**不受等级闸门影响**；`pins[i].screen.vis` 是渲染管线的产物：距离超 `LV_GATE[等级]`、被别的图钉遮挡、越界，**任一成立就置 false** | 用 `pin.screen` 判断「某景点是否在视口内」会漏判——低等级景点在全景下本就不可见；r93 的「看全整个区域」判据因此改用 `projectGeo` | `shared/app.js:2314-2298`（LV_GATE/遮挡）、`shared/app.js:2590-2562`（projectGeo）、`build/_probe_r93.mjs:110-133` |
 | T2 | **页面里不能用 Node 侧变量** | `page.evaluate(fn, arg)` 的谓词函数被序列化到页面执行，闭包里的 Node 侧变量**在页面不可见** ⇒ 页面抛 `ReferenceError`，每次调用多一个 pageerror，表现为「探针无故 FAIL」 | 原写法 `frames(n)` 把 `n` 闭包进页面谓词；正解是把 `n` 作为**参数**传进去（`waitForFunction(([t0,k]) => …, [t,n])`） | `build/_probe_r89.mjs:8,49-53` |
-| T3 | **模块作用域变量不是 API** | `const SPOTS = window.__SPOTS`（`build/app.js:8`）、`const pins = []`（`build/app.js:1422`）是内联经典脚本的**词法绑定**，不是 `window` 属性 ⇒ `window.pins` / `window.SPOTS` 均为 `undefined` | 探针只能走 `window.__app.pins` / `window.__SPOTS`；若新项目改成 `type="module"`，裸 `pins` 连页面可见性都没有 | `build/app.js:8,1422`；`build/_probe_r89.mjs:59` |
-| T4 | **`elementFromPoint` vs `elementsFromPoint`** | `elementFromPoint` 只返回**最上层**一个元素；`elementsFromPoint` 返回该点**全部**元素（含被压住的） | 被别的标签压住时，`elementFromPoint` 拿到的是压住它的那个 ⇒ 判「指针在山名标签上」会误判为否；产品侧因此用 `elementsFromPoint` 找 `.peakname`、用 `elementFromPoint` 判是否落在界面面板上 | `build/app.js:1385-1400`；`build/_probe_r92.mjs:126-129` |
+| T3 | **模块作用域变量不是 API** | `const SPOTS = window.__SPOTS`（`shared/app.js:31`）、`const pins = []`（`shared/app.js:1453`）是内联经典脚本的**词法绑定**，不是 `window` 属性 ⇒ `window.pins` / `window.SPOTS` 均为 `undefined` | 探针只能走 `window.__app.pins` / `window.__SPOTS`；若新项目改成 `type="module"`，裸 `pins` 连页面可见性都没有 | `shared/app.js:31,1422`；`build/_probe_r89.mjs:59` |
+| T4 | **`elementFromPoint` vs `elementsFromPoint`** | `elementFromPoint` 只返回**最上层**一个元素；`elementsFromPoint` 返回该点**全部**元素（含被压住的） | 被别的标签压住时，`elementFromPoint` 拿到的是压住它的那个 ⇒ 判「指针在山名标签上」会误判为否；产品侧因此用 `elementsFromPoint` 找 `.peakname`、用 `elementFromPoint` 判是否落在界面面板上 | `shared/app.js:1416-1400`；`build/_probe_r92.mjs:126-129` |
 | T5 | **「文件大小稳定」不是完成判据** | 汇总文件每完成一步追加一行，大小会出现平台期 | 必须等末尾两行 `ALLDONE` 出现，且汇总行数 == 1 + 步数 + 2 | `build/_run_gates_r93.ps1:15,35-36` |
 
 ---
@@ -250,34 +250,34 @@ python .\build\_r92_online_check.py  # ③ 线上回读（剔除服务器注入�
 
 | # | 参数 | 精确值 | 来源/用途 |
 | --- | --- | --- | --- |
-| A1 | 地球常量 | `R_EARTH = 6371.0`、`EARTH_CIRC = 40030.173`（km） | `build/app.js:20` |
-| A2 | 墨卡托换算 | `mercY/lonToU/latToV` 归一化墨卡托（分母 2π，v=0 在北） | `build/app.js:21-24` |
-| A3 | 相机 | `PerspectiveCamera(45, 1, 1.5, 9000)`（FOV 45°，far = km 量纲的 9000） | `build/app.js:87` |
-| A4 | 俯视常量 | `TOP_PITCH = Math.PI/2`、`TOP_EPS = 0.02` | `build/app.js:90-91` |
-| A5 | 缩放档位 | `ZOOM_STEPS = [0.5,1,1.5,2,3,5,8]`；`dist` 夹取 `[26,1700]`；滚轮 `exp(clamp(deltaY,±220)·0.0011)` | `build/app.js:124,1749,1761` |
-| A6 | 等级色 | 5A `#ffd23f` / 4A `#ff6b5e` / 3A `#4cc9f0` / 2A `#9fb3c8` / 1A `#7d8b99`（含头高 1.45/1.22/1.06/1.00/1.00） | `build/app.js:1432-1436`；`build/app.css:260-264` |
-| A7 | 等级闸门 | `LV_GATE = [1e9,1e9,900,620,420,420]`；`NAME_GATE = [380,380,300,250,210,210]` | `build/app.js:2273,2303` |
-| A8 | 去重阈值 | `DUP_PX=60`、`DUP_M_SAME=8000`、`DUP_M_NEAR=2500`、`DUP_M_SUB=2000` | `build/app.js:2394`（**单位口径须先统一**，见 B 组备注） |
-| A9 | 标签落位 | 上/下 14 px、左/右 12 px、`LBL_GAP = 2`；四方位全占 ⇒ 隐藏 | `build/app.js:2315,2319-2324,2335` |
-| A10 | 图钉几何 | cone `(0.34,0.9,16)`、ball `(0.30,20,14)`、ring `(0.85,1.12,40)`、ring2 `(1.38,1.66,48)`、disc `(0.62,24)`、beam `(0.12,0.30,1,12,1,true)` | `build/app.js:1496-1501` |
-| A11 | 图钉缩放 | `s = dist/150`；悬浮高度 `tier.height·(dist/150)` | `build/app.js:1619,2285` |
-| A12 | 地形夸张 / 设色 / 晕渲 | `uVex = 24.0`、`uTint = 0.80`、`uShade = 1.0`、`uBias = -0.85` | `build/app.js:106` |
-| A13 | 太阳 / 雾 | `uSun = (-0.45,0.62,0.65)`、`uFog = 0x16354b`、`uFogDensity = 0.00009` | `build/app.js:145,147` |
-| A14 | 等高线 | 细线 100 m、粗线 500 m | `build/app.js:148,285-286` |
-| A15 | 公路色与线宽 | motorway `#ff4b3e`/`#fff0ea` w2.6 双线；trunk `#ff9f1c` w1.45；primary `#ffe066` w1.1；secondary `#f2f6fa` w0.8 | `build/app.js:525-528` |
-| A16 | 公路线宽自适应 | `ROAD_MIN_HALF_PX=1.3`、FLOOR `0.9`、`ZOOM_FAR=1080`、`ZOOM_NEAR=300`、`ZOOM_MIN=0.45` | `build/app.js:548,556-558` |
-| A17 | 地名样式 | lv1 17/700 `#ffe9a8` … lv4 11/500 `#d3e2f2`；halo `rgba(6,16,28,.92→.80)` | `build/app.js:723-728` |
-| A18 | 路名样式 | 13.5/700 `#fff6dc` … 11.5/600 `#eaf0f8`；`ROADLABEL_HALO_W = 3.8` | `build/app.js:863-869` |
-| A19 | 标签语义配色 | `.lbl` 12px `#e8f1f8`；`.peakname` 12/700 `#eaffd8`；`.watername.lake` `#eaf9ff`、`.river` `#d8f2ff`；`.edge` 10.5/700 | `build/app.css:141-145,207-220,228-229` |
-| A20 | z-index 层级 | 图钉标签 `LV_Z=[500,400,300,200,150,100]`；选中 900；水系 1；边缘 4；山名 6；悬停 999 | `build/app.js:2274,2305,986,1210`；`build/app.css:168,229` |
-| A21 | 交互常量 | 旋转 `bearing -= dx·0.0042`；俯仰 `clamp(pitch+dy·0.0035, 0.16, TOP_PITCH)`；拾取半径 26 px；点击位移 < 6 px | `build/app.js:1700,1702,1734,1784` |
-| A22 | 列表分片 | 首屏 150，每次 +150 | `build/app.js:114,2101-2102` |
-| A23 | 导览 | 间隔 6500 ms；`focusSpot` dist `{A:62,B:92,C:128,D:168}`、pitch 0.95 | `build/app.js:1990-1991,2005-2007` |
-| A24 | 快捷键 | `Space` / `ArrowRight` / `ArrowLeft` / `Escape`（输入框内不触发） | `build/app.js:2118-2124` |
-| A25 | 设计 token | `--bg1:#0b1a2b --bg2:#123047 --bg3:#2b4b63 --panel:rgba(13,26,40,.86) --txt:#eaf2f8 --txt2:#9fb3c4 --txt3:#6f879b` | `build/app.css:2-7` |
-| A26 | 面板尺寸 / 层级 | 侧栏 326 px/z25；详情 z26；图例 z24；收起钮 z27；导览条 z26；顶栏 z30；loading z60 | `build/app.css:47-49,92,175,232,237,29,244` |
-| A27 | 构建占位符 | `/*CSS*/` `/*DATA*/` `/*THREE*/` `/*APP*/` | `build/index_template.html:8,135-137`；`build/build_html.py:131` |
-| A28 | 测试 API 形状 | `window.__app.{state,pins,camera,scene,renderer,select,focus,step,screenOf,worldOfSpot,pinScreen,glow,tierColors,region,projectGeo,maskAtGeo,seaAtGeo,setMask,layers,view}` + `window.__tour` + `window.__READY` | `build/app.js:2540-2563,2621-2625` |
+| A1 | 地球常量 | `R_EARTH = 6371.0`、`EARTH_CIRC = 40030.173`（km） | `shared/app.js:44` |
+| A2 | 墨卡托换算 | `mercY/lonToU/latToV` 归一化墨卡托（分母 2π，v=0 在北） | `shared/app.js:45-24` |
+| A3 | 相机 | `PerspectiveCamera(45, 1, 1.5, 9000)`（FOV 45°，far = km 量纲的 9000） | `shared/app.js:111` |
+| A4 | 俯视常量 | `TOP_PITCH = Math.PI/2`、`TOP_EPS = 0.02` | `shared/app.js:114-91` |
+| A5 | 缩放档位 | `ZOOM_STEPS = [0.5,1,1.5,2,3,5,8]`；`dist` 夹取 `[26,1700]`；滚轮 `exp(clamp(deltaY,±220)·0.0011)` | `shared/app.js:148,1749,1761` |
+| A6 | 等级色 | 5A `#ffd23f` / 4A `#ff6b5e` / 3A `#4cc9f0` / 2A `#9fb3c8` / 1A `#7d8b99`（含头高 1.45/1.22/1.06/1.00/1.00） | `shared/app.js:1463-1436`；`shared/app.css:262-264` |
+| A7 | 等级闸门 | `LV_GATE = [1e9,1e9,900,620,420,420]`；`NAME_GATE = [380,380,300,250,210,210]` | `shared/app.js:2304,2303` |
+| A8 | 去重阈值 | `DUP_PX=60`、`DUP_M_SAME=8000`、`DUP_M_NEAR=2500`、`DUP_M_SUB=2000` | `shared/app.js:2425`（**单位口径须先统一**，见 B 组备注） |
+| A9 | 标签落位 | 上/下 14 px、左/右 12 px、`LBL_GAP = 2`；四方位全占 ⇒ 隐藏 | `shared/app.js:2346,2319-2324,2335` |
+| A10 | 图钉几何 | cone `(0.34,0.9,16)`、ball `(0.30,20,14)`、ring `(0.85,1.12,40)`、ring2 `(1.38,1.66,48)`、disc `(0.62,24)`、beam `(0.12,0.30,1,12,1,true)` | `shared/app.js:1527-1501` |
+| A11 | 图钉缩放 | `s = dist/150`；悬浮高度 `tier.height·(dist/150)` | `shared/app.js:1650,2285` |
+| A12 | 地形夸张 / 设色 / 晕渲 | `uVex = 24.0`、`uTint = 0.80`、`uShade = 1.0`、`uBias = -0.85` | `shared/app.js:130` |
+| A13 | 太阳 / 雾 | `uSun = (-0.45,0.62,0.65)`、`uFog = 0x16354b`、`uFogDensity = 0.00009` | `shared/app.js:169,147` |
+| A14 | 等高线 | 细线 100 m、粗线 500 m | `shared/app.js:172,285-286` |
+| A15 | 公路色与线宽 | motorway `#ff4b3e`/`#fff0ea` w2.6 双线；trunk `#ff9f1c` w1.45；primary `#ffe066` w1.1；secondary `#f2f6fa` w0.8 | `shared/app.js:539-528` |
+| A16 | 公路线宽自适应 | `ROAD_MIN_HALF_PX=1.3`、FLOOR `0.9`、`ZOOM_FAR=1080`、`ZOOM_NEAR=300`、`ZOOM_MIN=0.45` | `shared/app.js:562,556-558` |
+| A17 | 地名样式 | lv1 17/700 `#ffe9a8` … lv4 11/500 `#d3e2f2`；halo `rgba(6,16,28,.92→.80)` | `shared/app.js:737-728` |
+| A18 | 路名样式 | 13.5/700 `#fff6dc` … 11.5/600 `#eaf0f8`；`ROADLABEL_HALO_W = 3.8` | `shared/app.js:877-869` |
+| A19 | 标签语义配色 | `.lbl` 12px `#e8f1f8`；`.peakname` 12/700 `#eaffd8`；`.watername.lake` `#eaf9ff`、`.river` `#d8f2ff`；`.edge` 10.5/700 | `shared/app.css:141-145,207-220,228-229` |
+| A20 | z-index 层级 | 图钉标签 `LV_Z=[500,400,300,200,150,100]`；选中 900；水系 1；边缘 4；山名 6；悬停 999 | `shared/app.js:2305,2305,986,1210`；`shared/app.css:168,229` |
+| A21 | 交互常量 | 旋转 `bearing -= dx·0.0042`；俯仰 `clamp(pitch+dy·0.0035, 0.16, TOP_PITCH)`；拾取半径 26 px；点击位移 < 6 px | `shared/app.js:1731,1702,1734,1784` |
+| A22 | 列表分片 | 首屏 150，每次 +150 | `shared/app.js:138,2101-2102` |
+| A23 | 导览 | 间隔 6500 ms；`focusSpot` dist `{A:62,B:92,C:128,D:168}`、pitch 0.95 | `shared/app.js:2021-1991,2005-2007` |
+| A24 | 快捷键 | `Space` / `ArrowRight` / `ArrowLeft` / `Escape`（输入框内不触发） | `shared/app.js:2149-2124` |
+| A25 | 设计 token | `--bg1:#0b1a2b --bg2:#123047 --bg3:#2b4b63 --panel:rgba(13,26,40,.86) --txt:#eaf2f8 --txt2:#9fb3c4 --txt3:#6f879b` | `shared/app.css:2-7` |
+| A26 | 面板尺寸 / 层级 | 侧栏 326 px/z25；详情 z26；图例 z24；收起钮 z27；导览条 z26；顶栏 z30；loading z60 | `shared/app.css:47-49,92,175,232,237,29,244` |
+| A27 | 构建占位符 | `/*CSS*/` `/*DATA*/` `/*THREE*/` `/*APP*/` | `shared/index_template.html:8,135-137`；`shared/build.py` |
+| A28 | 测试 API 形状 | `window.__app.{state,pins,camera,scene,renderer,select,focus,step,screenOf,worldOfSpot,pinScreen,glow,tierColors,region,projectGeo,maskAtGeo,seaAtGeo,setMask,layers,view}` + `window.__tour` + `window.__READY` | `shared/app.js:2571-2563,2621-2625` |
 | A29 | **门禁环境** | Edge 路径 + `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`；视口 **1600×950**；`file:///` 加载；等 `window.__READY === true` | `build/_probe_r93.mjs:7,14-17,22-23` |
 | A30 | **门禁骨架** | 16 步编排 + 每步一日志 + 汇总末行 `ALLDONE`；判据读法「看正文不看 exit code」 | `build/_run_gates_r93.ps1:3,11-16,18-33,35-36` |
 | A31 | **部署三步** | `deploy_aiec.py` → `_purge_cf.py` → `_r92_online_check.py`；远端 sha + 剔除注入后 sha 双层判据 | `build/deploy_aiec.py:89-98`；`build/_purge_cf.py:7,24`；`build/_r92_online_check.py:24-27,89` |
@@ -288,7 +288,7 @@ python .\build\_r92_online_check.py  # ③ 线上回读（剔除服务器注入�
 
 | # | 量 | 本仓库的值 | 为什么不能照搬 | 来源 |
 | --- | --- | --- | --- | --- |
-| B1 | **遮罩范围比例** | `outsideRatio = 0.5685 ± 0.002` | 取决于该区域行政区划形状 | `build/_probe_r90.mjs:158`；`build/assets/mask.json` |
+| B1 | **遮罩范围比例** | `outsideRatio = 0.5685 ± 0.002` | 取决于该区域行政区划形状 | `build/_probe_r90.mjs:158`；`regions/<code>/assets/mask.json` |
 | B2 | **写死的景点高程断言** | 黄山 > 800 m、外滩 < 60 m | 是本区域的真实高程 | `build/verify_iso.mjs:461-462` |
 | B3 | **写死的外链断言** | 安吉龙王山 → `https://you.ctrip.com/sight/anji686/55798.html` | 该景点在本区域的 ID | `build/_probe_r89.mjs:119` |
 | B4 | **写死的重名断言** | 齐云山 1 条、桃花岛/普陀山 ≤ 1 | 本区域景点数据的结果 | `build/_probe_r89.mjs:99`；`build/_probe_r92.mjs:113,234` |
@@ -297,29 +297,29 @@ python .\build\_r92_online_check.py  # ③ 线上回读（剔除服务器注入�
 | B7 | **写死的山名断言** | 假山名「径山寺/莫干山北野萤火虫/寒山湖」消失、真山名「黄山/三清山」仍在 | 本区域山名 | `build/_probe_r91.mjs:200-201` |
 | B8 | **地名体量** | `total = 4666`；省 9 / 市 48 / 县 359 / 镇 4250 | 新区域行政区划体量不同 | `build/verify_layers.mjs:250-251` |
 | B9 | **干净底图尺寸** | `5632 × 6656` | 由瓦片范围与 z 级决定 | `build/verify_basemap.mjs:174` |
-| B10 | **高程分档边界** | 2/50/150/300/500/800/1100/1400 m 与 8 个 hex | 取决于该区域高程分布 | `build/app.js:234-241`；`build/index_template.html:92-95` |
+| B10 | **高程分档边界** | 2/50/150/300/500/800/1100/1400 m 与 8 个 hex | 取决于该区域高程分布 | `shared/app.js:258-241`；`shared/index_template.html:84-95` |
 | B11 | **车程模型** | `driveMin = 46.358 + 0.6666·km`（R²=0.9815, n=1005） | 拥堵/路网/换乘不同 ⇒ 固定项与斜率都要重新最小二乘拟合 | `build/merge_spots.py:147-162` |
-| B12 | **车程分档计数** | A 268 / B 969 / C 907 / D 434 | 新数据必变 | `data/spots.json` |
+| B12 | **车程分档计数** | A 268 / B 969 / C 907 / D 434 | 新数据必变 | `regions/<code>/spots.json` |
 | B13 | **携程覆盖率** | 1679/2578 = 65.1%，判据 ≥ 60% | 依赖当地携程数据丰度 | `build/_probe_r89.mjs:124` |
-| B14 | **默认全景距离** | `PANO_DIST = 1200`、`PANO_DLAT = -0.6` | 取决于图幅长宽比 ⇒ 用 `0.828·dist` 公式重算（俯视可视范围 ≈ `2·dist·tan(22.5°)`） | `build/app.js:92,98-100` |
-| B15 | **缩放基准** | `ZOOM_REF = PANO_DIST` | 随 B14 一起变 | `build/app.js:123` |
-| B16 | **公路 LOD 绝对阈值** | motorway 常显；trunk far 660/near 580；primary 470/400；secondary 330/265 | 取决于路网密度与屏幕观感 | `build/app.js:539-541` |
+| B14 | **默认全景距离** | `PANO_DIST = 1200`、`PANO_DLAT = -0.6` | 取决于图幅长宽比 ⇒ 用 `0.828·dist` 公式重算（俯视可视范围 ≈ `2·dist·tan(22.5°)`） | `shared/app.js:116,98-100` |
+| B15 | **缩放基准** | `ZOOM_REF = PANO_DIST` | 随 B14 一起变 | `shared/app.js:147` |
+| B16 | **公路 LOD 绝对阈值** | motorway 常显；trunk far 660/near 580；primary 470/400；secondary 330/265 | 取决于路网密度与屏幕观感 | `shared/app.js:553-541` |
 | B17 | **帧时上限** | 软件 GL 下 `msOn < 2500` | 取决于新机器与新底图尺寸 | `build/verify_layers.mjs:161` |
 | B18 | **软件 GL 判定** | SwiftShader 无头 Edge 下的像素/亮度判据 | 真机 GPU 上阈值应更严；本仓库**没有真机观感复核** | `build/_probe_r87_fold.mjs:17` |
 | B19 | **水系体量** | 湖泊 ≥ 20、河流 ≥ 25 | 取决于该区域水系密度 | `build/_probe_water_topdown.mjs:107-108` |
-| B20 | **地名称重候选位** | 省/市 13 个 `PLACE_OFFS`；县/镇 `[[0,0]]` | 取决于该区域图钉密度 | `build/app.js:739-744` |
-| B21 | **山名阈值** | 局部极大值 ≥ 700 m、山系 9 km、海拔标签避让 14 km、最多 8 条 | 取决于该区域山地密度 | `build/app.js:1338,1359,1369` |
-| B22 | **水系 LOD** | `dist>620 → rank0`、`>260 → rank1` | 依赖视角尺度 | `build/app.js:963` |
+| B20 | **地名称重候选位** | 省/市 13 个 `PLACE_OFFS`；县/镇 `[[0,0]]` | 取决于该区域图钉密度 | `shared/app.js:753-744` |
+| B21 | **山名阈值** | 局部极大值 ≥ 700 m、山系 9 km、海拔标签避让 14 km、最多 8 条 | 取决于该区域山地密度 | `shared/app.js:1368,1359,1369` |
+| B22 | **水系 LOD** | `dist>620 → rank0`、`>260 → rank1` | 依赖视角尺度 | `shared/app.js:977` |
 | B23 | **判据非空项** | `maskedOut > 0`（范围外地名存在） | 若新区域 5 小时范围覆盖全部行政区，这项恒 FAIL ⇒ 换成别的非空判据 | `build/verify_layers.mjs:255` |
 | B24 | **繁简归一** | r92 补在 `build/_r92_merge_dupes.py:128-130`，但 `dedupe_spots_pass2.py` 未补 | 重跑名录管线 ⇒ 繁体名回来 ⇒ 「繁体残留标签 = 0」判据失败 | `build/_r92_merge_dupes.py:128-130`；`build/_probe_r92.mjs:237` |
 | B25 | **数据层重复** | 仍有 64 组坐标完全相同（133 条）、324 簇 / 795 条近重复 | 去重只做了 13 组显式配对，不是全自动 ⇒ 新项目需完整去重管线 | `build/dedupe_spots_final.py` |
-| B26 | **山名标签层级** | 基础 z-index 6 < 图钉 100–500 | 常态收不到 `:hover`，靠 `.pkhover` 几何兜底 ⇒ 新项目建议直接给 ≥ 100 | `build/app.js:1210`；`build/app.css:213` |
-| B27 | **`src` 命名** | `prov_浙江` 与 `prov_zhejiang` 等两套写法并存 | 新项目应在管线末端统一省名枚举 | `data/spots.json` |
-| B28 | **`q` 字段** | 数据层写了但 `queryHit` 不用 | 要么启用（改 `build/app.js:1864`）要么删掉，别留死字段 | `build/app.js:1864` |
-| B29 | **去重阈值的单位口径** | 源码注释写「worldOfUV 的单位是米」，而 `MW/MH` 是 km | **一处真实矛盾**，不先定死单位，8000 这个数会差 1000 倍 | `build/app.js:2394`；`build/app.js:32-33,1710` |
-| B30 | **图幅地理范围** | `lon 115.664–123.398`、`lat 27.372–35.174`、`grid 420×424`、`scale 16.0` | 由新区域的瓦片范围决定；`app.js:30-31` 自动跟随但资产必须重生成 | `build/assets/elev.json`；`build/app.js:30-31` |
-| B31 | **遮罩/救援参数** | `dOpenKm=4.0 dSeaKm=14.0 gradLoKm=45.0 gradHiKm=130.0 gateDilatePx=2 rescueInKm=12.0 rescueSeaKm=30.0`；roadmask `rescueKm=150.0 dilatePx=3` | 依赖新区域海岸与路网形态，需按新图重新标定 | `build/assets/sea.json`、`build/assets/mask.json`、`build/assets/roadmask.json` |
-| B32 | **中文正则整套** | `PROVINCES` / `NAME_SUFFIX` / `GENERIC_ONLY` / `ADMIN_RE` / `MOUNTAIN_SUFFIX` | 为中文景区名定制 ⇒ 非中文地区必须整块替换 | `build/app.js:1226,1236,1242,1243,1274` |
+| B26 | **山名标签层级** | 基础 z-index 6 < 图钉 100–500 | 常态收不到 `:hover`，靠 `.pkhover` 几何兜底 ⇒ 新项目建议直接给 ≥ 100 | `shared/app.js:1227`；`shared/app.css:215` |
+| B27 | **`src` 命名** | `prov_浙江` 与 `prov_zhejiang` 等两套写法并存 | 新项目应在管线末端统一省名枚举 | `regions/<code>/spots.json` |
+| B28 | **`q` 字段** | 数据层写了但 `queryHit` 不用 | 要么启用（改 `shared/app.js:1895`）要么删掉，别留死字段 | `shared/app.js:1895` |
+| B29 | **去重阈值的单位口径** | 源码注释写「worldOfUV 的单位是米」，而 `MW/MH` 是 km | **一处真实矛盾**，不先定死单位，8000 这个数会差 1000 倍 | `shared/app.js:2425`；`shared/app.js:56-33,1710` |
+| B30 | **图幅地理范围** | `lon 115.664–123.398`、`lat 27.372–35.174`、`grid 420×424`、`scale 16.0` | 由新区域的瓦片范围决定；`app.js:30-31` 自动跟随但资产必须重生成 | `regions/<code>/assets/elev.json`；`shared/app.js:54-31` |
+| B31 | **遮罩/救援参数** | `dOpenKm=4.0 dSeaKm=14.0 gradLoKm=45.0 gradHiKm=130.0 gateDilatePx=2 rescueInKm=12.0 rescueSeaKm=30.0`；roadmask `rescueKm=150.0 dilatePx=3` | 依赖新区域海岸与路网形态，需按新图重新标定 | `regions/<code>/assets/sea.json`、`regions/<code>/assets/mask.json`、`regions/<code>/assets/roadmask.json` |
+| B32 | **中文正则整套** | `PROVINCES` / `NAME_SUFFIX` / `GENERIC_ONLY` / `ADMIN_RE` / `MOUNTAIN_SUFFIX` | 为中文景区名定制 ⇒ 非中文地区必须整块替换 | `shared/app.js:1243,1236,1242,1243,1274` |
 
 ---
 
@@ -329,14 +329,14 @@ python .\build\_r92_online_check.py  # ③ 线上回读（剔除服务器注入�
 
 ### 4.1 数据口径
 
-- [ ] **景点数据已重建**｜怎么验：`node -e` 或 python 读 `data/spots.json`，打印 `spots.length`、`tiers`、`meta.origin`、`meta.merge.driveModel`｜判据：条数 > 0；`origin` 指向**新城市中心**；`driveModel.a / b` 是**本区域新拟合值**（不是 46.358/0.6666）
+- [ ] **景点数据已重建**｜怎么验：`node -e` 或 python 读 `regions/<code>/spots.json`，打印 `spots.length`、`tiers`、`meta.origin`、`meta.merge.driveModel`｜判据：条数 > 0；`origin` 指向**新城市中心**；`driveModel.a / b` 是**本区域新拟合值**（不是 46.358/0.6666）
 - [ ] **等级字段覆盖**｜怎么验：统计 `level` 非空比例、`src` 非空比例、`driveMin` 最小/最大值｜判据：`level` 非空比例、字段覆盖率与本区域体量相称（无等级是多数时图钉分层要兜住 `null`）；`driveMin` 无空值
 - [ ] **省名枚举统一**｜怎么验：统计 `src` 的去重集合｜判据：**只有一套**省名写法（不出现 `prov_浙江` 与 `prov_zhejiang` 并存）
 - [ ] **外链口径**｜怎么验：跑外链探针，统计详情页覆盖率｜判据：**无 `?keyword=` 搜索页链接**；覆盖率 ≥ 60%（按新区域数据丰度可调整阈值，但必须写成显式数值）
 
 ### 4.2 坐标投影
 
-- [ ] **地理范围已换**｜怎么验：读 `build/assets/elev.json` 的 `lon_left/right`、`lat_top/bot`、`grid_w/h`｜判据：数值落在**新区域**范围内；与 `build/app.js:30-31` 的读取一致
+- [ ] **地理范围已换**｜怎么验：读 `regions/<code>/assets/elev.json` 的 `lon_left/right`、`lat_top/bot`、`grid_w/h`｜判据：数值落在**新区域**范围内；与 `shared/app.js:54-31` 的读取一致
 - [ ] **投影自洽**｜怎么验：用探针里的墨卡托换算把一个已知地标投到屏幕，与页面 `projectGeo` 结果比对｜判据：两者差 < 0.01°（或 < 1 px）
 - [ ] **单位口径写死**｜怎么验：通读去重阈值与投影常量处的注释｜判据：`worldOfUV` 的单位（km / m）**全项目一致且写在注释里**（本仓库此处矛盾，见 B29）
 
@@ -374,7 +374,7 @@ python .\build\_r92_online_check.py  # ③ 线上回读（剔除服务器注入�
 
 ### 4.7 打包
 
-- [ ] **产物已重建**｜怎么验：`python build\build_html.py`，看输出字节数与 sha256｜判据：产物存在、占位符全部被替换（不再出现 `/*CSS*/`/`/*DATA*/`/`/*THREE*/`/`/*APP*/`）
+- [ ] **产物已重建**｜怎么验：`python shared/build.py`，看输出字节数与 sha256｜判据：产物存在、占位符全部被替换（不再出现 `/*CSS*/`/`/*DATA*/`/`/*THREE*/`/`/*APP*/`）
 - [ ] **单文件自包含**｜怎么验：断网 / 换机后双击打开｜判据：无外部资源请求，离线可用
 
 ### 4.8 门禁
@@ -405,13 +405,13 @@ python .\build\_r92_online_check.py  # ③ 线上回读（剔除服务器注入�
 
 | 现象 | 真正原因 | 排查动作 | 来源 |
 | --- | --- | --- | --- |
-| 明明在视口内的景点被判「没显示」 | 用了 `pin.screen.vis`——它受 `LV_GATE` 与图钉遮挡影响，低等级景点在全景下本就 `vis=false` | 改用 `projectGeo(lon,lat)`（只判几何在相机前方） | `build/app.js:2283-2298,2559-2562`；`build/_probe_r93.mjs:110` |
+| 明明在视口内的景点被判「没显示」 | 用了 `pin.screen.vis`——它受 `LV_GATE` 与图钉遮挡影响，低等级景点在全景下本就 `vis=false` | 改用 `projectGeo(lon,lat)`（只判几何在相机前方） | `shared/app.js:2314-2298,2559-2562`；`build/_probe_r93.mjs:110` |
 | 探针无故多出一堆 pageerror | `page.evaluate` / `waitForFunction` 的谓词里闭包引用了 **Node 侧变量** | 把变量作为**参数**传入（`waitForFunction(fn, arg)`） | `build/_probe_r89.mjs:8,49-53` |
-| 页面里 `pins` / `SPOTS` 是 `undefined` | 它们是内联脚本的词法绑定，不是 `window` 属性 | 走 `window.__app.pins` / `window.__SPOTS` | `build/app.js:8,1422` |
-| 悬停判据总说「没命中标签」 | 被别的标签压住时 `elementFromPoint` 只返回最上层那个 | 用 `elementsFromPoint` 取全栈再找目标标签 | `build/app.js:1385,1400`；`build/_probe_r92.mjs:126-129` |
+| 页面里 `pins` / `SPOTS` 是 `undefined` | 它们是内联脚本的词法绑定，不是 `window` 属性 | 走 `window.__app.pins` / `window.__SPOTS` | `shared/app.js:31,1422` |
+| 悬停判据总说「没命中标签」 | 被别的标签压住时 `elementFromPoint` 只返回最上层那个 | 用 `elementsFromPoint` 取全栈再找目标标签 | `shared/app.js:1416,1400`；`build/_probe_r92.mjs:126-129` |
 | 遮罩判据恒假 | 用了「开关后的 `maskAtGeo`」当圈外判据，或 `v > conv.outside`（`conv.outside = 1` ⇒ 恒假） | 口径应为：`maskAtGeo(lon,lat) > 0.5`（读遮罩贴图本身，与开关无关） | `build/_probe_r89.mjs:9-10` |
 | 期望值是旧的（改完还 FAIL） | 判据里写死了旧区域的值（黄山高程、4666 个地名、G2/G60/G15） | 逐条对照 §3.2 B 组替换 | `build/verify_iso.mjs:461-462`；`build/verify_layers.mjs:250`；`build/verify_roadlabels.mjs:154` |
-| 依赖了被闸门隐藏的元素 | 山名/海拔、图钉名称、`.lbl.lvlonly` 受 `NAME_GATE` / `LV_GATE` 控制，远处本就不可见 | 断言前先把相机推近到闸门内，或改用不受闸门影响的 API | `build/app.js:2273,2303`；`build/_probe_r91.mjs:134` |
+| 依赖了被闸门隐藏的元素 | 山名/海拔、图钉名称、`.lbl.lvlonly` 受 `NAME_GATE` / `LV_GATE` 控制，远处本就不可见 | 断言前先把相机推近到闸门内，或改用不受闸门影响的 API | `shared/app.js:2304,2303`；`build/_probe_r91.mjs:134` |
 | 数出来一堆假 FAIL | 用「行内含 PASS/FAIL」统计（`FAILS=0` 这行含 "FAIL"） | 按该支探针自己的记法数（`^\[PASS\]` / `CHECKS=n FAILS=m` / `n/n PASS`） | 实测 `build/logs/gates_r92/*.log` |
 | 繁体名又冒出来 | 重跑了名录管线，`dedupe_spots_pass2.py` 未补繁简归一 | 补 `build/_r92_merge_dupes.py:128-130` 的归一，或在管线末端统一 | `build/_r93_skill_survey.md:872`；`build/_probe_r92.mjs:237` |
 | 门禁日志读出乱码 | 门禁日志是 UTF-8 **with BOM** | Python 读用 `encoding='utf-8-sig'`；PowerShell 用 `-Encoding utf8` | 实测首字节 `EF BB BF` |
@@ -449,18 +449,18 @@ python .\build\_r92_online_check.py  # ③ 线上回读（剔除服务器注入�
 
 | 量 | 必须重做的动作 | 来源 |
 | --- | --- | --- |
-| 地理范围四至 + 网格 | 重跑 `fetch_tiles.py` 生成新 `elev.json` | `build/assets/elev.json`；`build/app.js:30-31` |
+| 地理范围四至 + 网格 | 重跑 `fetch_tiles.py` 生成新 `elev.json` | `regions/<code>/assets/elev.json`；`shared/app.js:54-31` |
 | 干净底图 / 卫星底图尺寸 | 重跑 `make_cleanbase.py`、`make_basemaps.py`，并改 `build_html.py` 里写死的裁剪参数 | `build/verify_basemap.mjs:174` |
-| 遮罩比例与救援参数 | 重跑 `make_region.py`、`make_sea.py`；比例判据按新值重标 | `build/_probe_r90.mjs:158`；`build/assets/mask.json` |
+| 遮罩比例与救援参数 | 重跑 `make_region.py`、`make_sea.py`；比例判据按新值重标 | `build/_probe_r90.mjs:158`；`regions/<code>/assets/mask.json` |
 | 矢量层与注记 | 重跑 `make_layers.py`、`make_road_labels.py`、`make_water_labels.py`、`make_water_region.py` | `build/_r93_skill_survey.md:883` |
 | 车程模型 a / b | 重新最小二乘拟合 `driveMin = a + b·km` | `build/merge_spots.py:147-162` |
-| 车程分档区间与色 | 改 `data/spots.json.tiers` + `build/app.css:6` 的 4 个颜色（两处同步） | `build/app.css:6`；`build/app.js:2285` |
-| 海拔 8 档边界 | 按新高程直方图重划，改 `build/app.js:234-241` 与图例 | `build/app.js:234-241`；`build/index_template.html:92-95` |
-| 默认取景距离 | 用 `0.828·dist` 重算 `PANO_DIST` / `PANO_DLAT` | `build/app.js:92,98-100` |
-| 公路 LOD 阈值 | 按新路网密度重标 far/near | `build/app.js:539-541` |
+| 车程分档区间与色 | 改 `regions/<code>/spots.json.tiers` + `shared/app.css:6` 的 4 个颜色（两处同步） | `shared/app.css:6`；`shared/app.js:2316` |
+| 海拔 8 档边界 | 按新高程直方图重划，改 `shared/app.js:258-241` 与图例 | `shared/app.js:258-241`；`shared/index_template.html:84-95` |
+| 默认取景距离 | 用 `0.828·dist` 重算 `PANO_DIST` / `PANO_DLAT` | `shared/app.js:116,98-100` |
+| 公路 LOD 阈值 | 按新路网密度重标 far/near | `shared/app.js:553-541` |
 | 帧时上限 | 在目标机器上重测 `msOn` | `build/verify_layers.mjs:161` |
-| 水系体量 / 地名体量 / 山名阈值 | 按新区域密度重标 | `build/_probe_water_topdown.mjs:107-108`；`build/verify_layers.mjs:250-251`；`build/app.js:1338,1359` |
-| 中文正则整套 | 按新区域语言重写 `PROVINCES`/`NAME_SUFFIX`/`GENERIC_ONLY`/`ADMIN_RE`/`MOUNTAIN_SUFFIX` | `build/app.js:1226,1236,1242,1243,1274` |
+| 水系体量 / 地名体量 / 山名阈值 | 按新区域密度重标 | `build/_probe_water_topdown.mjs:107-108`；`build/verify_layers.mjs:250-251`；`shared/app.js:1368,1359` |
+| 中文正则整套 | 按新区域语言重写 `PROVINCES`/`NAME_SUFFIX`/`GENERIC_ONLY`/`ADMIN_RE`/`MOUNTAIN_SUFFIX` | `shared/app.js:1243,1236,1242,1243,1274` |
 | 门禁里写死的地名与数值 | 全部替换成新区域等效断言 | `build/verify_iso.mjs:461-462`；`build/_probe_r89.mjs:119`；`build/verify_roadlabels.mjs:154` |
 | 部署目标 | 改 `SFTP_JSON` / `SITE_LOCAL_ROOT` / `REMOTE_SUBDIR` / CDN URL / 线上 URL | `build/deploy_aiec.py:25-29`；`build/_purge_cf.py:7`；`build/_r92_online_check.py:20` |
 
@@ -478,8 +478,8 @@ python .\build\_r92_online_check.py  # ③ 线上回读（剔除服务器注入�
 | U4 | **汇总行数「19 行」** | 由 r92 的 18 行（1+15+2）推得，未实测 r93 | 链跑完后 `Measure-Object -Line` 确认 |
 | U5 | **线上回读与部署** | 本次**未执行** `deploy_aiec.py` / `_purge_cf.py` / `_r92_online_check.py`（会写站点目录、上传、清 CDN） | 在有凭据的机器上按 §2.1 顺序跑一遍 |
 | U6 | **真机观感** | 所有视觉判据均来自无头 Edge + SwiftShader，**没有**肉眼复核，也没有真 GPU 下的阈值 | 真机打开产物做一次观感复核，并记录真机阈值 |
-| U7 | **行号时效** | 本文行号以 2026-12-18 盘上内容为准；`build/app.js` 处于 r93 工作态，改动后行号会偏移 | 每次改代码后重新核对引用行号 |
-| U8 | **单位矛盾（km vs m）** | `DUP_M_*` 注释写「米」而 `MW/MH` 是 km，本次**未**判定产品实际按哪个单位执行 | 读 `build/app.js:2394-2435` 的实际算式，或用实测去重距离反推 |
+| U7 | **行号时效** | 本文行号以 2026-12-18 盘上内容为准；`shared/app.js` 处于 r93 工作态，改动后行号会偏移 | 每次改代码后重新核对引用行号 |
+| U8 | **单位矛盾（km vs m）** | `DUP_M_*` 注释写「米」而 `MW/MH` 是 km，本次**未**判定产品实际按哪个单位执行 | 读 `shared/app.js:2425-2435` 的实际算式，或用实测去重距离反推 |
 
 ---
 

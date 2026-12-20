@@ -1,7 +1,7 @@
 """生成「公路网」与「地名」两个图层的资产（一次抓取，两个产物）。
 
-  build/assets/roads.json   ← OpenFreeMap 矢量瓦片（z10）transportation 层
-  build/assets/places.json  ← 省/市/县：阿里云 DataV GeoAtlas；镇：同一批瓦片 place 层
+  regions/sh/assets/roads.json   ← OpenFreeMap 矢量瓦片（z10）transportation 层
+  regions/sh/assets/places.json  ← 省/市/县：阿里云 DataV GeoAtlas；镇：同一批瓦片 place 层
 
 缓存：build/cache/mvt/{z}_{x}_{y}.pbf、build/cache/admin/*_full.json
 用法：python build\\make_layers.py            # 全量
@@ -17,7 +17,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 B = os.path.dirname(os.path.abspath(__file__))
-A = os.path.join(B, "assets")
+A = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "regions", "sh", "assets")
 CACHE_MVT = os.path.join(B, "cache", "mvt")
 CACHE_ADM = os.path.join(B, "cache", "admin")
 UA = {"User-Agent": "SH_tripmap-build/1.0"}

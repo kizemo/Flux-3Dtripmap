@@ -7,7 +7,7 @@
      外推到 t = 5h 得到该方位的 5 小时半径 r(θ) = (5 - b) / a；
   3. 无数据方位用环形插值补齐，再做高斯平滑；
   4. 强制所有车程 ≤ 5h 的景点落在边界之内（半径不足则抬高对应方位）；
-  5. 输出 build/assets/isochrone.json：360 个边界点（lon/lat）+ 每方位半径 + 诊断。
+  5. 输出 regions/sh/assets/isochrone.json：360 个边界点（lon/lat）+ 每方位半径 + 诊断。
 
 输出被 build_html.py 注入为 window.__ISO，由 app.js 生成遮罩纹理与边界带。
 """
@@ -16,8 +16,8 @@ import math
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SPOTS = os.path.join(ROOT, "data", "spots.json")
-OUT = os.path.join(ROOT, "build", "assets", "isochrone.json")
+SPOTS = os.path.join(ROOT, "regions", "sh", "spots.json")
+OUT = os.path.join(ROOT, "regions", "sh", "assets", "isochrone.json")
 
 ORIGIN = (121.4737, 31.2304)      # 人民广场（上海市中心，地图「上海市区」视角原点）
 R_EARTH = 6371.0088

@@ -24,7 +24,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 B = os.path.join(ROOT, "build")
-A = os.path.join(B, "assets")
+A = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "regions", "sh", "assets")
 CACHE = os.path.join(B, "cache", "ctrip_harvest")
 sys.path.insert(0, B)
 import make_ctrip_poi as M  # noqa: E402
