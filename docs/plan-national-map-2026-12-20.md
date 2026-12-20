@@ -151,7 +151,7 @@ regions/cn/
 ## 8. 拍板记录（2026-12-20）
 
 1. **全国图打包方式：已定为方案 A「分片数据包 + 可选单文件」**（用户 2026-12-20 选定）——`shared/build.py cn` 输出壳页 + `dist/cn/data/<layer>.js`，运行时按需 `<script>` 加载，`--single` 可内嵌为单文件。
-2. **commit / push：已授权**（用户 2026-12-20 授权）——按白名单显式 `git add`（禁止 `git add -A`）提交并推送到 `kizemo/Flux-3Dtripmap`。
+2. **commit / push：已授权并执行**（用户 2026-12-20 授权）——按白名单显式 `git add`（禁止 `git add -A`）提交并推送到 `kizemo/Flux-3Dtripmap`；主提交 `50524fb2d0adbe1f1b2d94580ff922314cec04c0`（`832b3da..50524fb main -> main`），`git ls-remote origin refs/heads/main` 回读一致。
 3. **部署授权：尚未给出**——待全量 verify 通过后再确认是否重新部署 `dist/sh/`、`dist/index.html`、`dist/regions.json` 到 aiec.fun。
 
 ---
@@ -159,7 +159,7 @@ regions/cn/
 ## 9. 本轮盘上现状（2026-12-20）
 
 - 第四次全量 `build/verify.mjs`：**独立进程 PID 230668**（`Start-Process`，08:33:56 启动），日志 `reports/p4_gate5_verify.out.log` / `.err.log`。08:55 回读：跑到 **710/2578 站**（「龙头渚风景区」），日志 **FAIL=0**；`build/verify/report.json` 仍是 03:51 的旧结果（`fails: "DOM 标签抖动 50px @label#195"`），要等进程结束才会被覆盖。按当前速率（约 32 站/分）预计 09:50–10:10 跑完；需下一轮先看 `Get-Process -Id 230668` 与 `out.log` 末行。
-- 工作区：`git status` 中 P4 迁移改动（5 个 `D`、110 个 `R`、`skill-tripmap/` 7 个 `M`、未跟踪 `regions/sh/region.json`、`docs/handoff-2026-12-20-p4-sh-migration.md` 等）尚未提交。
+- 提交：2026-12-20 按白名单提交并推送 `50524fb`（`832b3da..50524fb`）；门禁截图等 `build/verify/*`、`build/smoke/`、`build/logs/` 产物未入库（留在工作区）。
 - 新增：本文件 `docs/plan-national-map-2026-12-20.md`。
 
 ---
