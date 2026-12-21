@@ -100,7 +100,7 @@ N9 追加：
 
 ## 7. 未验证 / 已知项
 
-- **未 commit / 未 push / 未部署**：用户本轮指示「暂不提交，先推进 N9」；N8+N9 都未提交；线上仍为 N7 版（`https://www.aiec.fun/tripmap/cn/index.html`）。
+- **已提交 / 已推送 / 已部署**（2026-12-21 用户授权后执行，回执见 §11）：提交 `70e8973`、推送 `0e571fa..70e8973`；线上已为 N9 版（`https://www.aiec.fun/tripmap/cn/index.html`）。
 - **单省构建未重跑**：`shared/build.py` 改动只在 national 且无 `roads.json` 时触发。
 - **真机观感/FPS 未复核**：省道网格 457,858 三角形，仅在推近后显示；SwiftShader 下无头功能门禁未断言帧率，真实显卡下的性能与标签遮挡需人工确认。
 - **数据覆盖以 OSM 为准**：仅取 `class=primary`；OSM 中国省道可能部分标为 secondary/tertiary 或 trunk，因此省道线网有少量间断；35 个省级单元 bbox 均有省道点，但未逐条对照官方 S 编号。
@@ -129,8 +129,18 @@ N9 追加：
 | `build_cn/make_cn_roads_primary.py` | 8,702 | `45f17ba1` | Z=7，mvt7 缓存 506 块 |
 | `reports/check_n9_roads.py` | 5,448 | `4d5f6f99` | PASS |
 | `reports/n9_probe.mjs` | 9,141 | `15f71d32` | 14/14 PASS |
-| git HEAD | `0e571fa` | — | 本轮未产生提交 |
+| git HEAD（feat 提交） | `70e8973` | — | `feat(cn): add national trunk and primary road layers (N8, N9)`；回执见 §11 |
 
 ## 10. 接力提示
 
-下一会话请先读：`docs/handoff-2026-12-21-n9-primary.md`（本文件）、`docs/plan-national-map-2026-12-20.md`、`docs/naming-convention.md`；确认是否已获 commit/push/部署授权（未授权不得提交或部署；提交只 `git add` §5 白名单文件），未获授权则按 §6 推进 N10 县道（secondary）。
+下一会话请先读：`docs/handoff-2026-12-21-n9-primary.md`（本文件）、`docs/plan-national-map-2026-12-20.md`、`docs/naming-convention.md`；N8+N9 已获授权提交/推送/部署（回执见 §11），下一步按 §6 推进 N10 县道（secondary）；后续任何新的提交/推送/部署仍需当轮用户授权，提交只 `git add` 本文件 §5 白名单文件。
+
+## 11. 提交 / 推送 / 部署回执（2026-12-21，用户授权「授权提交、推送并部署」后执行）
+
+- **提交**：白名单 11 文件 `git add`（`shared/app.js`、`shared/build.py`、`dist/cn/index.html`、`dist/cn/data/roads.js`、`regions/cn/assets/roads_trunk.json`、`regions/cn/assets/roads_primary.json`、`build_cn/make_cn_roads_trunk.py`、`build_cn/make_cn_roads_primary.py`、`docs/handoff-2026-12-21-n8-trunk.md`、`docs/handoff-2026-12-21-n9-primary.md`、`docs/plan-national-map-2026-12-20.md`；`build/verify/*`、`build/logs/*`、`build_cn/cache/**`、`build_hn/**`、`reports/**`、`build/smoke/*` 均未入库）→ 提交 `70e8973`（全 SHA `70e8973ca844d284d136f0a6aec44fbe8e971b4b`），标题 `feat(cn): add national trunk and primary road layers (N8, N9)`（11 files changed, 877 insertions(+), 13 deletions(-)）。
+- **推送**：首次 `git push origin main` 因本地代理 `127.0.0.1:7897` 的 TLS 握手失败（`schannel: failed to receive handshake`）；绕过代理 `git -c http.proxy= -c https.proxy= push origin main` 成功 `0e571fa..70e8973 main -> main`，`git ls-remote origin refs/heads/main` 回读一致（`70e8973ca844d284d136f0a6aec44fbe8e971b4b`）。
+- **部署**：`python -X utf8 build\deploy_aiec.py --region cn`，8 文件全部「远端 sha256 => OK」（日志 `reports/deploy_n9_cn.log`）：index.html 831,672 B `0c27176c…`；base.js 2,897,743 B `469b478f…`；elev.js 400,477 B `2da30cc4…`；ranges.js 14,915 B `f5ab6aff…`；region.js 350,690 B `0dfc8dad…`；roads.js 4,003,727 B `61e678ab…`；spots.js 5,102,022 B `84120598…`；waterlabels.js 9,187 B `fd1ab35a…`。
+- **线上回读**（`reports/online_cn_check.py`，日志 `build/logs/online_check_n9.log`）：线上 `index.html` 832,144 B（本地 831,672 B，差 472 B 为 Cloudflare beacon 注入）；`roads.js` 4,003,727 B sha256[:8] `61e678ab`、`spots.js` 5,102,022 B sha256[:8] `84120598` 均与本地一致；首屏 6 个数据脚本带 `?v=`。
+- **部署后线上验收**（`reports/online_verify.mjs`，无头 Edge + SwiftShader，1600×950）：**10/10 PASS**，首屏 `__READY` 13826 ms；页头 `7521 站 · 378 城市 · 中国 · 3D 旅行地图`；SPOTS/pins 7521；默认全国全景；首屏未加载 roads.js；`__ROADS_URL='data/roads.js?v=75d1942f'`（与本地 N9 壳一致）；console error=0；日志 `build/logs/online_verify_n9.log`。
+- **未做**：线上有头 GPU 帧率与省道观感未复核（本地探针只断言功能与网格）；`dist/index.html`、`dist/regions.json` 未改（目录页未登记 cn）；`dist/sh` / `dist/henan` 未重打包；N10 县道未开始。
+- 本轮部署/回读日志 `reports/deploy_n9_cn.log`、`build/logs/online_check_n9.log`、`build/logs/online_verify_n9.log` 及补丁脚本为本地未跟踪文件，不入库。
