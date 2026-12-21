@@ -53,6 +53,7 @@
 - 打包采用「分片数据包 + 可选单文件」：`python shared/build.py cn` 输出壳 `dist/cn/index.html`（内联 CSS/THREE/APP/`__CFG`/`__VIEWS`）+ `dist/cn/data/*.js`（`region.js`、`elev.js`、`base.js`，后续 `spots.js`、`roads.js`…）；`--single` 可强制全内联。旧单省 `regions/sh/`、`regions/henan/` 与单文件产物保持不变。
 - 路网分片（N10 起）：`dist/cn/data/roads.js`（高速+国道+省道，`window.__ROADS`，懒加载）与 `dist/cn/data/roads_low.js`（县道，`window.__ROADS_LOW`，推到县道 LOD 距离内按需懒加载）两片；壳内 `window.__ROADS_META` 为拆片前的合并元数据（图例/统计用）。
 - 铁路分片（N11 起）：资产 `regions/cn/assets/railways.json`（仅 `class=rail`，z8 概览级），产物 `dist/cn/data/rail.js`（`window.__RAIL`，进入区域视图时懒加载）；壳内 `window.__RAIL_META` 为铁路元数据、`window.__RAIL_URL` 为带 `?v=` 的分片地址。运行时接口 `window.__app.layers.rail`。
+- 公路名称标注（N12 起）：资产 `regions/cn/assets/road_labels.json`（`transportation_name` 层，z6 高速 / z8 国道，按省界多边形裁剪），产物 `dist/cn/data/roadlabels.js`（`window.__ROADLABELS`，首屏分片、带 `?v=`）；沿用单省版数据格式与运行时 `RL`/`drawRoadLabels`，接口 `window.__app.layers.roadLabels`。
 - 资产：`regions/cn/assets/`（`admin_region.json` 35 units、`elev.json`、`atlas_clean.jpg`、`atlas_sat.jpg`）；生成脚本 `build_cn/make_cn_assets.py`（缓存 `build_cn/cache/` 不入库）。
 
 ## 打包与校验

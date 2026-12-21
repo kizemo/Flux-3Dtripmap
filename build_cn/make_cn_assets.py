@@ -666,8 +666,8 @@ def gen_views():
                 rng_total, rng_henan, wtr_total, wtr_rank0, wtr_rank1, wtr_total - wtr_rank0 - wtr_rank1),
             "<p><b>地形/底图</b>：地图模式底图由 OpenFreeMap 矢量瓦片（z6 概览级）在构建期重新渲染（水体 / 水道 / 地表覆盖 / 土地利用 / 公园），不含道路与文字；卫星模式底图 © Esri World Imagery；高程 © AWS terrain-tiles / Mapzen terrarium（CC-BY）；行政区划边界来自阿里云 DataV GeoAtlas（省级外环简化）；3A/2A/1A 名录与坐标来自 siya-xing-hu/roam 开源数据集（各省文旅厅公开名录；坐标 © OpenStreetMap contributors，ODbL-1.0，已统一为 WGS84）。</p>",
             "<p><b>区域遮罩</b>：所选区域 = 对应省级行政区外环的并集（上海周边含沪苏浙皖 + 上饶市），范围外渲染为画布背景色；全国视图按全国省级行政区外环并集遮罩，超出中国范围的区域同样置为画布背景色。</p>",
-            "<p><b>路网与铁路</b>：公路网来自 OpenFreeMap 矢量瓦片（OpenMapTiles transportation 层，© OpenStreetMap contributors，ODbL-1.0）：高速 13,540 段 / 国道 20,706 段（z6 概览级）、省道 62,118 段（z7）合并为 data/roads.js 分片；县道 260,839 段（z9）单独成片 data/roads_low.js，推到县道淡入距离内才按需懒加载；铁路 17,820 段（z8 概览级，class=rail）单独成片 data/rail.js，进入区域视图时加载。公路网与铁路在图层栏各有独立开关（公路网另可按等级勾选、按缩放分级显示；铁路在区域视图默认显示）。</p>",
-            "<p><b>交互</b>：纯前端分片数据包（dist/cn/index.html + data/*.js），离线可双击打开；景点为无图占位卡（暂无实拍照片），景区等级已含全国 5A（N4）、4A（N5）与 3A/2A/1A（N6）名录，公路网已含高速（N7）、国道（N8）、省道（N9）、县道（N10），铁路见 N11。</p>",
+            "<p><b>路网与铁路</b>：公路网来自 OpenFreeMap 矢量瓦片（OpenMapTiles transportation 层，© OpenStreetMap contributors，ODbL-1.0）：高速 13,540 段 / 国道 20,706 段（z6 概览级）、省道 62,118 段（z7）合并为 data/roads.js 分片；县道 260,839 段（z9）单独成片 data/roads_low.js，推到县道淡入距离内才按需懒加载；铁路 17,820 段（z8 概览级，class=rail）单独成片 data/rail.js，进入区域视图时加载。公路网与铁路在图层栏各有独立开关（公路网另可按等级勾选、按缩放分级显示；铁路在区域视图默认显示）。公路名称标注 1,439 条（高速 801 / 国道 638，z6/z8 transportation_name 层）单独成片 data/roadlabels.js（首屏加载），按等级 LOD 与公路网同步显示，可独立勾选。</p>",
+            "<p><b>交互</b>：纯前端分片数据包（dist/cn/index.html + data/*.js），离线可双击打开；景点为无图占位卡（暂无实拍照片），景区等级已含全国 5A（N4）、4A（N5）与 3A/2A/1A（N6）名录，公路网已含高速（N7）、国道（N8）、省道（N9）、县道（N10），铁路见 N11，公路名称标注见 N12。</p>",
         ],
     }
     rp = os.path.join(ROOT, "regions", "cn", "region.json")
