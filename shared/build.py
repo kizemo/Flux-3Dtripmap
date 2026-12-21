@@ -19,6 +19,7 @@ import base64
 import json
 import os
 import hashlib
+import struct
 import sys
 
 SHARED = os.path.dirname(os.path.abspath(__file__))
@@ -86,6 +87,53 @@ def render_template(tpl, cfg, spots):
     return tpl
 
 
+def _merge_roads(objs):
+    """N8：把多个单等级路网资产合并为一个 roads 对象（段头 class index 重映射后拼接段体）。"""
+    classes, labels, counts, srcs, tols = [], {}, {}, [], []
+    blob = bytearray()
+    segs = pts = 0
+    for o in objs:
+        m = o.get("meta", {}) or {}
+        cls_list = m.get("classes") or []
+        if m.get("source"):
+            srcs.append(m.get("source"))
+        if m.get("tol") is not None:
+            tols.append(m.get("tol"))
+        raw = base64.b64decode(o.get("data", "") or "")
+        i, n = 0, len(raw)
+        while i < n:
+            if i + 12 > n:
+                raise ValueError("roads blob truncated header @%d" % i)
+            ci, cnt, x0, y0 = struct.unpack_from("<HHii", raw, i)
+            seg_len = 12 + 4 * (cnt - 1)
+            if cnt < 2 or i + seg_len > n:
+                raise ValueError("roads blob bad segment @%d cnt=%d" % (i, cnt))
+            old = cls_list[ci] if ci < len(cls_list) else str(ci)
+            if old not in classes:
+                classes.append(old)
+                labels[old] = (m.get("labels") or {}).get(old, old)
+                counts[old] = 0
+            nci = classes.index(old)
+            blob += struct.pack("<HHii", nci, cnt, x0, y0)
+            blob += raw[i + 12:i + seg_len]
+            counts[old] += 1
+            segs += 1
+            pts += cnt
+            i += seg_len
+    first = objs[0] if objs else {}
+    meta = {
+        "source": " + ".join(srcs),
+        "classes": classes,
+        "labels": labels,
+        "quant": (first.get("meta") or {}).get("quant", 10000),
+        "tol": min(tols) if tols else None,
+        "segments": segs,
+        "points": pts,
+        "counts": counts,
+    }
+    return {"meta": meta, "bbox": first.get("bbox"), "data": base64.b64encode(bytes(blob)).decode()}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("code", help="区域代码（regions/<code>/ 的目录名）")
@@ -123,11 +171,13 @@ def main():
         sys.exit("缺 assets/elev.json 或 assets/admin_region.json: " + A)
     roads = load_json(os.path.join(A, "roads.json"), None)
     if roads is None and national:
-        # N7：全国图高速路网（z6 概览级）作为独立分片懒加载，不进首屏
-        roads = load_json(os.path.join(A, "roads_motorway.json"), None)
-    if roads is None and national:
-        # N7：全国图高速路网（z6 概览级）作为独立分片懒加载，不进首屏
-        roads = load_json(os.path.join(A, "roads_motorway.json"), None)
+        # N7/N8/N9：全国图路网（高速+国道 z6、省道 z7 概览级）按等级分资产，构建期合并进同一 roads.js 懒加载，不进首屏
+        parts = [x for x in (
+            load_json(os.path.join(A, "roads_motorway.json"), None),
+            load_json(os.path.join(A, "roads_trunk.json"), None),
+            load_json(os.path.join(A, "roads_primary.json"), None),
+        ) if x]
+        roads = _merge_roads(parts) if parts else None
     places = load_json(os.path.join(A, "places.json"), None)
     road_labels = load_json(os.path.join(A, "road_labels.json"), None)
     water_labels = load_json(os.path.join(A, "water_labels.json"), None)

@@ -620,6 +620,8 @@ function applyView(code, opts) {
   if (ov) { setRoad(false); setRoadName(false); setWaterName(false); setPeakName(false); }
   else { setRoad(true); setRoadName(true); setWaterName(true); setPeakName(true); }
   const vw = v.view || {};
+  // N8：记录当前视图的默认相机距离，全国模式下公路分级阈值按它等比缩放
+  state.viewDist = NATIONAL ? (vw.dist || 0) : 0;
   const cam = state.cam;
   if (vw.lon != null) cam.lon = vw.lon;
   if (vw.lat != null) cam.lat = vw.lat;
@@ -922,7 +924,10 @@ const ROAD_LOD = {
 function roadLodFade(cls, dist) {
   const L = ROAD_LOD[cls];
   if (!L || !roadLodOn) return 1;
-  return clamp((L.far - dist) / (L.far - L.near), 0, 1);
+  // N8：全国模式各视图默认距离差异大（120-5304），按视图默认距离 / 760 等比缩放 far/near，
+  // 保持「默认视角只画高速、推近约 15% 开始淡入该等级」的口径；单省模式 k=1 沿用原阈值。
+  const k = (NATIONAL && state.viewDist > 0) ? state.viewDist / 760 : 1;
+  return clamp((L.far * k - dist) / ((L.far - L.near) * k), 0, 1);
 }
 const ROAD_MIN_HALF_PX_FLOOR = 0.9;       // 可见等级半宽下限（设备像素）：低于 ~1 px 的线会被光栅化成一串断点                    // [{ cls, mesh }]
 const roadSamples = {};                   // 验收用：各等级抽样点 [[lon, lat], ...]
