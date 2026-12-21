@@ -167,7 +167,7 @@ regions/cn/
 
 ## 9. 盘上现状（2026-12-21，N14–N17 完成后更新）
 
-- **N14–N17 已落盘、全量回归全绿，但尚未 commit / push / 部署（用户未授权）**（详见 `docs/handoff-2026-12-21-n14-n17-detail.md`，自包含，提交白名单见 §5）：
+- **N14–N17 已落盘、全量回归全绿，并已提交 `fce7843` / 已推送 / 已部署，线上验收 24/24 PASS**（详见 `docs/handoff-2026-12-21-n14-n17-detail.md`，自包含，提交白名单见 §5、回执见 §9）：
   - **N14 铁路名称**：`build_cn/make_cn_rail_labels.py` 从高铁网络派生数据抽 593 条（高铁线路名 84 / 车站名 509）→ `regions/cn/assets/rail_labels.json` → 首屏分片 `dist/cn/data/railabels.js`；`shared/app.js` 新增独立 `RLA` / `drawRailLabels()` / `#lyRailName` 开关与 `__app.layers.railLabels`，与 N12 公路标注互不干扰。`check_n14_rail_labels` 19/19、`n14_probe` 9/9（河南视图 4 条绘制）。
   - **N15 水系/山系加密**：`build_cn/make_cn_water_ranges_dense.py` 幂等追加，水系 61→137、山系 59→106（河南仍 9 条，避免破坏 n2 断言）；`n3_probe` / `n2_probe` 硬编码计数已放宽，`check_n15_dense` 17/17。
   - **N16 港澳台景点**：`build_cn/make_cn_hkmo_tw_spots.py` 用 z14 POI + 官方 CSV + 人工整理生成 770 条候选，`build_cn/merge_hkmo_tw_spots.py` 去重合并，`spots.json` 7,521→7,772（HK61/MO24/TW166）；港澳台不套大陆 A 级，`level=""`/`lvConf="low"`；`n16_probe` 9/9，n1/n4/n6/online_verify 硬编码已对齐。
@@ -287,4 +287,4 @@ regions/cn/
 15. **N14 铁路名称标注（已完成，未提交）**：`rail_labels.json` 593 条（84 线路名 + 509 站名，噪声过滤 + 同类独立抽稀）→ 首屏分片 `railabels.js`；`shared/app.js` 独立 `RLA` 系统 + `#lyRailName` 开关 + `__app.layers.railLabels`；`check_n14_rail_labels` 19/19、`n14_probe` 9/9（河南 4 条绘制）。详见 `docs/handoff-2026-12-21-n14-n17-detail.md` §2.1。
 16. **N15 水系/山系加密（已完成，未提交）**：水系 61→137、山系 59→106（河南山系保持 9 条）；`check_n15_dense` 17/17、n2 33/33、n3 40/40。详见 handoff §2.2。
 17. **N16 港澳台景点补充（已完成，未提交）**：`spots.json` 7,521→7,772（HK61/MO24/TW166），不套大陆 A 级；`n16_probe` 9/9，n1/n4/n6/online_verify 计数对齐。详见 handoff §2.3。
-18. **N17 港澳局部高细节底图（已完成，未提交）**：用户拍板「全国图内高细节视图」；z14 局部底图 HK 1024×727 / MO 640×898 注入 `window.__DETAILS`，切到港澳视图按 bbox 采样；**UV 必须墨卡托口径**、澳门 `dist` 120→30；`check_n17_detail` 31/31、`n17_probe` 11/11，全量回归 17 探针 + 7 数据门禁全绿。详见 handoff §2.4。下一棒：按 handoff §5 白名单提交（需授权）/ 部署 / 线上验收，或继续台湾局部高细节、港澳矢量路网等。
+18. **N17 港澳局部高细节底图（已完成并上线——提交 `fce7843` / 已推送 `8c10845..fce7843` / 已部署 12 文件远端 sha OK，线上验收 24/24 PASS）**：用户拍板「全国图内高细节视图」；z14 局部底图 HK 1024×727 / MO 640×898 注入 `window.__DETAILS`，切到港澳视图按 bbox 采样；**UV 必须墨卡托口径**、澳门 `dist` 120→30；`check_n17_detail` 31/31、`n17_probe` 11/11，全量回归 17 探针 + 7 数据门禁全绿。详见 handoff §2.4 / §9。下一棒：台湾局部高细节、港澳矢量路网、目录页登记 cn、真机 GPU 复测（均需用户授权）。

@@ -1,6 +1,6 @@
 # Handoff · 2026-12-21 · N14–N17 铁路名称 / 水山加密 / 港澳台景点 / 港澳高细节底图
 
-> 自包含交接文档。读本文件即可掌握 N14–N17 的背景、数据源结论、本轮改动、验收证据、未验证项与下一棒。**本轮已全部落盘并通过全量回归，但尚未 commit / push / 部署（用户未授权）**。N13 及之前已上线（N13 提交 `a989d56`、线上 18/18 PASS，回执见 `docs/handoff-2026-12-21-n13-rail-hsr.md` §9）。
+> 自包含交接文档。读本文件即可掌握 N14–N17 的背景、数据源结论、本轮改动、验收证据、未验证项与下一棒。**本轮已全部落盘并通过全量回归，并已按用户授权完成 commit / push / 部署 / 线上验收（回执见 §9，提交 `fce7843`，线上 24/24 PASS）**。N13 及之前已上线（N13 提交 `a989d56`、线上 18/18 PASS，回执见 `docs/handoff-2026-12-21-n13-rail-hsr.md` §9）。
 
 **一句话接力 prompt（新开会话直接复制）**：请先完整阅读 `F:/soft/00selfmade/Flux_3Dtripmap/docs/handoff-2026-12-21-n14-n17-detail.md`、`F:/soft/00selfmade/Flux_3Dtripmap/docs/plan-national-map-2026-12-20.md` 与 `F:/soft/00selfmade/Flux_3Dtripmap/docs/naming-convention.md`（三份均为完整路径），自行掌握项目背景、目标、当前进度与下一阶段计划后，按计划推进下一层；未经授权不得 commit / push / 部署，提交只 `git add` 对应 handoff §5 白名单文件。
 
@@ -132,4 +132,13 @@
 
 ## 8. 接力提示
 
-下一会话请先读（完整路径）：`F:/soft/00selfmade/Flux_3Dtripmap/docs/handoff-2026-12-21-n14-n17-detail.md`（本文件）、`F:/soft/00selfmade/Flux_3Dtripmap/docs/plan-national-map-2026-12-20.md`、`F:/soft/00selfmade/Flux_3Dtripmap/docs/naming-convention.md`。本文件顶部「一句话接力 prompt」可直接复制使用。N14–N17 已完成代码、数据、门禁、全量回归与视觉验证，**但尚未 commit / push / deploy / 线上验收**；本轮开头所述 prompt 已包含「未经授权不得 commit / push / 部署，提交只 `git add` §5 白名单文件」的约束，后续任何提交仍需当轮用户授权。
+下一会话请先读（完整路径）：`F:/soft/00selfmade/Flux_3Dtripmap/docs/handoff-2026-12-21-n14-n17-detail.md`（本文件）、`F:/soft/00selfmade/Flux_3Dtripmap/docs/plan-national-map-2026-12-20.md`、`F:/soft/00selfmade/Flux_3Dtripmap/docs/naming-convention.md`。本文件顶部「一句话接力 prompt」可直接复制使用。N14–N17 已完成代码、数据、门禁、全量回归与视觉验证，并已按用户授权完成 commit / push / deploy / 线上验收（提交 `fce7843`，回执见 §9）；后续任何提交仍需当轮用户授权。
+
+## 9. 提交 / 推送 / 部署 / 线上验收回执（2026-12-22，用户授权「commit / push / 部署 / 上线」后执行）
+
+- **提交**：提交前逐一核对 §5 全部 26 个文件大小与 sha256[:8]，除本 handoff 自身外均与记录一致；显式 `git add` §5 白名单 **26 文件**（12 新增 + 14 修改，未用 `git add -A`），`git diff --cached --stat` 复核恰为 26 项（1,623 insertions / 2,271 deletions）。提交 `fce7843`（全 SHA `fce7843dc440d4933f69e42bd902ad9595f3e108`），标题 `feat(cn): add rail name labels, dense water/range names, HK/MO/TW spots and HK/MO detail basemap (N14-N17)`。`reports/**`、`build/verify/**`、`build/logs/**`、`build/smoke/**`、`build_cn/cache/**`、`build_hn/**`、`.workbuddy-ai/` 均未入库。
+- **推送**：`git push origin main` 一次成功 `8c10845..fce7843 main -> main`；`git ls-remote origin refs/heads/main` 回读 `fce7843dc440d4933f69e42bd902ad9595f3e108`，与本地 HEAD 一致。
+- **部署**：`C:/Python314/python.exe -X utf8 build/deploy_aiec.py --region cn`（日志 `build/logs/n14_n17_deploy.log`）递归收集 `dist/cn/**` 共 **12 文件全部「远端 sha256 => OK」**：`index.html` 853,958 B `0d7180ad…`；`base.js` 3,167,977 B `6072dca7…`；`elev.js` 400,477 B `2da30cc4…`；`rail.js` 666,104 B `794b4c33…`；**`railabels.js` 19,753 B `830cd5e8…`（新增首屏分片）**；`ranges.js` 19,126 B `d64d3076…`；`region.js` 350,690 B `0dfc8dad…`；`roadlabels.js` 49,525 B `7725d278…`；`roads.js` 4,003,822 B `723819fc…`；`roads_low.js` 6,814,619 B `280d1091…`；`spots.js` 5,233,264 B `84b8b1af…`；`waterlabels.js` 15,645 B `31a210e3…`。
+- **线上资源回读**（`reports/online_cn_check.py`，cb 更新为 `20261222n17`，日志 `build/logs/n14_n17_online_cn_check.log`）：`base.js` / `spots.js` / `roads.js` / `roads_low.js` / `rail.js` / `roadlabels.js` / `railabels.js` / `ranges.js` / `waterlabels.js` 九件线上字节数与 sha256 均与本地一致；线上 `index.html` 854,430 B vs 本地 853,958 B，差 472 B 为托管平台注入（Jetpack RSD + Cloudflare beacon，与 N11/N13 同现象）；首屏 8 个数据脚本带 `?v=`（含 `railabels.js?v=8acd631f`），无 `rail.js` / `roads.js`（懒加载）；`spots.js` 含 `xianggang`/`aomen`/`taiwan`；`base.js` 含 `__DETAILS`。
+- **线上验收**（`reports/online_verify.mjs`，日志 `build/logs/n14_n17_online_verify.log`）：**24/24 PASS**（首屏 `__READY` 17,111 ms，console error 0）。新增 6 条 N14–N17 断言全过——首屏加载 `railabels.js?v=8acd631f`、铁路名称 API 就绪（593 条 = 84 线路 + 509 站、unique 593）、水系 137 / 山系 106、含港澳台景点、`__DETAILS` 两区、线上切到香港视图 detail 启用且纹理 1024×727；原有 N1–N13 断言（7,772 站、390 城市、路名 1,439、`__ROADS_META` 四类、`__RAIL_META` 两类 17820/5524/12296 等）保持全绿。
+- **未做 / 已知项**：真机 GPU 帧率未重测（N14 铁路名称 + N17 detail 纹理采样）；`dist/sh` / `dist/henan` 未重打包；目录页 `dist/index.html` / `dist/regions.json` 未登记 `cn`（需另授权）；本 §9 回执为 docs-only 收尾提交，与功能提交同轮推送。
