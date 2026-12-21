@@ -78,7 +78,8 @@ regions/cn/
     places.json        # 全国省/市/县/镇地名
     ranges.json        # 山系名称（N2 落地）
     water_labels.json  # 水系名称（N3 落地）
-    roads_motorway.json / roads_trunk.json / roads_primary.json   # 按等级拆分的路网（N7–N9 逐层落地）
+    roads_motorway.json / roads_trunk.json / roads_primary.json / roads_secondary.json   # 按等级拆分的路网（N7–N10 逐层落地）
+    railways.json      # 全国铁路（N11 落地，class=rail，z8 概览级）
     road_labels.json   # 路名标注（随路网逐级补齐）
 ```
 
@@ -133,6 +134,8 @@ regions/cn/
 | **N7** | 高速 | 全国高速路网层 `roads_motorway.json`（OpenFreeMap 矢量瓦片，按现有四级编码取 motorway）；先做全国概览级简化，推近再补细节 | OpenFreeMap（© OSM，ODbL） | 路网连通性探针（抽 5 条干线无断头）、全国视角可读、体积 ≤ 预算 |
 | **N8** | 国道 | `roads_trunk.json` | 同上 | 同上 |
 | **N9** | 省道 | `roads_primary.json`（及 secondary） | 同上 | 同上 |
+| **N10** | 县道 | `roads_secondary.json`（z9 概览级，独立懒加载分片 `roads_low.js`，按 LOD 按需加载） | 同上 | 同上（已落地，见 handoff N10） |
+| **N11** | 铁路 | `railways.json`（z8 概览级，仅 `class=rail`，独立懒加载分片 `rail.js`） | 同上 | 同上（已落地，见 handoff N11） |
 
 > 进入 N5/N7 之前，先在 N4 收口时记录一份「单层体积/首屏时间实测」；若触及预算（§7），优先采用 LOD/简化或分片加载，不缩交付范围。
 
@@ -156,8 +159,15 @@ regions/cn/
 
 ---
 
-## 9. 盘上现状（2026-12-21，N10 县道完成、未提交后更新）
+## 9. 盘上现状（2026-12-21，N11 铁路完成、未提交后更新）
 
+- **N11 铁路已完成并通过全部门禁（未提交 / 未推送 / 未部署，待授权）**（详见 `docs/handoff-2026-12-21-n11-rail.md`，自包含）：
+  - 数据：新增 `build_cn/make_cn_rail.py`（9,341 B，`903b3242`）与 `regions/cn/assets/railways.json`（665,952 B，`4d7e8248`；OpenFreeMap MVT **z8** 缓存 `build_cn/cache/mvt8` 1,980 块 86 MB，仅 `class=rail`，**17,820 段 / 89,172 点 / tol 0.004°**，blob 0.50 MB；z7 及以下无 rail，z8 起才出现）。
+  - 构建 `shared/build.py`：national 模式读 `railways.json` → 独立懒加载分片 `dist/cn/data/rail.js`（665,969 B，`a08e1941`，`?v=362b7e1f`，`window.__RAIL`）；壳内写入 `window.__RAIL_META`（单类 rail 17,820 段 / 89,172 点 / tol 0.004）与 `window.__RAIL_URL`；`--single` 内联 `window.__RAIL`；`dist/cn/index.html` 842,866 B（`94da9b98`）。
+  - 运行时 `shared/app.js`：抽出 `decodeRoadBlob` / `roadRibbonGeometry` 供公路与铁路共用（几何逐位不变）；新增独立 `railGroup` / `railMeshes`、`ROAD_STYLE.rail`（`#2f5fd0` 边 + `#eaf2ff` 芯，w 1.9 双线）、`setRail` / `ensureRail`（进入区域视图懒加载 `rail.js`，概览自动关）、`buildRailLegend`（图例栏「铁路 17820 段」一行 + `#lyRail` 复选框）、`tick` 铁路循环（无 LOD 分级）、`__app.layers.rail`（present/loading/meta/segments/points/tol/on/set/load/meshes/samples/fade/style）。
+  - 模板/文案：`shared/index_template.html` 加 `#railCls`；`regions/cn/region.json` 与 `build_cn/make_cn_assets.py` 的 about 新增「路网与铁路」段（ODbL 署名）并删去过时表述。
+  - 门禁：`check_n11_rail.py` **PASS**（35/35 省级单元有铁路点、12 枢纽城市 worst 0.053°、2,124 抽样化简误差 worst 0.0039° ≤ 0.0060°）；`n11_probe.mjs` **12/12 PASS**（`__READY=6179 ms`；首屏不加载 rail.js、图例行已渲染、进入河南懒加载并建 142,704 tris、区域视图默认显示且无 LOD、铁路/公路开关互相独立、切回概览自动关、console error 0）；回归 n10 18/18、n9 14/14、n8 12/12、n7 31/31、n6 27/27、n4 22/22、n3 40/40、n2 33/33、n1 29/29、n1_regress 20/20、n0 31/31 FAIL=0（日志 `build/logs/n11_*`）；`--single` 冒烟可构建 21.1 MB。
+  - 体积：`dist/cn/data/` 9 文件 20,259,444 B；`dist/cn/` 合计 21,102,310 B（≤80 MB）；最大单层 roads_low.js 6.81 MB；壳 0.84 MB。**未提交 / 未推送 / 未部署**（线上仍为 N10 版）。
 - **N10 县道已完成并上线（已提交/推送/部署，回执见 N10 handoff §11）**（详见 `docs/handoff-2026-12-21-n10-secondary.md`，自包含）：
   - 数据：新增 `build_cn/make_cn_roads_secondary.py`（9,770 B，`3e8e66a3`）与 `regions/cn/assets/roads_secondary.json`（6,814,319 B，`f82fafea`；OpenFreeMap MVT **z9** 缓存 `build_cn/cache/mvt9` 7,654 块 234 MB，仅 `class=secondary`，**260,839 段 / 755,948 点 / tol 0.004°**，blob 5.11 MB；z8 及以下无 secondary，z9 起才出现）。生成器为流式逐块解码（`BLOB_BUDGET=5,600,000`，首档 tol 0.004 即达标）。
   - 构建 `shared/build.py`：`parts` 追加 `roads_secondary.json`；新增 `_split_roads` 把合并结果拆成两个懒加载分片——`dist/cn/data/roads.js`（高速+国道+省道 4,003,822 B，`723819fc`，`?v=af59318d`，`window.__ROADS`）与 `dist/cn/data/roads_low.js`（县道 6,814,619 B，`280d1091`，`?v=4805a35d`，`window.__ROADS_LOW`）；壳内写入合并元数据 `window.__ROADS_META`（4 类：13540/20706/62118/260839 段，共 357,203 段 / 1,313,808 点 / tol 0.004）与两个懒加载 URL；`dist/cn/index.html` 835,143 B（`d5eb93ec`）。**拆片原因**：县道段数 260,839 不随容差下降，段头 12 B/段即 3.13 MB，放宽容差到 0.048 也装不进单一 roads.js 的 ~4 MB 余量。
@@ -247,3 +257,4 @@ regions/cn/
 9. **N9 省道（已完成并上线——提交 `70e8973`，推送 `0e571fa..70e8973`，部署 8 文件远端 sha OK，线上验收 10/10 PASS）**：`regions/cn/assets/roads_primary.json`（z7 缓存 506 块，仅 primary，62,118 段 / 291,047 点 / tol 0.004°）+ `shared/build.py` 合并列表追加 primary（三类合并 `roads.js` 4,003,727 B、96,364 段 / 557,860 点）+ 运行时零改动；`check_n9_roads` PASS、`n9_probe` 14/14（`__READY=6402 ms`），回归与旧门禁见 handoff §3.1；详见 `docs/handoff-2026-12-21-n9-primary.md`。下一阶段 N10 县道（secondary）。
 10. （已部署 N9 版）线上 `dist/cn/` 为 N9 版（`https://www.aiec.fun/tripmap/cn/index.html`，线上 index 832,144 B 含 CF 注入；`roads.js` 4,003,727 B sha `61e678ab` 本地/线上一致；`__ROADS_URL='data/roads.js?v=75d1942f'`；`online_verify` 10/10 PASS）；提交 `70e8973` 已推送 `0e571fa..70e8973`（回执见 N9 handoff §11）。仍待确认：目录页 `dist/regions.json` 是否登记 cn、是否重打包 `dist/sh` / `dist/henan`（需用户授权，勿自行动）。
 11. **N10 县道（已完成并上线——提交 `5e5730a`，推送 `5739849..5e5730a`，部署 9 文件远端 sha OK，线上验收 12/12 PASS）**：`regions/cn/assets/roads_secondary.json`（z9 缓存 7,654 块，仅 secondary，260,839 段 / 755,948 点 / tol 0.004°）+ `shared/build.py::_split_roads` 拆片（`roads.js` 高速/国道/省道 4.00 MB + `roads_low.js` 县道 6.81 MB，壳内 `__ROADS_META`）+ `shared/app.js` 县道分片按 LOD 按需加载；`check_n10_roads` PASS、`n10_probe` 18/18（`__READY=6141 ms`）、回归 n9 14/14、n8 12/12、n7 31/31、n0 31/31 等全绿；真机 RTX 3090 河南 dist 300 四类全显 19.02 fps（无额外开销，县道分片加载 898 ms）；详见 `docs/handoff-2026-12-21-n10-secondary.md` §11。下一图层由用户指定。
+12. **N11 铁路（已完成并通过全部门禁，未提交 / 未推送 / 未部署）**：`regions/cn/assets/railways.json`（z8 缓存 1,980 块，仅 rail，17,820 段 / 89,172 点 / tol 0.004°，0.67 MB）+ `shared/build.py` 独立懒加载分片 `dist/cn/data/rail.js`（665,969 B，`window.__RAIL`，壳内 `__RAIL_META` / `__RAIL_URL`）+ `shared/app.js` 独立 `railGroup` / `ROAD_STYLE.rail` / `setRail` / `ensureRail` / `buildRailLegend` / `tick` 铁路循环 / `__app.layers.rail`，并抽出 `decodeRoadBlob` / `roadRibbonGeometry` 供公路与铁路共用；`check_n11_rail` PASS、`n11_probe` 12/12（`__READY=6179 ms`）、回归 n10 18/18、n9 14/14、n8 12/12、n7 31/31、n6 27/27、n4 22/22、n3 40/40、n2 33/33、n1 29/29、n1_regress 20/20、n0 31/31 FAIL=0；详见 `docs/handoff-2026-12-21-n11-rail.md`。下一图层由用户指定。

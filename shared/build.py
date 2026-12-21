@@ -13,6 +13,8 @@
         elev.json / atlas.jpg / atlas_clean.jpg / atlas_sat.jpg / mask.png / mask.json /
         roadmask.png / roads.json / places.json / road_labels.json / water_labels.json /
         water_region.json / ctrip.json / ctrip_poi.json / photos.json / sea.png（沿海区域才用）
+        全国图（national）另有按等级拆分的路网资产 roads_motorway/trunk/primary/secondary.json
+        与铁路资产 railways.json（N11，产物独立懒加载分片 data/rail.js，window.__RAIL）
 """
 import argparse
 import base64
@@ -220,6 +222,8 @@ def main():
             load_json(os.path.join(A, "roads_secondary.json"), None),
         ) if x]
         roads = _merge_roads(parts) if parts else None
+    # N11：全国铁路（z8 概览级，仅 class=rail）单独成片 data/rail.js（window.__RAIL，懒加载），与公路分片互不影响
+    rail = load_json(os.path.join(A, "railways.json"), None) if national else None
     places = load_json(os.path.join(A, "places.json"), None)
     road_labels = load_json(os.path.join(A, "road_labels.json"), None)
     water_labels = load_json(os.path.join(A, "water_labels.json"), None)
@@ -290,7 +294,8 @@ def main():
         "window.__ELEV=" + dump_js(elev) + ";\n"
         "window.__REGION=" + dump_js(region) + ";\n"
         "window.__ROADS=" + dump_js(roads) + ";\n"
-        "window.__PLACES=" + dump_js(places) + ";\n"
+        + ("window.__RAIL=" + dump_js(rail) + ";\n" if rail is not None else "")
+        + "window.__PLACES=" + dump_js(places) + ";\n"
         "window.__ROADLABELS=" + dump_js(road_labels) + ";\n"
         "window.__WATERLABELS=" + dump_js(water_labels) + ";\n"
         "window.__WATERREGION=" + dump_js(water_region) + ";\n"
@@ -326,6 +331,9 @@ def main():
             shard_defs.append(("roads.js", "window.__ROADS=" + dump_js(high_obj) + ";\n"))
             if low_obj is not None:
                 shard_defs.append(("roads_low.js", "window.__ROADS_LOW=" + dump_js(low_obj) + ";\n"))
+        # N11：铁路独立分片 rail.js（懒加载，window.__RAIL），与公路分片互不影响
+        if rail is not None:
+            shard_defs.append(("rail.js", "window.__RAIL=" + dump_js(rail) + ";\n"))
         opt = [
             ("spots.js", os.path.exists(os.path.join(RDIR, "spots.json")),
              "window.__SPOTS=" + dump_js(spots["spots"]) + ";\n"
@@ -355,7 +363,7 @@ def main():
         # 2026-12-21：分片线上带 30 天 Cache-Control，URL 追加内容哈希 ?v=<sha8> 防旧分片与新壳错配
         def _vq(js):
             return hashlib.sha256(js.encode("utf-8")).hexdigest()[:8]
-        LAZY = ("roads.js", "roads_low.js")
+        LAZY = ("roads.js", "roads_low.js", "rail.js")
         meta_js_split = meta_js
         shard_vq = {}
         for fn, js in chunks:
@@ -367,6 +375,10 @@ def main():
             meta_js_split += "window.__ROADS_URL='data/roads.js%s';\n" % shard_vq.get("roads.js", "")
             if "roads_low.js" in shard_vq:
                 meta_js_split += "window.__ROADS_LOW_URL='data/roads_low.js%s';\n" % shard_vq["roads_low.js"]
+        if rail is not None:
+            # N11：铁路分片元数据与 URL 写入壳（图例行在 rail.js 未加载时也能显示段数）
+            meta_js_split += "window.__RAIL_META=" + dump_js(rail["meta"]) + ";\n"
+            meta_js_split += "window.__RAIL_URL='data/rail.js%s';\n" % shard_vq.get("rail.js", "")
         tags = "<script>" + meta_js_split + "</script>\n" + "\n".join(
             '<script src="data/%s?v=%s"></script>' % (fn, _vq(js)) for fn, js in chunks if fn not in LAZY)
         out = out.replace("<script>/*DATA*/</script>", tags)

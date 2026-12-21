@@ -42,6 +42,8 @@ let ROADS = window.__ROADS || null;      // 公路网图层（make_layers.py：O
 let ROADS_LOW = window.__ROADS_LOW || null;   // N10：县道分片（roads_low.js，仅 secondary），推到县道 LOD 距离内才按需加载
 const ROADS_META = window.__ROADS_META || null;  // N10：全国图合并后的完整路网元数据（拆片前），供图例与统计使用
 let roadsLowLoading = null;              // N10：县道分片加载 Promise
+let RAIL = window.__RAIL || null;        // N11：铁路网图层（railways.json；全国图为独立懒加载分片 rail.js，故用 let）
+const RAIL_META = window.__RAIL_META || null;  // N11：铁路元数据（壳内注入，rail.js 未加载时图例/统计也完整）
 const PLACES = window.__PLACES || null;  // 地名图层：省/市/县（DataV）+ 镇（矢量瓦片 place=town）
 const SAT_URL = window.__ATLAS_SAT || null;        // 卫星影像图集（make_basemaps.py：Esri World Imagery）
 const ROADLABELS = window.__ROADLABELS || null;    // 公路名称标注（make_road_labels.py：transportation_name 层的 ref / name）
@@ -146,6 +148,7 @@ function defaultView() {
 const state = {
   vex: CFG.vex, sunAz: 315, tint: 0.80, shade: 1.0, maskOn: true, bias: -0.85,
   baseOn: true, roadOn: true, roadNameOn: true, waterNameOn: true, peakNameOn: true, placeLv: 2, mapMode: 'map',
+  railOn: true,          // N11：铁路网图层开关（全国概览视图默认关，切到区域视图打开）
   overview: false, hoverUnit: null,   // R1：全国概览态（隐藏景区/水系/山系标签与公路）+ 当前悬停省份 adcode
   topLock: true,         // 2026-12-18 r93 需求 3：默认「俯视 + 全景」⇒ 俯视锁定默认开
   cam: defaultView(),    // 2026-12-18 r93 需求 3：默认视角 = 全景取景 + 正俯视
@@ -620,8 +623,8 @@ function applyView(code, opts) {
   const ov = v.code === 'all';
   state.overview = ov;
   state.hoverUnit = null;
-  if (ov) { setRoad(false); setRoadName(false); setWaterName(false); setPeakName(false); }
-  else { setRoad(true); setRoadName(true); setWaterName(true); setPeakName(true); }
+  if (ov) { setRoad(false); setRoadName(false); setWaterName(false); setPeakName(false); setRail(false); }
+  else { setRoad(true); setRoadName(true); setWaterName(true); setPeakName(true); setRail(true); }
   const vw = v.view || {};
   // N8：记录当前视图的默认相机距离，全国模式下公路分级阈值按它等比缩放
   state.viewDist = NATIONAL ? (vw.dist || 0) : 0;
@@ -908,7 +911,8 @@ const ROAD_STYLE = {
   motorway:  { color: '#ff4b3e', color2: '#fff0ea', w: 2.6, double: true },   // 高速：双线
   trunk:     { color: '#ff9f1c', w: 1.45 },                                    // 国道/快速路：粗单线
   primary:   { color: '#ffe066', w: 1.1 },                                     // 省道/主干道：中单线
-  secondary: { color: '#f2f6fa', w: 0.8 }                                      // 县道：细单线
+  secondary: { color: '#f2f6fa', w: 0.8 },                                     // 县道：细单线
+  rail:      { color: '#2f5fd0', color2: '#eaf2ff', w: 1.9, double: true }     // N11 铁路：深蓝边线 + 浅色芯（独立图层，不进公路图例）
 };
 const roadGroup = new THREE.Group(); scene.add(roadGroup);
 const roadMeshes = [];
@@ -916,6 +920,12 @@ let roadsLoading = null;                  // N7：全国公路分片懒加载 Pr
 const roadClassOn = {};                   // 图例勾选状态（每帧与缩放分级合成后决定 mesh.visible）
 const roadFadeNow = {};                   // 本帧各等级不透明度系数（0..1），路名标注同步用
 let roadLodOn = true;                     // 验收/探针可关：关掉后四个等级在任何缩放都画
+// N11：铁路独立图层（railGroup / railMeshes），与公路分片、公路开关互不影响；无 LOD 分级（线网稀疏，开着即画）
+const railGroup = new THREE.Group(); scene.add(railGroup);
+const railMeshes = [];
+let railLoading = null;                   // 全国铁路分片懒加载 Promise
+const railSamples = {};                   // 验收用：铁路抽样点 [[lon, lat], ...]
+let railFadeNow = 0;
 // 缩放分级：默认全景（dist≈760）只画高速；推近后依次淡入 国道 → 省道 → 县道，
 // 避免全景下 11 万段公路糊成一张网。far = 完全隐藏的镜头距离，near = 完全显示的镜头距离。
 const ROAD_LOD = {
@@ -1024,12 +1034,8 @@ function roadMaterial(cls) {
   });
 }
 
-function buildRoads(src) {
-  // N10：改为可传入分片源（缺省为 ROADS 高速/国道/省道分片；ROADS_LOW 为县道分片）。
-  // 同一等级只建一次网格；已勾选关闭的等级（roadClassOn[cls]===false）保持关闭。
-  const SRC = src || ROADS;
-  if (!SRC || !SRC.data) return;
-  if (!src && roadMeshes.length) return;
+// N11：把 roads 格式 blob 解码为 { cls: [ [lon,lat,...], ... ] }（公路 / 铁路共用同一编码格式）
+function decodeRoadBlob(SRC) {
   const q = SRC.meta.quant || 10000;
   const bin = atob(SRC.data), n = bin.length;
   const buf = new ArrayBuffer(n), u8 = new Uint8Array(buf);
@@ -1042,10 +1048,6 @@ function buildRoads(src) {
     let qx = dv.getInt32(p + 4, true), qy = dv.getInt32(p + 8, true);
     p += 12;
     const cls = (SRC.meta.classes || [])[ci] || 'secondary';
-    if (roadMeshes.some(r => r.cls === cls)) {          // 该等级已建过：跳过（防重复建网格）
-      p += 4 * Math.max(cnt - 1, 0);
-      continue;
-    }
     const pts = [qx / q, qy / q];
     for (let i = 1; i < cnt && p + 4 <= n; i++) {
       qx += dv.getInt16(p, true); qy += dv.getInt16(p + 2, true); p += 4;
@@ -1053,56 +1055,74 @@ function buildRoads(src) {
     }
     (byClass[cls] || (byClass[cls] = [])).push(pts);
   }
+  return byClass;
+}
+
+// N11：把同一等级的全部折线建成屏幕空间挤出 ribbon（公路 / 铁路共用；几何数学与 N7–N10 完全一致）
+function roadRibbonGeometry(list, samples) {
+  const pos = [], off = [], idx = [];
+  let base = 0;
+  list.forEach((pts, li) => {
+    const m = pts.length >> 1;
+    if (m < 2) return;
+    const wx = new Float32Array(m), wy = new Float32Array(m), wz = new Float32Array(m);
+    for (let i = 0; i < m; i++) {
+      const uv = uvOfLonLat(pts[i * 2], pts[i * 2 + 1]);
+      wx[i] = (uv[0] - 0.5) * MW; wy[i] = (0.5 - uv[1]) * MH; wz[i] = elevAtU(uv[0], uv[1]) / 1000;
+    }
+    if (li % 97 === 0) {               // 抽样：每 97 段取中点，覆盖全图，供验收脚本定位像素
+      const k = m >> 1;
+      samples.push([pts[k * 2], pts[k * 2 + 1]]);
+    }
+    // 各段单位方向（退化段沿用前一段），再求每个顶点的斜接法向：
+    // 长度 = 1/cos(半转角)，拐角处线宽不被夹细；折返 / 尖角钳到 2.5 以免出刺。
+    const sx = new Float32Array(Math.max(m - 1, 1)), sy = new Float32Array(Math.max(m - 1, 1));
+    let pdx = 1, pdy = 0;
+    for (let i = 0; i < m - 1; i++) {
+      const dx = wx[i + 1] - wx[i], dy = wy[i + 1] - wy[i], L = Math.hypot(dx, dy);
+      if (L > 1e-9) { pdx = dx / L; pdy = dy / L; }
+      sx[i] = pdx; sy[i] = pdy;
+    }
+    for (let i = 0; i < m; i++) {
+      let nx, ny;
+      if (i === 0) { nx = -sy[0]; ny = sx[0]; }
+      else if (i === m - 1) { nx = -sy[m - 2]; ny = sx[m - 2]; }
+      else {
+        const n1x = -sy[i - 1], n1y = sx[i - 1], n2x = -sy[i], n2y = sx[i];
+        const dot = n1x * n2x + n1y * n2y;
+        if (dot < -0.95) { nx = n1x; ny = n1y; }
+        else { const k = 1 / (1 + dot); nx = (n1x + n2x) * k; ny = (n1y + n2y) * k; }
+        const ml = Math.hypot(nx, ny);
+        if (ml > 2.5) { nx *= 2.5 / ml; ny *= 2.5 / ml; }
+      }
+      pos.push(wx[i], wy[i], wz[i], wx[i], wy[i], wz[i]);
+      off.push(nx, ny, -1, nx, ny, 1);
+    }
+    for (let i = 0; i < m - 1; i++) {
+      const a = base + i * 2;
+      idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+    }
+    base += m * 2;
+  });
+  if (!pos.length) return null;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('aOff', new THREE.Float32BufferAttribute(off, 3));
+  g.setIndex(idx);
+  return g;
+}
+
+function buildRoads(src) {
+  // N10：改为可传入分片源（缺省为 ROADS 高速/国道/省道分片；ROADS_LOW 为县道分片）。
+  // 同一等级只建一次网格；已勾选关闭的等级（roadClassOn[cls]===false）保持关闭。
+  const SRC = src || ROADS;
+  if (!SRC || !SRC.data) return;
+  if (!src && roadMeshes.length) return;
+  const byClass = decodeRoadBlob(SRC);
   Object.keys(byClass).forEach(cls => {
-    const pos = [], off = [], idx = [];
-    let base = 0;
-    byClass[cls].forEach((pts, li) => {
-      const m = pts.length >> 1;
-      if (m < 2) return;
-      const wx = new Float32Array(m), wy = new Float32Array(m), wz = new Float32Array(m);
-      for (let i = 0; i < m; i++) {
-        const uv = uvOfLonLat(pts[i * 2], pts[i * 2 + 1]);
-        wx[i] = (uv[0] - 0.5) * MW; wy[i] = (0.5 - uv[1]) * MH; wz[i] = elevAtU(uv[0], uv[1]) / 1000;
-      }
-      if (li % 97 === 0) {               // 抽样：每 97 段取中点，覆盖全图，供验收脚本定位像素
-        const k = m >> 1;
-        (roadSamples[cls] || (roadSamples[cls] = [])).push([pts[k * 2], pts[k * 2 + 1]]);
-      }
-      // 各段单位方向（退化段沿用前一段），再求每个顶点的斜接法向：
-      // 长度 = 1/cos(半转角)，拐角处线宽不被夹细；折返 / 尖角钳到 2.5 以免出刺。
-      const sx = new Float32Array(Math.max(m - 1, 1)), sy = new Float32Array(Math.max(m - 1, 1));
-      let pdx = 1, pdy = 0;
-      for (let i = 0; i < m - 1; i++) {
-        const dx = wx[i + 1] - wx[i], dy = wy[i + 1] - wy[i], L = Math.hypot(dx, dy);
-        if (L > 1e-9) { pdx = dx / L; pdy = dy / L; }
-        sx[i] = pdx; sy[i] = pdy;
-      }
-      for (let i = 0; i < m; i++) {
-        let nx, ny;
-        if (i === 0) { nx = -sy[0]; ny = sx[0]; }
-        else if (i === m - 1) { nx = -sy[m - 2]; ny = sx[m - 2]; }
-        else {
-          const n1x = -sy[i - 1], n1y = sx[i - 1], n2x = -sy[i], n2y = sx[i];
-          const dot = n1x * n2x + n1y * n2y;
-          if (dot < -0.95) { nx = n1x; ny = n1y; }
-          else { const k = 1 / (1 + dot); nx = (n1x + n2x) * k; ny = (n1y + n2y) * k; }
-          const ml = Math.hypot(nx, ny);
-          if (ml > 2.5) { nx *= 2.5 / ml; ny *= 2.5 / ml; }
-        }
-        pos.push(wx[i], wy[i], wz[i], wx[i], wy[i], wz[i]);
-        off.push(nx, ny, -1, nx, ny, 1);
-      }
-      for (let i = 0; i < m - 1; i++) {
-        const a = base + i * 2;
-        idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
-      }
-      base += m * 2;
-    });
-    if (!pos.length) return;
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    g.setAttribute('aOff', new THREE.Float32BufferAttribute(off, 3));
-    g.setIndex(idx);
+    if (roadMeshes.some(r => r.cls === cls)) return;    // 该等级已建过：跳过（防重复建网格）
+    const g = roadRibbonGeometry(byClass[cls], roadSamples[cls] || (roadSamples[cls] = []));
+    if (!g) return;
     const mesh = new THREE.Mesh(g, roadMaterial(cls));
     mesh.frustumCulled = false;
     mesh.renderOrder = -1;               // 先于图钉的光环/光晕绘制
@@ -1111,6 +1131,26 @@ function buildRoads(src) {
     if (roadClassOn[cls] === undefined) roadClassOn[cls] = true;
   });
   roadGroup.visible = state.roadOn;
+}
+
+function buildRails(src) {
+  // N11：铁路分片（rail.js，window.__RAIL）→ 独立 railGroup / railMeshes（不参与公路分级与公路图例）
+  const SRC = src || RAIL;
+  if (!SRC || !SRC.data) return;
+  if (railMeshes.length) return;
+  const byClass = decodeRoadBlob(SRC);
+  Object.keys(byClass).forEach(cls => {
+    if (railMeshes.some(r => r.cls === cls)) return;
+    const g = roadRibbonGeometry(byClass[cls], railSamples[cls] || (railSamples[cls] = []));
+    if (!g) return;
+    const mesh = new THREE.Mesh(g, roadMaterial(cls));
+    mesh.frustumCulled = false;
+    mesh.renderOrder = -1;
+    railGroup.add(mesh);
+    railMeshes.push({ cls, mesh });
+  });
+  railGroup.visible = state.railOn;
+  buildRailLegend();
 }
 
 /* ---------- 地名图层（Canvas 2D 叠加：省 / 市 / 县 / 镇，可选显示到哪一级） ---------- */
@@ -1654,6 +1694,34 @@ function ensureRoadsLow(cb) {
   });
   roadsLowLoading.then(finish, () => {});
 }
+function setRail(on) {
+  // N11：铁路图层开关（独立于公路网；打开时才懒加载 rail.js）
+  state.railOn = !!on;
+  railGroup.visible = state.railOn;
+  const cb = document.getElementById('lyRail');
+  if (cb) cb.checked = state.railOn;
+  if (state.railOn) ensureRail();
+}
+function ensureRail(cb) {
+  // N11：全国铁路分片（rail.js，window.__RAIL）懒加载：进入区域视图（铁路默认打开）或显式调用时拉取
+  const finish = () => {
+    if (!RAIL || !RAIL.data) return;
+    buildRails();
+    if (cb) cb();
+  };
+  if (RAIL && RAIL.data) return finish();
+  const url = window.__RAIL_URL;
+  if (!url) return;
+  if (railLoading) { railLoading.then(finish, () => {}); return; }
+  railLoading = new Promise((res, rej) => {
+    const sc = document.createElement('script');
+    sc.src = url;
+    sc.onload = () => { RAIL = window.__RAIL || null; railLoading = null; res(RAIL); };
+    sc.onerror = () => { railLoading = null; rej(new Error('rail load failed')); };
+    document.head.appendChild(sc);
+  });
+  railLoading.then(finish, () => {});
+}
 function bindRoadClassUI() {
   document.querySelectorAll('#roadCls input').forEach(cb => {
     if (cb._bound) return;
@@ -1694,6 +1762,25 @@ function buildRoadLegend() {
   }).join('');
   host.insertAdjacentHTML('beforeend',
     '<div style="font-size:11px;opacity:.72;margin-top:5px;line-height:1.35">默认只画高速；放大后依次显示国道 / 省道 / 县道</div>');
+}
+function buildRailLegend() {
+  // N11：铁路图例行（独立于公路图例；元数据来自壳内 __RAIL_META，rail.js 未加载时也能显示段数）
+  const host = document.getElementById('railCls');
+  if (!host) return;
+  const rm = RAIL_META || (RAIL && RAIL.meta);
+  if (!rm) { host.innerHTML = ''; return; }
+  const st = ROAD_STYLE.rail;
+  const bar = st.double
+    ? 'height:7px;background:linear-gradient(to bottom,transparent 0,' + st.color + ' 9%,' + st.color + ' 32%,' +
+      st.color2 + ' 32%,' + st.color2 + ' 68%,' + st.color + ' 68%,' + st.color + ' 91%,transparent 100%)'
+    : 'height:4px;background:' + st.color;
+  host.innerHTML = '<label class="ly-row"><input type="checkbox" id="lyRail"' + (state.railOn ? ' checked' : '') + '>' +
+    '<i class="lg-bar" style="' + bar + '"></i>' +
+    '<span>' + ((rm.labels && rm.labels.rail) || '铁路') + '</span><span class="ly-n">' +
+    ((rm.counts && rm.counts.rail) || 0) + ' 段</span></label>' +
+    '<div style="font-size:11px;opacity:.72;margin-top:5px;line-height:1.35">全国铁路网（OpenStreetMap 矢量瓦片，区域视图默认显示）</div>';
+  const cb = document.getElementById('lyRail');
+  if (cb) cb.addEventListener('change', () => setRail(cb.checked));
 }
 
 /* ---------- 标签图标（2026-12-18 需求 2） ----------
@@ -2777,6 +2864,8 @@ function bindUI() {
       if (wcb) { wcb.checked = true; setWaterName(true); }
       const pcb = document.getElementById('lyPeakName');
       if (pcb) { pcb.checked = true; setPeakName(true); }
+      // N11：铁路图层全开（内部会按需懒加载 rail.js）
+      setRail(true);
       // 2026-12-18 需求 1（r91）：景区等级勾选框全开
       Object.keys(state.lvFilter).forEach(k => { state.lvFilter[k] = true; });
       syncLvChips();
@@ -3054,6 +3143,17 @@ function tick() {
     u.uRoadPx.value = roadPx;
     u.uDouble.value = st.double ? clamp((w * roadPx - 1.7) / 0.5, 0, 1) : 0;
   });
+  // N11：铁路图层（独立分组，无 LOD 分级；线宽与公路同一套屏幕空间参数）
+  railFadeNow = state.railOn ? 1 : 0;
+  railMeshes.forEach(r => {
+    const u = r.mesh.material.uniforms, st = ROAD_STYLE[r.cls] || { w: 1 };
+    r.mesh.visible = railFadeNow > 0.004;
+    u.uFade.value = railFadeNow;
+    const w = Math.max(st.w, hwFloor / roadPx);
+    u.uW.value = w;
+    u.uRoadPx.value = roadPx;
+    u.uDouble.value = st.double ? clamp((w * roadPx - 1.7) / 0.5, 0, 1) : 0;
+  });
   // N10：未建网格的等级（县道分片尚未加载）也给出本帧 fade；进入县道淡入距离且高速分片已就绪时按需拉取 roads_low.js
   ((ROADS_META && ROADS_META.classes) || []).forEach(cls => {
     if (roadMeshes.some(r => r.cls === cls)) return;
@@ -3204,6 +3304,7 @@ async function boot() {
   buildLevelLegend();
   buildRoads();
   buildRoadLegend();
+  buildRailLegend();
   sizeGeoCanvas();
   bindUI();
 
@@ -3296,6 +3397,21 @@ async function boot() {
         lod: on => { roadLodOn = !!on; }, lodOn: () => roadLodOn,
         fade: () => Object.assign({}, roadFadeNow),
         lodTable: () => JSON.parse(JSON.stringify(ROAD_LOD))
+      },
+      rail: {
+        get present() { return !!(RAIL && RAIL.data); },
+        get loading() { return !!railLoading; },
+        get meta() { return RAIL_META || (RAIL && RAIL.meta) || null; },
+        get segments() { const m = RAIL_META || (RAIL && RAIL.meta); return m ? m.segments : 0; },
+        get points() { const m = RAIL_META || (RAIL && RAIL.meta); return m ? m.points : 0; },
+        get tol() { const m = RAIL_META || (RAIL && RAIL.meta); return m ? m.tol : 0; },
+        on: () => state.railOn,
+        set: setRail,
+        load: cb => ensureRail(typeof cb === 'function' ? cb : null),
+        meshes: () => railMeshes.map(r => ({ cls: r.cls, visible: r.mesh.visible, tris: r.mesh.geometry.index.count / 3 })),
+        samples: cls => railSamples[cls] || [],
+        fade: () => railFadeNow,
+        style: () => Object.assign({}, ROAD_STYLE.rail)
       },
       places: {
         present: !!PLACES, total: PL.length, lv: () => state.placeLv,

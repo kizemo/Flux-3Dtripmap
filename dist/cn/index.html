@@ -352,9 +352,10 @@ canvas#geo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   <div id="legend">
     <div id="lgHead"><h5>图层</h5><div id="lgBtns">
       <button class="fold-btn" id="lgFold" title="收起 / 展开图层栏" aria-label="收起 / 展开图层栏">▴</button>
-      <button id="lgAll" title="显示全部图层（公路网 / 地名 / 底图 / 路名）">全部显示</button>
+      <button id="lgAll" title="显示全部图层（公路网 / 铁路 / 地名 / 底图 / 路名）">全部显示</button>
     </div></div>
     <div id="roadCls"></div>
+    <div id="railCls"></div>
     <div class="ly-row"><span>地名</span>
       <div class="seg" id="placeSeg">
         <button data-lv="0">关</button><button data-lv="1">省</button><button data-lv="2">市</button><button data-lv="3">县</button><button data-lv="4">镇</button>
@@ -403,17 +404,20 @@ canvas#geo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
       <p><b>全国统一图（N1 景点层 + N2 山系层 + N3 水系层 + N4 全国 5A 名录 + N5 全国 4A 名录 + N6 全国 3A/2A/1A 名录）</b>：一张全国运行时 + 视图预设。左上角标题可下拉切换区域：切换 = 相机定位 + 区域遮罩重绘 + 景点/清单/导览按省份收窄。景点数据 = 上海周边 2,578 站 + 河南 245 站去重合并（2,822 站），再并入文旅部全国 5A 名录（截至 2025-03-11，359 条：新增 284 站 + 对应既有 5A 条目 75 条），并在 N5 并入公园网全国 4A 名录（4235 条有坐标：认领既有 4A 564 条 + 升级 12 条 + 新建 3655 条；与 5A 重合跳过 4 条；另有 855 条缺坐标未上图），并在 N6 并入 roam 开源景区数据集（siya-xing-hu/roam，各省文旅厅公开名录，截至 2026-09-29）的 3A/2A/1A 名录（917 条有坐标：3A 775 / 2A 132 / 1A 10；认领既有同级 149 条 + 升级既有 3 条 + 新建 760 条；与更高等级重合跳过 5 条），共 7,521 站，覆盖 31 个省级行政区 / 378 城；其中 5A 级 359 条（1:1 对应官方名录）、4A 级 4231 条（1:1 对应名录有坐标条目）、3A 级 1123 条、2A 级 210 条、1A 级 11 条。山系层共 59 条（河南 9 条并入全国主要山系）：全国总览只显示全国级（喜马拉雅 / 昆仑山 / 天山 / 秦岭 / 太行山 等），切到省视图按省份 + 遮罩收窄并放出省级 / 地方级山系，悬停可看主峰海拔与简介。水系层共 61 条（地标级 11 / 省级 25 / 地方级 25）：全国总览只显示地标级（长江 / 黄河 / 珠江 / 黑龙江 / 塔里木河 / 雅鲁藏布江 / 澜沧江 / 太湖 / 鄱阳湖 / 洞庭湖 / 青海湖），切到省视图按省份 + 遮罩收窄并逐级放出省级 / 地方级湖河名称（带水滴图标，可开关）。</p>
       <p><b>地形/底图</b>：地图模式底图由 OpenFreeMap 矢量瓦片（z6 概览级）在构建期重新渲染（水体 / 水道 / 地表覆盖 / 土地利用 / 公园），不含道路与文字；卫星模式底图 © Esri World Imagery；高程 © AWS terrain-tiles / Mapzen terrarium（CC-BY）；行政区划边界来自阿里云 DataV GeoAtlas（省级外环简化）；3A/2A/1A 名录与坐标来自 siya-xing-hu/roam 开源数据集（各省文旅厅公开名录；坐标 © OpenStreetMap contributors，ODbL-1.0，已统一为 WGS84）。</p>
       <p><b>区域遮罩</b>：所选区域 = 对应省级行政区外环的并集（上海周边含沪苏浙皖 + 上饶市），范围外渲染为画布背景色；全国视图按全国省级行政区外环并集遮罩，超出中国范围的区域同样置为画布背景色。</p>
-      <p><b>交互</b>：纯前端分片数据包（dist/cn/index.html + data/*.js），离线可双击打开；景点为无图占位卡（暂无实拍照片），景区等级已含全国 5A（N4）、4A（N5）与 3A/2A/1A（N6）名录，后续按 N7–N9 补公路网等图层。</p>
+      <p><b>路网与铁路</b>：公路网来自 OpenFreeMap 矢量瓦片（OpenMapTiles transportation 层，© OpenStreetMap contributors，ODbL-1.0）：高速 13,540 段 / 国道 20,706 段（z6 概览级）、省道 62,118 段（z7）合并为 data/roads.js 分片；县道 260,839 段（z9）单独成片 data/roads_low.js，推到县道淡入距离内才按需懒加载；铁路 17,820 段（z8 概览级，class=rail）单独成片 data/rail.js，进入区域视图时加载。公路网与铁路在图层栏各有独立开关（公路网另可按等级勾选、按缩放分级显示；铁路在区域视图默认显示）。</p>
+      <p><b>交互</b>：纯前端分片数据包（dist/cn/index.html + data/*.js），离线可双击打开；景点为无图占位卡（暂无实拍照片），景区等级已含全国 5A（N4）、4A（N5）与 3A/2A/1A（N6）名录，公路网已含高速（N7）、国道（N8）、省道（N9）、县道（N10），铁路见 N11。</p>
       <button class="tbtn" id="aboutClose" style="margin-top:10px">关闭</button>
     </div>
   </div>
 </div>
 
-<script>window.__CFG={"code":"cn","mode":"national","name":"中国","bbox":[67.5,16.636191878397653,135.0,55.7765730186677],"title":"中国 3D 旅行地图 · 全国统一版","desc":"全国统一 3D 旅行地图：左上角切换区域（视图定位 + 区域遮罩），按图层逐步补全景点、山系、水系、景区等级与公路网。","brand":"中国 · 3D 旅行地图","origin":"","scopeLabel":"全国","rangeLabel":"区域遮罩","rangeTitle":"显示 / 隐藏 当前区域遮罩（区域外与画布同色）","maskNote":"区域外 = 画布背景色（与画布同色，无边界 · 按所选区域的行政区划近似）","subtitle":"全国统一地图 · 区域 = 视图定位 + 区域遮罩","viewCity":{"label":"上海周边","lon":104.299,"lat":31.9513,"dist":5304,"pitch":0.74},"hints":{"water":"水系名称（标签图层：长江 / 黄河 / 鄱阳湖 等湖泊与河流名称）","peak":"山名标签（标签图层：秦岭 / 太行山 / 喜马拉雅 等山系名称）"},"elevScale":["0","200","500","1000","2000","3000","4000","5000+"],"elevSwatches":["#4f8547","#8bb963","#d1ce6b","#eebd58","#de914d","#ba6542","#8a4a3e","#efece9"],"elevBaseColor":[0.31,0.522,0.278],"elevBands":[[200,500,[0.545,0.725,0.388]],[500,1000,[0.82,0.808,0.42]],[1000,2000,[0.933,0.741,0.345]],[2000,3000,[0.871,0.569,0.302]],[3000,4000,[0.729,0.396,0.259]],[4000,5000,[0.541,0.29,0.243]],[5000,6500,[0.937,0.925,0.914]]],"vex":20,"panoDlat":0,"panoDist":5304,"panoPitch":1.5707963267948966,"roadZoomFar":5200,"roadZoomNear":420,"nameFix":{},"noPhotoNote":"暂无实拍照片 · 文字介绍来自公开名录","ctripFallback":"https://you.ctrip.com/","lvGate":[1000000000,1000000000,3600,3600,3600,900],"nameGate":[1200,1200,900,700,600,600],"rangeGate":[0,1000000000,3600,1500],"peakLabelGate":3000,"waterGate":[1000000000,3600,1500],"statSuffix":"全国","about":["<p><b>全国统一图（N1 景点层 + N2 山系层 + N3 水系层 + N4 全国 5A 名录 + N5 全国 4A 名录 + N6 全国 3A/2A/1A 名录）</b>：一张全国运行时 + 视图预设。左上角标题可下拉切换区域：切换 = 相机定位 + 区域遮罩重绘 + 景点/清单/导览按省份收窄。景点数据 = 上海周边 2,578 站 + 河南 245 站去重合并（2,822 站），再并入文旅部全国 5A 名录（截至 2025-03-11，359 条：新增 284 站 + 对应既有 5A 条目 75 条），并在 N5 并入公园网全国 4A 名录（4235 条有坐标：认领既有 4A 564 条 + 升级 12 条 + 新建 3655 条；与 5A 重合跳过 4 条；另有 855 条缺坐标未上图），并在 N6 并入 roam 开源景区数据集（siya-xing-hu/roam，各省文旅厅公开名录，截至 2026-09-29）的 3A/2A/1A 名录（917 条有坐标：3A 775 / 2A 132 / 1A 10；认领既有同级 149 条 + 升级既有 3 条 + 新建 760 条；与更高等级重合跳过 5 条），共 7,521 站，覆盖 31 个省级行政区 / 378 城；其中 5A 级 359 条（1:1 对应官方名录）、4A 级 4231 条（1:1 对应名录有坐标条目）、3A 级 1123 条、2A 级 210 条、1A 级 11 条。山系层共 59 条（河南 9 条并入全国主要山系）：全国总览只显示全国级（喜马拉雅 / 昆仑山 / 天山 / 秦岭 / 太行山 等），切到省视图按省份 + 遮罩收窄并放出省级 / 地方级山系，悬停可看主峰海拔与简介。水系层共 61 条（地标级 11 / 省级 25 / 地方级 25）：全国总览只显示地标级（长江 / 黄河 / 珠江 / 黑龙江 / 塔里木河 / 雅鲁藏布江 / 澜沧江 / 太湖 / 鄱阳湖 / 洞庭湖 / 青海湖），切到省视图按省份 + 遮罩收窄并逐级放出省级 / 地方级湖河名称（带水滴图标，可开关）。</p>","<p><b>地形/底图</b>：地图模式底图由 OpenFreeMap 矢量瓦片（z6 概览级）在构建期重新渲染（水体 / 水道 / 地表覆盖 / 土地利用 / 公园），不含道路与文字；卫星模式底图 © Esri World Imagery；高程 © AWS terrain-tiles / Mapzen terrarium（CC-BY）；行政区划边界来自阿里云 DataV GeoAtlas（省级外环简化）；3A/2A/1A 名录与坐标来自 siya-xing-hu/roam 开源数据集（各省文旅厅公开名录；坐标 © OpenStreetMap contributors，ODbL-1.0，已统一为 WGS84）。</p>","<p><b>区域遮罩</b>：所选区域 = 对应省级行政区外环的并集（上海周边含沪苏浙皖 + 上饶市），范围外渲染为画布背景色；全国视图按全国省级行政区外环并集遮罩，超出中国范围的区域同样置为画布背景色。</p>","<p><b>交互</b>：纯前端分片数据包（dist/cn/index.html + data/*.js），离线可双击打开；景点为无图占位卡（暂无实拍照片），景区等级已含全国 5A（N4）、4A（N5）与 3A/2A/1A（N6）名录，后续按 N7–N9 补公路网等图层。</p>"]};
+<script>window.__CFG={"code":"cn","mode":"national","name":"中国","bbox":[67.5,16.636191878397653,135.0,55.7765730186677],"title":"中国 3D 旅行地图 · 全国统一版","desc":"全国统一 3D 旅行地图：左上角切换区域（视图定位 + 区域遮罩），按图层逐步补全景点、山系、水系、景区等级与公路网。","brand":"中国 · 3D 旅行地图","origin":"","scopeLabel":"全国","rangeLabel":"区域遮罩","rangeTitle":"显示 / 隐藏 当前区域遮罩（区域外与画布同色）","maskNote":"区域外 = 画布背景色（与画布同色，无边界 · 按所选区域的行政区划近似）","subtitle":"全国统一地图 · 区域 = 视图定位 + 区域遮罩","viewCity":{"label":"上海周边","lon":104.299,"lat":31.9513,"dist":5304,"pitch":0.74},"hints":{"water":"水系名称（标签图层：长江 / 黄河 / 鄱阳湖 等湖泊与河流名称）","peak":"山名标签（标签图层：秦岭 / 太行山 / 喜马拉雅 等山系名称）"},"elevScale":["0","200","500","1000","2000","3000","4000","5000+"],"elevSwatches":["#4f8547","#8bb963","#d1ce6b","#eebd58","#de914d","#ba6542","#8a4a3e","#efece9"],"elevBaseColor":[0.31,0.522,0.278],"elevBands":[[200,500,[0.545,0.725,0.388]],[500,1000,[0.82,0.808,0.42]],[1000,2000,[0.933,0.741,0.345]],[2000,3000,[0.871,0.569,0.302]],[3000,4000,[0.729,0.396,0.259]],[4000,5000,[0.541,0.29,0.243]],[5000,6500,[0.937,0.925,0.914]]],"vex":20,"panoDlat":0,"panoDist":5304,"panoPitch":1.5707963267948966,"roadZoomFar":5200,"roadZoomNear":420,"nameFix":{},"noPhotoNote":"暂无实拍照片 · 文字介绍来自公开名录","ctripFallback":"https://you.ctrip.com/","lvGate":[1000000000,1000000000,3600,3600,3600,900],"nameGate":[1200,1200,900,700,600,600],"rangeGate":[0,1000000000,3600,1500],"peakLabelGate":3000,"waterGate":[1000000000,3600,1500],"statSuffix":"全国","about":["<p><b>全国统一图（N1 景点层 + N2 山系层 + N3 水系层 + N4 全国 5A 名录 + N5 全国 4A 名录 + N6 全国 3A/2A/1A 名录）</b>：一张全国运行时 + 视图预设。左上角标题可下拉切换区域：切换 = 相机定位 + 区域遮罩重绘 + 景点/清单/导览按省份收窄。景点数据 = 上海周边 2,578 站 + 河南 245 站去重合并（2,822 站），再并入文旅部全国 5A 名录（截至 2025-03-11，359 条：新增 284 站 + 对应既有 5A 条目 75 条），并在 N5 并入公园网全国 4A 名录（4235 条有坐标：认领既有 4A 564 条 + 升级 12 条 + 新建 3655 条；与 5A 重合跳过 4 条；另有 855 条缺坐标未上图），并在 N6 并入 roam 开源景区数据集（siya-xing-hu/roam，各省文旅厅公开名录，截至 2026-09-29）的 3A/2A/1A 名录（917 条有坐标：3A 775 / 2A 132 / 1A 10；认领既有同级 149 条 + 升级既有 3 条 + 新建 760 条；与更高等级重合跳过 5 条），共 7,521 站，覆盖 31 个省级行政区 / 378 城；其中 5A 级 359 条（1:1 对应官方名录）、4A 级 4231 条（1:1 对应名录有坐标条目）、3A 级 1123 条、2A 级 210 条、1A 级 11 条。山系层共 59 条（河南 9 条并入全国主要山系）：全国总览只显示全国级（喜马拉雅 / 昆仑山 / 天山 / 秦岭 / 太行山 等），切到省视图按省份 + 遮罩收窄并放出省级 / 地方级山系，悬停可看主峰海拔与简介。水系层共 61 条（地标级 11 / 省级 25 / 地方级 25）：全国总览只显示地标级（长江 / 黄河 / 珠江 / 黑龙江 / 塔里木河 / 雅鲁藏布江 / 澜沧江 / 太湖 / 鄱阳湖 / 洞庭湖 / 青海湖），切到省视图按省份 + 遮罩收窄并逐级放出省级 / 地方级湖河名称（带水滴图标，可开关）。</p>","<p><b>地形/底图</b>：地图模式底图由 OpenFreeMap 矢量瓦片（z6 概览级）在构建期重新渲染（水体 / 水道 / 地表覆盖 / 土地利用 / 公园），不含道路与文字；卫星模式底图 © Esri World Imagery；高程 © AWS terrain-tiles / Mapzen terrarium（CC-BY）；行政区划边界来自阿里云 DataV GeoAtlas（省级外环简化）；3A/2A/1A 名录与坐标来自 siya-xing-hu/roam 开源数据集（各省文旅厅公开名录；坐标 © OpenStreetMap contributors，ODbL-1.0，已统一为 WGS84）。</p>","<p><b>区域遮罩</b>：所选区域 = 对应省级行政区外环的并集（上海周边含沪苏浙皖 + 上饶市），范围外渲染为画布背景色；全国视图按全国省级行政区外环并集遮罩，超出中国范围的区域同样置为画布背景色。</p>","<p><b>路网与铁路</b>：公路网来自 OpenFreeMap 矢量瓦片（OpenMapTiles transportation 层，© OpenStreetMap contributors，ODbL-1.0）：高速 13,540 段 / 国道 20,706 段（z6 概览级）、省道 62,118 段（z7）合并为 data/roads.js 分片；县道 260,839 段（z9）单独成片 data/roads_low.js，推到县道淡入距离内才按需懒加载；铁路 17,820 段（z8 概览级，class=rail）单独成片 data/rail.js，进入区域视图时加载。公路网与铁路在图层栏各有独立开关（公路网另可按等级勾选、按缩放分级显示；铁路在区域视图默认显示）。</p>","<p><b>交互</b>：纯前端分片数据包（dist/cn/index.html + data/*.js），离线可双击打开；景点为无图占位卡（暂无实拍照片），景区等级已含全国 5A（N4）、4A（N5）与 3A/2A/1A（N6）名录，公路网已含高速（N7）、国道（N8）、省道（N9）、县道（N10），铁路见 N11。</p>"]};
 window.__VIEWS=[{"code":"all","name":"全国","title":"中国 · 3D 旅行地图","view":{"lon":104.299,"lat":31.9513,"dist":5304,"pitch":1.5707963267948966},"maskUnits":"all","filter":null},{"code":"sh","name":"上海周边","title":"上海周边 · 3D 旅行地图","view":{"lon":118.8595,"lat":31.2177,"dist":1354,"pitch":1.5707963267948966},"maskUnits":[310000,320000,330000,340000,361100],"filter":{"provinces":["sh","jiangsu","zhejiang","anhui","jiangxi"]}},{"code":"jiangsu","name":"江苏","title":"江苏 · 3D 旅行地图","view":{"lon":119.1693,"lat":32.9683,"dist":755,"pitch":1.5707963267948966},"maskUnits":[320000],"filter":{"provinces":["jiangsu"]}},{"code":"zhejiang","name":"浙江","title":"浙江 · 3D 旅行地图","view":{"lon":120.432,"lat":29.1804,"dist":671,"pitch":1.5707963267948966},"maskUnits":[330000],"filter":{"provinces":["zhejiang"]}},{"code":"anhui","name":"安徽","title":"安徽 · 3D 旅行地图","view":{"lon":117.2661,"lat":32.0609,"dist":900,"pitch":1.5707963267948966},"maskUnits":[340000],"filter":{"provinces":["anhui"]}},{"code":"fujian","name":"福建","title":"福建 · 3D 旅行地图","view":{"lon":118.1586,"lat":25.9553,"dist":768,"pitch":1.5707963267948966},"maskUnits":[350000],"filter":{"provinces":["fujian"]}},{"code":"jiangxi","name":"江西","title":"江西 · 3D 旅行地图","view":{"lon":116.0296,"lat":27.3167,"dist":913,"pitch":1.5707963267948966},"maskUnits":[360000],"filter":{"provinces":["jiangxi"]}},{"code":"shandong","name":"山东","title":"山东 · 3D 旅行地图","view":{"lon":118.7665,"lat":36.4019,"dist":720,"pitch":1.5707963267948966},"maskUnits":[370000],"filter":{"provinces":["shandong"]}},{"code":"taiwan","name":"台湾","title":"台湾 · 3D 旅行地图","view":{"lon":122.0029,"lat":23.9284,"dist":644,"pitch":1.5707963267948966},"maskUnits":[710000],"filter":{"provinces":["taiwan"]}},{"code":"henan","name":"河南","title":"河南 · 3D 旅行地图","view":{"lon":113.5021,"lat":33.9098,"dist":870,"pitch":1.5707963267948966},"maskUnits":[410000],"filter":{"provinces":["henan"]}},{"code":"hubei","name":"湖北","title":"湖北 · 3D 旅行地图","view":{"lon":112.2533,"lat":31.1762,"dist":720,"pitch":1.5707963267948966},"maskUnits":[420000],"filter":{"provinces":["hubei"]}},{"code":"hunan","name":"湖南","title":"湖南 · 3D 旅行地图","view":{"lon":111.5219,"lat":27.416,"dist":897,"pitch":1.5707963267948966},"maskUnits":[430000],"filter":{"provinces":["hunan"]}},{"code":"guangdong","name":"广东","title":"广东 · 3D 旅行地图","view":{"lon":113.4241,"lat":22.8865,"dist":834,"pitch":1.5707963267948966},"maskUnits":[440000],"filter":{"provinces":["guangdong"]}},{"code":"guangxi","name":"广西","title":"广西 · 3D 旅行地图","view":{"lon":108.2746,"lat":23.728,"dist":851,"pitch":1.5707963267948966},"maskUnits":[450000],"filter":{"provinces":["guangxi"]}},{"code":"hainan","name":"海南","title":"海南 · 3D 旅行地图","view":{"lon":113.215,"lat":12.1186,"dist":2432,"pitch":1.5707963267948966},"maskUnits":[460000],"filter":{"provinces":["hainan"]}},{"code":"xianggang","name":"香港","title":"香港 · 3D 旅行地图","view":{"lon":114.1248,"lat":22.3687,"dist":120.0,"pitch":1.5707963267948966},"maskUnits":[810000],"filter":{"provinces":["xianggang"]}},{"code":"aomen","name":"澳门","title":"澳门 · 3D 旅行地图","view":{"lon":113.5692,"lat":22.1599,"dist":120.0,"pitch":1.5707963267948966},"maskUnits":[820000],"filter":{"provinces":["aomen"]}},{"code":"beijing","name":"北京","title":"北京 · 3D 旅行地图","view":{"lon":116.4706,"lat":40.2558,"dist":307,"pitch":1.5707963267948966},"maskUnits":[110000],"filter":{"provinces":["beijing"]}},{"code":"tianjin","name":"天津","title":"天津 · 3D 旅行地图","view":{"lon":117.3864,"lat":39.4077,"dist":318,"pitch":1.5707963267948966},"maskUnits":[120000],"filter":{"provinces":["tianjin"]}},{"code":"hebei","name":"河北","title":"河北 · 3D 旅行地图","view":{"lon":116.6686,"lat":39.4095,"dist":1232,"pitch":1.5707963267948966},"maskUnits":[130000],"filter":{"provinces":["hebei"]}},{"code":"shanxi","name":"山西","title":"山西 · 3D 旅行地图","view":{"lon":112.3992,"lat":37.7242,"dist":1129,"pitch":1.5707963267948966},"maskUnits":[140000],"filter":{"provinces":["shanxi"]}},{"code":"neimenggu","name":"内蒙古","title":"内蒙古 · 3D 旅行地图","view":{"lon":111.6207,"lat":45.9403,"dist":3322,"pitch":1.5707963267948966},"maskUnits":[150000],"filter":{"provinces":["neimenggu"]}},{"code":"liaoning","name":"辽宁","title":"辽宁 · 3D 旅行地图","view":{"lon":122.3187,"lat":41.1491,"dist":919,"pitch":1.5707963267948966},"maskUnits":[210000],"filter":{"provinces":["liaoning"]}},{"code":"jilin","name":"吉林","title":"吉林 · 3D 旅行地图","view":{"lon":126.4814,"lat":43.6468,"dist":1090,"pitch":1.5707963267948966},"maskUnits":[220000],"filter":{"provinces":["jilin"]}},{"code":"heilongjiang","name":"黑龙江","title":"黑龙江 · 3D 旅行地图","view":{"lon":128.1389,"lat":48.7493,"dist":2229,"pitch":1.5707963267948966},"maskUnits":[230000],"filter":{"provinces":["heilongjiang"]}},{"code":"shaanxi","name":"陕西","title":"陕西 · 3D 旅行地图","view":{"lon":108.3716,"lat":35.7436,"dist":1409,"pitch":1.5707963267948966},"maskUnits":[610000],"filter":{"provinces":["shaanxi"]}},{"code":"gansu","name":"甘肃","title":"甘肃 · 3D 旅行地图","view":{"lon":100.5258,"lat":37.8708,"dist":1875,"pitch":1.5707963267948966},"maskUnits":[620000],"filter":{"provinces":["gansu"]}},{"code":"qinghai","name":"青海","title":"青海 · 3D 旅行地图","view":{"lon":96.2357,"lat":35.4891,"dist":1354,"pitch":1.5707963267948966},"maskUnits":[630000],"filter":{"provinces":["qinghai"]}},{"code":"ningxia","name":"宁夏","title":"宁夏 · 3D 旅行地图","view":{"lon":105.9732,"lat":37.3386,"dist":756,"pitch":1.5707963267948966},"maskUnits":[640000],"filter":{"provinces":["ningxia"]}},{"code":"xinjiang","name":"新疆","title":"新疆 · 3D 旅行地图","view":{"lon":84.9444,"lat":42.1887,"dist":2907,"pitch":1.5707963267948966},"maskUnits":[650000],"filter":{"provinces":["xinjiang"]}},{"code":"chongqing","name":"重庆","title":"重庆 · 3D 旅行地图","view":{"lon":107.7482,"lat":30.2028,"dist":678,"pitch":1.5707963267948966},"maskUnits":[500000],"filter":{"provinces":["chongqing"]}},{"code":"sichuan","name":"四川","title":"四川 · 3D 旅行地图","view":{"lon":102.9473,"lat":30.2663,"dist":1389,"pitch":1.5707963267948966},"maskUnits":[510000],"filter":{"provinces":["sichuan"]}},{"code":"guizhou","name":"贵州","title":"贵州 · 3D 旅行地图","view":{"lon":106.5992,"lat":26.9415,"dist":749,"pitch":1.5707963267948966},"maskUnits":[520000],"filter":{"provinces":["guizhou"]}},{"code":"yunnan","name":"云南","title":"云南 · 3D 旅行地图","view":{"lon":101.8605,"lat":25.2507,"dist":1296,"pitch":1.5707963267948966},"maskUnits":[530000],"filter":{"provinces":["yunnan"]}},{"code":"xizang","name":"西藏","title":"西藏 · 3D 旅行地图","view":{"lon":88.7545,"lat":31.7937,"dist":1784,"pitch":1.5707963267948966},"maskUnits":[540000],"filter":{"provinces":["xizang"]}}];
 window.__ROADS_META={"source":"OpenFreeMap 矢量瓦片（OpenMapTiles transportation 层，z6，仅 motorway 概览级） + OpenFreeMap 矢量瓦片（OpenMapTiles transportation 层，z6，仅 trunk 概览级） + OpenFreeMap 矢量瓦片（OpenMapTiles transportation 层，z7，仅 primary 概览级） + OpenFreeMap 矢量瓦片（OpenMapTiles transportation 层，z9，仅 secondary 概览级）","classes":["motorway","trunk","primary","secondary"],"labels":{"motorway":"高速","trunk":"国道","primary":"省道","secondary":"县道"},"quant":10000,"tol":0.004,"segments":357203,"points":1313808,"counts":{"motorway":13540,"trunk":20706,"primary":62118,"secondary":260839}};
 window.__ROADS_URL='data/roads.js?v=af59318d';
 window.__ROADS_LOW_URL='data/roads_low.js?v=4805a35d';
+window.__RAIL_META={"source":"OpenFreeMap 矢量瓦片（OpenMapTiles transportation 层，z8，仅 rail 概览级）","classes":["rail"],"labels":{"rail":"铁路"},"quant":10000,"tol":0.004,"segments":17820,"points":89172,"counts":{"rail":17820}};
+window.__RAIL_URL='data/rail.js?v=362b7e1f';
 </script>
 <script src="data/region.js?v=a93d21f3"></script>
 <script src="data/elev.js?v=93d38352"></script>
@@ -472,6 +476,8 @@ let ROADS = window.__ROADS || null;      // 公路网图层（make_layers.py：O
 let ROADS_LOW = window.__ROADS_LOW || null;   // N10：县道分片（roads_low.js，仅 secondary），推到县道 LOD 距离内才按需加载
 const ROADS_META = window.__ROADS_META || null;  // N10：全国图合并后的完整路网元数据（拆片前），供图例与统计使用
 let roadsLowLoading = null;              // N10：县道分片加载 Promise
+let RAIL = window.__RAIL || null;        // N11：铁路网图层（railways.json；全国图为独立懒加载分片 rail.js，故用 let）
+const RAIL_META = window.__RAIL_META || null;  // N11：铁路元数据（壳内注入，rail.js 未加载时图例/统计也完整）
 const PLACES = window.__PLACES || null;  // 地名图层：省/市/县（DataV）+ 镇（矢量瓦片 place=town）
 const SAT_URL = window.__ATLAS_SAT || null;        // 卫星影像图集（make_basemaps.py：Esri World Imagery）
 const ROADLABELS = window.__ROADLABELS || null;    // 公路名称标注（make_road_labels.py：transportation_name 层的 ref / name）
@@ -576,6 +582,7 @@ function defaultView() {
 const state = {
   vex: CFG.vex, sunAz: 315, tint: 0.80, shade: 1.0, maskOn: true, bias: -0.85,
   baseOn: true, roadOn: true, roadNameOn: true, waterNameOn: true, peakNameOn: true, placeLv: 2, mapMode: 'map',
+  railOn: true,          // N11：铁路网图层开关（全国概览视图默认关，切到区域视图打开）
   overview: false, hoverUnit: null,   // R1：全国概览态（隐藏景区/水系/山系标签与公路）+ 当前悬停省份 adcode
   topLock: true,         // 2026-12-18 r93 需求 3：默认「俯视 + 全景」⇒ 俯视锁定默认开
   cam: defaultView(),    // 2026-12-18 r93 需求 3：默认视角 = 全景取景 + 正俯视
@@ -1050,8 +1057,8 @@ function applyView(code, opts) {
   const ov = v.code === 'all';
   state.overview = ov;
   state.hoverUnit = null;
-  if (ov) { setRoad(false); setRoadName(false); setWaterName(false); setPeakName(false); }
-  else { setRoad(true); setRoadName(true); setWaterName(true); setPeakName(true); }
+  if (ov) { setRoad(false); setRoadName(false); setWaterName(false); setPeakName(false); setRail(false); }
+  else { setRoad(true); setRoadName(true); setWaterName(true); setPeakName(true); setRail(true); }
   const vw = v.view || {};
   // N8：记录当前视图的默认相机距离，全国模式下公路分级阈值按它等比缩放
   state.viewDist = NATIONAL ? (vw.dist || 0) : 0;
@@ -1338,7 +1345,8 @@ const ROAD_STYLE = {
   motorway:  { color: '#ff4b3e', color2: '#fff0ea', w: 2.6, double: true },   // 高速：双线
   trunk:     { color: '#ff9f1c', w: 1.45 },                                    // 国道/快速路：粗单线
   primary:   { color: '#ffe066', w: 1.1 },                                     // 省道/主干道：中单线
-  secondary: { color: '#f2f6fa', w: 0.8 }                                      // 县道：细单线
+  secondary: { color: '#f2f6fa', w: 0.8 },                                     // 县道：细单线
+  rail:      { color: '#2f5fd0', color2: '#eaf2ff', w: 1.9, double: true }     // N11 铁路：深蓝边线 + 浅色芯（独立图层，不进公路图例）
 };
 const roadGroup = new THREE.Group(); scene.add(roadGroup);
 const roadMeshes = [];
@@ -1346,6 +1354,12 @@ let roadsLoading = null;                  // N7：全国公路分片懒加载 Pr
 const roadClassOn = {};                   // 图例勾选状态（每帧与缩放分级合成后决定 mesh.visible）
 const roadFadeNow = {};                   // 本帧各等级不透明度系数（0..1），路名标注同步用
 let roadLodOn = true;                     // 验收/探针可关：关掉后四个等级在任何缩放都画
+// N11：铁路独立图层（railGroup / railMeshes），与公路分片、公路开关互不影响；无 LOD 分级（线网稀疏，开着即画）
+const railGroup = new THREE.Group(); scene.add(railGroup);
+const railMeshes = [];
+let railLoading = null;                   // 全国铁路分片懒加载 Promise
+const railSamples = {};                   // 验收用：铁路抽样点 [[lon, lat], ...]
+let railFadeNow = 0;
 // 缩放分级：默认全景（dist≈760）只画高速；推近后依次淡入 国道 → 省道 → 县道，
 // 避免全景下 11 万段公路糊成一张网。far = 完全隐藏的镜头距离，near = 完全显示的镜头距离。
 const ROAD_LOD = {
@@ -1454,12 +1468,8 @@ function roadMaterial(cls) {
   });
 }
 
-function buildRoads(src) {
-  // N10：改为可传入分片源（缺省为 ROADS 高速/国道/省道分片；ROADS_LOW 为县道分片）。
-  // 同一等级只建一次网格；已勾选关闭的等级（roadClassOn[cls]===false）保持关闭。
-  const SRC = src || ROADS;
-  if (!SRC || !SRC.data) return;
-  if (!src && roadMeshes.length) return;
+// N11：把 roads 格式 blob 解码为 { cls: [ [lon,lat,...], ... ] }（公路 / 铁路共用同一编码格式）
+function decodeRoadBlob(SRC) {
   const q = SRC.meta.quant || 10000;
   const bin = atob(SRC.data), n = bin.length;
   const buf = new ArrayBuffer(n), u8 = new Uint8Array(buf);
@@ -1472,10 +1482,6 @@ function buildRoads(src) {
     let qx = dv.getInt32(p + 4, true), qy = dv.getInt32(p + 8, true);
     p += 12;
     const cls = (SRC.meta.classes || [])[ci] || 'secondary';
-    if (roadMeshes.some(r => r.cls === cls)) {          // 该等级已建过：跳过（防重复建网格）
-      p += 4 * Math.max(cnt - 1, 0);
-      continue;
-    }
     const pts = [qx / q, qy / q];
     for (let i = 1; i < cnt && p + 4 <= n; i++) {
       qx += dv.getInt16(p, true); qy += dv.getInt16(p + 2, true); p += 4;
@@ -1483,56 +1489,74 @@ function buildRoads(src) {
     }
     (byClass[cls] || (byClass[cls] = [])).push(pts);
   }
+  return byClass;
+}
+
+// N11：把同一等级的全部折线建成屏幕空间挤出 ribbon（公路 / 铁路共用；几何数学与 N7–N10 完全一致）
+function roadRibbonGeometry(list, samples) {
+  const pos = [], off = [], idx = [];
+  let base = 0;
+  list.forEach((pts, li) => {
+    const m = pts.length >> 1;
+    if (m < 2) return;
+    const wx = new Float32Array(m), wy = new Float32Array(m), wz = new Float32Array(m);
+    for (let i = 0; i < m; i++) {
+      const uv = uvOfLonLat(pts[i * 2], pts[i * 2 + 1]);
+      wx[i] = (uv[0] - 0.5) * MW; wy[i] = (0.5 - uv[1]) * MH; wz[i] = elevAtU(uv[0], uv[1]) / 1000;
+    }
+    if (li % 97 === 0) {               // 抽样：每 97 段取中点，覆盖全图，供验收脚本定位像素
+      const k = m >> 1;
+      samples.push([pts[k * 2], pts[k * 2 + 1]]);
+    }
+    // 各段单位方向（退化段沿用前一段），再求每个顶点的斜接法向：
+    // 长度 = 1/cos(半转角)，拐角处线宽不被夹细；折返 / 尖角钳到 2.5 以免出刺。
+    const sx = new Float32Array(Math.max(m - 1, 1)), sy = new Float32Array(Math.max(m - 1, 1));
+    let pdx = 1, pdy = 0;
+    for (let i = 0; i < m - 1; i++) {
+      const dx = wx[i + 1] - wx[i], dy = wy[i + 1] - wy[i], L = Math.hypot(dx, dy);
+      if (L > 1e-9) { pdx = dx / L; pdy = dy / L; }
+      sx[i] = pdx; sy[i] = pdy;
+    }
+    for (let i = 0; i < m; i++) {
+      let nx, ny;
+      if (i === 0) { nx = -sy[0]; ny = sx[0]; }
+      else if (i === m - 1) { nx = -sy[m - 2]; ny = sx[m - 2]; }
+      else {
+        const n1x = -sy[i - 1], n1y = sx[i - 1], n2x = -sy[i], n2y = sx[i];
+        const dot = n1x * n2x + n1y * n2y;
+        if (dot < -0.95) { nx = n1x; ny = n1y; }
+        else { const k = 1 / (1 + dot); nx = (n1x + n2x) * k; ny = (n1y + n2y) * k; }
+        const ml = Math.hypot(nx, ny);
+        if (ml > 2.5) { nx *= 2.5 / ml; ny *= 2.5 / ml; }
+      }
+      pos.push(wx[i], wy[i], wz[i], wx[i], wy[i], wz[i]);
+      off.push(nx, ny, -1, nx, ny, 1);
+    }
+    for (let i = 0; i < m - 1; i++) {
+      const a = base + i * 2;
+      idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+    }
+    base += m * 2;
+  });
+  if (!pos.length) return null;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('aOff', new THREE.Float32BufferAttribute(off, 3));
+  g.setIndex(idx);
+  return g;
+}
+
+function buildRoads(src) {
+  // N10：改为可传入分片源（缺省为 ROADS 高速/国道/省道分片；ROADS_LOW 为县道分片）。
+  // 同一等级只建一次网格；已勾选关闭的等级（roadClassOn[cls]===false）保持关闭。
+  const SRC = src || ROADS;
+  if (!SRC || !SRC.data) return;
+  if (!src && roadMeshes.length) return;
+  const byClass = decodeRoadBlob(SRC);
   Object.keys(byClass).forEach(cls => {
-    const pos = [], off = [], idx = [];
-    let base = 0;
-    byClass[cls].forEach((pts, li) => {
-      const m = pts.length >> 1;
-      if (m < 2) return;
-      const wx = new Float32Array(m), wy = new Float32Array(m), wz = new Float32Array(m);
-      for (let i = 0; i < m; i++) {
-        const uv = uvOfLonLat(pts[i * 2], pts[i * 2 + 1]);
-        wx[i] = (uv[0] - 0.5) * MW; wy[i] = (0.5 - uv[1]) * MH; wz[i] = elevAtU(uv[0], uv[1]) / 1000;
-      }
-      if (li % 97 === 0) {               // 抽样：每 97 段取中点，覆盖全图，供验收脚本定位像素
-        const k = m >> 1;
-        (roadSamples[cls] || (roadSamples[cls] = [])).push([pts[k * 2], pts[k * 2 + 1]]);
-      }
-      // 各段单位方向（退化段沿用前一段），再求每个顶点的斜接法向：
-      // 长度 = 1/cos(半转角)，拐角处线宽不被夹细；折返 / 尖角钳到 2.5 以免出刺。
-      const sx = new Float32Array(Math.max(m - 1, 1)), sy = new Float32Array(Math.max(m - 1, 1));
-      let pdx = 1, pdy = 0;
-      for (let i = 0; i < m - 1; i++) {
-        const dx = wx[i + 1] - wx[i], dy = wy[i + 1] - wy[i], L = Math.hypot(dx, dy);
-        if (L > 1e-9) { pdx = dx / L; pdy = dy / L; }
-        sx[i] = pdx; sy[i] = pdy;
-      }
-      for (let i = 0; i < m; i++) {
-        let nx, ny;
-        if (i === 0) { nx = -sy[0]; ny = sx[0]; }
-        else if (i === m - 1) { nx = -sy[m - 2]; ny = sx[m - 2]; }
-        else {
-          const n1x = -sy[i - 1], n1y = sx[i - 1], n2x = -sy[i], n2y = sx[i];
-          const dot = n1x * n2x + n1y * n2y;
-          if (dot < -0.95) { nx = n1x; ny = n1y; }
-          else { const k = 1 / (1 + dot); nx = (n1x + n2x) * k; ny = (n1y + n2y) * k; }
-          const ml = Math.hypot(nx, ny);
-          if (ml > 2.5) { nx *= 2.5 / ml; ny *= 2.5 / ml; }
-        }
-        pos.push(wx[i], wy[i], wz[i], wx[i], wy[i], wz[i]);
-        off.push(nx, ny, -1, nx, ny, 1);
-      }
-      for (let i = 0; i < m - 1; i++) {
-        const a = base + i * 2;
-        idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
-      }
-      base += m * 2;
-    });
-    if (!pos.length) return;
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    g.setAttribute('aOff', new THREE.Float32BufferAttribute(off, 3));
-    g.setIndex(idx);
+    if (roadMeshes.some(r => r.cls === cls)) return;    // 该等级已建过：跳过（防重复建网格）
+    const g = roadRibbonGeometry(byClass[cls], roadSamples[cls] || (roadSamples[cls] = []));
+    if (!g) return;
     const mesh = new THREE.Mesh(g, roadMaterial(cls));
     mesh.frustumCulled = false;
     mesh.renderOrder = -1;               // 先于图钉的光环/光晕绘制
@@ -1541,6 +1565,26 @@ function buildRoads(src) {
     if (roadClassOn[cls] === undefined) roadClassOn[cls] = true;
   });
   roadGroup.visible = state.roadOn;
+}
+
+function buildRails(src) {
+  // N11：铁路分片（rail.js，window.__RAIL）→ 独立 railGroup / railMeshes（不参与公路分级与公路图例）
+  const SRC = src || RAIL;
+  if (!SRC || !SRC.data) return;
+  if (railMeshes.length) return;
+  const byClass = decodeRoadBlob(SRC);
+  Object.keys(byClass).forEach(cls => {
+    if (railMeshes.some(r => r.cls === cls)) return;
+    const g = roadRibbonGeometry(byClass[cls], railSamples[cls] || (railSamples[cls] = []));
+    if (!g) return;
+    const mesh = new THREE.Mesh(g, roadMaterial(cls));
+    mesh.frustumCulled = false;
+    mesh.renderOrder = -1;
+    railGroup.add(mesh);
+    railMeshes.push({ cls, mesh });
+  });
+  railGroup.visible = state.railOn;
+  buildRailLegend();
 }
 
 /* ---------- 地名图层（Canvas 2D 叠加：省 / 市 / 县 / 镇，可选显示到哪一级） ---------- */
@@ -2084,6 +2128,34 @@ function ensureRoadsLow(cb) {
   });
   roadsLowLoading.then(finish, () => {});
 }
+function setRail(on) {
+  // N11：铁路图层开关（独立于公路网；打开时才懒加载 rail.js）
+  state.railOn = !!on;
+  railGroup.visible = state.railOn;
+  const cb = document.getElementById('lyRail');
+  if (cb) cb.checked = state.railOn;
+  if (state.railOn) ensureRail();
+}
+function ensureRail(cb) {
+  // N11：全国铁路分片（rail.js，window.__RAIL）懒加载：进入区域视图（铁路默认打开）或显式调用时拉取
+  const finish = () => {
+    if (!RAIL || !RAIL.data) return;
+    buildRails();
+    if (cb) cb();
+  };
+  if (RAIL && RAIL.data) return finish();
+  const url = window.__RAIL_URL;
+  if (!url) return;
+  if (railLoading) { railLoading.then(finish, () => {}); return; }
+  railLoading = new Promise((res, rej) => {
+    const sc = document.createElement('script');
+    sc.src = url;
+    sc.onload = () => { RAIL = window.__RAIL || null; railLoading = null; res(RAIL); };
+    sc.onerror = () => { railLoading = null; rej(new Error('rail load failed')); };
+    document.head.appendChild(sc);
+  });
+  railLoading.then(finish, () => {});
+}
 function bindRoadClassUI() {
   document.querySelectorAll('#roadCls input').forEach(cb => {
     if (cb._bound) return;
@@ -2124,6 +2196,25 @@ function buildRoadLegend() {
   }).join('');
   host.insertAdjacentHTML('beforeend',
     '<div style="font-size:11px;opacity:.72;margin-top:5px;line-height:1.35">默认只画高速；放大后依次显示国道 / 省道 / 县道</div>');
+}
+function buildRailLegend() {
+  // N11：铁路图例行（独立于公路图例；元数据来自壳内 __RAIL_META，rail.js 未加载时也能显示段数）
+  const host = document.getElementById('railCls');
+  if (!host) return;
+  const rm = RAIL_META || (RAIL && RAIL.meta);
+  if (!rm) { host.innerHTML = ''; return; }
+  const st = ROAD_STYLE.rail;
+  const bar = st.double
+    ? 'height:7px;background:linear-gradient(to bottom,transparent 0,' + st.color + ' 9%,' + st.color + ' 32%,' +
+      st.color2 + ' 32%,' + st.color2 + ' 68%,' + st.color + ' 68%,' + st.color + ' 91%,transparent 100%)'
+    : 'height:4px;background:' + st.color;
+  host.innerHTML = '<label class="ly-row"><input type="checkbox" id="lyRail"' + (state.railOn ? ' checked' : '') + '>' +
+    '<i class="lg-bar" style="' + bar + '"></i>' +
+    '<span>' + ((rm.labels && rm.labels.rail) || '铁路') + '</span><span class="ly-n">' +
+    ((rm.counts && rm.counts.rail) || 0) + ' 段</span></label>' +
+    '<div style="font-size:11px;opacity:.72;margin-top:5px;line-height:1.35">全国铁路网（OpenStreetMap 矢量瓦片，区域视图默认显示）</div>';
+  const cb = document.getElementById('lyRail');
+  if (cb) cb.addEventListener('change', () => setRail(cb.checked));
 }
 
 /* ---------- 标签图标（2026-12-18 需求 2） ----------
@@ -3207,6 +3298,8 @@ function bindUI() {
       if (wcb) { wcb.checked = true; setWaterName(true); }
       const pcb = document.getElementById('lyPeakName');
       if (pcb) { pcb.checked = true; setPeakName(true); }
+      // N11：铁路图层全开（内部会按需懒加载 rail.js）
+      setRail(true);
       // 2026-12-18 需求 1（r91）：景区等级勾选框全开
       Object.keys(state.lvFilter).forEach(k => { state.lvFilter[k] = true; });
       syncLvChips();
@@ -3484,6 +3577,17 @@ function tick() {
     u.uRoadPx.value = roadPx;
     u.uDouble.value = st.double ? clamp((w * roadPx - 1.7) / 0.5, 0, 1) : 0;
   });
+  // N11：铁路图层（独立分组，无 LOD 分级；线宽与公路同一套屏幕空间参数）
+  railFadeNow = state.railOn ? 1 : 0;
+  railMeshes.forEach(r => {
+    const u = r.mesh.material.uniforms, st = ROAD_STYLE[r.cls] || { w: 1 };
+    r.mesh.visible = railFadeNow > 0.004;
+    u.uFade.value = railFadeNow;
+    const w = Math.max(st.w, hwFloor / roadPx);
+    u.uW.value = w;
+    u.uRoadPx.value = roadPx;
+    u.uDouble.value = st.double ? clamp((w * roadPx - 1.7) / 0.5, 0, 1) : 0;
+  });
   // N10：未建网格的等级（县道分片尚未加载）也给出本帧 fade；进入县道淡入距离且高速分片已就绪时按需拉取 roads_low.js
   ((ROADS_META && ROADS_META.classes) || []).forEach(cls => {
     if (roadMeshes.some(r => r.cls === cls)) return;
@@ -3634,6 +3738,7 @@ async function boot() {
   buildLevelLegend();
   buildRoads();
   buildRoadLegend();
+  buildRailLegend();
   sizeGeoCanvas();
   bindUI();
 
@@ -3726,6 +3831,21 @@ async function boot() {
         lod: on => { roadLodOn = !!on; }, lodOn: () => roadLodOn,
         fade: () => Object.assign({}, roadFadeNow),
         lodTable: () => JSON.parse(JSON.stringify(ROAD_LOD))
+      },
+      rail: {
+        get present() { return !!(RAIL && RAIL.data); },
+        get loading() { return !!railLoading; },
+        get meta() { return RAIL_META || (RAIL && RAIL.meta) || null; },
+        get segments() { const m = RAIL_META || (RAIL && RAIL.meta); return m ? m.segments : 0; },
+        get points() { const m = RAIL_META || (RAIL && RAIL.meta); return m ? m.points : 0; },
+        get tol() { const m = RAIL_META || (RAIL && RAIL.meta); return m ? m.tol : 0; },
+        on: () => state.railOn,
+        set: setRail,
+        load: cb => ensureRail(typeof cb === 'function' ? cb : null),
+        meshes: () => railMeshes.map(r => ({ cls: r.cls, visible: r.mesh.visible, tris: r.mesh.geometry.index.count / 3 })),
+        samples: cls => railSamples[cls] || [],
+        fade: () => railFadeNow,
+        style: () => Object.assign({}, ROAD_STYLE.rail)
       },
       places: {
         present: !!PLACES, total: PL.length, lv: () => state.placeLv,
