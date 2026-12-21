@@ -1,8 +1,8 @@
 # Handoff · 2026-12-21 · N13 全国铁路高铁/普速细分（rail HSR）
 
-> 自包含交接文档。读本文件即可掌握 N13 的背景、数据源结论、本轮改动、验收证据、未验证项与下一棒。**本轮未 commit / 未 push / 未部署**（等待用户当轮授权，白名单见 §5）。
+> 自包含交接文档。读本文件即可掌握 N13 的背景、数据源结论、本轮改动、验收证据、未验证项与下一棒。**本轮已 commit `a989d56` / 已 push / 已部署 / 线上 18/18 PASS**（回执见 §9，白名单见 §5）。
 
-**一句话接力 prompt（新开会话直接复制）**：请先完整阅读 `F:/soft/00selfmade/Flux_3Dtripmap/docs/handoff-2026-12-21-n13-rail-hsr.md`、`F:/soft/00selfmade/Flux_3Dtripmap/docs/plan-national-map-2026-12-20.md` 与 `F:/soft/00selfmade/Flux_3Dtripmap/docs/naming-convention.md`，自行掌握项目背景、目标、进度与下一阶段计划后按计划推进下一层；未经授权不得 commit / push / 部署，提交只 `git add` handoff §5 白名单文件。
+**一句话接力 prompt（新开会话直接复制）**：请先完整阅读 `F:/soft/00selfmade/Flux_3Dtripmap/docs/handoff-2026-12-21-n13-rail-hsr.md`、`F:/soft/00selfmade/Flux_3Dtripmap/docs/plan-national-map-2026-12-20.md` 与 `F:/soft/00selfmade/Flux_3Dtripmap/docs/naming-convention.md`（三份均为完整路径），自行掌握项目背景、目标、当前进度与下一阶段计划后，按计划推进下一层；未经授权不得 commit / push / 部署，提交只 `git add` 对应 handoff §5 白名单文件。
 
 ## 1. 背景与数据源结论（关键）
 
@@ -55,7 +55,7 @@
 - 高铁掩膜：CoMuNeLab 中国高铁网络（派生自 OSM，ODbL）；中国网络上游未声明许可、意大利网络 MIT——本项目仅用其**站点坐标 + highspeed 分类标签**做掩膜，不分发其原始数据（GML 缓存 `build_cn/cache/hsr/` 不入库）。
 - **局限**：① 站点连线是直线，弯曲线路（46/2404 边偏差 >1.5）附近分类可能有误差；② 数据集为研究用高铁网络（含站场/支线 `service` 标签），5,524 段中可能含少量站场内短线（hsr 段长 p50 7 km / p90 41 km）；③ 仅覆盖有高铁站的东部/中部，西部普速站被正确留在 rail 类；④ 未做逐段 OSM `highspeed=yes` 精确匹配（Overpass 不可用时的务实降级）。
 
-## 5. 提交白名单（**本轮未提交**；授权后只 `git add` 以下文件，禁止 `git add -A`）
+## 5. 提交白名单（**本轮已按此白名单提交 `a989d56`**；后续如需再提交，只 `git add` 以下文件，禁止 `git add -A`）
 
 - `?? build_cn/make_cn_rail_hsr.py`（7,328 B，`7209f8c6`；新）
 - `?? regions/cn/assets/railways_hsr.json`（666,192 B，`d075c3a8`；新）
@@ -73,10 +73,10 @@
 
 **注意**：`git status` 里 `build/verify/*` 的 M/??、`build_hn/_*`、`build/logs/*`、`build/smoke/*`、`reports/*` 都是历史遗留未跟踪/已改文件，一律不 add。若 `shared/app.js` / `shared/build.py` 哈希与本文不符（应 `e0027bcf` / `618081b7`），先查是否有他人改动再 add。
 
-## 6. 下一棒建议
+## 6. 下一棒建议（提交 / 推送 / 部署 / 线上验收已于 2026-12-21 完成，见 §9）
 
-1. **提交 / 推送 / 部署需当轮用户授权**：若授权，按 §5 白名单显式 `git add` 后提交（建议标题 `feat(cn): split national railway into high-speed and conventional (N13)`）；`railways.json` 回退资产零改动不要 add。
-2. **部署**：`C:\Python314\python.exe -X utf8 build\deploy_aiec.py --region cn`（默认 python 缺 paramiko）；`region_files` 递归收集 `dist/cn/**`，`rail.js` 覆盖旧版即可，无需改脚本；部署后跑 `reports/online_cn_check.py`（`rail.js` 回读哈希应为 `794b4c33`）与 `reports/online_verify.mjs`（需补 N13 断言：`__RAIL_META.classes=["rail","hsr"]`、`counts.hsr=5524`；N11 的「单类 rail 元数据」断言若存在需放宽）。
+1. **提交 / 推送 / 部署已完成**：按 §5 白名单显式 `git add` 11 文件，提交 `a989d56`（标题 `feat(cn): split national railway into high-speed and conventional (N13)`），已推送 `ad5300c..a989d56`，已部署 `dist/cn/**` 11 文件。`railways.json` 回退资产零改动未 add。
+2. **线上验收已完成**：`reports/online_cn_check.py`（cb 更新为 `20261221j`）回读 `rail.js` 哈希 `794b4c33` 本地/线上一致；`reports/online_verify.mjs` 已补 N13 两条断言（`__RAIL_META.classes=["rail","hsr"]`、`railMetaSegments=17820`、`counts.hsr=5524`、`counts.rail=12296`）并放宽 N11 单类断言，线上 **18/18 PASS**。后续若新增图层，同样在这两个脚本补断言（脚本不入库）。
 3. **下一层由用户指定**：候选方向如铁路名称标注（`transportation_name` z? 是否有 rail 名待探，z9 抽样未见）、水系/山系名称加密、局部高细节包（`regions/sh` / `regions/henan`）、目录页登记 `cn`（`dist/index.html` / `dist/regions.json`，需授权）。
 4. **掩膜精度升级（可选）**：若用户要更准的高铁分类，可重试下载 `graph.gpkg`（32 MB，含真实轨道几何）替代站点连线，或待 Overpass 恢复后逐段查 `highspeed=yes`；生成器 `make_cn_rail_hsr.py` 的 `build_corridor` 函数需相应改为读真实几何。
 
@@ -92,4 +92,13 @@
 
 ## 8. 接力提示
 
-下一会话请先读（完整路径）：`F:/soft/00selfmade/Flux_3Dtripmap/docs/handoff-2026-12-21-n13-rail-hsr.md`（本文件）、`F:/soft/00selfmade/Flux_3Dtripmap/docs/plan-national-map-2026-12-20.md`、`F:/soft/00selfmade/Flux_3Dtripmap/docs/naming-convention.md`。本文件顶部「一句话接力 prompt」可直接复制使用；N13 已完成代码、数据、门禁、回归，**未提交 / 未推送 / 未部署**；任何提交 / 推送 / 部署仍需当轮用户授权，提交只 `git add` §5 白名单文件。
+下一会话请先读（完整路径）：`F:/soft/00selfmade/Flux_3Dtripmap/docs/handoff-2026-12-21-n13-rail-hsr.md`（本文件）、`F:/soft/00selfmade/Flux_3Dtripmap/docs/plan-national-map-2026-12-20.md`、`F:/soft/00selfmade/Flux_3Dtripmap/docs/naming-convention.md`。本文件顶部「一句话接力 prompt」可直接复制使用；N13 已完成代码、数据、门禁、回归，并已 **提交 `a989d56` / 推送 / 部署 / 线上 18/18 PASS**（见 §9）。后续任何提交 / 推送 / 部署仍需当轮用户授权，提交只 `git add` 对应 handoff §5 白名单文件。
+
+## 9. 提交 / 推送 / 部署 / 线上验收回执（2026-12-21，用户授权「commit / push / 部署」后执行）
+
+- **提交**：提交前逐一核对 §5 中 10 个关键文件大小与 sha256[:8] 与 handoff 记录一致（全部匹配）；显式 `git add` §5 白名单 **11 文件**（未用 `git add -A`），`git diff --cached --name-only` 复核恰为 11 项、`--stat` 11 files changed, 385 insertions(+), 40 deletions(-)。提交 `a989d56`（全 SHA `a989d566c9d24aeaae6ffa30df9bd031548decfe`），标题 `feat(cn): split national railway into high-speed and conventional (N13)`。`build/verify/*`、`build/logs/*`、`build/smoke/*`、`build_cn/cache/**`、`build_hn/**`、`reports/**`、`.workbuddy-ai/` 均未入库。
+- **推送**：首次 `git push origin main` 遇 `schannel: failed to receive handshake, SSL/TLS connection failed`（git config 代理 `127.0.0.1:7897` 与环境变量 `127.0.0.1:55953` 并存）；重试一次成功 `ad5300c..a989d56 main -> main`。`git ls-remote origin refs/heads/main` 回读 `a989d566c9d24aeaae6ffa30df9bd031548decfe`，与本地 HEAD 一致。若下轮再遇 schannel 报错，直接重试即可。
+- **部署**：`C:/Python314/python.exe -X utf8 build/deploy_aiec.py --region cn`（日志 `build/logs/n13_deploy.log`）递归收集 `dist/cn/**` 共 **11 文件全部「远端 sha256 => OK」**：`index.html` 845,225 B `59c2c3b1…`（含两类 `__RAIL_META` / `__RAIL_URL='data/rail.js?v=8c74c53e'`）；`base.js` 2,897,743 B `469b478f…`；`elev.js` 400,477 B `2da30cc4…`；**`rail.js` 666,104 B `794b4c33…`（覆盖 N11 单类版）**；`ranges.js` 14,915 B `f5ab6aff…`；`region.js` 350,690 B `0dfc8dad…`；`roadlabels.js` 49,525 B `7725d278…`；`roads.js` 4,003,822 B `723819fc…`；`roads_low.js` 6,814,619 B `280d1091…`；`spots.js` 5,102,022 B `84120598…`；`waterlabels.js` 9,187 B `fd1ab35a…`。
+- **线上资源回读**（`reports/online_cn_check.py`，cb 更新为 `20261221j`，日志 `build/logs/n13_online_cn_check.log`）：首次超时无输出（SIGTERM），重试成功。`spots.js` / `roads.js` / `roads_low.js` / **`rail.js`（`794b4c33`）** / `roadlabels.js` 五件线上字节数与 sha256 均与本地一致；线上 `index.html` 845,697 B vs 本地 845,225 B，差 472 B **逐行 diff 确认为托管平台注入**（Jetpack RSD + Cloudflare beacon），与 N11 同现象，项目内容一致；首屏 7 个数据脚本带 `?v=`（含 `roadlabels.js`），无 `rail.js`（懒加载）。
+- **线上验收**（`reports/online_verify.mjs`，日志 `build/logs/n13_online_verify.log`）：**18/18 PASS**（首屏 `__READY` 25,188 ms）。本次新增 2 条 N13 断言全过——`__RAIL_META.classes=["rail","hsr"]`、`railMetaSegments=17820` 且 `counts={rail:12296,hsr:5524}`；原有 16 条（含首屏未加载 `rail.js`、`__RAIL_URL='data/rail.js?v=8c74c53e'`、`__ROADS_META` 四类、7,521 站、N12 路名 1,439 条、console error=0）保持全绿。N11「单类 rail」断言已替换为两类断言。
+- **未做 / 已知项**：真机 GPU 帧率未测（品红高铁 + 蓝普速两类网格，tris 108,448/34,256）；`dist/sh` / `dist/henan` 未重打包；目录页 `dist/index.html` / `dist/regions.json` 未登记 `cn`（需另授权）；高铁掩膜精度局限见 §4；本 §9 回执为 docs-only 收尾提交，与功能提交同轮推送。
