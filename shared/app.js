@@ -38,7 +38,7 @@ const PHOTOS = window.__PHOTOS || {};
 const ATLAS_URL = window.__ATLAS, ELEV = window.__ELEV;
 const CLEAN_URL = window.__ATLAS_CLEAN || null;  // 无路无字的矢量渲染底图（make_cleanbase.py）
 const REGION = window.__REGION || null;  // 行政区划边界并集（regions/<code>/assets/admin_region.json，make_region*.py 生成）
-const ROADS = window.__ROADS || null;    // 公路网图层（make_layers.py：OpenFreeMap 矢量瓦片）
+let ROADS = window.__ROADS || null;      // 公路网图层（make_layers.py：OpenFreeMap 矢量瓦片）；全国图为分片懒加载，故用 let
 const PLACES = window.__PLACES || null;  // 地名图层：省/市/县（DataV）+ 镇（矢量瓦片 place=town）
 const SAT_URL = window.__ATLAS_SAT || null;        // 卫星影像图集（make_basemaps.py：Esri World Imagery）
 const ROADLABELS = window.__ROADLABELS || null;    // 公路名称标注（make_road_labels.py：transportation_name 层的 ref / name）
@@ -47,6 +47,7 @@ const RANGES = window.__RANGES || [];             // 山系图层（regions/<cod
 const NATIONAL = CFG.mode === 'national';         // 全国统一图（regions/cn：视图预设 + 动态遮罩）
 const VIEWS = NATIONAL && Array.isArray(window.__VIEWS) ? window.__VIEWS : [];
 let currentView = null;                           // 当前区域视图（{code,name,title,view,maskUnits,filter}）
+let camTween = null, maskTween = null;            // R3 平滑切换：相机补间 / 遮罩交叉淡入
 const WATER_MAX = 1.5;                   // 高程 ≤ 该值视为水面（仅用于山峰标注时排除水面）
 
 const R_EARTH = 6371.0, EARTH_CIRC = 40030.173;   // km
@@ -142,6 +143,7 @@ function defaultView() {
 const state = {
   vex: CFG.vex, sunAz: 315, tint: 0.80, shade: 1.0, maskOn: true, bias: -0.85,
   baseOn: true, roadOn: true, roadNameOn: true, waterNameOn: true, peakNameOn: true, placeLv: 2, mapMode: 'map',
+  overview: false, hoverUnit: null,   // R1：全国概览态（隐藏景区/水系/山系标签与公路）+ 当前悬停省份 adcode
   topLock: true,         // 2026-12-18 r93 需求 3：默认「俯视 + 全景」⇒ 俯视锁定默认开
   cam: defaultView(),    // 2026-12-18 r93 需求 3：默认视角 = 全景取景 + 正俯视
   cur: null, active: null, hover: null, playing: false, speed: 1,
@@ -186,7 +188,8 @@ const uni = {
   uFog: { value: new THREE.Color(0x16354b) }, uFogDensity: { value: 0.00009 },
   uMaskOn: { value: 1 }, uContour: { value: 100 }, uBias: { value: state.bias }, uBase: { value: 1 },
   uSea: { value: null },               // 海域渐变场（make_sea.py）：R = 海域标记，G = 浅蓝程度
-  uSat: { value: 0 }                     // 1 = 卫星影像模式（提亮 / 提饱和 / 强晕渲 / 弱化分层设色）
+  uSat: { value: 0 },                    // 1 = 卫星影像模式（提亮 / 提饱和 / 强晕渲 / 弱化分层设色）
+  uMaskPrev: { value: null }, uMaskMix: { value: 1 }   // R3：区域切换遮罩交叉淡入（prev → cur）
 };
 
 function buildTerrain() {
@@ -234,7 +237,8 @@ function buildTerrain() {
         gl_Position = projectionMatrix * viewMatrix * wp;
       }`,
     fragmentShader: `
-      uniform sampler2D uMap; uniform sampler2D uElev; uniform sampler2D uMask; uniform sampler2D uSea;
+      uniform sampler2D uMap; uniform sampler2D uElev; uniform sampler2D uMask; uniform sampler2D uMaskPrev; uniform sampler2D uSea;
+      uniform float uMaskMix;
       uniform vec2 uElevTexel; uniform float uElevScale; uniform vec2 uMetersPerTexel;
       uniform vec3 uSun; uniform float uTint; uniform float uShade; uniform float uVex;
       uniform vec3 uFog; uniform float uFogDensity; uniform float uMaskOn; uniform float uContour;
@@ -335,9 +339,9 @@ ${HYPO_GLSL}
         // 1/4 降采样的闸门只负责「是不是海」，不再负责岸线 ⇒ 海岸线是底图原始精度，不渗色。
         float seaAmt = wat * (1.0 - fade);   // wat 已含 (1.0 - uSat)：卫星模式不做水色处理
         if (!gl_FrontFacing) col = mix(col, vec3(0.045,0.085,0.135), 0.88);  // 板底压暗，不透光
-        // 5 小时范围之外：不涂任何颜色，直接输出 alpha=0 —— 画布本身透明（alpha:true），
-        // 透出的是页面背景渐变，于是遮罩区与画布背景逐像素相同，不存在遮罩/画布边界。
-        float m = smoothstep(0.47, 0.53, texture2D(uMask, vUv).r) * uMaskOn;
+        float mPrev = smoothstep(0.47, 0.53, texture2D(uMaskPrev, vUv).r);
+        float mCur = smoothstep(0.47, 0.53, texture2D(uMask, vUv).r);
+        float m = mix(mPrev, mCur, uMaskMix) * uMaskOn;
         float d = length(vW - cameraPosition);
         float fog = 1.0 - exp(-uFogDensity * d);
         col = mix(col, uFog, clamp(fog, 0.0, 0.55));
@@ -387,11 +391,13 @@ ${HYPO_GLSL}
   sg.setAttribute('uv', new THREE.Float32BufferAttribute(suv, 2));
   sg.setIndex(si);
   skirt = new THREE.Mesh(sg, new THREE.ShaderMaterial({
-    uniforms: { uMask: uni.uMask, uMaskOn: uni.uMaskOn, uColor: { value: new THREE.Color(0x0d2333) } },
+    uniforms: { uMask: uni.uMask, uMaskPrev: uni.uMaskPrev, uMaskMix: uni.uMaskMix, uMaskOn: uni.uMaskOn, uColor: { value: new THREE.Color(0x0d2333) } },
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `uniform sampler2D uMask; uniform float uMaskOn; uniform vec3 uColor; varying vec2 vUv;
+    fragmentShader: `uniform sampler2D uMask; uniform sampler2D uMaskPrev; uniform float uMaskMix; uniform float uMaskOn; uniform vec3 uColor; varying vec2 vUv;
       void main(){
-        float m = smoothstep(0.47, 0.53, texture2D(uMask, vUv).r) * uMaskOn;
+        float mPrev = smoothstep(0.47, 0.53, texture2D(uMaskPrev, vUv).r);
+        float mCur = smoothstep(0.47, 0.53, texture2D(uMask, vUv).r);
+        float m = mix(mPrev, mCur, uMaskMix) * uMaskOn;
         if (m > 0.999) discard;                       // 完全在范围外：不写深度、不留任何墨迹
         gl_FragColor = vec4(uColor, 1.0 - m);
       }`,
@@ -472,6 +478,7 @@ function buildMaskTexture(units) {
   tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
   tex.needsUpdate = true;
   uni.uMask.value = tex;
+  if (!uni.uMaskPrev.value) uni.uMaskPrev.value = tex;
   maskState = { data: out, W, H, holeFilled };
   return { ratio: outside / (W * H), holeFilled };
 }
@@ -584,6 +591,7 @@ function applyView(code, opts) {
   const v = VIEWS.find(x => x.code === code) || VIEWS.find(x => x.code === 'all') || VIEWS[0];
   if (!v) return null;
   currentView = v;
+  const prevMaskTex = uni.uMask.value;
   const allUnits = (REGION && REGION.units) || [];
   let units;
   if (v.maskUnits === 'all') units = allUnits;
@@ -593,11 +601,24 @@ function applyView(code, opts) {
   }
   const mi = buildMaskTexture(units);
   // 全国视图以全国省级行政区划并集为遮罩：超出中国范围的区域渲染为画布背景色（与省 / 区域视图同口径）
+  // 2026-12-21：遮罩按钮已移除；任何视图都自动遮罩当前区域之外的区域（maskOn 恒为 true）。
   const maskOn = true;
   state.maskOn = maskOn;
   uni.uMaskOn.value = maskOn ? 1 : 0;
-  const isoBtn = document.getElementById('isoBtn');
-  if (isoBtn) isoBtn.classList.toggle('on', maskOn);
+  // R3 遮罩交叉淡入：instant 直接切换；否则旧遮罩 → 新遮罩 0.9s 过渡
+  if (prevMaskTex && prevMaskTex !== uni.uMask.value && !opts.instant) {
+    uni.uMaskPrev.value = prevMaskTex;
+    uni.uMaskMix.value = 0;
+    maskTween = { t0: performance.now(), dur: 900 };
+  } else {
+    setMaskInstant();
+  }
+  // R1 全国概览：只显示全国省界 / 省名，默认不显示景区 / 水系 / 山系标签与公路（可手动再打开）
+  const ov = v.code === 'all';
+  state.overview = ov;
+  state.hoverUnit = null;
+  if (ov) { setRoad(false); setRoadName(false); setWaterName(false); setPeakName(false); }
+  else { setRoad(true); setRoadName(true); setWaterName(true); setPeakName(true); }
   const vw = v.view || {};
   const cam = state.cam;
   if (vw.lon != null) cam.lon = vw.lon;
@@ -610,6 +631,12 @@ function applyView(code, opts) {
   if (opts.instant) {
     state.cur.lon = cam.lon; state.cur.lat = cam.lat; state.cur.dist = cam.dist;
     state.cur.pitch = cam.pitch; state.cur.bearing = cam.bearing;
+    camTween = null;
+  } else {
+    // R3 平滑切换：从当前画面位置起 1.1s easeInOutCubic 飞向目标视图
+    camTween = { t0: performance.now(), dur: 1100,
+      from: { lon: state.cur.lon, lat: state.cur.lat, dist: state.cur.dist,
+              pitch: state.cur.pitch, bearing: state.cur.bearing } };
   }
   state.viewFilter = v.filter || null;
   const sel = document.getElementById('regionSel');
@@ -648,8 +675,9 @@ function applyView(code, opts) {
     reg.outsideRatio = mi.ratio; reg.holeFilled = mi.holeFilled || 0;
     reg.view = v.code; reg.title = v.title || v.name || '';
     reg.maskUnits = v.maskUnits; reg.maskOn = maskOn; reg.activeUnits = units.length;
+    reg.overview = ov;
   }
-  return { view: v.code, ratio: mi.ratio, holeFilled: mi.holeFilled || 0, units: units.length, maskOn };
+  return { view: v.code, ratio: mi.ratio, holeFilled: mi.holeFilled || 0, units: units.length, maskOn, overview: ov };
 }
 function onRegionHashChange() {
   if (!NATIONAL) return;
@@ -673,6 +701,200 @@ function initNationalUI() {
   window.addEventListener('hashchange', onRegionHashChange);
 }
 
+/* ---------- R3 平滑切换：相机补间 / 遮罩交叉淡入 ---------- */
+const easeInOutCubic = p => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+function cancelCamTween(snap) {
+  if (!camTween) return;
+  camTween = null;
+  if (snap) {
+    // 用户主动操作：让指数缓动从「当前画面位置」继续，避免画面跳变
+    const c = state.cur, t = state.cam;
+    t.lon = c.lon; t.lat = c.lat; t.dist = c.dist; t.pitch = c.pitch; t.bearing = c.bearing;
+  }
+}
+function setMaskInstant() {
+  const old = uni.uMaskPrev.value;
+  uni.uMaskPrev.value = uni.uMask.value;
+  uni.uMaskMix.value = 1;
+  maskTween = null;
+  if (old && old !== uni.uMask.value && old.dispose) { try { old.dispose(); } catch (_) {} }
+}
+
+/* ---------- R1 全国概览：省级行政区边界 / 名称（Canvas 2D）+ 悬停 / 点击跳转 ---------- */
+const PROV_SUFFIX = /(维吾尔自治区|壮族自治区|回族自治区|特别行政区|自治区|省|市)$/;
+const provStats = { drawn: 0, names: 0, hover: null, boxes: [] };
+let provIndex = null;
+function buildProvIndex() {
+  if (provIndex) return provIndex;
+  const units = (REGION && REGION.units) || [];
+  const singleMap = {}, anyMap = {};
+  VIEWS.forEach(v => {
+    if (v.code === 'all' || !Array.isArray(v.maskUnits)) return;
+    if (v.maskUnits.length === 1) singleMap[String(v.maskUnits[0])] = v.code;
+    v.maskUnits.forEach(a => { const k = String(a); if (!anyMap[k]) anyMap[k] = v.code; });
+  });
+  provIndex = [];
+  units.forEach(u => {
+    const rings = [];
+    let minLon = Infinity, maxLon = -Infinity, minLat = Infinity, maxLat = -Infinity;
+    (u.polygons || []).forEach(ring => {
+      const pts = ring.map(p => {
+        minLon = Math.min(minLon, p[0]); maxLon = Math.max(maxLon, p[0]);
+        minLat = Math.min(minLat, p[1]); maxLat = Math.max(maxLat, p[1]);
+        const uv = uvOfLonLat(p[0], p[1]);
+        const w = worldOfUV(uv[0], uv[1]);
+        return { lon: p[0], lat: p[1], x: w.x, y: w.y, z: w.z };
+      });
+      if (pts.length >= 3) rings.push(pts);
+    });
+    const c = (Array.isArray(u.center) && u.center.length >= 2) ? u.center : [(minLon + maxLon) / 2, (minLat + maxLat) / 2];
+    const cuv = uvOfLonLat(c[0], c[1]), cw = worldOfUV(cuv[0], cuv[1]);
+    const code = String(u.adcode);
+    const single = !!singleMap[code];
+    provIndex.push({
+      adcode: code, name: u.name || '',
+      short: (u.name || '').replace(PROV_SUFFIX, '') || u.name || '',
+      rings, bbox: [minLon, minLat, maxLon, maxLat], single,
+      center: { lon: c[0], lat: c[1], x: cw.x, y: cw.y, z: cw.z },
+      view: singleMap[code] || anyMap[code] || null
+    });
+  });
+  return provIndex;
+}
+function pointInRing(lon, lat, ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const xi = ring[i].lon, yi = ring[i].lat, xj = ring[j].lon, yj = ring[j].lat;
+    if (((yi > lat) !== (yj > lat)) && (lon < (xj - xi) * (lat - yi) / (yj - yi) + xi)) inside = !inside;
+  }
+  return inside;
+}
+function unitAtLonLat(lon, lat) {
+  const list = buildProvIndex();
+  let fallback = null;
+  for (let i = 0; i < list.length; i++) {
+    const u = list[i];
+    if (lon < u.bbox[0] || lon > u.bbox[2] || lat < u.bbox[1] || lat > u.bbox[3]) continue;
+    let hit = false;
+    for (let k = 0; k < u.rings.length && !hit; k++) hit = pointInRing(lon, lat, u.rings[k]);
+    if (!hit) continue;
+    if (u.single) return u;      // 有单省视图的单元优先（上饶 361100 无单省视图，落在江西境内时命中 360000）
+    if (!fallback) fallback = u;
+  }
+  return fallback;
+}
+const _ray = new THREE.Raycaster();
+const _plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+const _ndc = new THREE.Vector2();
+const _hitPt = new THREE.Vector3();
+function geoAtScreen(cx, cy) {
+  const r = canvas.getBoundingClientRect();
+  if (!VIEW_W || !VIEW_H) syncViewSize();
+  _ndc.set(((cx - r.left) / r.width) * 2 - 1, -(((cy - r.top) / r.height) * 2 - 1));
+  _ray.setFromCamera(_ndc, camera);
+  let p = null, u = 0, v = 0, h = 0;
+  for (let i = 0; i < 3; i++) {
+    _plane.constant = -h;
+    p = _ray.ray.intersectPlane(_plane, _hitPt);
+    if (!p) return null;
+    u = p.x / MW + 0.5; v = 0.5 - p.y / MH;
+    h = elevAtU(clamp(u, 0, 1), clamp(v, 0, 1)) / 1000 * state.vex;
+  }
+  const lon = (clamp(u, -0.25, 1.25) * (U1 - U0) + U0) * 360 - 180;
+  const vv = clamp(v, -0.25, 1.25);
+  const lat = latFromMercY((0.5 - (vv * (V1 - V0) + V0)) * 2 * Math.PI);
+  return { lon, lat };
+}
+function provinceAtScreen(cx, cy) {
+  if (!NATIONAL || !state.overview) return null;
+  const g = geoAtScreen(cx, cy);
+  return g ? unitAtLonLat(g.lon, g.lat) : null;
+}
+function drawProvinces(w, h) {
+  if (!gctx) return;
+  provStats.drawn = 0; provStats.names = 0; provStats.boxes = [];
+  if (!(NATIONAL && state.overview)) { provStats.hover = null; return; }
+  const list = buildProvIndex();
+  if (!list.length) return;
+  gctx.setTransform(placeDpr, 0, 0, placeDpr, 0, 0);
+  gctx.lineJoin = 'round'; gctx.lineCap = 'round';
+  const vx = state.vex;
+  const drawnUnits = [];
+  list.forEach(u => {
+    const path = new Path2D();
+    let any = false;
+    for (let k = 0; k < u.rings.length; k++) {
+      const ring = u.rings[k];
+      for (let i = 0; i < ring.length; i++) {
+        const q = ring[i];
+        v3.set(q.x, q.y, q.z * vx + 0.25).project(camera);
+        const sx = (v3.x * 0.5 + 0.5) * w, sy = (-v3.y * 0.5 + 0.5) * h;
+        if (i === 0) path.moveTo(sx, sy); else path.lineTo(sx, sy);
+        any = true;
+      }
+      path.closePath();
+    }
+    if (any) drawnUnits.push({ u, path });
+  });
+  const hovAd = state.hoverUnit != null ? String(state.hoverUnit) : null;
+  const hov = hovAd ? drawnUnits.find(x => x.u.adcode === hovAd) : null;
+  if (hov) {
+    gctx.fillStyle = 'rgba(255,224,102,0.16)';
+    gctx.fill(hov.path);
+  }
+  gctx.save();
+  gctx.strokeStyle = 'rgba(6,16,26,0.55)';
+  gctx.lineWidth = 3.6;
+  drawnUnits.forEach(x => gctx.stroke(x.path));
+  gctx.strokeStyle = 'rgba(255,255,255,0.66)';
+  gctx.lineWidth = 1.25;
+  drawnUnits.forEach(x => gctx.stroke(x.path));
+  if (hov) {
+    gctx.strokeStyle = 'rgba(255,214,74,0.95)';
+    gctx.lineWidth = 2.6;
+    gctx.stroke(hov.path);
+    gctx.strokeStyle = '#fff7d6';
+    gctx.lineWidth = 1.1;
+    gctx.stroke(hov.path);
+  }
+  gctx.restore();
+  provStats.drawn = drawnUnits.length;
+  provStats.hover = hovAd;
+  // 省名：中心投影 + 简单避让（悬停省优先）
+  const order = drawnUnits.slice().sort((a, b) => (a === hov ? -1 : b === hov ? 1 : 0));
+  const boxes = [];
+  const moving = isCamMoving();
+  gctx.textAlign = 'center'; gctx.textBaseline = 'middle';
+  order.forEach(x => {
+    const u = x.u, c = u.center, txt = u.short;
+    if (!txt) return;
+    v3.set(c.x, c.y, c.z * vx + 0.4).project(camera);
+    if (!(v3.z < 1)) return;
+    const sx = (v3.x * 0.5 + 0.5) * w, sy = (-v3.y * 0.5 + 0.5) * h;
+    if (sx < -40 || sx > w + 40 || sy < 40 || sy > h - 40) return;
+    const isH = x === hov;
+    const fs = isH ? 15.5 : 13.5;
+    gctx.font = (isH ? '700 ' : '600 ') + fs + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+    const tw = gctx.measureText(txt).width;
+    const bx = moving ? sx : Math.round(sx), by = moving ? sy : Math.round(sy);
+    const hw = tw / 2 + 3, hh = fs / 2 + 2;
+    let clash = false;
+    for (let k = 0; k < boxes.length; k++) {
+      const b = boxes[k];
+      if (bx + hw > b[0] && bx - hw < b[2] && by + hh > b[1] && by - hh < b[3]) { clash = true; break; }
+    }
+    if (clash && !isH) return;
+    boxes.push([bx - hw, by - hh, bx + hw, by + hh]);
+    gctx.lineWidth = 3.2;
+    gctx.strokeStyle = 'rgba(6,16,26,0.78)';
+    gctx.strokeText(txt, bx, by);
+    gctx.fillStyle = isH ? '#ffe066' : '#fff4d6';
+    gctx.fillText(txt, bx, by);
+    provStats.names++;
+    if (provStats.boxes.length < 80) provStats.boxes.push([bx - hw, by - hh, bx + hw, by + hh, u.adcode, txt]);
+  });
+}
+
 
 /* ---------- 公路网图层（矢量瓦片 → 贴地 ribbon，屏幕宽度随相机距离自适应） ---------- */
 // 高速画双线（红色边线 + 浅色芯），国道 / 省道 / 县道用粗细不同的单线。
@@ -685,6 +907,7 @@ const ROAD_STYLE = {
 };
 const roadGroup = new THREE.Group(); scene.add(roadGroup);
 const roadMeshes = [];
+let roadsLoading = null;                  // N7：全国公路分片懒加载 Promise
 const roadClassOn = {};                   // 图例勾选状态（每帧与缩放分级合成后决定 mesh.visible）
 const roadFadeNow = {};                   // 本帧各等级不透明度系数（0..1），路名标注同步用
 let roadLodOn = true;                     // 验收/探针可关：关掉后四个等级在任何缩放都画
@@ -724,7 +947,7 @@ function roadMaterial(cls) {
   const st = ROAD_STYLE[cls] || { color: '#ffffff', w: 1 };
   return new THREE.ShaderMaterial({
     uniforms: {
-      uVex: uni.uVex, uMask: uni.uMask, uMaskOn: uni.uMaskOn,
+      uVex: uni.uVex, uMask: uni.uMask, uMaskPrev: uni.uMaskPrev, uMaskMix: uni.uMaskMix, uMaskOn: uni.uMaskOn,
       uRoadMask: roadUni.uRoadMask, uRoadMaskOn: roadUni.uRoadMaskOn,
       uRoadW: roadUni.uRoadW, uLift: roadUni.uLift, uSize: roadUni.uSize,
       uRoadPx: { value: ROAD_MIN_HALF_PX }, uPxScale: roadUni.uPxScale, uViewport: roadUni.uViewport,
@@ -770,12 +993,14 @@ function roadMaterial(cls) {
         gl_Position = c0;
       }`,
     fragmentShader: `
-      uniform sampler2D uMask; uniform float uMaskOn; uniform vec3 uColor; uniform vec3 uColor2;
+      uniform sampler2D uMask; uniform sampler2D uMaskPrev; uniform float uMaskMix; uniform float uMaskOn; uniform vec3 uColor; uniform vec3 uColor2;
       uniform sampler2D uRoadMask; uniform float uRoadMaskOn;
       uniform float uOpacity; uniform float uDouble; uniform float uFade;
       varying vec2 vUv; varying float vEdge;
       void main(){
-        float mMask = smoothstep(0.47, 0.53, texture2D(uMask, vUv).r);
+        float mMaskP = smoothstep(0.47, 0.53, texture2D(uMaskPrev, vUv).r);
+        float mMaskC = smoothstep(0.47, 0.53, texture2D(uMask, vUv).r);
+        float mMask = mix(mMaskP, mMaskC, uMaskMix);
         float mRoad = smoothstep(0.47, 0.53, texture2D(uRoadMask, vUv).r);
         float m = mix(mMask, mRoad, uRoadMaskOn) * uMaskOn;
         float e = abs(vEdge);
@@ -792,7 +1017,7 @@ function roadMaterial(cls) {
 }
 
 function buildRoads() {
-  if (!ROADS || !ROADS.data) return;
+  if (!ROADS || !ROADS.data || roadMeshes.length) return;
   const q = ROADS.meta.quant || 10000;
   const bin = atob(ROADS.data), n = bin.length;
   const buf = new ArrayBuffer(n), u8 = new Uint8Array(buf);
@@ -1371,6 +1596,34 @@ function setRoad(on) {
   const b = document.getElementById('roadBtn');
   if (b) b.classList.toggle('on', state.roadOn);
   // 底图本身不含公路：开关公路网只切矢量图层，不换底图
+  // N7 懒加载：全国图的 roads.js 是独立分片，首次需要时再加载并建 ribbon
+  if (state.roadOn) ensureRoads();
+}
+function ensureRoads(cb) {
+  const finish = () => {
+    if (!ROADS || !ROADS.data) return;
+    if (!roadMeshes.length) { buildRoads(); buildRoadLegend(); bindRoadClassUI(); }
+    if (cb) cb();
+  };
+  if (ROADS && ROADS.data) return finish();
+  const url = window.__ROADS_URL;
+  if (!url) return;
+  if (roadsLoading) { roadsLoading.then(finish, () => {}); return; }
+  roadsLoading = new Promise((res, rej) => {
+    const sc = document.createElement('script');
+    sc.src = url;
+    sc.onload = () => { ROADS = window.__ROADS || null; roadsLoading = null; res(ROADS); };
+    sc.onerror = () => { roadsLoading = null; rej(new Error('roads load failed')); };
+    document.head.appendChild(sc);
+  });
+  roadsLoading.then(finish, () => {});
+}
+function bindRoadClassUI() {
+  document.querySelectorAll('#roadCls input').forEach(cb => {
+    if (cb._bound) return;
+    cb._bound = true;
+    cb.addEventListener('change', () => setRoadClass(cb.dataset.cls, cb.checked));
+  });
 }
 function setRoadClass(cls, on) {
   roadClassOn[cls] = !!on;                // 实际可见性由 tick 按「勾选 × 缩放分级」每帧合成
@@ -1664,6 +1917,33 @@ initPeakHoverFallback();
 /* ---------- 图钉 ---------- */
 const pinGroup = new THREE.Group(); scene.add(pinGroup);
 const pins = [];
+// 2026-12-21 性能：全国全景隐藏图钉组（一次性，移出 scene 以跳过 ~5 万子对象矩阵更新）；
+// 其它视图按 active 缓存排序结果（等级/层级/车程为静态字段，active 变化只需把当前站挪到最前）。
+let overviewPinsHidden = false;
+let pinsBaseOrder = null, pinsOrderCache = { active: undefined, list: null };
+function orderedPins(lvRank, tierRank) {
+  if (!pinsBaseOrder) {
+    pinsBaseOrder = pins.slice().sort((a, b) =>
+      lvRank(a.spot) - lvRank(b.spot) ||
+      tierRank(a.spot.tier) - tierRank(b.spot.tier) ||
+      a.spot.driveMin - b.spot.driveMin);
+  }
+  if (!pinsOrderCache.list || pinsOrderCache.active !== state.active) {
+    let act = null;
+    if (state.active) {
+      for (let i = 0; i < pinsBaseOrder.length; i++) {
+        if (pinsBaseOrder[i].spot.id === state.active) { act = pinsBaseOrder[i]; break; }
+      }
+    }
+    if (act) {
+      const list = pinsBaseOrder.slice();
+      const idx = list.indexOf(act);
+      if (idx > 0) { list.splice(idx, 1); list.unshift(act); }
+      pinsOrderCache = { active: state.active, list };
+    } else pinsOrderCache = { active: state.active, list: pinsBaseOrder };
+  }
+  return pinsOrderCache.list;
+}
 function haloTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 128;
   const g = c.getContext('2d');
@@ -1937,6 +2217,7 @@ let dragging = false, dragMode = 0, lastX = 0, lastY = 0, moved = 0, dragStartPi
 let dragStartLabel = null;      // 需求 3：拖动起点若压在标签上，记下该景点 id（单击 = 选中它）
 function onCanvasPointerDown(e) {
   e.preventDefault();            // 需求 3：阻止浏览器原生文字选区 / 拖拽默认行为
+  cancelCamTween(true);
   dragging = true; moved = 0; lastX = e.clientX; lastY = e.clientY;
   dragStartPin = !!pick(e.clientX, e.clientY);      // 需求 6：起点是否压在图钉上
   // 左键长按拖动 = 平移；Ctrl+左键 或 右键长按拖动 = 调整水平角度（上下同时调俯仰）
@@ -1948,7 +2229,10 @@ canvas.addEventListener('pointerdown', onCanvasPointerDown);
 canvas.addEventListener('pointermove', e => {
   if (!dragging) {
     const p = pick(e.clientX, e.clientY);
-    canvas.style.cursor = p ? 'pointer' : '';
+    let pu = null;
+    if (!p && NATIONAL && state.overview) pu = provinceAtScreen(e.clientX, e.clientY);
+    state.hoverUnit = pu ? pu.adcode : null;
+    canvas.style.cursor = (p || pu) ? 'pointer' : '';
     return;
   }
   const dx = e.clientX - lastX, dy = e.clientY - lastY;
@@ -1991,6 +2275,12 @@ function endDrag(e) {
     if (moved < 6) {
       if (dragStartLabel != null) selectSpot(dragStartLabel, true);   // 在标签上单击 ⇒ 选中该景点
       else if (p) selectSpot(p.spot.id, true);
+      else if (NATIONAL && state.overview && e) {
+        // R1：全国概览点击省份 / 区域 ⇒ 进入该区域地图（相机 + 遮罩 + 标题一起切）
+        const pu = provinceAtScreen(e.clientX, e.clientY);
+        if (pu && pu.view) applyView(pu.view, {});
+        else clearSelection();
+      }
       else clearSelection();                         // 点空白 ⇒ 取消选中
     } else if (!dragStartPin) {
       clearSelection();                             // 从空白处 / 标签处拖动 ⇒ 取消选中
@@ -2003,6 +2293,7 @@ canvas.addEventListener('pointercancel', () => { dragging = false; canvas.classL
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 canvas.addEventListener('wheel', e => {
   e.preventDefault();
+  cancelCamTween(true);
   state.cam.dist = clamp(state.cam.dist * Math.exp(clamp(e.deltaY, -220, 220) * 0.0011), DIST_MIN, DIST_MAX);
 }, { passive: false });
 // 2026-12-15：滚轮缩放原来只挂在 WebGL 画布（canvas#gl）上，但 DOM 标签 .lbl 会吞掉滚轮
@@ -2015,6 +2306,7 @@ if (appRoot) {
     if (e.target === canvas) return;   // 画布自己的监听器已处理，避免同一次滚轮缩放两遍
     if (e.target && e.target.closest && e.target.closest('#sidebar,#detail,#legend,#about,#tourbar,#topbar')) return;
     e.preventDefault();
+    cancelCamTween(true);
     state.cam.dist = clamp(state.cam.dist * Math.exp(clamp(e.deltaY, -220, 220) * 0.0011), DIST_MIN, DIST_MAX);
   }, { passive: false });
 }
@@ -2029,6 +2321,7 @@ canvas.addEventListener('touchstart', e => {
 canvas.addEventListener('touchmove', e => {
   if (e.touches.length === 2 && pinch) {
     const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    cancelCamTween(true);
     state.cam.dist = clamp(state.cam.dist * (pinch / d), DIST_MIN, DIST_MAX);
     pinch = d;
   }
@@ -2253,6 +2546,7 @@ function selectSpot(id, fly) {
 function focusSpot(id) {
   const s = SPOTS.find(x => x.id === id);
   if (!s) return;
+  cancelCamTween(false);
   const tier = TIERS[s.tier];
   state.cam.lon = s.lon; state.cam.lat = s.lat;
   // 全国模式：按当前视图的取景距离等比拉近（全国尺度远大于分省，固定 62–168 不够看）
@@ -2304,6 +2598,7 @@ function bindUI() {
   const zoomBtn = document.getElementById('zoomBtn');
   if (zoomBtn) {
     zoomBtn.addEventListener('click', e => {
+      cancelCamTween(true);
       const cur = zoomRatio();
       const down = e.ctrlKey || e.shiftKey;
       let target = down ? ZOOM_STEPS.filter(s => s < cur - 1e-6).pop()
@@ -2319,15 +2614,6 @@ function bindUI() {
     sideToggle.textContent = col ? '›' : '‹';          // 2026-12-17：与图层栏 / 详情统一成圆形箭头按钮
     setTimeout(onResize, 340);
   });
-  const isoBtn = document.getElementById('isoBtn');
-  if (isoBtn) {
-    isoBtn.classList.toggle('on', state.maskOn);
-    isoBtn.addEventListener('click', () => {
-      state.maskOn = !state.maskOn;
-      uni.uMaskOn.value = state.maskOn ? 1 : 0;
-      isoBtn.classList.toggle('on', state.maskOn);
-    });
-  }
   detail.addEventListener('click', e => {
     if (e.target.closest('#closeDetail')) detail.classList.add('hidden');
   });
@@ -2400,9 +2686,7 @@ function bindUI() {
     roadBtn.classList.toggle('on', state.roadOn);
     roadBtn.addEventListener('click', () => setRoad(!state.roadOn));
   }
-  document.querySelectorAll('#roadCls input').forEach(cb => {
-    cb.addEventListener('change', () => setRoadClass(cb.dataset.cls, cb.checked));
-  });
+  bindRoadClassUI();
   document.querySelectorAll('#placeSeg button').forEach(b => {
     b.addEventListener('click', () => setPlaceLv(parseInt(b.dataset.lv, 10)));
   });
@@ -2445,6 +2729,7 @@ function bindUI() {
   const lgAll = document.getElementById('lgAll');
   if (lgAll) {
     lgAll.addEventListener('click', () => {
+      ensureRoads();
       document.querySelectorAll('#roadCls input').forEach(cb => { cb.checked = true; setRoadClass(cb.dataset.cls, true); });
       setPlaceLv(4);
       const bcb = document.getElementById('lyBase');
@@ -2486,7 +2771,7 @@ function placeLabel(el, x, y) {
   const tx = moving ? x : Math.round(x), ty = moving ? y : Math.round(y);
   el.style.transform = `translate3d(${tx - ox}px,${ty - oy}px,0)`;
 }
-function hideLabel(el) { el.style.display = 'none'; el._dirty = true; }
+function hideLabel(el) { if (el.style.display !== 'none') { el.style.display = 'none'; el._dirty = true; } }
 // 图钉标签的四个候选方位：up=图钉上方（默认）down=下方 right=右侧 left=左侧
 function placeLabelMode(el, x, y, mode) {
   const moving = isCamMoving();
@@ -2507,11 +2792,28 @@ function tick() {
   const dt = lastTickT ? Math.min(0.25, Math.max(0.001, (nowT - lastTickT) / 1000)) : 1 / 60;
   lastTickT = nowT;
   const c = state.cur, t = state.cam, k = 1 - Math.exp(-9 * dt);
-  c.lon = lerp(c.lon, t.lon, k);
-  c.lat = lerp(c.lat, t.lat, k);
-  c.bearing = lerp(c.bearing, t.bearing, k);
-  c.pitch = lerp(c.pitch, t.pitch, k);
-  c.dist = Math.exp(lerp(Math.log(c.dist), Math.log(t.dist), k));
+  if (camTween) {
+    // R3：区域切换补间（easeInOutCubic，dist 按对数插值保持缩放观感均匀）
+    const p = clamp((nowT - camTween.t0) / camTween.dur, 0, 1), e = easeInOutCubic(p), f = camTween.from;
+    c.lon = lerp(f.lon, t.lon, e); c.lat = lerp(f.lat, t.lat, e);
+    c.bearing = lerp(f.bearing, t.bearing, e); c.pitch = lerp(f.pitch, t.pitch, e);
+    c.dist = Math.exp(lerp(Math.log(f.dist), Math.log(t.dist), e));
+    if (p >= 1) {
+      c.lon = t.lon; c.lat = t.lat; c.bearing = t.bearing; c.pitch = t.pitch; c.dist = t.dist;
+      camTween = null;
+    }
+  } else {
+    c.lon = lerp(c.lon, t.lon, k);
+    c.lat = lerp(c.lat, t.lat, k);
+    c.bearing = lerp(c.bearing, t.bearing, k);
+    c.pitch = lerp(c.pitch, t.pitch, k);
+    c.dist = Math.exp(lerp(Math.log(c.dist), Math.log(t.dist), k));
+  }
+  if (maskTween) {
+    const p = clamp((nowT - maskTween.t0) / maskTween.dur, 0, 1);
+    uni.uMaskMix.value = easeInOutCubic(p);
+    if (p >= 1) setMaskInstant();
+  }
   updateCamera();
 
   const dist = c.dist;
@@ -2553,6 +2855,7 @@ function tick() {
         else if (state.maskOn && maskAt(l.uv[0], l.uv[1]) > 0.5) vis = false;
       }
     }
+    if (vis && state.overview) vis = false;   // R1：全国概览不显示山系 / 山名 / 海拔等 iso 标签
     l.sx = s.x; l.sy = s.y; l.vis = vis;
     if (vis && NATIONAL) return;                    // 全国模式：延后到避让阶段统一落位
     if (vis) {
@@ -2601,14 +2904,19 @@ function tick() {
   const LV_GATE = CFG.lvGate;   // 各等级出现的最大镜头距离 dist（区域配置）
   const LV_Z = [500, 400, 300, 200, 150, 100];      // 需求 5：名称图层按等级排序（5A 最高，未评级最低）
   const tierRank = t => (t === 'A' ? 0 : t === 'B' ? 1 : t === 'C' ? 2 : t === 'D' ? 3 : 9);
-  const ordered = pins.slice().sort((a, b) =>
-    (a.spot.id === state.active ? 0 : 1) - (b.spot.id === state.active ? 0 : 1) ||
-    lvRank(a.spot) - lvRank(b.spot) ||
-    tierRank(a.spot.tier) - tierRank(b.spot.tier) ||
-    a.spot.driveMin - b.spot.driveMin);
-  ordered.forEach(p => {
-    const hide = () => { p.g.visible = false; hideLabel(p.label); p.screen.vis = false; p.lbox = null; p.lmode = null; };
-    if (p.hidden || p.forceHidden || dist > LV_GATE[lvRank(p.spot)]) return hide();
+  if (state.overview) {
+    // R1：全国概览不显示景区图钉与标签 —— 只隐藏一次，此后跳过排序 / 逐项遍历 / 标签避让
+    if (!overviewPinsHidden) {
+      pins.forEach(p => { p.g.visible = false; hideLabel(p.label); p.screen.vis = false; p.lbox = null; p.lmode = null; });
+      if (pinGroup.parent) scene.remove(pinGroup);
+      overviewPinsHidden = true;
+    }
+  } else {
+    if (overviewPinsHidden) { overviewPinsHidden = false; scene.add(pinGroup); }
+    const ordered = orderedPins(lvRank, tierRank);
+    ordered.forEach(p => {
+      const hide = () => { p.g.visible = false; hideLabel(p.label); p.screen.vis = false; p.lbox = null; p.lmode = null; };
+      if (p.hidden || p.forceHidden || dist > LV_GATE[lvRank(p.spot)]) return hide();
     const wp = p.g.position;
     const hz = wp.z + p.tier.height * (dist / 150);
     const s = screenOf({ x: wp.x, y: wp.y, z: hz });
@@ -2623,9 +2931,10 @@ function tick() {
       if (dx * dx + dy * dy < rr * rr) return hide();
     }
     pinBoxes.push([s.x, s.y, r]);
-    p.g.visible = true; p.screen.vis = true;
-    cand.push(p);
-  });
+      p.g.visible = true; p.screen.vis = true;
+      cand.push(p);
+    });
+  }
   // 名称闸门：镜头没放大时只显示等级徽标（4A/3A…），推近到一定倍数后才显示景区名称，
   // 免得几百个名称标签把地图糊住；等级越高，名称出现得越早。
   const NAME_GATE = CFG.nameGate;   // 各等级出现名称的最大镜头距离 dist（区域配置）
@@ -2672,9 +2981,9 @@ function tick() {
     el.style.opacity = p.spot.id === state.active ? '1' : '0.92';
     placeLabelMode(el, x, y, hit[0]);
   });
-  // 3) 高亮：仅当前站发光
+  // 3) 高亮：仅当前站发光（全国全景图钉组已隐藏，跳过整表遍历）
   const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 380);
-  pins.forEach(p => {
+  if (!state.overview) pins.forEach(p => {
     const on = p.spot.id === state.active, lv = p.lv;
     p.halo.material.opacity = on ? 0.55 + 0.45 * pulse : (lv ? lv.glow : 0);
     p.halo.visible = on || !!(lv && lv.glow > 0);
@@ -2709,6 +3018,7 @@ function tick() {
     u.uDouble.value = st.double ? clamp((w * roadPx - 1.7) / 0.5, 0, 1) : 0;
   });
   drawPlaces(w, h);
+  drawProvinces(w, h);
   dedupeLabels(cand);                     // r92 需求 1：同屏重复的景区名只保留一个
   layoutWaterLabels(w, h);
   drawRoadLabels(w, h);
@@ -2925,9 +3235,13 @@ async function boot() {
     },
     layers: {
       roads: {
-        present: !!ROADS, on: () => state.roadOn,
-        segments: ROADS ? ROADS.meta.segments : 0, points: ROADS ? ROADS.meta.points : 0,
-        tol: ROADS ? ROADS.meta.tol : 0,
+        get present() { return !!(ROADS && ROADS.data); },
+        get loading() { return !!roadsLoading; },
+        on: () => state.roadOn,
+        get segments() { return ROADS && ROADS.meta ? ROADS.meta.segments : 0; },
+        get points() { return ROADS && ROADS.meta ? ROADS.meta.points : 0; },
+        get tol() { return ROADS && ROADS.meta ? ROADS.meta.tol : 0; },
+        load: cb => ensureRoads(typeof cb === 'function' ? cb : null),
         meshes: () => roadMeshes.map(r => ({ cls: r.cls, visible: r.mesh.visible, tris: r.mesh.geometry.index.count / 3 })),
         samples: cls => roadSamples[cls] || [],
         set: setRoad, setClass: setRoadClass,
@@ -2985,8 +3299,21 @@ async function boot() {
     },
     setMask: on => {
       state.maskOn = !!on; uni.uMaskOn.value = on ? 1 : 0;
-      const b = document.getElementById('isoBtn');
-      if (b) b.classList.toggle('on', state.maskOn);
+    },
+    geoAtScreen,
+    isOverview: () => !!state.overview,
+    maskMix: () => uni.uMaskMix.value,
+    camTweening: () => !!camTween,
+    maskTweening: () => !!maskTween,
+    provinces: {
+      total: () => buildProvIndex().length,
+      stats: () => ({ drawn: provStats.drawn, names: provStats.names, hover: provStats.hover,
+                      boxes: provStats.boxes.slice() }),
+      atScreen: (x, y) => { const u = provinceAtScreen(x, y); return u ? { adcode: u.adcode, name: u.name, short: u.short, view: u.view } : null; },
+      atGeo: (lon, lat) => { const u = unitAtLonLat(lon, lat); return u ? { adcode: u.adcode, name: u.name, short: u.short, view: u.view } : null; },
+      hover: () => state.hoverUnit,
+      views: () => { const m = {}; buildProvIndex().forEach(u => { if (u.view) m[u.adcode] = u.view; }); return m; },
+      overview: () => !!state.overview
     }
   };
   window.__tour = {

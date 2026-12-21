@@ -18,6 +18,7 @@ import argparse
 import base64
 import json
 import os
+import hashlib
 import sys
 
 SHARED = os.path.dirname(os.path.abspath(__file__))
@@ -63,8 +64,6 @@ def render_template(tpl, cfg, spots):
         "DESC": cfg["desc"],
         "BRAND": cfg["brand"],
         "VIEW_CITY_LABEL": vc.get("label", ""),
-        "RANGE_LABEL": cfg["rangeLabel"],
-        "RANGE_TITLE": cfg["rangeTitle"],
         "VEX": ("%g" % cfg["vex"]),
         "VEX_TEXT": ("%.1f×" % cfg["vex"]),
         "SUBTITLE": cfg["subtitle"],
@@ -123,6 +122,12 @@ def main():
     if not elev or not region:
         sys.exit("缺 assets/elev.json 或 assets/admin_region.json: " + A)
     roads = load_json(os.path.join(A, "roads.json"), None)
+    if roads is None and national:
+        # N7：全国图高速路网（z6 概览级）作为独立分片懒加载，不进首屏
+        roads = load_json(os.path.join(A, "roads_motorway.json"), None)
+    if roads is None and national:
+        # N7：全国图高速路网（z6 概览级）作为独立分片懒加载，不进首屏
+        roads = load_json(os.path.join(A, "roads_motorway.json"), None)
     places = load_json(os.path.join(A, "places.json"), None)
     road_labels = load_json(os.path.join(A, "road_labels.json"), None)
     water_labels = load_json(os.path.join(A, "water_labels.json"), None)
@@ -245,8 +250,19 @@ def main():
         for fn in os.listdir(ddir):
             if fn.endswith(".js") and fn not in names:
                 os.remove(os.path.join(ddir, fn))
-        tags = "<script>" + meta_js + "</script>\n" + "\n".join(
-            '<script src="data/%s"></script>' % fn for fn, _ in chunks)
+        # N7：roads.js 单独懒加载（window.__ROADS_URL），national split 的 <script> 标签里排除它
+        # 2026-12-21：分片线上带 30 天 Cache-Control，URL 追加内容哈希 ?v=<sha8> 防旧分片与新壳错配
+        def _vq(js):
+            return hashlib.sha256(js.encode("utf-8")).hexdigest()[:8]
+        meta_js_split = meta_js
+        roads_vq = ""
+        for fn, js in chunks:
+            if fn == "roads.js":
+                roads_vq = "?v=" + _vq(js)
+        if roads is not None:
+            meta_js_split += "window.__ROADS_URL='data/roads.js%s';\n" % roads_vq
+        tags = "<script>" + meta_js_split + "</script>\n" + "\n".join(
+            '<script src="data/%s?v=%s"></script>' % (fn, _vq(js)) for fn, js in chunks if fn != "roads.js")
         out = out.replace("<script>/*DATA*/</script>", tags)
         out = out.replace("/*THREE*/", three).replace("/*APP*/", app)
         with open(dst, "w", encoding="utf-8") as f:
