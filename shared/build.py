@@ -222,8 +222,11 @@ def main():
             load_json(os.path.join(A, "roads_secondary.json"), None),
         ) if x]
         roads = _merge_roads(parts) if parts else None
-    # N11：全国铁路（z8 概览级，仅 class=rail）单独成片 data/rail.js（window.__RAIL，懒加载），与公路分片互不影响
-    rail = load_json(os.path.join(A, "railways.json"), None) if national else None
+    # N11：全国铁路（z8 概览级）单独成片 data/rail.js（window.__RAIL，懒加载），与公路分片互不影响
+    # N13：优先读高铁/普速细分资产 railways_hsr.json（classes=[rail,hsr]），回退 N11 的 railways.json（仅 rail）
+    rail = None
+    if national:
+        rail = load_json(os.path.join(A, "railways_hsr.json"), None) or load_json(os.path.join(A, "railways.json"), None)
     places = load_json(os.path.join(A, "places.json"), None)
     road_labels = load_json(os.path.join(A, "road_labels.json"), None)
     water_labels = load_json(os.path.join(A, "water_labels.json"), None)

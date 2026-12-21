@@ -137,6 +137,7 @@ regions/cn/
 | **N10** | 县道 | `roads_secondary.json`（z9 概览级，独立懒加载分片 `roads_low.js`，按 LOD 按需加载） | 同上 | 同上（已落地，见 handoff N10） |
 | **N11** | 铁路 | `railways.json`（z8 概览级，仅 `class=rail`，独立懒加载分片 `rail.js`） | 同上 | 同上（已落地，见 handoff N11） |
 | **N12** | 公路名称标注 | `road_labels.json`（z6 高速 / z8 国道 `transportation_name`，按省界裁剪，独立首屏分片 `roadlabels.js`） | OpenFreeMap/OSM（© OSM，ODbL） | 数据检查（元数据/覆盖/间距/中文占比）+ 浏览器探针（河南视图实际绘制 + 开关 + 概览隐藏）+ 全量回归 |
+| **N13** | 铁路细分（高铁/普速） | `railways_hsr.json`（N11 精细几何 + 高铁走廊掩膜分类，`classes=[rail,hsr]`，复用 `rail.js` 懒加载分片） | OpenFreeMap/OSM 瓦片（© OSM，ODbL）+ CoMuNeLab 中国高铁网络（派生自 OSM，ODbL） | 数据检查（两类几何/段数/空间分布）+ 浏览器探针（两类网格/图例/开关/样式）+ 全量回归 |
 
 > 进入 N5/N7 之前，先在 N4 收口时记录一份「单层体积/首屏时间实测」；若触及预算（§7），优先采用 LOD/简化或分片加载，不缩交付范围。
 
@@ -160,9 +161,15 @@ regions/cn/
 
 ---
 
-## 9. 盘上现状（2026-12-21，N12 公路名称标注完成后更新）
+## 9. 盘上现状（2026-12-21，N13 铁路细分完成后更新）
 
-- **N12 公路名称标注已完成并通过全部门禁（未提交 / 未推送 / 未部署，待授权）**（详见 `docs/handoff-2026-12-21-n12-road-labels.md`，自包含）：
+- **N13 铁路细分（高铁/普速）已完成并通过全部门禁（未提交 / 未推送 / 未部署，待授权）**（详见 `docs/handoff-2026-12-21-n13-rail-hsr.md`，自包含）：
+  - 数据源结论：OpenFreeMap 全 zoom（z8–z14）`transportation` 层均无 `highspeed`/`usage` 字段（全量扫描 z9 7,117 条 rail `subclass` 全为 `rail`）→ 瓦片本身无法区分高铁/普速；公共 Overpass 端点全部故障 → 改用学术数据集 `CoMuNeLab/adaptsys_chinese_train_delays`（networks.skewed.de `railway_delays/china`，721 站 / 2,404 边，带 `highspeed=yes` 标签与线路名，派生自 OSM/ODbL）。
+  - 数据：新增 `build_cn/make_cn_rail_hsr.py`（只读 N11 `railways.json` + 本地缓存 `build_cn/cache/hsr/hsr_graph.json`，不联网），产出 `regions/cn/assets/railways_hsr.json`（666,192 B，`classes=[rail,hsr]`，**5,524 段高铁 / 12,296 段普速**，几何与 N11 逐位一致仅重分 class；高铁走廊 = 2,331 条 `highspeed=yes` 站点连线，buffer 6 km + 段内 50% 顶点判定）。
+  - 构建 `shared/build.py`：national 模式优先读 `railways_hsr.json`（回退 `railways.json`），仍产出 `dist/cn/data/rail.js`（`window.__RAIL`，`?v=8c74c53e`），壳内 `__RAIL_META` 含两类 classes/labels/counts。
+  - 运行时 `shared/app.js`：`ROAD_STYLE.hsr`（品红 `#c0248f` + 浅芯，w 2.3 双线，区别于公路红与普速蓝）、`buildRailLegend` 扩为单一 `lyRail` 开关 + 高铁/普速两行色标（兼容 N11 探针 1 个 checkbox）；`decodeRoadBlob`/`roadRibbonGeometry`/`setRail`/`__app.layers.rail` 按 class 自动支持两类，无需额外改动。
+  - 门禁：`check_n13_rail_hsr.py` 16/16 PASS（两类几何/段数/空间分布/壳标签）；`n13_probe.mjs` 9/9 PASS（两类网格 tris>0、图例两行色标、开关同步、概览隐藏、console 0）；N11 探针断言放宽为兼容两类后全量回归 14 探针全绿；仅铁路视图截图确认品红高铁/蓝普速清晰可区分。
+- **N12 公路名称标注已完成并通过全部门禁（已提交 `ad5300c` / 已推送 / 已部署，线上验收 17/17 PASS）**（详见 `docs/handoff-2026-12-21-n12-road-labels.md`，自包含）：
   - 数据：新增 `build_cn/make_cn_road_labels.py`（只读 z6/z8 MVT 缓存、不联网），产出 `regions/cn/assets/road_labels.json`（48.3 KB，1,439 条 = 高速 801 / 国道 638，852 个唯一名；`transportation_name` 层按省级行政区多边形严格裁剪，境外剔除 1,843 锚点；中文路名 1,160 / 编号 279）。
   - 构建 / 运行时：**零运行时代码改动**——`shared/build.py` 已自动把 `road_labels.json` 打成首屏分片 `dist/cn/data/roadlabels.js`（49,525 B，`window.__ROADLABELS`，`?v=f0f07068`）；复用单省版 `RL`/`drawRoadLabels`/`__app.layers.roadLabels`，按公路 LOD 等级与遮罩同步显示。
   - 门禁：`check_n12_road_labels.py` PASS（元数据一致、间距零违例、33/35 省覆盖、中文占比 98%+、分片与壳标签校验）；`n12_probe.mjs` 9/9 PASS（首屏分片加载、河南视图 39 候选 / 6 条绘制含「二广高速 / 京港澳高速 / 大广高速」、开关、概览隐藏、console error 0）。

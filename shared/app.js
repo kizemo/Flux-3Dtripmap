@@ -912,7 +912,8 @@ const ROAD_STYLE = {
   trunk:     { color: '#ff9f1c', w: 1.45 },                                    // 国道/快速路：粗单线
   primary:   { color: '#ffe066', w: 1.1 },                                     // 省道/主干道：中单线
   secondary: { color: '#f2f6fa', w: 0.8 },                                     // 县道：细单线
-  rail:      { color: '#2f5fd0', color2: '#eaf2ff', w: 1.9, double: true }     // N11 铁路：深蓝边线 + 浅色芯（独立图层，不进公路图例）
+  rail:      { color: '#2f5fd0', color2: '#eaf2ff', w: 1.9, double: true },    // N11 普速铁路：深蓝边线 + 浅色芯（独立图层，不进公路图例）
+  hsr:       { color: '#c0248f', color2: '#fdeef8', w: 2.3, double: true }     // N13 高速铁路：品红边线 + 浅色芯（与公路红/普速蓝都区分，图例分行）
 };
 const roadGroup = new THREE.Group(); scene.add(roadGroup);
 const roadMeshes = [];
@@ -1764,21 +1765,39 @@ function buildRoadLegend() {
     '<div style="font-size:11px;opacity:.72;margin-top:5px;line-height:1.35">默认只画高速；放大后依次显示国道 / 省道 / 县道</div>');
 }
 function buildRailLegend() {
-  // N11：铁路图例行（独立于公路图例；元数据来自壳内 __RAIL_META，rail.js 未加载时也能显示段数）
+  // N11/N13：铁路图例（独立于公路图例；元数据来自壳内 __RAIL_META，rail.js 未加载时也能显示段数）
+  // N13：数据层拆成 rail(普速)/hsr(高铁) 两类；保留单一 lyRail 总开关（兼容 N11 探针），
+  //      下方用无色标 checkbox 的色标行分别展示高铁/普速段数。
   const host = document.getElementById('railCls');
   if (!host) return;
   const rm = RAIL_META || (RAIL && RAIL.meta);
   if (!rm) { host.innerHTML = ''; return; }
-  const st = ROAD_STYLE.rail;
-  const bar = st.double
-    ? 'height:7px;background:linear-gradient(to bottom,transparent 0,' + st.color + ' 9%,' + st.color + ' 32%,' +
-      st.color2 + ' 32%,' + st.color2 + ' 68%,' + st.color + ' 68%,' + st.color + ' 91%,transparent 100%)'
-    : 'height:4px;background:' + st.color;
-  host.innerHTML = '<label class="ly-row"><input type="checkbox" id="lyRail"' + (state.railOn ? ' checked' : '') + '>' +
-    '<i class="lg-bar" style="' + bar + '"></i>' +
-    '<span>' + ((rm.labels && rm.labels.rail) || '铁路') + '</span><span class="ly-n">' +
-    ((rm.counts && rm.counts.rail) || 0) + ' 段</span></label>' +
-    '<div style="font-size:11px;opacity:.72;margin-top:5px;line-height:1.35">全国铁路网（OpenStreetMap 矢量瓦片，区域视图默认显示）</div>';
+  const classes = rm.classes || ['rail'];
+  const hasHsr = classes.indexOf('hsr') >= 0;
+  const total = rm.segments || Object.values(rm.counts || {}).reduce((a, b) => a + b, 0);
+  const barOf = (cls) => {
+    const st = ROAD_STYLE[cls] || ROAD_STYLE.rail;
+    return st.double
+      ? 'height:7px;background:linear-gradient(to bottom,transparent 0,' + st.color + ' 9%,' + st.color + ' 32%,' +
+        st.color2 + ' 32%,' + st.color2 + ' 68%,' + st.color + ' 68%,' + st.color + ' 91%,transparent 100%)'
+      : 'height:4px;background:' + st.color;
+  };
+  let html = '<label class="ly-row"><input type="checkbox" id="lyRail"' + (state.railOn ? ' checked' : '') + '>' +
+    '<i class="lg-bar" style="' + barOf('rail') + '"></i>' +
+    '<span>铁路</span><span class="ly-n">' + total + ' 段</span></label>';
+  if (hasHsr) {
+    html += '<div class="ly-row" style="padding-left:20px"><i class="lg-bar" style="' + barOf('hsr') + '"></i>' +
+      '<span>' + ((rm.labels && rm.labels.hsr) || '高速铁路') + '</span><span class="ly-n">' +
+      ((rm.counts && rm.counts.hsr) || 0) + ' 段</span></div>' +
+      '<div class="ly-row" style="padding-left:20px"><i class="lg-bar" style="' + barOf('rail') + '"></i>' +
+      '<span>' + ((rm.labels && rm.labels.rail) || '普速铁路') + '</span><span class="ly-n">' +
+      ((rm.counts && rm.counts.rail) || 0) + ' 段</span></div>';
+  }
+  html += '<div style="font-size:11px;opacity:.72;margin-top:5px;line-height:1.35">' +
+    (hasHsr
+      ? '全国铁路网（品红高铁 / 蓝色普速，OpenStreetMap 矢量瓦片 + 中国高铁网络，区域视图默认显示）'
+      : '全国铁路网（OpenStreetMap 矢量瓦片，区域视图默认显示）') + '</div>';
+  host.innerHTML = html;
   const cb = document.getElementById('lyRail');
   if (cb) cb.addEventListener('change', () => setRail(cb.checked));
 }
