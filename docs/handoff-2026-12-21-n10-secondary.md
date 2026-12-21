@@ -1,6 +1,6 @@
 # Handoff · 2026-12-21 · N10 全国县道（secondary）
 
-> 自包含交接文档。读本文件即可掌握 N10 的背景、目标、本轮改动、验收证据、未验证项与下一棒。本轮**未 commit / 未 push / 未部署**（用户指示：无授权不得 commit/push/部署，提交只 `git add` 白名单文件）。
+> 自包含交接文档。读本文件即可掌握 N10 的背景、目标、本轮改动、验收证据、未验证项与下一棒。**已提交 `5e5730a` / 已推送 / 已部署（用户授权后执行，回执见 §11）**。
 
 ## 1. 背景与目标
 
@@ -82,7 +82,7 @@
 5. **fade 对未建网格等级也计算**：避免「县道分片没加载 ⇒ fade.secondary 为 undefined」的语义空洞，LOD 行为可被探针在任意距离断言。
 6. **体积**：`dist/cn/data/` 8 文件 19,593,475 B（≈18.69 MiB）；`dist/cn/` 合计 20,428,618 B（≈19.48 MiB ≤ 80 MB）；壳 835,143 B（≤ 2 MB）；最大单层 `roads_low.js` 6,814,619 B（≤ 8 MB）；首屏不加载任何 roads 分片，`__READY` 6.1 s 与 N9 同档。
 
-## 5. 提交白名单（待用户授权；只 `git add` 这些文件）
+## 5. 提交白名单（已按此白名单提交 `5e5730a`；后续提交仍须当轮授权，只 `git add` 白名单文件）
 
 N8/N9 已随 `70e8973` 提交，本轮新增/修改（`git status` 实测）：
 
@@ -110,9 +110,9 @@ N8/N9 已随 `70e8973` 提交，本轮新增/修改（`git status` 实测）：
 
 ## 7. 未验证 / 已知项
 
-- **未 commit / 未 push / 未部署**：线上仍是 N9 版（`https://www.aiec.fun/tripmap/cn/index.html`，`roads.js` sha `61e678ab`）。
+- **已提交 / 已推送 / 已部署**（2026-12-21 用户授权后执行，回执见 §11）：提交 `5e5730a`、推送 `5739849..5e5730a`；线上已为 N10 版（`https://www.aiec.fun/tripmap/cn/index.html`，`roads_low.js` 线上 sha `280d1091` 与本地一致）；真机 RTX 3090 复核见 §11。
 - **单省构建未重跑**：`shared/build.py` 改动只在 national split 分支生效；`--single` 实测可构建（临时产物已删）。
-- **真机观感/FPS 未复核**：县道 990,218 三角形、760 个顶点/秒级建网格（SwiftShader 下 2.9 s），真实显卡下的帧率、县道白色细线（`#f2f6fa`, w=0.8）在底图上的可读性需人工确认。
+- **真机观感/FPS 已复核**（§11）：RTX 3090 有头 Edge，河南 dist 440/330/300 = 17.02/16.52/19.02 fps（县道层无额外开销），县道分片加载+建网格 898 ms；截图 `reports/n10_henan_gpu_dist300.png` 肉眼确认白色细线层次可辨。
 - **数据覆盖以 OSM 为准**：仅取 `class=secondary`；35 个省级单元 bbox 均有县道点，未逐条对照官方 X/Y 编号。
 - **`build_cn/cache/mvt9/`（7,654 块、234 MB）为新增缓存，不入库**；新会话重跑生成器需要网络（约 6 分钟）或复用此缓存。
 - **技能注册**：`tripmap` 已复制到 `C:\Users\Duanyi\.workbuddy-ai\skills\tripmap\`，但当前会话的 `Skill` 工具未识别到（会话启动时注册表已固定），下次新会话应可直接调用；若仍不可用，检查 WorkBuddy 技能目录约定。
@@ -148,4 +148,14 @@ N8/N9 已随 `70e8973` 提交，本轮新增/修改（`git status` 实测）：
 
 ## 10. 接力提示
 
-下一会话请先读：`docs/handoff-2026-12-21-n10-secondary.md`（本文件）、`docs/plan-national-map-2026-12-20.md`、`docs/naming-convention.md`；N10 县道已落地并通过全部门禁但**未提交/未推送/未部署**；任何提交/推送/部署需当轮用户授权，提交只 `git add` §5 白名单文件。图层顺序下一层可由用户指定（如铁路/路名标注/更多景区等级细化）。
+下一会话请先读：`docs/handoff-2026-12-21-n10-secondary.md`（本文件）、`docs/plan-national-map-2026-12-20.md`、`docs/naming-convention.md`；N10 县道已落地并通过全部门禁，**已提交/推送/部署**（回执见 §11）；任何新的提交/推送/部署仍需当轮用户授权，提交只 `git add` 白名单文件。图层顺序下一层可由用户指定（如铁路/路名标注/更多景区等级细化）。
+
+## 11. 提交 / 推送 / 部署 / 真机复核回执（2026-12-21，用户授权「待确认事项全部授权，按推荐执行」后执行）
+
+- **提交**：白名单 11 文件 `git add`（`shared/app.js`、`shared/build.py`、`dist/cn/index.html`、`dist/cn/data/roads.js`、`dist/cn/data/roads_low.js`、`regions/cn/assets/roads_secondary.json`、`build_cn/make_cn_roads_secondary.py`、`docs/handoff-2026-12-21-n10-secondary.md`、`docs/plan-national-map-2026-12-20.md`、`docs/naming-convention.md`、`skill-tripmap/SKILL.md`；`build/verify/*`、`build/logs/*`、`build_cn/cache/**`、`build_hn/**`、`reports/**`、`build/smoke/*` 均未入库）→ 提交 `5e5730a`（全 SHA `5e5730a892a2630e2587c5c26d15fa2756e86629`），标题 `feat(cn): add national secondary road layer (N10) with lazy low shard`（11 files changed, 621 insertions(+), 35 deletions(-)）。
+- **推送**：首次 `git push origin main` 仍因本地代理 `127.0.0.1:7897` 的 TLS 握手失败（`schannel: failed to receive handshake`）；绕过代理 `git -c http.proxy= -c https.proxy= push origin main` 成功 `5739849..5e5730a main -> main`，`git ls-remote origin refs/heads/main` 回读 `5e5730a892a2630e2587c5c26d15fa2756e86629` 一致。
+- **部署**：默认 `python`（WorkBuddy 3.13.12）无 `paramiko` 模块（`ModuleNotFoundError`），改用 `C:\Python314\python.exe -X utf8 build\deploy_aiec.py --region cn`（paramiko 4.0.0）；9 文件全部「远端 sha256 => OK」（日志 `reports/deploy_n10_cn.log`）：index.html 835,143 B `d5eb93ec…`；base.js 2,897,743 B `469b478f…`；elev.js 400,477 B `2da30cc4…`；ranges.js 14,915 B `f5ab6aff…`；region.js 350,690 B `0dfc8dad…`；roads.js 4,003,822 B `723819fc…`；roads_low.js 6,814,619 B `280d1091…`；spots.js 5,102,022 B `84120598…`；waterlabels.js 9,187 B `fd1ab35a…`。
+- **线上回读**（`reports/online_cn_check.py` 已补 `data/roads_low.js`，日志 `build/logs/online_check_n10.log`）：线上 `index.html` 835,615 B（本地 835,143 B，差 472 B 为 Cloudflare beacon 注入）；`roads.js` 4,003,822 B sha256[:8] `723819fc`、`roads_low.js` 6,814,619 B sha256[:8] `280d1091`、`spots.js` 5,102,022 B sha256[:8] `84120598` 均与本地一致；首屏 6 个数据脚本带 `?v=`。
+- **部署后线上验收**（`reports/online_verify.mjs` 已补 roads_low 两条断言，无头 Edge + SwiftShader，1600×950；日志 `build/logs/online_verify_n10.log`）：**12/12 PASS**，首屏 `__READY` 14613 ms；页头 `7521 站 · 378 城市 · 中国 · 3D 旅行地图`；SPOTS/pins 7521；默认全国全景；首屏未加载 roads.js / roads_low.js；`__ROADS_URL='data/roads.js?v=af59318d'`、`__ROADS_LOW_URL='data/roads_low.js?v=4805a35d'`；`__ROADS_META.classes=["motorway","trunk","primary","secondary"]`；console error=0。
+- **真机 GPU 复核**（`reports/n10_gpu_fps.mjs`，有头 Edge + RTX 3090 / ANGLE D3D11，canvas 2400×1425；日志 `build/logs/n10_gpu_fps.log`、JSON `reports/n10_gpu_fps.json`、截图 `reports/n10_henan_gpu_dist300.png`）：河南视图 rAF 300 帧——dist=440（仅高速/国道/省道）**17.02 fps**（p50 50.1 ms / p95 83.4 ms）；dist=330（县道 fade 0.642）**16.52 fps**；dist=300（四类全显，县道 990,218 tris）**19.02 fps**（p50 50 ms / p95 66.8 ms）。县道分片加载+建网格真机 **898 ms**（SwiftShader 2,875 ms）；console error=0。结论：县道层未拖慢帧率（差异在基线波动内；河南视图基线本为 ~17–21 fps，与 N7 记录的 21.10 fps 同档）；截图肉眼复核：县道白色细线（`#f2f6fa` w=0.8）在黄/橙/红路网下层次可辨、未糊成一片，图例 4 行正常。
+- **未做**：`dist/index.html`、`dist/regions.json` 未改（目录页未登记 cn）；`dist/sh` / `dist/henan` 未重打包。本轮部署/回读日志与 GPU 探针为本地未跟踪文件，不入库。
