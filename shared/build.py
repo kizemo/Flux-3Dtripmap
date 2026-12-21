@@ -229,6 +229,14 @@ def main():
         rail = load_json(os.path.join(A, "railways_hsr.json"), None) or load_json(os.path.join(A, "railways.json"), None)
     places = load_json(os.path.join(A, "places.json"), None)
     road_labels = load_json(os.path.join(A, "road_labels.json"), None)
+    rail_labels = load_json(os.path.join(A, "rail_labels.json"), None) if national else None  # N14 铁路名称
+    # N17：港澳局部高细节底图（切到对应视图时叠加）；单文件模式内联，分片模式也内联（合计 <100 KB）
+    details = None
+    if national:
+        d_image = load_json(os.path.join(A, "hk_detail.json"), None)
+        d_macao = load_json(os.path.join(A, "mo_detail.json"), None)
+        if d_image or d_macao:
+            details = {"xianggang": d_image, "aomen": d_macao}
     water_labels = load_json(os.path.join(A, "water_labels.json"), None)
     water_region = load_json(os.path.join(A, "water_region.json"), None)
 
@@ -288,8 +296,9 @@ def main():
         "window.__CFG=" + dump_js(cfg) + ";\n"
         + ("window.__VIEWS=" + dump_js(views) + ";\n" if national else "")
     )
+    details_js = ("window.__DETAILS=" + dump_js(details) + ";\n") if details is not None else ""
     data_js = (
-        meta_js +
+        meta_js + details_js +
         "window.__SPOTS=" + dump_js(spots["spots"]) + ";\n"
         "window.__TIERS=" + dump_js(spots["tiers"]) + ";\n"
         "window.__PHOTOS=" + dump_js(ph) + ";\n"
@@ -300,7 +309,8 @@ def main():
         + ("window.__RAIL=" + dump_js(rail) + ";\n" if rail is not None else "")
         + "window.__PLACES=" + dump_js(places) + ";\n"
         "window.__ROADLABELS=" + dump_js(road_labels) + ";\n"
-        "window.__WATERLABELS=" + dump_js(water_labels) + ";\n"
+        + ("window.__RAILABELS=" + dump_js(rail_labels) + ";\n" if rail_labels is not None else "")
+        + "window.__WATERLABELS=" + dump_js(water_labels) + ";\n"
         "window.__WATERREGION=" + dump_js(water_region) + ";\n"
         "window.__RANGES=" + dump_js(ranges) + ";\n"
         + sea_js + mask_js + roadmask_js + ctrip_js + ctrip_poi_js + extra
@@ -320,6 +330,8 @@ def main():
         base_js += "window.__ATLAS='data:image/jpeg;base64," + atlas_b64 + "';\n"
         if os.path.exists(sat_path):
             base_js += "window.__ATLAS_SAT='data:image/jpeg;base64," + b64_file(sat_path) + "';\n"
+        # N17：港澳局部高细节底图（window.__DETAILS）随首屏 base.js 注入，切到对应视图时启用
+        base_js += details_js
         chunks = [
             ("region.js", "window.__REGION=" + dump_js(region) + ";\n"),
             ("elev.js", "window.__ELEV=" + dump_js(elev) + ";\n"),
@@ -344,6 +356,7 @@ def main():
              "window.__PHOTOS=" + dump_js(ph) + ";\n"),
             ("places.js", places is not None, "window.__PLACES=" + dump_js(places) + ";\n"),
             ("roadlabels.js", road_labels is not None, "window.__ROADLABELS=" + dump_js(road_labels) + ";\n"),
+            ("railabels.js", rail_labels is not None, "window.__RAILABELS=" + dump_js(rail_labels) + ";\n"),
             ("waterlabels.js", water_labels is not None, "window.__WATERLABELS=" + dump_js(water_labels) + ";\n"),
             ("waterregion.js", water_region is not None, "window.__WATERREGION=" + dump_js(water_region) + ";\n"),
             ("ranges.js", bool(ranges), "window.__RANGES=" + dump_js(ranges) + ";\n"),

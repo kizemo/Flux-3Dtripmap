@@ -47,6 +47,8 @@ const RAIL_META = window.__RAIL_META || null;  // N11：铁路元数据（壳内
 const PLACES = window.__PLACES || null;  // 地名图层：省/市/县（DataV）+ 镇（矢量瓦片 place=town）
 const SAT_URL = window.__ATLAS_SAT || null;        // 卫星影像图集（make_basemaps.py：Esri World Imagery）
 const ROADLABELS = window.__ROADLABELS || null;    // 公路名称标注（make_road_labels.py：transportation_name 层的 ref / name）
+const RAILABELS = window.__RAILABELS || null;      // N14 铁路名称标注（make_cn_rail_labels.py：线路名 + 高铁站名）
+const DETAILS = window.__DETAILS || null;          // N17 港澳局部高细节底图（make_cn_hk_detail.py：z14 无路无字底图）
 const WATERLABELS = window.__WATERLABELS || null;  // 水系标注（make_water_labels.py：OSM natural=water / waterway=river|canal 的名称）
 const RANGES = window.__RANGES || [];             // 山系图层（regions/<code>/assets/ranges.json，可选）
 const NATIONAL = CFG.mode === 'national';         // 全国统一图（regions/cn：视图预设 + 动态遮罩）
@@ -149,6 +151,8 @@ const state = {
   vex: CFG.vex, sunAz: 315, tint: 0.80, shade: 1.0, maskOn: true, bias: -0.85,
   baseOn: true, roadOn: true, roadNameOn: true, waterNameOn: true, peakNameOn: true, placeLv: 2, mapMode: 'map',
   railOn: true,          // N11：铁路网图层开关（全国概览视图默认关，切到区域视图打开）
+  railNameOn: true,      // N14：铁路名称标注开关（跟随铁路图层）
+  detailCode: '',        // N17：当前启用的局部高细节底图（xianggang / aomen / ''）
   overview: false, hoverUnit: null,   // R1：全国概览态（隐藏景区/水系/山系标签与公路）+ 当前悬停省份 adcode
   topLock: true,         // 2026-12-18 r93 需求 3：默认「俯视 + 全景」⇒ 俯视锁定默认开
   cam: defaultView(),    // 2026-12-18 r93 需求 3：默认视角 = 全景取景 + 正俯视
@@ -195,7 +199,9 @@ const uni = {
   uMaskOn: { value: 1 }, uContour: { value: 100 }, uBias: { value: state.bias }, uBase: { value: 1 },
   uSea: { value: null },               // 海域渐变场（make_sea.py）：R = 海域标记，G = 浅蓝程度
   uSat: { value: 0 },                    // 1 = 卫星影像模式（提亮 / 提饱和 / 强晕渲 / 弱化分层设色）
-  uMaskPrev: { value: null }, uMaskMix: { value: 1 }   // R3：区域切换遮罩交叉淡入（prev → cur）
+  uMaskPrev: { value: null }, uMaskMix: { value: 1 },  // R3：区域切换遮罩交叉淡入（prev → cur）
+  // N17：港澳局部高细节底图。uDetailRect = (u0,v0,u1,v1) 全国 UV 范围，uDetailOn=1 时在该范围内替换 uMap 采样。
+  uDetail: { value: null }, uDetailRect: { value: new THREE.Vector4(0, 0, 0, 0) }, uDetailOn: { value: 0 }
 };
 
 function buildTerrain() {
@@ -244,6 +250,7 @@ function buildTerrain() {
       }`,
     fragmentShader: `
       uniform sampler2D uMap; uniform sampler2D uElev; uniform sampler2D uMask; uniform sampler2D uMaskPrev; uniform sampler2D uSea;
+      uniform sampler2D uDetail; uniform vec4 uDetailRect; uniform float uDetailOn;   // N17 港澳局部高细节底图
       uniform float uMaskMix;
       uniform vec2 uElevTexel; uniform float uElevScale; uniform vec2 uMetersPerTexel;
       uniform vec3 uSun; uniform float uTint; uniform float uShade; uniform float uVex;
@@ -282,6 +289,13 @@ function buildTerrain() {
 ${HYPO_GLSL}
       void main(){
         vec3 base = texture2D(uMap, vUv, uBias).rgb;            // 负 LOD 偏置：缩小时仍保持锐利
+        // N17：港澳视图推近后，全国底图在该区域仅约 25×20 px。切到对应视图时改采样 z14 局部底图。
+        // uDetailRect 用全国 UV 表达 bbox；纹理 flipY=false，图像顶部(北)对应 v=0，与全国 v 同向。
+        if (uDetailOn > 0.5) {
+          vec2 dv = (vUv - uDetailRect.xy) / max(uDetailRect.zw - uDetailRect.xy, vec2(1e-6));
+          if (dv.x >= 0.0 && dv.x <= 1.0 && dv.y >= 0.0 && dv.y <= 1.0)
+            base = texture2D(uDetail, dv).rgb;
+        }
         float h = elev(vUv);
         float lum = dot(base, vec3(0.299, 0.587, 0.114));
         // 卫星影像模式：提亮暗部、提饱和度，让地表纹理（植被 / 裸岩 / 城镇）更鲜明
@@ -583,11 +597,11 @@ function updateStat() {
     return;
   }
   if (!NATIONAL) {
-    el.textContent = `${SPOTS.length} 景点 · ${new Set(SPOTS.map(s => s.city)).size} 城市${CFG.statSuffix ? ' · ' + CFG.statSuffix : ''}`;
+    el.textContent = `${SPOTS.length} 景点 · ${new Set(SPOTS.map(s => s.city).filter(Boolean)).size} 城市${CFG.statSuffix ? ' · ' + CFG.statSuffix : ''}`;
     return;
   }
   const vis = SPOTS.filter(viewHit);
-  const cities = new Set(vis.map(s => s.city)).size;
+  const cities = new Set(vis.map(s => s.city).filter(Boolean)).size;
   const label = currentView ? (currentView.title || currentView.name || '') : '';
   el.textContent = `${vis.length} 站 · ${cities} 城市${label ? ' · ' + label : ''}`
     + (vis.length !== SPOTS.length ? `（全国共 ${SPOTS.length} 站）` : '');
@@ -623,8 +637,10 @@ function applyView(code, opts) {
   const ov = v.code === 'all';
   state.overview = ov;
   state.hoverUnit = null;
-  if (ov) { setRoad(false); setRoadName(false); setWaterName(false); setPeakName(false); setRail(false); }
-  else { setRoad(true); setRoadName(true); setWaterName(true); setPeakName(true); setRail(true); }
+  if (ov) { setRoad(false); setRoadName(false); setWaterName(false); setPeakName(false); setRail(false); setRailName(false); }
+  else { setRoad(true); setRoadName(true); setWaterName(true); setPeakName(true); setRail(true); setRailName(true); }
+  // N17：港澳视图启用 z14 局部高细节底图，切回其他视图立即关闭
+  if (DETAILS) applyDetail(v.code);
   const vw = v.view || {};
   // N8：记录当前视图的默认相机距离，全国模式下公路分级阈值按它等比缩放
   state.viewDist = NATIONAL ? (vw.dist || 0) : 0;
@@ -1365,6 +1381,78 @@ function drawRoadLabels(w, h) {
   }
 }
 
+/* ---------- N14 铁路名称标注（线路名 + 高铁站名） ----------
+   与公路路名并行的一套文本图层：数据来自 railabels.js（首屏分片），
+   门控 railOn && railNameOn（跟随铁路图层，全国概览态自动隐藏），
+   门控 railFadeNow（铁路未加载/未显示时不标），样式用铁路配色（品红高铁 / 蓝普速）。 */
+const RLA = (RAILABELS && RAILABELS.items ? RAILABELS.items : []).map(it => {
+  const uv = uvOfLonLat(it[1], it[2]);
+  const w = worldOfUV(uv[0], uv[1]);
+  return { cls: (RAILABELS.meta.classes || [])[it[0]] || 'hsr_station', lon: it[1], lat: it[2], text: it[3],
+           u: uv[0], v: uv[1], x: w.x, y: w.y, z: w.z, tw: 0 };
+});
+const railLabelStats = { total: RLA.length, cand: 0, drawn: 0, names: [], boxes: [] };
+const RAILLABEL_STYLE = {
+  hsr_line:    { size: 12.5, weight: 700, color: '#ffe9f7', halo: 'rgba(70,4,48,.96)' },   // 线路名：品红系深描边
+  hsr_station: { size: 11.5, weight: 600, color: '#e8f1ff', halo: 'rgba(10,30,70,.94)' }    // 站名：蓝色系描边
+};
+const railLabelFont = st => st.weight + ' ' + st.size + 'px "PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif';
+
+function drawRailLabels(w, h) {
+  railLabelStats.cand = 0; railLabelStats.drawn = 0; railLabelStats.names = []; railLabelStats.boxes = [];
+  if (!gctx || !RLA.length) return;
+  if (!state.railOn || !state.railNameOn || railFadeNow < 0.5) return;
+  gctx.setTransform(placeDpr, 0, 0, placeDpr, 0, 0);
+  gctx.textAlign = 'center';
+  gctx.textBaseline = 'alphabetic';
+  gctx.lineJoin = 'round';
+  const boxes = (placeStats.boxes || []).slice();
+  pins.forEach(p => {
+    const el = p.label;
+    if (!el || el.style.display === 'none' || !el._w || !p.screen.vis || !p.lbox) return;
+    boxes.push(p.lbox);
+  });
+  isoLabels.forEach(l => {
+    if (!l.vis) return;
+    const hw = isoHalfWidth(l);
+    boxes.push([l.sx - hw, l.sy - 28, l.sx + hw, l.sy - 4]);
+  });
+  const moving = isCamMoving();
+  const cand = [];
+  for (let i = 0; i < RLA.length; i++) {
+    const r = RLA[i];
+    if (state.maskOn && maskAt(r.u, r.v) > 0.5) continue;
+    const s = screenOf({ x: r.x, y: r.y, z: r.z * state.vex + 0.2 });
+    if (!(s.z < 1 && s.x > -40 && s.x < w + 40 && s.y > 70 && s.y < h + 20)) continue;
+    r.sx = s.x; r.sy = s.y;
+    cand.push(r);
+  }
+  railLabelStats.cand = cand.length;
+  for (let i = 0; i < cand.length; i++) {
+    const r = cand[i], st = RAILLABEL_STYLE[r.cls] || RAILLABEL_STYLE.hsr_station;
+    gctx.font = railLabelFont(st);
+    if (!r.tw) r.tw = gctx.measureText(r.text).width;
+    const hw = r.tw / 2 + 4;
+    const x = moving ? r.sx : Math.round(r.sx), y = moving ? r.sy : Math.round(r.sy);
+    const top = y - st.size - 1, bot = y + 3;
+    let hit = false;
+    for (let k = 0; k < boxes.length; k++) {
+      const b = boxes[k];
+      if (x + hw > b[0] && x - hw < b[2] && bot > b[1] && top < b[3]) { hit = true; break; }
+    }
+    if (hit) continue;
+    boxes.push([x - hw, top, x + hw, bot]);
+    if (railLabelStats.boxes.length < 800) railLabelStats.boxes.push([x - hw, top, x + hw, bot]);
+    gctx.lineWidth = ROADLABEL_HALO_W;
+    gctx.strokeStyle = st.halo;
+    gctx.strokeText(r.text, x, y);
+    gctx.fillStyle = st.color;
+    gctx.fillText(r.text, x, y);
+    railLabelStats.drawn++;
+    if (railLabelStats.names.length < 800) railLabelStats.names.push([r.cls, r.lon, r.lat, r.text, x, y]);
+  }
+}
+
 /* ---------- 水系标注（湖泊 / 河流名称） ----------
    2026-12-18 需求 2 + 3：
    · 需求 3（标签级别）：湖 / 河名称改成与「河山（山峰）名称」**同一级别**的标签 ——
@@ -1592,6 +1680,12 @@ function setRoadName(on) {
   if (cb) cb.checked = state.roadNameOn;
 }
 
+function setRailName(on) {
+  state.railNameOn = !!on;
+  const cb = document.getElementById('lyRailName');
+  if (cb) cb.checked = state.railNameOn;
+}
+
 /* ---------- 底图纹理管理 ----------
    两套底图：clean（矢量渲染的无路无字底图，地图模式）/ sat（卫星影像）。
    底图里不含道路与文字，所以开关公路网不再切换底图（旧的 noroads / satnoroads
@@ -1637,6 +1731,48 @@ async function applyBaseTexture(force) {
   baseTex.tex = tex; baseTex.kind = kind; baseTex.loading = null;
   uni.uMap.value = tex;
   return kind;
+}
+
+/* ---------- N17 港澳局部高细节底图 ----------
+   全国底图在香港/澳门仅约 25×20 px，推近后发糊。切到对应视图时，在 bbox 范围内
+   改用 z14 局部底图（与 atlas_clean 同配色，无路无字），其余视图保持全国底图。 */
+const detailTex = {};
+function applyDetail(code) {
+  const d = (DETAILS && code) ? DETAILS[code] : null;
+  if (!d || !d.png || !Array.isArray(d.bbox) || d.bbox.length !== 4) {
+    state.detailCode = '';
+    uni.uDetailOn.value = 0;
+    return;
+  }
+  const bb = d.bbox;
+  // 与 uvOfLonLat 同口径（墨卡托）：u=(lonToU(lon)-U0)/(U1-U0)，v=(latToV(lat)-V0)/(V1-V0)。
+  // 注意不要用线性纬度——地形网格 UV 是墨卡托参数，线性算出的 v 会整体偏移到地图北边。
+  const u0 = (lonToU(bb[0]) - U0) / (U1 - U0), u1 = (lonToU(bb[2]) - U0) / (U1 - U0);
+  const v0 = (latToV(bb[3]) - V0) / (V1 - V0), v1 = (latToV(bb[1]) - V0) / (V1 - V0);
+  uni.uDetailRect.value.set(u0, v0, u1, v1);
+  state.detailCode = code;
+  if (detailTex[code]) {
+    uni.uDetail.value = detailTex[code];
+    uni.uDetailOn.value = 1;
+    return;
+  }
+  const img = new Image();
+  img.onload = () => {
+    if (state.detailCode !== code) return;      // 视图已切走，丢弃过期加载
+    const tex = new THREE.Texture(img);
+    tex.flipY = false;                            // 与 makeBaseTexture 一致：图像顶部(北) → v=0
+    tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = true;
+    tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    tex.needsUpdate = true;
+    detailTex[code] = tex;
+    uni.uDetail.value = tex;
+    uni.uDetailOn.value = 1;
+  };
+  img.onerror = () => { if (state.detailCode === code) uni.uDetailOn.value = 0; };
+  img.src = d.png.indexOf('data:') === 0 ? d.png : 'data:image/png;base64,' + d.png;
 }
 
 /* ---------- 图层开关 ---------- */
@@ -2847,6 +2983,11 @@ function bindUI() {
     rnCb.checked = state.roadNameOn;
     rnCb.addEventListener('change', () => setRoadName(rnCb.checked));
   }
+  const rlnCb = document.getElementById('lyRailName');
+  if (rlnCb) {
+    rlnCb.checked = state.railNameOn;
+    rlnCb.addEventListener('change', () => setRailName(rlnCb.checked));
+  }
   const wnCb = document.getElementById('lyWaterName');
   if (wnCb) {
     wnCb.checked = state.waterNameOn;
@@ -2883,8 +3024,9 @@ function bindUI() {
       if (wcb) { wcb.checked = true; setWaterName(true); }
       const pcb = document.getElementById('lyPeakName');
       if (pcb) { pcb.checked = true; setPeakName(true); }
-      // N11：铁路图层全开（内部会按需懒加载 rail.js）
+      // N11：铁路图层全开（内部会按需懒加载 rail.js）；N14：铁路名称标注
       setRail(true);
+      setRailName(true);
       // 2026-12-18 需求 1（r91）：景区等级勾选框全开
       Object.keys(state.lvFilter).forEach(k => { state.lvFilter[k] = true; });
       syncLvChips();
@@ -3185,6 +3327,7 @@ function tick() {
   dedupeLabels(cand);                     // r92 需求 1：同屏重复的景区名只保留一个
   layoutWaterLabels(w, h);
   drawRoadLabels(w, h);
+  drawRailLabels(w, h);
   renderer.render(scene, camera);
 }
 /* ---------- r92 需求 1：景区重复 —— 同屏同名 / 近名标签只保留一个 ----------
@@ -3448,6 +3591,24 @@ async function boot() {
         stats: () => ({ total: roadLabelStats.total, cand: roadLabelStats.cand,
                         drawn: roadLabelStats.drawn, names: roadLabelStats.names.slice(),
                         boxes: roadLabelStats.boxes.slice() })
+      },
+      railLabels: {
+        present: !!RAILABELS, total: RLA.length,
+        on: () => state.railNameOn, set: setRailName,
+        active: () => state.railOn && state.railNameOn && railFadeNow >= 0.5,
+        stats: () => ({ total: railLabelStats.total, cand: railLabelStats.cand,
+                        drawn: railLabelStats.drawn, names: railLabelStats.names.slice(),
+                        boxes: railLabelStats.boxes.slice() })
+      },
+      // N17：港澳局部高细节底图（供门禁探针核验视图联动与采样范围）
+      details: {
+        present: !!DETAILS,
+        codes: DETAILS ? Object.keys(DETAILS) : [],
+        active: () => uni.uDetailOn.value > 0.5,
+        code: () => state.detailCode,
+        rect: () => { const r = uni.uDetailRect.value; return [r.x, r.y, r.z, r.w]; },
+        tex: () => { const t = uni.uDetail.value; return t && t.image ? [t.image.width, t.image.height] : null; },
+        size: c => { const d = DETAILS && DETAILS[c]; return d ? { w: d.width, h: d.height, bbox: d.bbox.slice() } : null; }
       },
       waterLabels: {
         present: !!WATERLABELS, total: WL.length,

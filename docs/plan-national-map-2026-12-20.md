@@ -138,6 +138,10 @@ regions/cn/
 | **N11** | 铁路 | `railways.json`（z8 概览级，仅 `class=rail`，独立懒加载分片 `rail.js`） | 同上 | 同上（已落地，见 handoff N11） |
 | **N12** | 公路名称标注 | `road_labels.json`（z6 高速 / z8 国道 `transportation_name`，按省界裁剪，独立首屏分片 `roadlabels.js`） | OpenFreeMap/OSM（© OSM，ODbL） | 数据检查（元数据/覆盖/间距/中文占比）+ 浏览器探针（河南视图实际绘制 + 开关 + 概览隐藏）+ 全量回归 |
 | **N13** | 铁路细分（高铁/普速） | `railways_hsr.json`（N11 精细几何 + 高铁走廊掩膜分类，`classes=[rail,hsr]`，复用 `rail.js` 懒加载分片） | OpenFreeMap/OSM 瓦片（© OSM，ODbL）+ CoMuNeLab 中国高铁网络（派生自 OSM，ODbL） | 数据检查（两类几何/段数/空间分布）+ 浏览器探针（两类网格/图例/开关/样式）+ 全量回归 |
+| **N14** | 铁路名称标注 | `rail_labels.json`（84 线路名 + 509 站名，首屏分片 `railabels.js`） | CoMuNeLab 高铁网络派生数据（OSM/ODbL） | 数据检查（名称/计数/噪声/间距）+ 浏览器探针（河南实际绘制 + 开关 + 概览隐藏）+ 全量回归 |
+| **N15** | 水系/山系加密 | `water_labels.json`（61→137）、`ranges.json`（59→106） | 人工整理（OSM + 公开地理资料） | 数据检查（计数/坐标/分片）+ 旧探针放宽后全量回归 |
+| **N16** | 港澳台景点补充 | `hkmo_tw_spots.json` → 合入 `spots.json`（7,521→7,772，HK61/MO24/TW166） | OpenFreeMap z14 POI（© OSM，ODbL）+ 香港官方 CSV + 人工整理 | 数据门禁 + 三视图 filter 探针 + 全量回归 |
+| **N17** | 港澳局部高细节底图 | `hk_detail.json` / `mo_detail.json`（z14 无路无字底图，注入 `base.js` 的 `window.__DETAILS`） | OpenFreeMap z14 瓦片（© OSM，ODbL） | 数据检查（资产/PNG/注入/运行时接口）+ 浏览器探针（视图联动/纹理加载/UV 范围）+ 全量回归 |
 
 > 进入 N5/N7 之前，先在 N4 收口时记录一份「单层体积/首屏时间实测」；若触及预算（§7），优先采用 LOD/简化或分片加载，不缩交付范围。
 
@@ -161,7 +165,14 @@ regions/cn/
 
 ---
 
-## 9. 盘上现状（2026-12-21，N13 铁路细分完成后更新）
+## 9. 盘上现状（2026-12-21，N14–N17 完成后更新）
+
+- **N14–N17 已落盘、全量回归全绿，但尚未 commit / push / 部署（用户未授权）**（详见 `docs/handoff-2026-12-21-n14-n17-detail.md`，自包含，提交白名单见 §5）：
+  - **N14 铁路名称**：`build_cn/make_cn_rail_labels.py` 从高铁网络派生数据抽 593 条（高铁线路名 84 / 车站名 509）→ `regions/cn/assets/rail_labels.json` → 首屏分片 `dist/cn/data/railabels.js`；`shared/app.js` 新增独立 `RLA` / `drawRailLabels()` / `#lyRailName` 开关与 `__app.layers.railLabels`，与 N12 公路标注互不干扰。`check_n14_rail_labels` 19/19、`n14_probe` 9/9（河南视图 4 条绘制）。
+  - **N15 水系/山系加密**：`build_cn/make_cn_water_ranges_dense.py` 幂等追加，水系 61→137、山系 59→106（河南仍 9 条，避免破坏 n2 断言）；`n3_probe` / `n2_probe` 硬编码计数已放宽，`check_n15_dense` 17/17。
+  - **N16 港澳台景点**：`build_cn/make_cn_hkmo_tw_spots.py` 用 z14 POI + 官方 CSV + 人工整理生成 770 条候选，`build_cn/merge_hkmo_tw_spots.py` 去重合并，`spots.json` 7,521→7,772（HK61/MO24/TW166）；港澳台不套大陆 A 级，`level=""`/`lvConf="low"`；`n16_probe` 9/9，n1/n4/n6/online_verify 硬编码已对齐。
+  - **N17 港澳局部高细节底图**：用户拍板「全国图内高细节视图」。`build_cn/fetch_hkmo_detail_tiles.py` 补齐 635 块 z14 瓦片，`build_cn/make_cn_hk_detail.py` 生成 HK 1024×727 / MO 640×898 无路无字底图，`shared/build.py` 注入 `window.__DETAILS`；`shared/app.js` 加 `uDetail/uDetailRect/uDetailOn` 与 `applyDetail()`，切到港澳视图时按 bbox 采样局部底图。**关键坑：UV 必须走墨卡托 `latToV`，线性纬度算出的采样窗口落在地图北边，detail 完全无效（截图哈希不变）**。澳门视图 `dist` 120→30（原 bbox 仅占 107×150 px）；`check_n17_detail` 31/31、`n17_probe` 11/11，截图肉眼复核海岸线/岛屿/建成区细节明显提升。
+  - **全量回归**：17 个浏览器探针 + 7 个数据门禁全部 EXIT=0（日志 `build/logs/final/`）。产物 `dist/cn/index.html` 853,958 B、`data/` 约 20.74 MB，单层 ≤8 MB、首屏 ≤30 MB 达标。
 
 - **N13 铁路细分（高铁/普速）已完成并上线（已提交 `a989d56` / 已推送 / 已部署，线上验收 18/18 PASS）**（详见 `docs/handoff-2026-12-21-n13-rail-hsr.md`，自包含，回执见 §9）：
   - 数据源结论：OpenFreeMap 全 zoom（z8–z14）`transportation` 层均无 `highspeed`/`usage` 字段（全量扫描 z9 7,117 条 rail `subclass` 全为 `rail`）→ 瓦片本身无法区分高铁/普速；公共 Overpass 端点全部故障 → 改用学术数据集 `CoMuNeLab/adaptsys_chinese_train_delays`（networks.skewed.de `railway_delays/china`，721 站 / 2,404 边，带 `highspeed=yes` 标签与线路名，派生自 OSM/ODbL）。
@@ -273,3 +284,7 @@ regions/cn/
 12. **N11 铁路（已完成并通过全部门禁，已提交 `6f0556a` / 已推送 / 已部署，线上 15/15 PASS）**：`regions/cn/assets/railways.json`（z8 缓存 1,980 块，仅 rail，17,820 段 / 89,172 点 / tol 0.004°，0.67 MB）+ `shared/build.py` 独立懒加载分片 `dist/cn/data/rail.js`（665,969 B，`window.__RAIL`，壳内 `__RAIL_META` / `__RAIL_URL`）+ `shared/app.js` 独立 `railGroup` / `ROAD_STYLE.rail` / `setRail` / `ensureRail` / `buildRailLegend` / `tick` 铁路循环 / `__app.layers.rail`，并抽出 `decodeRoadBlob` / `roadRibbonGeometry` 供公路与铁路共用；`check_n11_rail` PASS、`n11_probe` 12/12（`__READY=6179 ms`）、回归 n10 18/18、n9 14/14、n8 12/12、n7 31/31、n6 27/27、n4 22/22、n3 40/40、n2 33/33、n1 29/29、n1_regress 20/20、n0 31/31 FAIL=0；详见 `docs/handoff-2026-12-21-n11-rail.md`（含 §11 提交 / 推送 / 部署 / 线上验收回执）。
 13. **N12 公路名称标注（已完成并上线——提交 `ad5300c` / 已推送 / 已部署，线上验收 17/17 PASS）**：`regions/cn/assets/road_labels.json`（z6 高速 / z8 国道 `transportation_name`，1,439 条 / 48.3 KB / 852 唯一名，按省界裁剪）+ `shared/build.py` 自动打成首屏分片 `dist/cn/data/roadlabels.js`（`?v=f0f07068`）+ 零运行时改动（复用 `RL`/`drawRoadLabels`/`__app.layers.roadLabels`）；`check_n12_road_labels` PASS、`n12_probe` 9/9（河南视图 39 候选 / 6 条绘制含中文高速名、开关、概览隐藏、console error 0）；详见 `docs/handoff-2026-12-21-n12-road-labels.md`。
 14. **N13 铁路细分（已完成并上线——提交 `a989d56` / 已推送 `ad5300c..a989d56` / 已部署 11 文件远端 sha OK，线上验收 18/18 PASS）**：OpenFreeMap 瓦片全 zoom 无高铁属性 → 用户拍板「学术数据集掩膜」方案，用 `CoMuNeLab/adaptsys_chinese_train_delays`（派生自 OSM/ODbL）的 2,331 条 `highspeed=yes` 站点连线做走廊掩膜，把 N11 精细铁路段重分为 **5,524 段高铁 / 12,296 段普速**（`regions/cn/assets/railways_hsr.json`，几何逐位一致）；`shared/build.py` 优先读新资产回退旧资产，`shared/app.js` 加品红 `#c0248f` 高铁样式 + 两行色标（单一总开关兼容 N11 探针）；`check_n13_rail_hsr` 16/16、`n13_probe` 9/9、全量回归 14 探针全绿；详见 `docs/handoff-2026-12-21-n13-rail-hsr.md`（含 §9 回执）。下一图层由用户指定。
+15. **N14 铁路名称标注（已完成，未提交）**：`rail_labels.json` 593 条（84 线路名 + 509 站名，噪声过滤 + 同类独立抽稀）→ 首屏分片 `railabels.js`；`shared/app.js` 独立 `RLA` 系统 + `#lyRailName` 开关 + `__app.layers.railLabels`；`check_n14_rail_labels` 19/19、`n14_probe` 9/9（河南 4 条绘制）。详见 `docs/handoff-2026-12-21-n14-n17-detail.md` §2.1。
+16. **N15 水系/山系加密（已完成，未提交）**：水系 61→137、山系 59→106（河南山系保持 9 条）；`check_n15_dense` 17/17、n2 33/33、n3 40/40。详见 handoff §2.2。
+17. **N16 港澳台景点补充（已完成，未提交）**：`spots.json` 7,521→7,772（HK61/MO24/TW166），不套大陆 A 级；`n16_probe` 9/9，n1/n4/n6/online_verify 计数对齐。详见 handoff §2.3。
+18. **N17 港澳局部高细节底图（已完成，未提交）**：用户拍板「全国图内高细节视图」；z14 局部底图 HK 1024×727 / MO 640×898 注入 `window.__DETAILS`，切到港澳视图按 bbox 采样；**UV 必须墨卡托口径**、澳门 `dist` 120→30；`check_n17_detail` 31/31、`n17_probe` 11/11，全量回归 17 探针 + 7 数据门禁全绿。详见 handoff §2.4。下一棒：按 handoff §5 白名单提交（需授权）/ 部署 / 线上验收，或继续台湾局部高细节、港澳矢量路网等。
