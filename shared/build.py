@@ -134,6 +134,47 @@ def _merge_roads(objs):
     return {"meta": meta, "bbox": first.get("bbox"), "data": base64.b64encode(bytes(blob)).decode()}
 
 
+def _split_roads(obj, low_classes):
+    """N10：把合并后的 roads 按等级拆成两个懒加载分片。
+    high = 其余等级（motorway/trunk/primary，产物 roads.js，沿用 window.__ROADS），
+    low = low_classes（secondary，产物 roads_low.js，window.__ROADS_LOW）。
+    返回 (high_obj, low_obj)；没有 low 等级时 low_obj 为 None（保持单分片旧行为）。"""
+    m = obj.get("meta", {}) or {}
+    classes = list(m.get("classes") or [])
+    raw = base64.b64decode(obj.get("data", "") or "")
+    low_idx = [i for i, c in enumerate(classes) if c in low_classes]
+    high_idx = [i for i, c in enumerate(classes) if c not in low_classes]
+    if not low_idx or not high_idx:
+        return obj, None
+
+    def build(idx_list):
+        cmap = {old: new for new, old in enumerate(idx_list)}
+        out_cls = [classes[i] for i in idx_list]
+        blob = bytearray()
+        segs = pts = 0
+        counts = {c: 0 for c in out_cls}
+        i, n = 0, len(raw)
+        while i < n:
+            ci, cnt, x0, y0 = struct.unpack_from("<HHii", raw, i)
+            seg_len = 12 + 4 * (cnt - 1)
+            if ci in cmap:
+                blob += struct.pack("<HHii", cmap[ci], cnt, x0, y0)
+                blob += raw[i + 12:i + seg_len]
+                counts[classes[ci]] += 1
+                segs += 1
+                pts += cnt
+            i += seg_len
+        meta = dict(m)
+        meta["classes"] = out_cls
+        meta["labels"] = {c: (m.get("labels") or {}).get(c, c) for c in out_cls}
+        meta["counts"] = counts
+        meta["segments"] = segs
+        meta["points"] = pts
+        return {"meta": meta, "bbox": obj.get("bbox"), "data": base64.b64encode(bytes(blob)).decode()}
+
+    return build(high_idx), build(low_idx)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("code", help="区域代码（regions/<code>/ 的目录名）")
@@ -171,11 +212,12 @@ def main():
         sys.exit("缺 assets/elev.json 或 assets/admin_region.json: " + A)
     roads = load_json(os.path.join(A, "roads.json"), None)
     if roads is None and national:
-        # N7/N8/N9：全国图路网（高速+国道 z6、省道 z7 概览级）按等级分资产，构建期合并进同一 roads.js 懒加载，不进首屏
+        # N7/N8/N9/N10：全国图路网（高速+国道 z6、省道 z7、县道 z9 概览级）按等级分资产，构建期合并进同一 roads.js 懒加载，不进首屏
         parts = [x for x in (
             load_json(os.path.join(A, "roads_motorway.json"), None),
             load_json(os.path.join(A, "roads_trunk.json"), None),
             load_json(os.path.join(A, "roads_primary.json"), None),
+            load_json(os.path.join(A, "roads_secondary.json"), None),
         ) if x]
         roads = _merge_roads(parts) if parts else None
     places = load_json(os.path.join(A, "places.json"), None)
@@ -276,12 +318,19 @@ def main():
             ("base.js", base_js),
         ]
         extra_js = sea_js + mask_js + roadmask_js + ctrip_js + ctrip_poi_js
+        # N10：县道（secondary）单独成片 roads_low.js（z9 数据 6.8 MB，与高速/国道/省道合并会超 8 MB 单层预算）；
+        # 无 secondary 资产时保持单分片 roads.js 旧行为
+        shard_defs = []
+        if roads is not None:
+            high_obj, low_obj = _split_roads(roads, {"secondary"})
+            shard_defs.append(("roads.js", "window.__ROADS=" + dump_js(high_obj) + ";\n"))
+            if low_obj is not None:
+                shard_defs.append(("roads_low.js", "window.__ROADS_LOW=" + dump_js(low_obj) + ";\n"))
         opt = [
             ("spots.js", os.path.exists(os.path.join(RDIR, "spots.json")),
              "window.__SPOTS=" + dump_js(spots["spots"]) + ";\n"
              "window.__TIERS=" + dump_js(spots["tiers"]) + ";\n"
              "window.__PHOTOS=" + dump_js(ph) + ";\n"),
-            ("roads.js", roads is not None, "window.__ROADS=" + dump_js(roads) + ";\n"),
             ("places.js", places is not None, "window.__PLACES=" + dump_js(places) + ";\n"),
             ("roadlabels.js", road_labels is not None, "window.__ROADLABELS=" + dump_js(road_labels) + ";\n"),
             ("waterlabels.js", water_labels is not None, "window.__WATERLABELS=" + dump_js(water_labels) + ";\n"),
@@ -292,6 +341,7 @@ def main():
         for fn, ok, js in opt:
             if ok:
                 chunks.append((fn, js))
+        chunks.extend(shard_defs)
         names = set()
         for fn, js in chunks:
             names.add(fn)
@@ -301,18 +351,24 @@ def main():
             if fn.endswith(".js") and fn not in names:
                 os.remove(os.path.join(ddir, fn))
         # N7：roads.js 单独懒加载（window.__ROADS_URL），national split 的 <script> 标签里排除它
+        # N10：roads_low.js（县道分片）同样懒加载（window.__ROADS_LOW_URL），由运行时按 LOD 按需拉取
         # 2026-12-21：分片线上带 30 天 Cache-Control，URL 追加内容哈希 ?v=<sha8> 防旧分片与新壳错配
         def _vq(js):
             return hashlib.sha256(js.encode("utf-8")).hexdigest()[:8]
+        LAZY = ("roads.js", "roads_low.js")
         meta_js_split = meta_js
-        roads_vq = ""
+        shard_vq = {}
         for fn, js in chunks:
-            if fn == "roads.js":
-                roads_vq = "?v=" + _vq(js)
+            if fn in LAZY:
+                shard_vq[fn] = "?v=" + _vq(js)
         if roads is not None:
-            meta_js_split += "window.__ROADS_URL='data/roads.js%s';\n" % roads_vq
+            # 合并后的完整元数据（拆片前，含全部等级）写入壳：图例/统计在县道分片未加载时也完整
+            meta_js_split += "window.__ROADS_META=" + dump_js(roads["meta"]) + ";\n"
+            meta_js_split += "window.__ROADS_URL='data/roads.js%s';\n" % shard_vq.get("roads.js", "")
+            if "roads_low.js" in shard_vq:
+                meta_js_split += "window.__ROADS_LOW_URL='data/roads_low.js%s';\n" % shard_vq["roads_low.js"]
         tags = "<script>" + meta_js_split + "</script>\n" + "\n".join(
-            '<script src="data/%s?v=%s"></script>' % (fn, _vq(js)) for fn, js in chunks if fn != "roads.js")
+            '<script src="data/%s?v=%s"></script>' % (fn, _vq(js)) for fn, js in chunks if fn not in LAZY)
         out = out.replace("<script>/*DATA*/</script>", tags)
         out = out.replace("/*THREE*/", three).replace("/*APP*/", app)
         with open(dst, "w", encoding="utf-8") as f:

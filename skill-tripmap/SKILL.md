@@ -114,10 +114,11 @@ state.cur.dist = 相机到目标的距离，单位 km
 - 无头渲染参数：`--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --allow-file-access-from-files --hide-scrollbars --force-device-scale-factor=1`；视口 1600×950。
 - 大 JSON（高程 base64、地名、spots）**不要整行进上下文**；用 Python 只取需要的键。
 
-## 5. 部署到 MCode（skill 自身）
+## 5. 部署到 MCode / WorkBuddy（skill 自身）
 
 - 本 skill 源目录：`F:\soft\00selfmade\Flux_3Dtripmap\skill-tripmap\`（`SKILL.md` + `references/` + `scripts/`）。
-- 部署目录：`D:\Users\Duanyi\.minimax\skills\tripmap\`（**目录名必须 = frontmatter 的 `name`** = `tripmap`；源目录名 `skill-tripmap` 是仓库内的存放名，故意与技能 id 不同）。
+- Minimax（MCode）部署目录：`D:\Users\Duanyi\.minimax\skills\tripmap\`（**目录名必须 = frontmatter 的 `name`** = `tripmap`；源目录名 `skill-tripmap` 是仓库内的存放名，故意与技能 id 不同）。
+- WorkBuddy 部署目录（2026-12-21 起）：`C:\Users\Duanyi\.workbuddy-ai\skills\tripmap\`（同样目录名 = `tripmap`；从源目录整目录复制，新会话启动后生效；与 Minimax 部署副本保持同步）。
 - 校验：`node D:\Users\Duanyi\.minimax\.builtin-skills\skill-creator\scripts\lint-skill.js D:\Users\Duanyi\.minimax\skills\tripmap`（**在部署目录上跑**；源目录名不匹配会报 name≠dir）。
 - 地图产物上线：`python build\deploy_aiec.py` → `python build\_purge_cf.py` → 线上回读比 sha256（剔除 Jetpack `<link rel="EditURI">` 与 Cloudflare beacon）。
 - **路径口径**：reference 与脚本里出现的 `F:\soft\00selfmade\Flux_3Dtripmap\...` 是**本仓库的落盘位置**；换区域或换仓库时把仓库根替换掉即可（脚本对输入文件都是参数化的，没有硬编码）。

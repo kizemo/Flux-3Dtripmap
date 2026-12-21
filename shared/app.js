@@ -39,6 +39,9 @@ const ATLAS_URL = window.__ATLAS, ELEV = window.__ELEV;
 const CLEAN_URL = window.__ATLAS_CLEAN || null;  // 无路无字的矢量渲染底图（make_cleanbase.py）
 const REGION = window.__REGION || null;  // 行政区划边界并集（regions/<code>/assets/admin_region.json，make_region*.py 生成）
 let ROADS = window.__ROADS || null;      // 公路网图层（make_layers.py：OpenFreeMap 矢量瓦片）；全国图为分片懒加载，故用 let
+let ROADS_LOW = window.__ROADS_LOW || null;   // N10：县道分片（roads_low.js，仅 secondary），推到县道 LOD 距离内才按需加载
+const ROADS_META = window.__ROADS_META || null;  // N10：全国图合并后的完整路网元数据（拆片前），供图例与统计使用
+let roadsLowLoading = null;              // N10：县道分片加载 Promise
 const PLACES = window.__PLACES || null;  // 地名图层：省/市/县（DataV）+ 镇（矢量瓦片 place=town）
 const SAT_URL = window.__ATLAS_SAT || null;        // 卫星影像图集（make_basemaps.py：Esri World Imagery）
 const ROADLABELS = window.__ROADLABELS || null;    // 公路名称标注（make_road_labels.py：transportation_name 层的 ref / name）
@@ -1021,10 +1024,14 @@ function roadMaterial(cls) {
   });
 }
 
-function buildRoads() {
-  if (!ROADS || !ROADS.data || roadMeshes.length) return;
-  const q = ROADS.meta.quant || 10000;
-  const bin = atob(ROADS.data), n = bin.length;
+function buildRoads(src) {
+  // N10：改为可传入分片源（缺省为 ROADS 高速/国道/省道分片；ROADS_LOW 为县道分片）。
+  // 同一等级只建一次网格；已勾选关闭的等级（roadClassOn[cls]===false）保持关闭。
+  const SRC = src || ROADS;
+  if (!SRC || !SRC.data) return;
+  if (!src && roadMeshes.length) return;
+  const q = SRC.meta.quant || 10000;
+  const bin = atob(SRC.data), n = bin.length;
   const buf = new ArrayBuffer(n), u8 = new Uint8Array(buf);
   for (let i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
   const dv = new DataView(buf);
@@ -1034,7 +1041,11 @@ function buildRoads() {
     const ci = dv.getUint16(p, true), cnt = dv.getUint16(p + 2, true);
     let qx = dv.getInt32(p + 4, true), qy = dv.getInt32(p + 8, true);
     p += 12;
-    const cls = (ROADS.meta.classes || [])[ci] || 'secondary';
+    const cls = (SRC.meta.classes || [])[ci] || 'secondary';
+    if (roadMeshes.some(r => r.cls === cls)) {          // 该等级已建过：跳过（防重复建网格）
+      p += 4 * Math.max(cnt - 1, 0);
+      continue;
+    }
     const pts = [qx / q, qy / q];
     for (let i = 1; i < cnt && p + 4 <= n; i++) {
       qx += dv.getInt16(p, true); qy += dv.getInt16(p + 2, true); p += 4;
@@ -1097,7 +1108,7 @@ function buildRoads() {
     mesh.renderOrder = -1;               // 先于图钉的光环/光晕绘制
     roadGroup.add(mesh);
     roadMeshes.push({ cls, mesh });
-    roadClassOn[cls] = true;
+    if (roadClassOn[cls] === undefined) roadClassOn[cls] = true;
   });
   roadGroup.visible = state.roadOn;
 }
@@ -1623,6 +1634,26 @@ function ensureRoads(cb) {
   });
   roadsLoading.then(finish, () => {});
 }
+function ensureRoadsLow(cb) {
+  // N10：县道分片（roads_low.js）独立懒加载：推到县道 LOD 淡入距离内（或显式调用）才拉取并建网格
+  const finish = () => {
+    if (!ROADS_LOW || !ROADS_LOW.data) return;
+    buildRoads(ROADS_LOW);
+    if (cb) cb();
+  };
+  if (ROADS_LOW && ROADS_LOW.data) return finish();
+  const url = window.__ROADS_LOW_URL;
+  if (!url) return;
+  if (roadsLowLoading) { roadsLowLoading.then(finish, () => {}); return; }
+  roadsLowLoading = new Promise((res, rej) => {
+    const sc = document.createElement('script');
+    sc.src = url;
+    sc.onload = () => { ROADS_LOW = window.__ROADS_LOW || null; roadsLowLoading = null; res(ROADS_LOW); };
+    sc.onerror = () => { roadsLowLoading = null; rej(new Error('roads_low load failed')); };
+    document.head.appendChild(sc);
+  });
+  roadsLowLoading.then(finish, () => {});
+}
 function bindRoadClassUI() {
   document.querySelectorAll('#roadCls input').forEach(cb => {
     if (cb._bound) return;
@@ -1649,8 +1680,9 @@ function setBase(on) {
 function buildRoadLegend() {
   const host = document.getElementById('roadCls');
   if (!host || !ROADS) return;
-  const labels = ROADS.meta.labels || {}, counts = ROADS.meta.counts || {};
-  host.innerHTML = (ROADS.meta.classes || []).slice().reverse().map(cls => {
+  const rm = ROADS_META || ROADS.meta;          // N10：全国图用拆片前的合并元数据（含县道计数）
+  const labels = rm.labels || {}, counts = rm.counts || {};
+  host.innerHTML = (rm.classes || []).slice().reverse().map(cls => {
     const st = ROAD_STYLE[cls] || { color: '#fff' };
     const bar = st.double
       ? 'height:7px;background:linear-gradient(to bottom,transparent 0,' + st.color + ' 9%,' + st.color + ' 32%,' +
@@ -3022,6 +3054,13 @@ function tick() {
     u.uRoadPx.value = roadPx;
     u.uDouble.value = st.double ? clamp((w * roadPx - 1.7) / 0.5, 0, 1) : 0;
   });
+  // N10：未建网格的等级（县道分片尚未加载）也给出本帧 fade；进入县道淡入距离且高速分片已就绪时按需拉取 roads_low.js
+  ((ROADS_META && ROADS_META.classes) || []).forEach(cls => {
+    if (roadMeshes.some(r => r.cls === cls)) return;
+    roadFadeNow[cls] = (roadClassOn[cls] === false ? 0 : 1) * roadLodFade(cls, dist);
+  });
+  if (!ROADS_LOW && !roadsLowLoading && ROADS && ROADS.data && state.roadOn && roadClassOn.secondary !== false &&
+      roadLodFade('secondary', dist) > 0.004) ensureRoadsLow();
   drawPlaces(w, h);
   drawProvinces(w, h);
   dedupeLabels(cand);                     // r92 需求 1：同屏重复的景区名只保留一个
@@ -3241,12 +3280,16 @@ async function boot() {
     layers: {
       roads: {
         get present() { return !!(ROADS && ROADS.data); },
+        get lowPresent() { return !!(ROADS_LOW && ROADS_LOW.data); },
         get loading() { return !!roadsLoading; },
+        get lowLoading() { return !!roadsLowLoading; },
         on: () => state.roadOn,
-        get segments() { return ROADS && ROADS.meta ? ROADS.meta.segments : 0; },
-        get points() { return ROADS && ROADS.meta ? ROADS.meta.points : 0; },
-        get tol() { return ROADS && ROADS.meta ? ROADS.meta.tol : 0; },
+        get meta() { return ROADS_META || (ROADS && ROADS.meta) || null; },
+        get segments() { const m = ROADS_META || (ROADS && ROADS.meta); return m ? m.segments : 0; },
+        get points() { const m = ROADS_META || (ROADS && ROADS.meta); return m ? m.points : 0; },
+        get tol() { const m = ROADS_META || (ROADS && ROADS.meta); return m ? m.tol : 0; },
         load: cb => ensureRoads(typeof cb === 'function' ? cb : null),
+        loadLow: cb => ensureRoadsLow(typeof cb === 'function' ? cb : null),
         meshes: () => roadMeshes.map(r => ({ cls: r.cls, visible: r.mesh.visible, tris: r.mesh.geometry.index.count / 3 })),
         samples: cls => roadSamples[cls] || [],
         set: setRoad, setClass: setRoadClass,
