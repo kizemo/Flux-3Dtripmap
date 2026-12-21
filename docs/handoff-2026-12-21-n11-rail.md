@@ -1,6 +1,6 @@
 # Handoff · 2026-12-21 · N11 全国铁路（rail）
 
-> 自包含交接文档。读本文件即可掌握 N11 的背景、目标、本轮改动、验收证据、未验证项与下一棒。**本轮未 commit / 未 push / 未部署**（等待用户当轮授权，白名单见 §5）。
+> 自包含交接文档。读本文件即可掌握 N11 的背景、目标、本轮改动、验收证据、未验证项与下一棒。**已 commit / push / 部署**（用户当轮授权后执行，回执见 §11；白名单见 §5）。
 
 **一句话接力 prompt（新开会话直接复制）**：请先完整阅读 `F:/soft/00selfmade/Flux_3Dtripmap/docs/handoff-2026-12-21-n11-rail.md`、`F:/soft/00selfmade/Flux_3Dtripmap/docs/plan-national-map-2026-12-20.md` 与 `F:/soft/00selfmade/Flux_3Dtripmap/docs/naming-convention.md`，自行掌握项目背景、目标、进度与下一阶段计划后按计划推进下一层；未经授权不得 commit / push / 部署，提交只 `git add` handoff §5 白名单文件。
 
@@ -80,7 +80,7 @@
 5. **铁路无 LOD 分级**：z8 铁路线网稀疏（全国 1.78 万段，河南视图可见干线约十余条），区域视图默认距离（河南 870、四川 1389 等）下不会糊成一片，故不做按距离淡入；`railLod` 如需分级可在 `tick()` 铁路循环里加，与 `ROAD_LOD` 同构。
 6. **体积**：`dist/cn/data/` 9 文件 20,259,444 B（≈19.32 MiB）；`dist/cn/` 合计 21,102,310 B（≈20.12 MiB ≤ 80 MB）；壳 842,866 B（≤ 2 MB）；最大单层 `roads_low.js` 6,814,619 B（≤ 8 MB）；`rail.js` 665,969 B；首屏不加载任何 roads / rail 分片，`__READY` 6.2 s 与 N10 同档。
 
-## 5. 提交白名单（**本轮未提交**；授权后只 `git add` 以下文件，禁止 `git add -A`）
+## 5. 提交白名单（**已按此白名单提交**；仅 `git add` 以下文件，禁止 `git add -A`）
 
 - `M shared/app.js`（182,400 B，`37bd778b`）
 - `M shared/build.py`（19,629 B，`1ac90d7d`）
@@ -94,22 +94,22 @@
 - `?? docs/handoff-2026-12-21-n11-rail.md`（本文件）
 - `M docs/plan-national-map-2026-12-20.md`（§4.1 资产清单、§9/§10 更新为 N11）
 - `M docs/naming-convention.md`（cn 分片说明补 `rail.js` / `railways.json`）
-- `M docs/handoff-2026-12-21-n10-secondary.md`（**上一会话收尾更新，未提交**：顶部接力 prompt、§6/§7/§9/§10/§11 状态同步；顺带纳入本轮提交）
+- `M docs/handoff-2026-12-21-n10-secondary.md`（上一会话收尾更新：顶部接力 prompt、§6/§7/§9/§10/§11 状态同步；顺带纳入本轮提交）
 
 **禁止纳入**：`build/verify/*`、`build/smoke/*`、`build/logs/*`、`build_cn/cache/**`（含新增 `mvt8/` 1,980 块 86 MB）、`build_hn/**`、`reports/**`（`check_n11_rail.py`、`n11_probe.mjs`、`n11_visual.mjs`、`online_cn_check.py` / `online_verify.mjs` 修改、探针 JSON、截图、裁剪图、日志均不入库）。
 **注意**：`git status` 里 `build/verify/*` 的 M/?? 与 `build_hn/_*`、`build/logs/*`、`build/smoke/*`、`reports/*` 都是历史遗留未跟踪/已改文件，一律不 add。
 
 ## 6. 下一棒建议
 
-1. **提交 / 推送 / 部署需当轮用户授权**：若授权，按 §5 白名单显式 `git add` 后提交（建议标题 `feat(cn): add national railway layer (N11) with lazy rail shard`）；推送若遇本地代理 TLS 抖动，用 `git -c http.proxy= -c https.proxy= push origin main` 或改回默认代理重试（N10 回执经验）。
-2. **部署**：`C:\Python314\python.exe -X utf8 build\deploy_aiec.py --region cn`（默认 python 缺 paramiko）；`region_files` 递归收集 `dist/cn/**`，`data/rail.js` 自动包含，无需改脚本；部署后跑 `reports/online_cn_check.py`（已补 `data/rail.js`）与 `reports/online_verify.mjs`（已补 3 条 rail 断言，预期 15/15）。
+1. **提交 / 推送 / 部署已完成**（2026-12-21 用户授权「commit / push / 部署」后执行）：按 §5 白名单显式 `git add` 13 文件提交 `6f0556a`，`git push origin main` 成功（默认代理可用，无需绕代理），部署 10 文件远端 sha 全 OK，线上验收 15/15 PASS；详见 §11。本会话随后的 handoff 回执更新另行提交（docs only）。
+2. **部署命令存档**：`C:\Python314\python.exe -X utf8 build\deploy_aiec.py --region cn`（默认 python 缺 paramiko）；`region_files` 递归收集 `dist/cn/**`，`data/rail.js` 自动包含；部署后 `reports/online_cn_check.py` + `reports/online_verify.mjs`（线上 15/15）。
 3. **下一层由用户指定**：公路（N7–N10）与铁路（N11）已落地；候选方向如路名 / 铁路名标注（`road_labels.json`，OSM `transportation_name` 在 z8 有「连霍高速 / 大卢线」等名称）、铁路细分（高铁 / 普速 `subclass` 或 `usage`，z9+ 可能才带）、局部高细节包（`regions/sh` / `regions/henan` 已有高细节资产）、目录页登记 `cn`（`dist/index.html` / `dist/regions.json`，需用户授权）。
 4. **数据口径提醒**：OpenFreeMap z8 的 `rail` 只含概览级主要线路（支线 / 专用线在更高 zoom 才出现），`subclass` 抽样均为 `rail`（未见 `subway`/`tram` 混入；港铁 / 澳门轻轨属 transit 类不在本层）；如需更密线网再评估 z9 拆片。
 
 ## 7. 未验证 / 已知项
 
-- **未提交 / 未推送 / 未部署**（本轮无授权）：线上仍为 N10 版（`roads.js` `723819fc` + `roads_low.js` `280d1091`）；`dist/cn/data/rail.js` 与新版 `index.html` 仅在本地。
-- **真机 GPU 帧率未测**：铁路层仅 142,704 三角形、单网格，预估开销可忽略，但本轮只做了无头 SwiftShader 功能验收与截图人工看图；若授权部署可顺手跑 `reports/n10_gpu_fps.mjs` 或补 rail 断言。
+- **已提交 / 已推送 / 已部署**：线上为 N11 版（`index.html` `94da9b98` + `rail.js` `a08e1941`，公路分片 `723819fc` / `280d1091` 未变）；回执见 §11。
+- **真机 GPU 帧率未测**：铁路层仅 142,704 三角形、单网格，预估开销可忽略；本轮只做了无头 SwiftShader 功能验收与截图人工看图，未跑 `reports/n10_gpu_fps.mjs`。
 - **单省产物未重打包**：`shared/build.py` 改动只影响 national 模式；`n1_regress`（sh / henan 临时副本）20/20 通过证明单省路径无回归；`dist/sh`、`dist/henan` 未动。
 - **`build_cn/cache/mvt8/`（1,980 块、86 MB）为新增缓存，不入库**；新会话重跑生成器需要网络（约 3 分钟）或复用此缓存。
 - **铁路线在密集城市区会被景点标签遮挡**（与公路同理，属既有标签层级）；`rail` 颜色 `#2f5fd0` / 芯色 `#eaf2ff` 为本轮人工看图定稿，如需更醒目可调 `ROAD_STYLE.rail`。
@@ -142,8 +142,17 @@
 | `build_cn/make_cn_assets.py` | 33,484 | `f0dbb396` | about 文案同步 |
 | `reports/check_n11_rail.py` | 6,119 | `898aeab1` | PASS（不入库） |
 | `reports/n11_probe.mjs` | 12,150 | `8bbfc629` | 12/12 PASS（不入库） |
-| git HEAD | `4e07aa4` | — | N10 回执提交；本轮改动全部在工作区未提交 |
+| git HEAD | `6f0556a` | — | N11 功能提交（13 文件）；回执 docs 提交见 §11 |
 
 ## 10. 接力提示
 
-下一会话请先读（完整路径）：`F:/soft/00selfmade/Flux_3Dtripmap/docs/handoff-2026-12-21-n11-rail.md`（本文件）、`F:/soft/00selfmade/Flux_3Dtripmap/docs/plan-national-map-2026-12-20.md`、`F:/soft/00selfmade/Flux_3Dtripmap/docs/naming-convention.md`。本文件顶部「一句话接力 prompt」可直接复制使用；N11 已完成代码与门禁、**未提交/未推送/未部署**；任何提交/推送/部署仍需当轮用户授权，提交只 `git add` §5 白名单文件。
+下一会话请先读（完整路径）：`F:/soft/00selfmade/Flux_3Dtripmap/docs/handoff-2026-12-21-n11-rail.md`（本文件）、`F:/soft/00selfmade/Flux_3Dtripmap/docs/plan-national-map-2026-12-20.md`、`F:/soft/00selfmade/Flux_3Dtripmap/docs/naming-convention.md`。本文件顶部「一句话接力 prompt」可直接复制使用；N11 已完成代码、门禁、提交、推送与部署（§11）；**后续任何新提交 / 推送 / 部署仍需当轮用户授权**，提交只 `git add` 对应 handoff §5 白名单文件。下一层由用户指定。
+
+## 11. 提交 / 推送 / 部署 / 线上验收回执（2026-12-21，用户授权「commit / push / 部署」后执行）
+
+- **提交**：提交前逐一核对 §5 中 9 个关键文件大小与 sha256[:8] 与 handoff 记录一致（`ALL_MATCH=True`）；显式 `git add` §5 白名单 **13 文件**（未用 `git add -A`），`git diff --cached --name-only` 复核恰为 13 项、`--stat` 13 files changed, 839 insertions(+), 145 deletions(-)。提交 `6f0556a`（全 SHA `6f0556a6afb0313f17fa2d1f2a608ef829759f48`），标题 `feat(cn): add national railway layer (N11) with lazy rail shard`。`build/verify/*`、`build/logs/*`、`build/smoke/*`、`build_cn/cache/**`（含 mvt8 1,980 块 86 MB）、`build_hn/**`、`reports/**`、`.workbuddy-ai/` 均未入库。
+- **推送**：`git push origin main` 一次成功 `4e07aa4..6f0556a main -> main`（默认代理正常，无需绕代理）；`git ls-remote origin refs/heads/main` 回读 `6f0556a6afb0313f17fa2d1f2a608ef829759f48`，与本地 HEAD 一致。
+- **部署**：`C:\Python314\python.exe -X utf8 build\deploy_aiec.py --region cn`（日志 `build/logs/n11_deploy.log`）递归收集 `dist/cn/**` 共 **10 文件全部「远端 sha256 => OK」**：`index.html` 842,866 B `94da9b98…`（含 `__RAIL_META` / `__RAIL_URL='data/rail.js?v=362b7e1f'`）；`base.js` 2,897,743 B `469b478f…`；`elev.js` 400,477 B `2da30cc4…`；**`rail.js` 665,969 B `a08e1941…`（新增）**；`ranges.js` 14,915 B `f5ab6aff…`；`region.js` 350,690 B `0dfc8dad…`；`roads.js` 4,003,822 B `723819fc…`；`roads_low.js` 6,814,619 B `280d1091…`；`spots.js` 5,102,022 B `84120598…`；`waterlabels.js` 9,187 B `fd1ab35a…`。
+- **线上资源回读**（`reports/online_cn_check.py`，日志 `build/logs/n11_online_cn_check.log`）：`spots.js` / `roads.js` / `roads_low.js` / `rail.js` 四件线上字节数与 sha256[:8] 均与本地一致；线上 `index.html` 843,338 B vs 本地 842,866 B，差 472 B **逐行 diff 确认为托管平台注入**（`<head>` 后 WordPress Jetpack RSD `<link>` + `</body>` 前 Cloudflare beacon `<script>`），项目内容本身一致；首屏 6 个数据脚本带 `?v=`，无 rail 脚本（懒加载）。
+- **部署后线上验收**（`reports/online_verify.mjs`，日志 `build/logs/n11_online_verify.log`）：**15/15 PASS**（首屏 `__READY` 18121 ms）；新增 3 条 rail 断言全过——首屏未加载 `rail.js`、`__RAIL_URL='data/rail.js?v=362b7e1f'`、`__RAIL_META.classes=["rail"]`；原有 12 条（含 `__ROADS_META` 四类、roads/roads_low 懒加载、7521 站/7521 pins、console error=0）保持全绿。
+- **未做 / 已知项**：真机 GPU 帧率未测（铁路单网格 142,704 tris）；`dist/sh` / `dist/henan` 未重打包；目录页 `dist/index.html` / `dist/regions.json` 未登记 `cn`（需另授权）；本 §11 回执为 docs-only 收尾提交，与功能提交同轮推送。
