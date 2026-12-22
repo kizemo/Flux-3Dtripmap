@@ -51,6 +51,25 @@ UI_PAD_L, UI_PAD_R, UI_PAD_T, UI_PAD_B = 330.0, 16.0, 56.0, 64.0
 ALL_LAND_MIN_LAT = 17.5
 # 纵向二次平衡：bbox 的墨卡托中点投影后略偏下，按实测把视点北移该角度（0.7312°≈47 km）。
 ALL_LAT_ADJ = -0.7312
+# N24：面积较小的区域（港澳台、北京、天津、上海市）在全景 / 切换时按 UI 可见区
+# x[330,1584] × y[56,886] 完整拟合，取消 120 km 下限，使区域居中且尽量放大。
+SMALL_VIEW_CODES = {"xianggang", "aomen", "taiwan", "beijing", "tianjin", "shanghai"}
+SMALL_DIST_MIN = 26.0
+SMALL_MARGIN = 1.09
+# 视图名称 → 全拼（小写，无空格），用于左上角下拉按拼音首字母排序；
+# all 全国置顶，其余按 py 升序（等价于拼音字典序，同首字母内亦可稳定排序）。
+VIEW_PINYIN = {
+    "全国": "quanguo", "上海周边": "shanghaizhoubian", "上海": "shanghai",
+    "江苏": "jiangsu", "浙江": "zhejiang", "安徽": "anhui", "福建": "fujian",
+    "江西": "jiangxi", "山东": "shandong", "台湾": "taiwan", "河南": "henan",
+    "湖北": "hubei", "湖南": "hunan", "广东": "guangdong", "广西": "guangxi",
+    "海南": "hainan", "香港": "xianggang", "澳门": "aomen", "北京": "beijing",
+    "天津": "tianjin", "河北": "hebei", "山西": "shanxi", "内蒙古": "neimenggu",
+    "辽宁": "liaoning", "吉林": "jilin", "黑龙江": "heilongjiang", "陕西": "shaanxi",
+    "甘肃": "gansu", "青海": "qinghai", "宁夏": "ningxia", "新疆": "xinjiang",
+    "重庆": "chongqing", "四川": "sichuan", "贵州": "guizhou", "云南": "yunnan",
+    "西藏": "xizang",
+}
 
 
 def log(*a):
@@ -501,6 +520,31 @@ def gen_views():
         lat = round(v_to_lat((va + vb) / 2), 4)
         return {"lon": lon, "lat": lat, "dist": dist, "pitch": TOP_PITCH}
 
+    def fit_view_visible(bbox):
+        """N24：小区域按 UI 可见区完整拟合，补偿侧栏遮挡，取消 120 km 下限 → 尽量放大且完整居中。
+        可见区 x[UI_PAD_L, VIEW_W-UI_PAD_R] × y[UI_PAD_T, VIEW_H-UI_PAD_B]，中心 (957,471)，
+        画布中心 (800,475) ⇒ 视点需西移 dx=157px；纵向补偿 dy=-4px。"""
+        lon_min, lat_min, lon_max, lat_max = bbox
+        ua, ub = (lon_min + 180) / 360, (lon_max + 180) / 360
+        va, vb = lat_to_v(lat_max), lat_to_v(lat_min)
+        w = (ub - ua) / (U1 - U0) * MW
+        h = (vb - va) / (V1 - V0) * MH
+        eff_w = VIEW_W - UI_PAD_L - UI_PAD_R
+        eff_h = VIEW_H - UI_PAD_T - UI_PAD_B
+        dist = max(w / (0.828 * ASPECT * eff_w / VIEW_W), h / (0.828 * eff_h / VIEW_H)) * SMALL_MARGIN
+        dist = max(SMALL_DIST_MIN, round(dist))
+        km_per_px = 0.828 * dist / VIEW_H
+        dx = (UI_PAD_L + eff_w / 2) - VIEW_W / 2        # +157 px（右移可见区中心）
+        dy = (UI_PAD_T + eff_h / 2) - VIEW_H / 2        # -4 px（上移可见区中心）
+        lon_center = (lon_min + lon_max) / 2
+        lat_center = v_to_lat((va + vb) / 2)
+        lon = round(lon_center - dx * km_per_px / (EARTH_CIRC / 360), 4)
+        lat = round(lat_center + dy * km_per_px / 111.32, 4)
+        return {"lon": lon, "lat": lat, "dist": dist, "pitch": TOP_PITCH}
+
+    def view_fit(code, bbox):
+        return fit_view_visible(bbox) if code in SMALL_VIEW_CODES else fit_view(bbox)
+
     by_name = {u["name"]: u for u in adm["units"]}
 
     def union_bbox(units):
@@ -537,10 +581,14 @@ def gen_views():
     all_view = {"lon": lon, "lat": lat, "dist": dist, "pitch": TOP_PITCH}
     log("[views] all_bbox(land)=%s all_view=%s" % ([lon_min, lat_min, lon_max, lat_max], all_view))
 
-    views = [{
+    def with_py(entry):
+        entry["py"] = VIEW_PINYIN.get(entry["name"], entry["name"])
+        return entry
+
+    views = [with_py({
         "code": "all", "name": "全国", "title": "中国 · 3D 旅行地图",
         "view": all_view, "maskUnits": "all", "filter": None,
-    }]
+    })]
     missing = []
     order = []
     for g in cat["groups"]:
@@ -555,21 +603,27 @@ def gen_views():
             # 上海周边沿用 sh 基线视角距离（略近于纯俯视整幅，保持与旧图一致感）
             # N20：遮罩只含沪苏浙皖 + 上饶市（361100），江西其余 10 市不在遮罩内 ⇒ filter 追加
             # provCities 把江西收窄到上饶，避免地图上出现区域外的江西景点（164 站）
-            views.append({"code": "sh", "name": "上海周边", "title": "上海周边 · 3D 旅行地图",
+            views.append(with_py({"code": "sh", "name": "上海周边", "title": "上海周边 · 3D 旅行地图",
                           "view": v, "maskUnits": codes,
                           "filter": {"provinces": ["sh", "jiangsu", "zhejiang", "anhui", "jiangxi"],
-                                     "provCities": {"jiangxi": ["上饶"]}}})
+                                     "provCities": {"jiangxi": ["上饶"]}}}))
+            # N24：新增「上海」独立视图（仅上海市 310000，与「上海周边」并存），按可见区自适应放大
+            sh_unit = by_name.get("上海市")
+            if sh_unit:
+                views.append(with_py({"code": "shanghai", "name": "上海", "title": "上海 · 3D 旅行地图",
+                              "view": view_fit("shanghai", sh_unit["bbox"]), "maskUnits": [sh_unit["adcode"]],
+                              "filter": {"provinces": ["sh"]}}))
             continue
         pname = info["province"]
         u = by_name.get(pname)
         if not u:
             missing.append((code, pname))
             continue
-        views.append({
+        views.append(with_py({
             "code": code, "name": info["name"], "title": "%s · 3D 旅行地图" % info["name"],
-            "view": fit_view(u["bbox"]), "maskUnits": [u["adcode"]],
+            "view": view_fit(code, u["bbox"]), "maskUnits": [u["adcode"]],
             "filter": {"provinces": [code]},
-        })
+        }))
     log("[views] views=%d missing=%s" % (len(views), missing))
     log("[views] all_view=%s" % (all_view,))
     vp = os.path.join(ROOT, "regions", "cn", "views.json")

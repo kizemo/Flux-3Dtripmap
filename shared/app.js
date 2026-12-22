@@ -200,7 +200,7 @@ state.cur.dist = state.cam.dist;
 // Ctrl/Shift+点击逐级缩小；导览速度单独保留在「导览 1×」上。
 const ZOOM_REF = PANO_DIST;                             // 1× = 默认视角（= 全景取景距离 PANO_DIST）
 const ZOOM_STEPS = [0.5, 1, 1.5, 2, 3, 5, 8];
-const DIST_MIN = 26, DIST_MAX = NATIONAL ? Math.max(1700, PANO_DIST * 1.25) : 1700;   // 全国视图视距远大于分省
+const DIST_MIN = 14, DIST_MAX = NATIONAL ? Math.max(1700, PANO_DIST * 1.25) : 1700;   // N24：放宽下限，支持港澳小区域放大到榜单 zoomAll 阈值以内
 const zoomRatio = () => ZOOM_REF / Math.max(1, state.cur.dist);
 function fmtZoom(r) {
   const v = r >= 10 ? Math.round(r) : Math.round(r * 10) / 10;
@@ -834,7 +834,15 @@ function initNationalUI() {
   if (bt) bt.style.display = 'none';                 // 标题文字并入下拉，避免重复
   if (!sel) return;
   sel.innerHTML = '';
-  VIEWS.forEach(v => {
+  // N24：按视图名称拼音首字母排序（全国置顶，其余按 py 升序）；只排下拉展示顺序，VIEWS 数组不动。
+  const pyKey = v => (v.py || v.name || v.code || '').toLowerCase();
+  const ordered = VIEWS.slice().sort((a, b) => {
+    if (a.code === 'all') return -1;
+    if (b.code === 'all') return 1;
+    const ka = pyKey(a), kb = pyKey(b);
+    return ka < kb ? -1 : ka > kb ? 1 : 0;
+  });
+  ordered.forEach(v => {
     const o = document.createElement('option');
     o.value = v.code; o.textContent = v.title || v.name || v.code;
     sel.appendChild(o);

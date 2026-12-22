@@ -1,92 +1,111 @@
-# Flux-3Dtripmap · 3D 旅行地图集
+# Flux-3Dtripmap · 中国 3D 旅行地图集
 
-把中国各区域的 A 级景区放在真实地形上，做成**单文件、离线可用**的 3D WebGL 地图。
-每张地图双击 `.html` 就能打开，不用联网，不用安装。
+把全国 A 级景区放在**真实地形**上，做成可离线打开的单页 WebGL 3D 地图。双击 `.html` 即可运行，不需要服务器、不需要联网、不需要安装任何软件。
 
-## 已收录地图
+> 在线预览：<https://www.aiec.fun/tripmap/cn/index.html> · 目录页：<https://www.aiec.fun/tripmap/>
 
-| 区域 | 代码 | 产物 | 内容 | 状态 |
-| --- | --- | --- | --- | --- |
-| 上海周边（5 小时自驾圈） | `sh` | `dist/sh/index.html` | 2,578 个景点 · 31 个城市 · 约 28 MB | 已上线：<https://www.aiec.fun/tripmap/sh/> |
-| 河南 | `henan` | `dist/henan/index.html` | 245 个景点 · 18 个地市 · 9 条山系 · 约 12 MB | 已上线：<https://www.aiec.fun/tripmap/henan/> |
-| 全国统一图（N1 景点 + N2 山系 + N3 水系层） | `cn` | `dist/cn/index.html` + `dist/cn/data/*.js` | 35 个区域视图（全国 + 34 省/区域）· 区域遮罩 · 左上角下拉切换 · 2,822 个景点 · 49 城市 · 覆盖沪苏浙皖赣豫 · 59 条山系名称 + 61 条水系名称（按视图收窄） | 本地已构建（门禁通过），未上线 |
+## 为什么值得一看
 
-区域代码与目录命名规范见 [`docs/naming-convention.md`](docs/naming-convention.md)：每个区域一个
-`regions/<code>/`（`region.json` 区域参数 + `spots.json` 景点 + `assets/` 资产），用
-`python shared/build.py <code>` 打包成单文件 `dist/<code>/index.html`。
-
-**地图目录页**：`dist/index.html`（同目录 `dist/regions.json`），按七大分区索引 34 个省级行政区，
-卡片链接均为相对路径（`file://` 与线上通用）；由 `python shared/build_index.py` 生成，目录元数据在
-`regions/catalog.json`。已上线：<https://www.aiec.fun/tripmap/>（旧直链现为目录页，各区域在
-`/tripmap/<code>/`）。全国省份扩展路线图见
-[`docs/handoff-2026-12-19-migration-and-plan.md`](docs/handoff-2026-12-19-migration-and-plan.md)。
+| 维度 | 现状 |
+| --- | --- |
+| **景点规模** | 7,797 个景点、390 个城市、覆盖全部 34 个省级行政区；5A 359 / 4A 4,231 / 3A 1,123 / 2A 210 / 1A 11，另含港澳台 251 个无评级景点与 28 个榜单精选 |
+| **视图体系** | 36 个视图：全国总览 + 34 省级行政区 +「上海周边」5 小时自驾圈 + 独立的「上海」市域视图；左上角下拉按拼音首字母排序 |
+| **真 3D 地形** | 按真实高程抬升山脉与谷地，配分层设色、等高线、可调地形夸张倍数与日照方向 |
+| **高清水系与海陆** | 全国海域场区分开放海域与内陆湖泊；31+1 个省级视图按需加载 z9 无路无字高清水系底图 + 2048 局部高精度遮罩；港澳台另有 z14 / z11 超清底图 |
+| **完整领土表达** | 港澳台按区级 / 海岸线细化边界（香港 2,437 点，北部不再平齐）；南海诸岛 138 个岛礁、九段线 10 段、10 条注记，全国总览附可点击南海插图 |
+| **多级矢量图层** | 公路高速/国道/省道/县道四级 + 港澳 z14 详细街道 64,303 段；铁路普速/高铁 17,820 段；公路名 1,439、铁路名 593、山系 106、水系 137 条标注 |
+| **渐进式呈现** | 全景只显 5A 避免标签覆盖，随放大逐级放出 4A→3A→2A→1A→未评级；公路、路名、山系、水系均按镜头距离 LOD 淡入；小区域按屏幕可见区自适应放大并居中 |
+| **轻量与自包含** | 全国图拆成壳页 + 46 个按需懒加载分片，首屏仅 9 个，其余切到对应视图/缩放才加载；单省版为单文件 HTML；全部离线可用 |
 
 ## 它能帮你决定什么
 
-- **周末只有半天，去哪儿。** 景点按车程分成四档，图钉越高越近（上海按出发地 5 小时自驾圈；河南以郑州市中心为基准）。
-- **只想看 5A。** 侧栏点一下等级，地图、清单、导览一起收窄。
-- **想找某一类地方。** 搜「古镇」「梯田」「嵩山」或城市名，地图上只留下匹配的结果。
-- **这地方值不值得去。** 点图钉看主要看点、游玩提示、车程和里程；无配图的景点给文字介绍与外部链接。
-- **去完这里还能顺路去哪。** 详情里列出直线距离最近的 5 个景点，点一下跳过去。
-- **不想一个个点。** 按空格开始自动导览，从最近的一站一路飞到最远的。
+- **周末只有半天，去哪儿。** 景点按车程分档，图钉越高越近（上海按出发地 5 小时自驾圈；河南以郑州为基准）。
+- **只想看 5A，或按等级逐层展开。** 全景默认只显示 5A，放大后依次出现 4A / 3A / 2A / 1A，标签不打架；侧栏也可直接勾选等级。
+- **想找某一类地方。** 搜「古镇」「梯田」「嵩山」或城市名，地图与清单同步收窄。
+- **这地方值不值得去。** 点图钉看主要看点、游玩提示、车程与里程；详情列出直线距离最近的 5 个景点，点一下跳过去。
+- **去完这里还能顺路去哪。** 按空格开启自动导览，从一站飞到下一站。
+- **港澳怎么玩。** 港澳视图提供「必打卡 / 亲子 / 户外」榜单，全景只显榜单景点，放大后自动展开全部；香港麦理浩径 10 段 100 km 徒步路线可在图上高亮并查看分段。
 
 ## 地图本身
 
-- **地形是真的。** 山有多高、谷有多深按真实高程抬起来，配等高线和分层设色。
-- **两种底图。** 「地图」是干净的矢量底图，「卫星」是真实影像；顶栏随时切换。
-- **图层自己开关。** 公路网、地名、路名标注、山名都能单独关掉，图面干净不打架。
-- **超出范围的地方不画**，只剩深色背景，一眼看出哪儿出圈。
-- **放大不糊。** 公路和文字都是独立图层，全景只看得到高速和等级徽标，推近后才补出国道、省道和景区名。
-- **分享。** 选中景点后地址栏会带上它的编号，复制链接或刷新后还是这一站。
+- **地形是真的。** AWS/Mapzen terrarium 高程驱动真实起伏，配分层设色与等高线。
+- **两种底图。**「地图」为干净矢量底图，「卫星」为 Esri 真实影像，顶栏随时切换。
+- **水陆分得清。** 海域场把开放海域、近岸渐变与内陆湖泊区别着色，水系按 z9 重渲染，湖泊河流边界不再糊成一片。
+- **放大不糊、不卡。** 公路、铁路、路名、水系、山系都是独立图层与分片，按 LOD 分级加载；超出当前区域的部分以画布背景色遮罩，一眼看出边界。
+- **取景会照顾 UI。** 全国总览与小区域视图按「屏幕可见区」（扣除侧栏、顶栏、导览条）自适应拟合，区域完整居中且尽量放大。
+- **可分享。** 选中景点后地址栏带 `#/region=<code>/spot=<id>`，复制链接或刷新仍是这一站。
 
 ## 怎么操作
 
 | 想做的事 | 操作 |
 | --- | --- |
+| 切换区域 / 省份 | 左上角下拉（按拼音首字母排序） |
 | 平移 | 左键拖动 |
 | 转动视角 / 调俯仰 | Ctrl + 左键，或右键拖动 |
-| 缩放 | 滚轮；或点顶栏「缩放」逐级放大 |
+| 缩放 | 滚轮，或点顶栏「缩放」逐级放大 |
 | 看详情 | 点图钉，或点左侧清单 |
-| 换一站 | ← / → |
-| 自动导览 | 空格开 / 关 |
-| 回到全景 | 顶栏「全景」 |
+| 换一站 / 自动导览 | ← / →；空格开 / 关 |
+| 回到当前区域全景 | 顶栏「全景」 |
 | 收起侧栏 | 侧栏右缘的 ☰ |
 
-顶栏右侧可以调地形夸张倍数和日照方向。
+顶栏右侧可调节地形夸张倍数与日照方向；图层栏可单独开关公路、铁路、路名、水系、山系、徒步路线等。
+
+## 已收录地图与产物
+
+| 地图 | 代码 | 产物 | 说明 |
+| --- | --- | --- | --- |
+| 全国统一图（含 34 省级 + 上海周边 + 上海） | `cn` | `dist/cn/index.html` + `dist/cn/data/*.js` | 壳页 + 46 懒加载分片；线上 <https://www.aiec.fun/tripmap/cn/index.html> |
+| 上海周边（5 小时自驾圈） | `sh` | `dist/sh/index.html` | 单文件版；<https://www.aiec.fun/tripmap/sh/> |
+| 河南 | `henan` | `dist/henan/index.html` | 单文件版；<https://www.aiec.fun/tripmap/henan/> |
+| 目录页 | — | `dist/index.html`、`dist/regions.json` | 分区索引，卡片链接相对路径通用；<https://www.aiec.fun/tripmap/> |
+
+区域代码与目录命名规范见 [`docs/naming-convention.md`](docs/naming-convention.md)，各阶段交接与路线图在 [`docs/`](docs/)（最新：`docs/handoff-2026-12-22-n23-framing-and-deploy.md`）。
 
 ## 目录结构
 
 | 路径 | 说明 |
 | --- | --- |
-| `shared/` | 多区域共享层：`index_template.html`、`build.py`（区域打包器）、`build_index.py`（目录页生成器）、`app.js`、`app.css`、`vendor/three.min.js`；目录页探针 `probe_index.mjs` |
-| `regions/<code>/` | 每个区域一份数据：`region.json`（区域参数）、`spots.json`（景点）、`assets/`（高程、底图、路网、遮罩等）。`regions/cn/` 是全国统一图：`region.json`（`mode:"national"`）、`views.json`（35 个视图预设）、`assets/`（行政区边界、高程、底图、山系 `ranges.json`、水系 `water_labels.json`），脚本在 `build_cn/make_cn_assets.py`、`build_cn/make_cn_ranges.py` 与 `build_cn/make_cn_water.py` |
-| `regions/catalog.json` | 地图目录元数据：七大分区、34 个省级行政区的展示名 / 状态 / 版本日期 |
-| `dist/index.html`、`dist/regions.json` | 地图目录页与目录数据（由 `python shared/build_index.py` 生成） |
-| `dist/<code>/index.html` | 各区域产物（单文件、自包含）：`dist/sh/index.html`（上海周边）、`dist/henan/index.html`（河南）；全国图 `dist/cn/index.html` 为壳页 + `dist/cn/data/*.js` 分片数据包（`python shared/build.py cn`，`--single` 可单文件） |
-| `build/`、`build_hn/` | 上海周边版 / 河南版的取数与生成脚本（只写 `regions/<code>/assets/` 与 `regions/<code>/spots.json`）；多区域部署脚本 `build/deploy_aiec.py` |
-| `skill-tripmap/` | 把任意区域做成同规格地图的制作标准（技能 `tripmap`） |
-| `docs/` | 各阶段交接文档、路线图与命名规范（`naming-convention.md`） |
+| `shared/` | 多区域共享运行时：`index_template.html`、`app.js`、`app.css`、`vendor/three.min.js`、`build.py`（打包器）、`build_index.py`（目录页生成器） |
+| `regions/cn/` | 全国统一图数据与配置：`region.json`、`views.json`（36 视图预设）、`spots.json`、`assets/`（行政边界、高程、底图、海域场 `sea.png`、南海 `south_sea.json`、路网铁路、地名标注、32 张 `vdetail/*.png` 等） |
+| `regions/<code>/` | 单省版数据：`region.json`、`spots.json`、`assets/` |
+| `regions/catalog.json` | 地图目录元数据（七大分区 + 34 省级行政区） |
+| `build_cn/` | 全国图数据抓取 / 生成脚本（行政边界细化、海域场、高清水系底图、南海诸岛、路网铁路、榜单与徒步路线等） |
+| `build/`、`build_hn/` | 上海周边版 / 河南版的数据生成脚本；`build/deploy_aiec.py` 为部署脚本 |
+| `dist/` | 所有构建产物（目录页 + 各区域 HTML / 分片） |
+| `reports/` | 门禁探针、测试日志与验收截图 |
+| `skill-tripmap/` | 把任意区域复制成同规格地图的制作标准（技能 `tripmap`） |
+
+## 构建与校验
+
+```bash
+python shared/build.py cn          # 全国图 → dist/cn/index.html + dist/cn/data/*.js
+python shared/build.py cn --single # 全国图强制单文件
+python shared/build.py sh          # 上海周边单文件
+python shared/build_index.py       # 重建目录页
+```
+
+`build_cn/make_cn_assets.py` 由本地缓存与公开瓦片重新生成 `views.json` / `region.json`；`python -X utf8 build_cn/make_cn_assets.py views` 只重算视图与配置。资产源数据的抓取脚本都支持幂等重跑。
 
 ## 需要知道的边界
 
-- **车程是估算。** 按高速里程折算并留了拥堵余量，不是实时路况。
-- **范围是行政区划近似。** 范围取景点所在设区市的边界并集，不是真实路网等时圈，所以边界是县域形状而不是平滑曲线。
-- **等级来自公开名录。** 少数景点的等级口径与官方名录可能有出入。
-- **文字介绍质量不一。** 手工整理的景点有具体看点和建议；批量导入的景点只有概要。
-- **河南版照片。** 当前 245 个景点暂未配实拍图，详情页为文字介绍；山系标签（嵩山、太行山等）高度为常识值，未逐条联网核验。
+- **车程是估算。** 按高速里程折算并留拥堵余量，不是实时路况。
+- **范围是行政区划近似。** 区域遮罩取行政区外环并集，不是真实路网等时圈，边界呈县域折线。
+- **等级来自公开名录。** 少数景点等级口径与官方名录可能略有出入；港澳台无 A 级评定，按无评级处理。
+- **景点照片。** 全国图景点为无图占位卡（文字介绍 + 外部链接）；上海单省版含部分实拍照片，逐张标注来源。
+- **部分锚点为常识值。** 山系 / 水系名称的代表点坐标未逐条联网核验。
 
 ## 数据来源与版权
 
 | 内容 | 来源 |
 | --- | --- |
 | 地形高程 | AWS terrain-tiles / Mapzen terrarium（CC-BY） |
-| 地图底图、公路、路名 | OpenFreeMap 矢量瓦片（© OpenStreetMap contributors，ODbL） |
+| 矢量底图、高清水系、公路、路名 | OpenFreeMap 矢量瓦片（© OpenStreetMap contributors，ODbL） |
 | 卫星影像 | © Esri World Imagery |
-| 行政区划、地名 | 阿里云 DataV GeoAtlas |
-| 景点名录 | 公开 A 级景区名录（roam 官方名录、china-scenic-atlas）与手工整理 |
-| 景点照片（上海版） | 网络检索所得实拍照片，详情页逐张标注来源；版权归原作者与来源平台所有 |
-| 山系 / 水系名称 | 公开地理资料人工整理（锚点坐标为常识值，未逐条联网核验） |
+| 行政区划、南海九段线 | 阿里云 DataV GeoAtlas |
+| 景点名录 | 公开 A 级景区名录（文旅部名录、china-scenic-atlas、siya-xing-hu/roam）与手工整理 |
+| 高铁分类 | CoMuNeLab 中国高铁网络（派生自 OSM，ODbL） |
+| 徒步路线 | OpenStreetMap `route=hiking` 关系（© OSM contributors，ODbL） |
 
 ## License
 
-代码以 [MIT](./LICENSE) 发布。地图与影像数据的版权与许可见上表，不随 MIT 许可转移。
+代码以 [MIT](./LICENSE) 发布。地图、影像与数据版权见上表，不随 MIT 许可转移。
