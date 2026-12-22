@@ -105,3 +105,57 @@ app/
 1. 是否采纳**方案 A（Win32 + 系统 WebView2，C/C++）**？
 2. 分发形态：绿色免安装版，还是同时要 NSIS 安装器？
 3. 是否仅做 Windows 版？
+
+> **用户已确认（2026-12-22 22:00）**：采纳方案 A；绿色版 **+ NSIS 安装器**；本期 Windows 版并预留后续跨平台扩展。以下为实施结果。
+
+---
+
+## 8. 实施结果（2026-12-22）
+
+按方案 A 完成 M1–M4，代码位于 `app/`：
+
+```
+app/
+  native/
+    tripmap.c          # Win32 + WebView2 宿主源码（单 C 文件，约 400 行）
+    tripmap.rc / .ico  # 图标与版本信息
+    build.bat          # 直设 MSVC 环境变量编译（不依赖 vcvars64.bat / reg.exe）
+    installer.nsi      # NSIS 3.x 安装/卸载脚本
+    sdk/               # WebView2.h + WebView2EnvironmentOptions.h + WebView2LoaderStatic.lib
+  dist/cn/             # 复用现有构建产物（index.html + 46 data 分片，27.5 MB）
+  tripmap.exe          # 宿主程序，199,680 B
+  README.txt           # 使用说明
+  .gitignore
+  Flux-3Dtripmap-Portable-1.0.0.0.zip    # 绿色免安装版，14.55 MB（49 项）
+  Flux-3Dtripmap-Setup-1.0.0.0.exe       # NSIS 安装器，12.45 MB（LZMA）
+```
+
+### 实现要点
+- **纯 C 单源文件**，静态链接 `WebView2LoaderStatic.lib`，无需分发任何 DLL；宿主 exe 约 195 KB。
+- 虚拟域名映射 `http://tripmap.local/` → `<exe>\dist\cn`（规避 `file://` 分片脚本/CORS 限制），实测 `SetVirtualHostNameToFolderMapping` 与 `Navigate` 均返回 `S_OK`。
+- `NewWindowRequested` 拦截 `target="_blank"`，用 `ShellExecuteW` 交系统默认浏览器打开。
+- 单实例命名互斥体 + 已运行实例窗口前置；关闭时释放 `ICoreWebView2Controller` 并 `Close`。
+- 默认 1440×900、最小 1024×700、居中；标题「中国 3D 旅行地图」。
+- 内置 `--selftest <out.json>` / `--devtools` / `--userdata` 便于真机验收。
+
+### 实测数据（回填资源目标）
+| 指标 | 计划目标 | 实测 | 结论 |
+| --- | --- | --- | --- |
+| 宿主 exe | < 1 MB | **199,680 B（195 KB）** | ✅ |
+| 绿色版 zip | ≈28–30 MB | **14.55 MB**（49 项，含 46 分片，解压 27.52 MB） | ✅ 更优 |
+| NSIS 安装器 | ≈28–30 MB | **12.45 MB**（LZMA 固体压缩） | ✅ 更优 |
+| 宿主进程工作集（WebView2 环境初始化后） | < 20 MB | **约 58–60 MB** | ⚠️ 高于预期，见下 |
+| 地图数据一致性 | 与 `dist/cn/` 一致 | 47 个文件 sha256 全部一致 | ✅ |
+
+> 宿主进程工作集实测约 59 MB，高于计划中 <20 MB 的乐观估计（主要来自静态链接的 WebView2Loader 与宿主初始化时加载的系统模块）；相较 Electron（200–300 MB）仍低一个数量级，且 exe 体积与分发包显著更优。真正的 WebGL 渲染开销在 WebView2 渲染进程，与浏览器打开同页相当，属不可避免部分。
+
+### 验收状态与重要说明
+- **宿主逻辑验证通过**：Win32 窗口创建、图标/标题、COM 初始化、WebView2 环境/控制器创建、虚拟域名映射（`hr=0`）、导航（`hr=0`）、单实例、退出清理均正常。
+- **内置地图数据验证通过**：`app/dist/cn/index.html` 与已上线、已回归的 `dist/cn/` 字节一致；以该文件运行 N24 浏览器门禁探针 **16/16 PASS**（ready 6.8 s，console error 0）。
+- **本沙箱环境的渲染限制（非 APP 缺陷）**：当前受控沙箱对所有「嵌入式 WebView2 子进程」施加了内存压力策略，WebView2 渲染进程在启动约 1 s 内即被终止（`Breadcrumbs` 显示 `RenderProcessGone` + `Memory Pressure: Critical`），导致窗口空白；即便加载最简单的 `HELLO WEBVIEW2` 测试页、切换 `--userdata`/SwiftShader 参数或从 PowerShell 启动，结果一致。而同一沙箱下 Playwright 驱动的系统 Edge 渲染同一 `dist/cn/index.html` 完全正常（N24 16/16 PASS），机器物理内存 64 GB / 空闲 36 GB。由此确认是**沙箱对 `--embedded-browser-webview` 渲染子进程的限制**，不是宿主或地图代码问题。
+- **待真机最终验收**：在普通 Windows 桌面（无沙箱限制）双击 `tripmap.exe` 或安装器后，用 `--selftest` 验证 `__READY===true`、36 视图切换、console error 0，并实测冷启动与常驻内存。
+
+### 后续（预留）
+- macOS / Linux 平台壳（用户表示后续考虑，不在本期最小资源目标内）。
+- 若需进一步缩减宿主工作集，可改用动态加载 `WebView2Loader.dll` 或 Rust `windows-rs` 壳评估。
+

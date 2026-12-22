@@ -1,0 +1,8 @@
+# Runtime cache
+WebView2Data/
+# Build intermediates
+native/*.obj
+native/*.res
+native/tripmap.exe
+# Test profiles
+app_profile_*/
