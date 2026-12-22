@@ -79,7 +79,24 @@
 
 ## 5. 提交 / 推送 / 部署 / 线上验收回执
 
-（部署后回填）
+**提交（N18–N21 合并一次）**
+- `git add` 按 §4 白名单显式列出 31 个文件（14 `A` + 17 `M`），`git diff --cached --name-status` 核对无禁止路径（`reports/` `build/logs/` `build/verify/` `build/smoke/` `build_cn/cache/` `build_hn/` `.workbuddy-ai/` `railways.json` 均未暂存）；提交前逐文件复核大小与 sha8，与 §4 表一致。
+- commit `56c45c5`（完整 `56c45c55e6ca51ac3893224f406bf2e703a1f7a3`）：`feat(cn): add TW detail, HK/MO detailed roads, region pano, SH scope, HK/MO rankings, MacLehose trail and national topbar button (N18-N21)`；`31 files changed, 2177 insertions(+), 92 deletions(-)`，14 个新文件（4 脚本 + 4 资产 + 2 分片 + 4 文档）。
+- 工作区仍有未暂存改动：`build/verify/*`（回归产物，长期未入库）、`build/verify_layers.log`、以及 `reports/**` / `build/logs/**` / `build_hn/**` / `build_cn/cache/**` / `.workbuddy-ai/` 等未跟踪文件，按约定不入库。
+
+**推送**
+- `git push origin main` → `66a4728..56c45c5  main -> main`（`https://github.com/kizemo/Flux-3Dtripmap.git`），本地 `main` 与 `origin/main` 同步于 `56c45c5`。
+
+**部署（aiec.fun）**
+- `py -3 build/deploy_aiec.py --region cn` → EXIT=0，14/14 文件上传远端 sha256 与本地一致（日志 `build/logs/final_n21/deploy.log`）：
+  `cn/index.html` 882,443 B `8ada6770`；`data/base.js` 3,680,232 `f988c831`；`elev.js` 400,477 `2da30cc4`；`rail.js` 666,104 `794b4c33`；`railabels.js` 19,753 `830cd5e8`；`ranges.js` 19,126 `d64d3076`；`region.js` 350,690 `0dfc8dad`；`roadlabels.js` 49,525 `7725d278`；`roads.js` 4,003,822 `723819fc`；`roads_hkmo.js` 1,534,735 `88028ba4`；`roads_low.js` 6,814,619 `280d1091`；`spots.js` 5,251,426 `c8033196`；`trails.js` 22,876 `52da28c5`；`waterlabels.js` 15,645 `31a210e3`。
+- 远端落盘 `/var/www/wordpress/tripmap/cn/`；可访问地址：全国图 `https://www.aiec.fun/tripmap/cn/index.html`、目录页 `https://www.aiec.fun/tripmap/`、本地发布件 `F:/soft/00selfmade/Flux_3Dtripmap/dist/cn/index.html`。
+
+**线上验收**
+- `py -3 -u reports/online_cn_check.py` → EXIT=0，**SAME 14/14**（日志 `build/logs/final_n21/online_cn_check.log`）：13 个 data 分片线上与本地产物**逐字节一致**；`index.html` 线上比本地多 472 B，经逐行比对确认为宿主层注入（WordPress/Jetpack 在 `<head>` 后插入 `EditURI` link 105 B；Cloudflare Web Analytics 在 `</body>` 前插入 `beacon.min.js` module 脚本 367 B 且额外追加一个 `\n`），剥除两段注入后与本地**逐字节一致**；壳内标记 `全国地图界面` / `__TRAILS_URL` / `__ROADS_HKMO_URL` / `__HKMO_RANKINGS` / `__TRAILS_META` / `id="viewSH"` 全 True；懒加载 URL 均带 `?v=`（`roads.js?v=af59318d`、`roads_low.js?v=4805a35d`、`roads_hkmo.js?v=7190b850`、`rail.js?v=8c74c53e`、`trails.js?v=3ccd8377`）。
+- `node reports/online_verify.mjs` → EXIT=0，**39/39 PASS**（ready 16,596 ms，日志 `build/logs/final_n21/online_verify.log`）：含 N18–N21 全部断言——三区 `__DETAILS`、香港 detail 1024×727、香港 hkmo 6 网格 / 189,374 三角面、hk-must 16 站 ↔ 放大 78 站 ↔ 缩回 16 站、麦理浩径 1 路线 2,130 三角面 + `hk-217` 高亮 10 段、上海周边 2,872 站（江西仅上饶 53）、上海周边点「全景」留 `sh`、**顶栏按钮=全国（无「上海周边」）+ title 正确**、**河南点「全国」→ `all` / `#/region=all` / 相机 `lon 104.299, lat 31.9513, dist 5304` / 可见 7,797 站**、console error 0。
+
+**收尾提交**：§5 回填单独一次 docs 提交（仅 `docs/handoff-2026-12-22-n21-home-button-deploy.md`），推送 `origin main`，见本节顶部 commit 之后的下一条 `docs(n18-n21)` 提交。
 
 ## 6. 下一棒建议
 
@@ -94,3 +111,5 @@
 - **`check_n20.py` 源码断言过宽**：原断言「`if (NATIONAL) { applyView('all', {}); return; }` 不在 app.js 中」用于防止 `viewAll` 写死回全国；N21 的 `viewSH` 合法使用同一行导致误报，已改为只检查 `viewAll` 处理块（`viewAll` → `viewSH` 之间）。
 - **G 盘矢量 PDF 预览**：本机无 PyMuPDF/Ghostscript，`pip install pymupdf` 超时；改用 `pypdf` 读内容流 + 自写 PIL 光栅器（`build/logs/gmap/render_pdf_vec.py`）出预览；CorelDRAW 导出的 `.pdf/.ai` 使用了 CMYK/`sc` 色彩空间，预览不完整但足以判性质。中文路径下 `cv2.imread` 失败，需 `np.fromfile + cv2.imdecode`；超大 TIFF（>2 亿像素）解码易 OOM。
 - **单省探针依赖 `#viewSH` id**：`build_hn/probe_hn.mjs` 直接 `getElementById('viewSH').click()`，所以只改文案与 NATIONAL 分支行为，不改 id。
+- **线上 `index.html` 必然比本地多 ~472 B**：WordPress/Jetpack 注入 `EditURI` link（105 B）+ Cloudflare Web Analytics 注入 `beacon.min.js` module 脚本（367 B，含尾部 `\n`），仅浏览器 UA 触发（curl 只拿到 Jetpack 那段）。旧版 `online_cn_check.py` 直接逐字节比 index.html 会假红；现已改为剥除两段已知注入后比较，并打印注入片段留档。
+- **aiec.fun 大文件分片读取偶发 30 s 超时**：旧脚本单次 `urlopen(timeout=30)` 无重试，`data/elev.js` 等会 `TimeoutError: read operation timed out`；现脚本改为 `timeout=120` + 最多 4 次退避重试 + `Accept-Encoding: identity` + `py -3 -u` 无缓冲输出。
