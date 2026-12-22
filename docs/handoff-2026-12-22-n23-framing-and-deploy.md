@@ -56,6 +56,12 @@
 - **地址**：线上 `https://www.aiec.fun/tripmap/cn/index.html`；本地 `F:/soft/00selfmade/Flux_3Dtripmap/dist/cn/index.html`。
 - 本回执回填后单独提交文档修订并推送（不触发重新部署，页面内容未变）。
 
+### N24 同步上线回执（2026-12-22 21:30）
+- 代码提交 `e3b3dca`（10 文件）+ 文档修订 `574f415`，已推送 `main`。
+- 部署 `py -3 build/deploy_aiec.py --region cn`：首页 + **46 个 data 文件**（新增 `vdetail_shanghai.js`）远端 sha256 全部一致。
+- 线上验收：`online_cn_check` SAME 14/14、`online_verify` 39/39（ready 19.9s）、`n24_probe` 16/16、`n23_probe` 17/17、`n22_probe` 40/40（首次网络抖动 ready 70s 导致 detail 分片未就绪，复跑 16.4s 全绿）。
+- 线上地址不变：<https://www.aiec.fun/tripmap/cn/index.html>。
+
 ## 6. 下一棒建议
 
 1. 真机 GPU 帧率复测（N22+N23 新增 31 张 detail 纹理、1536² 海域纹理、2D 九段线描边、动态闸门逐帧判定）。
