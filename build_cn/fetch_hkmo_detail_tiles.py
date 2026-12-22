@@ -24,7 +24,7 @@ os.makedirs(CACHE, exist_ok=True)
 TILEJSON = "https://tiles.openfreemap.org/planet"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126 Safari/537.36"
 AREAS = {
-    "hk": {"bbox": [113.80, 22.16, 114.44, 22.58], "z": 14},
+    "hk": {"bbox": [113.80, 22.11, 114.48, 22.60], "z": 14},
     "mo": {"bbox": [113.52, 22.10, 113.62, 22.23], "z": 14},
     "tw": {"bbox": [119.35, 21.85, 122.10, 25.35], "z": 11},
 }

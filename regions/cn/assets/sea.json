@@ -1,0 +1,27 @@
+{
+ "built": "build_cn/make_cn_sea.py",
+ "source": "atlas_clean.jpg",
+ "grid": [
+  1536,
+  1536
+ ],
+ "down": 2,
+ "kmPerPx": [
+  4.324,
+  4.042
+ ],
+ "dOpenKm": 12.0,
+ "coreMinFrac": 0.02,
+ "dSeaKm": 12.0,
+ "dGeoKm": 40.0,
+ "dGradLo": 8.0,
+ "dGradHi": 40.0,
+ "waterFrac": 0.3767,
+ "gateFrac": 0.3363,
+ "bounds": [
+  67.5,
+  0.0,
+  135.0,
+  55.7765730186677
+ ]
+}

@@ -302,3 +302,9 @@ canvas#geo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button:hover{background:rgba(255,255,255,.12)}
 .seg button.on{background:#f4a261;color:#1b1206;font-weight:700}
+
+/* ---------- N22：南海诸岛插图（全国总览视图右下角，点击跳到海南 / 南海诸岛视图） ---------- */
+#southSeaInset{position:absolute;right:16px;bottom:76px;width:178px;height:226px;z-index:12;
+  border-radius:10px;border:1px solid rgba(132,182,222,.5);background:rgba(8,22,36,.86);
+  box-shadow:0 8px 26px rgba(0,0,0,.42), inset 0 0 0 1px rgba(255,255,255,.04);cursor:pointer;transition:.15s}
+#southSeaInset:hover{border-color:rgba(255,210,130,.85);background:rgba(10,28,46,.92)}

@@ -52,6 +52,15 @@ const SAT_URL = window.__ATLAS_SAT || null;        // 卫星影像图集（make_
 const ROADLABELS = window.__ROADLABELS || null;    // 公路名称标注（make_road_labels.py：transportation_name 层的 ref / name）
 const RAILABELS = window.__RAILABELS || null;      // N14 铁路名称标注（make_cn_rail_labels.py：线路名 + 高铁站名）
 const DETAILS = window.__DETAILS || null;          // N17/N18 港澳台局部高细节底图（make_cn_hk_detail.py：港澳 z14 / 台湾 z11 无路无字底图）
+// N22：省级视图高清水系底图（z9，按视图懒加载分片 data/vdetail_<code>.js，清单由 build.py 注入壳）
+const VDETAIL_META = window.__VDETAIL_META || null;
+const VDETAIL_URLS = window.__VDETAIL_URLS || null;
+function detailMeta(code) {
+  if (!code) return null;
+  if (DETAILS && DETAILS[code]) return DETAILS[code];
+  if (VDETAIL_META && VDETAIL_META[code]) return VDETAIL_META[code];
+  return null;
+}
 // N20：港澳全景榜单（{meta:{zoomAllFactor,defaults}, rankings:[{id,prov,name,spots:[id…]}]}；只含榜单元数据，景点本身已在 spots 内）
 const HKMO_RANK = window.__HKMO_RANKINGS || null;
 const RANKINGS = HKMO_RANK && Array.isArray(HKMO_RANK.rankings) ? HKMO_RANK.rankings : [];
@@ -65,6 +74,10 @@ const VIEWS = NATIONAL && Array.isArray(window.__VIEWS) ? window.__VIEWS : [];
 let currentView = null;                           // 当前区域视图（{code,name,title,view,maskUnits,filter}）
 let camTween = null, maskTween = null;            // R3 平滑切换：相机补间 / 遮罩交叉淡入
 const WATER_MAX = 1.5;                   // 高程 ≤ 该值视为水面（仅用于山峰标注时排除水面）
+// N23：省级视图等级渐进显示。全景（dist≈viewDist）只显示 5A；推近到各档比例后依次显示
+// 4A → 3A → 2A → 1A → 未评级，直到全部出现。港澳台景点无 A 级评定，不受该规则约束。
+const LV_FRAC = [Infinity, 0.78, 0.58, 0.42, 0.30, 0.20];
+const LV_UNRATED_VIEWS = ['xianggang', 'aomen', 'taiwan'];
 
 const R_EARTH = 6371.0, EARTH_CIRC = 40030.173;   // km
 const mercY = lat => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360));
@@ -166,6 +179,8 @@ const state = {
   // N20：港澳全景榜单筛选（rankProv = 港澳视图代码；rankFilter = 榜单 id / 'all'；rankZoomAll = 已放大到显示全部）
   rankProv: '', rankFilter: null, rankZoomAll: false,
   trailOn: true,         // N20：徒步路线图层开关（麦理浩径）
+  // N23：当前视图的等级闸门（按视图默认距离动态缩放）；港澳台无评级，全部常显
+  gateNow: (CFG.lvGate || []).slice(), nameGateNow: (CFG.nameGate || []).slice(), viewDist: 0,
   overview: false, hoverUnit: null,   // R1：全国概览态（隐藏景区/水系/山系标签与公路）+ 当前悬停省份 adcode
   topLock: true,         // 2026-12-18 r93 需求 3：默认「俯视 + 全景」⇒ 俯视锁定默认开
   cam: defaultView(),    // 2026-12-18 r93 需求 3：默认视角 = 全景取景 + 正俯视
@@ -211,10 +226,15 @@ const uni = {
   uFog: { value: new THREE.Color(0x16354b) }, uFogDensity: { value: 0.00009 },
   uMaskOn: { value: 1 }, uContour: { value: 100 }, uBias: { value: state.bias }, uBase: { value: 1 },
   uSea: { value: null },               // 海域渐变场（make_sea.py）：R = 海域标记，G = 浅蓝程度
+  uSeaGate: { value: NATIONAL ? 1 : 0 }, // N22：全国图按闸门裁剪（z9 高清水系里粗网格未解析的小河道 gate=0，不能被误判为海）
+  uSeaFadeLo: { value: NATIONAL ? 0.2 : 0.3462 }, // N22：渐变带起点 = D_GRAD_LO / D_GRAD_HI（全国 8/40 km，单省 45/130 km）
   uSat: { value: 0 },                    // 1 = 卫星影像模式（提亮 / 提饱和 / 强晕渲 / 弱化分层设色）
   uMaskPrev: { value: null }, uMaskMix: { value: 1 },  // R3：区域切换遮罩交叉淡入（prev → cur）
   // N17：港澳局部高细节底图。uDetailRect = (u0,v0,u1,v1) 全国 UV 范围，uDetailOn=1 时在该范围内替换 uMap 采样。
-  uDetail: { value: null }, uDetailRect: { value: new THREE.Vector4(0, 0, 0, 0) }, uDetailOn: { value: 0 }
+  uDetail: { value: null }, uDetailRect: { value: new THREE.Vector4(0, 0, 0, 0) }, uDetailOn: { value: 0 },
+  uDetailFade: { value: 0 },            // N22：detail 矩形边缘淡出宽度（UV 比例；省级视图 0.05，港澳台 0 = 硬边）
+  // N22：港澳台局部高精度遮罩（与 uDetailRect 同范围），uMaskDOn=1 时范围内用 uMaskD 替代全国 2048 遮罩
+  uMaskD: { value: null }, uMaskDOn: { value: 0 }
 };
 
 function buildTerrain() {
@@ -263,12 +283,13 @@ function buildTerrain() {
       }`,
     fragmentShader: `
       uniform sampler2D uMap; uniform sampler2D uElev; uniform sampler2D uMask; uniform sampler2D uMaskPrev; uniform sampler2D uSea;
-      uniform sampler2D uDetail; uniform vec4 uDetailRect; uniform float uDetailOn;   // N17 港澳局部高细节底图
+      uniform sampler2D uDetail; uniform vec4 uDetailRect; uniform float uDetailOn; uniform float uDetailFade;   // N17 港澳局部高细节底图 / N22 省级视图高清水系
+      uniform sampler2D uMaskD; uniform float uMaskDOn;                                 // N22 港澳台局部高精度遮罩
       uniform float uMaskMix;
       uniform vec2 uElevTexel; uniform float uElevScale; uniform vec2 uMetersPerTexel;
       uniform vec3 uSun; uniform float uTint; uniform float uShade; uniform float uVex;
       uniform vec3 uFog; uniform float uFogDensity; uniform float uMaskOn; uniform float uContour;
-      uniform float uBias; uniform float uBase; uniform float uSat;
+      uniform float uBias; uniform float uBase; uniform float uSat; uniform float uSeaGate; uniform float uSeaFadeLo;
       varying vec2 vUv; varying vec3 vW;
       // ---- 卫星模式观感参数（uSat=1 时生效）----
       // 卫星底图只有一张（不再有「抹掉公路」的 satnoroads），色调 / 清晰度一律在这里调，
@@ -306,8 +327,13 @@ ${HYPO_GLSL}
         // uDetailRect 用全国 UV 表达 bbox；纹理 flipY=false，图像顶部(北)对应 v=0，与全国 v 同向。
         if (uDetailOn > 0.5) {
           vec2 dv = (vUv - uDetailRect.xy) / max(uDetailRect.zw - uDetailRect.xy, vec2(1e-6));
-          if (dv.x >= 0.0 && dv.x <= 1.0 && dv.y >= 0.0 && dv.y <= 1.0)
-            base = texture2D(uDetail, dv).rgb;
+          if (dv.x >= 0.0 && dv.x <= 1.0 && dv.y >= 0.0 && dv.y <= 1.0) {
+            vec3 dc = texture2D(uDetail, dv).rgb;
+            // N22：省级视图 detail 边缘按 uDetailFade 与全国底图平滑混合（港澳台 uDetailFade=0 ⇒ 直接替换）
+            float ex = min(min(dv.x, 1.0 - dv.x), min(dv.y, 1.0 - dv.y));
+            float ef = uDetailFade > 0.0 ? smoothstep(0.0, uDetailFade, ex) : 1.0;
+            base = mix(base, dc, ef);
+          }
         }
         float h = elev(vUv);
         float lum = dot(base, vec3(0.299, 0.587, 0.114));
@@ -363,17 +389,31 @@ ${HYPO_GLSL}
         vec4 seaF = texture2D(uSea, vUv);
         float seaGate = clamp(seaF.r, 0.0, 1.0);
         float grad = clamp(seaF.g, 0.0, 1.0);
-        float fade = smoothstep(0.3462, 1.0, grad);       // 0.3462 = 45 / 130
+        // N22：全国图（uSeaGate=1）按闸门区分「海域」与「粗网格没解析到的 z9 小河道」：
+        //   gate=0 的水面一律按内陆水处理（fade=1：内陆河湖蓝、完全不透明），
+        //   否则这些小河道会拿到 grad=0 ⇒ 被涂成深海蓝 / 透明。单省图 uSeaGate=0 保持原口径。
+        float gateMix = mix(1.0, seaGate, uSeaGate);
+        float fade = smoothstep(uSeaFadeLo, 1.0, max(grad, 1.0 - gateMix));   // 单省 0.3462 = 45/130；全国 0.2 = 8/40
         float wat2 = wat;
         // 水色随渐变档从「页面背景深蓝」过渡到「河湖蓝」，与 alpha 渐变一起构成自然的海岸→内陆过渡
-        vec3 wcol = mix(vec3(0.070,0.190,0.278), vec3(0.160,0.360,0.470), fade);
+        // N22：全国图（uSeaGate=1）内陆河湖用底图水色（与 atlas_clean / z9 底图一致，高清水系更清晰）；
+        // 单省图保持原内陆蓝（0.160,0.360,0.470）。
+        vec3 wcol = mix(vec3(0.070,0.190,0.278), mix(vec3(0.160,0.360,0.470), vec3(0.667,0.827,0.875), uSeaGate), fade);
         col = mix(col, mix(col*0.8 + wcol*0.35, wcol, 0.5), wat2*0.9);
         // 岸线仍由**全分辨率**底图水色判据 wat 决定（1 texel ≈ 0.12 km），
         // 1/4 降采样的闸门只负责「是不是海」，不再负责岸线 ⇒ 海岸线是底图原始精度，不渗色。
-        float seaAmt = wat * (1.0 - fade);   // wat 已含 (1.0 - uSat)：卫星模式不做水色处理
+        float seaAmt = wat * gateMix * (1.0 - fade);   // wat 已含 (1.0 - uSat)：卫星模式不做水色处理
         if (!gl_FrontFacing) col = mix(col, vec3(0.045,0.085,0.135), 0.88);  // 板底压暗，不透光
         float mPrev = smoothstep(0.47, 0.53, texture2D(uMaskPrev, vUv).r);
         float mCur = smoothstep(0.47, 0.53, texture2D(uMask, vUv).r);
+        // N22：港澳台视图在 detail 范围内改用局部高精度遮罩（2048px 覆盖 0.4–3.5°，边界不再受全国 2048 分辨率限制）
+        if (uMaskDOn > 0.5) {
+          vec2 mv = (vUv - uDetailRect.xy) / max(uDetailRect.zw - uDetailRect.xy, vec2(1e-6));
+          if (mv.x >= 0.0 && mv.x <= 1.0 && mv.y >= 0.0 && mv.y <= 1.0) {
+            mCur = smoothstep(0.47, 0.53, texture2D(uMaskD, mv).r);
+            mPrev = mCur;
+          }
+        }
         float m = mix(mPrev, mCur, uMaskMix) * uMaskOn;
         float d = length(vW - cameraPosition);
         float fog = 1.0 - exp(-uFogDensity * d);
@@ -455,6 +495,7 @@ function isoHalfWidth(l) {
   return (l && l.kind === 'peakname') ? 46 : 34;
 }
 let maskState = null;
+let maskStateD = null; // N22：港澳台局部高精度遮罩（与 maskState 同约定：255 = 范围外）
 let seaState = null;   // 海域闸门场（sea.png R 通道），仅供探针按像素判定
 
 // 把「被范围完全包围的范围外连通块」（飞地 / 空洞）填回范围内。
@@ -481,9 +522,12 @@ function fillEnclosedHoles(out, W, H) {
   return filled;
 }
 
-function buildMaskTexture(units) {
+function buildMaskTexture(units, opts) {
+  opts = opts || {};
   const W = 2048, H = 2048;
   const list = units || (REGION && REGION.units) || [];
+  // N22：opts.rect = {u0,v0,u1,v1} 全国 UV 范围 ⇒ 画局部高精度遮罩（港澳台视图），坐标按该范围归一化
+  const rc = opts.rect || null;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const g = cv.getContext('2d', { willReadFrequently: true });
   g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);              // 白 = 范围外（渲染为深蓝）
@@ -492,8 +536,9 @@ function buildMaskTexture(units) {
     list.forEach(u => (u.polygons || []).forEach(ring => {
       g.beginPath();
       ring.forEach((p, i) => {
-        const x = (lonToU(p[0]) - U0) / (U1 - U0) * W;
-        const y = (latToV(p[1]) - V0) / (V1 - V0) * H;
+        let gu = (lonToU(p[0]) - U0) / (U1 - U0), gv = (latToV(p[1]) - V0) / (V1 - V0);
+        if (rc) { gu = (gu - rc.u0) / (rc.u1 - rc.u0); gv = (gv - rc.v0) / (rc.v1 - rc.v0); }
+        const x = gu * W, y = gv * H;
         if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
       });
       g.closePath(); g.fill();
@@ -510,9 +555,15 @@ function buildMaskTexture(units) {
   tex.minFilter = tex.magFilter = THREE.LinearFilter;
   tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
   tex.needsUpdate = true;
-  uni.uMask.value = tex;
-  if (!uni.uMaskPrev.value) uni.uMaskPrev.value = tex;
-  maskState = { data: out, W, H, holeFilled };
+  if (rc) {
+    uni.uMaskD.value = tex;
+    uni.uMaskDOn.value = 1;
+    maskStateD = { data: out, W, H, holeFilled, rect: rc };
+  } else {
+    uni.uMask.value = tex;
+    if (!uni.uMaskPrev.value) uni.uMaskPrev.value = tex;
+    maskState = { data: out, W, H, holeFilled };
+  }
   return { ratio: outside / (W * H), holeFilled };
 }
 /* 遮罩（make_sea.py → mask.png，2026-12-16）：255 = 范围外。
@@ -581,6 +632,15 @@ async function loadMask() {
   }
 }
 function maskAt(u, v) {
+  // N22：局部高精度遮罩生效且采样点落在 detail 范围内 ⇒ 读局部遮罩（与着色器同口径）
+  if (uni.uMaskDOn.value > 0.5 && maskStateD) {
+    const r = maskStateD.rect;
+    if (u >= r.u0 && u <= r.u1 && v >= r.v0 && v <= r.v1) {
+      const x = clamp(Math.floor((u - r.u0) / (r.u1 - r.u0) * maskStateD.W), 0, maskStateD.W - 1);
+      const y = clamp(Math.floor((v - r.v0) / (r.v1 - r.v0) * maskStateD.H), 0, maskStateD.H - 1);
+      return maskStateD.data[y * maskStateD.W + x] / 255;
+    }
+  }
   if (!maskState) return 0;
   const px = clamp(Math.floor(u * maskState.W), 0, maskState.W - 1);
   const py = clamp(Math.floor(v * maskState.H), 0, maskState.H - 1);
@@ -640,7 +700,16 @@ function applyView(code, opts) {
     const want = new Set((v.maskUnits || []).map(String));
     units = allUnits.filter(u => want.has(String(u.adcode)));
   }
+  // N22：有局部高精度底图的视图（港澳台 + 全部省级视图）在 detail bbox 内额外生成 2048 局部遮罩，
+  // 省界 / 海岸线不再受全国 2048 遮罩分辨率限制；bbox 外仍用本视图全国遮罩（如台湾视图的钓鱼岛等外岛）。
   const mi = buildMaskTexture(units);
+  const dm = detailMeta(v.code);
+  if (dm) {
+    buildMaskTexture(units, { rect: detailRectOf(dm) });
+  } else {
+    uni.uMaskDOn.value = 0;
+    maskStateD = null;
+  }
   // 全国视图以全国省级行政区划并集为遮罩：超出中国范围的区域渲染为画布背景色（与省 / 区域视图同口径）
   // 2026-12-21：遮罩按钮已移除；任何视图都自动遮罩当前区域之外的区域（maskOn 恒为 true）。
   const maskOn = true;
@@ -660,8 +729,8 @@ function applyView(code, opts) {
   state.hoverUnit = null;
   if (ov) { setRoad(false); setRoadName(false); setWaterName(false); setPeakName(false); setRail(false); setRailName(false); }
   else { setRoad(true); setRoadName(true); setWaterName(true); setPeakName(true); setRail(true); setRailName(true); }
-  // N17/N18：港澳台视图启用局部高细节底图，切回其他视图立即关闭
-  if (DETAILS) applyDetail(v.code);
+  // N17/N18/N22：有局部高精度底图的视图启用 detail（港澳台内联纹理 / 省级视图懒加载分片），其余关闭
+  applyDetail(v.code);
   // N19：港澳视图启用 z14 局部详细路网（独立懒加载分片）；切到其他视图立即关闭并回退全国概览路网
   const hkmoView = !!(NATIONAL && (v.code === 'xianggang' || v.code === 'aomen'));
   if (state.hkmoDetail !== hkmoView) {
@@ -682,6 +751,17 @@ function applyView(code, opts) {
   const vw = v.view || {};
   // N8：记录当前视图的默认相机距离，全国模式下公路分级阈值按它等比缩放
   state.viewDist = NATIONAL ? (vw.dist || 0) : 0;
+  // N23：等级闸门按当前视图默认距离等比缩放 —— 全景只显 5A，推近逐级放出 4A/3A/2A/1A/未评级。
+  // 港澳台没有 A 级评定，全部常显；全国总览态本来就不画图钉，闸门退化为配置值。
+  if (NATIONAL && !ov && state.viewDist > 0) {
+    const exempt = LV_UNRATED_VIEWS.indexOf(v.code) >= 0;
+    state.gateNow = exempt ? LV_FRAC.map(() => Infinity)
+      : LV_FRAC.map(f => (f === Infinity ? Infinity : Math.max(40, state.viewDist * f)));
+    state.nameGateNow = state.gateNow.slice();
+  } else {
+    state.gateNow = (CFG.lvGate || []).slice();
+    state.nameGateNow = (CFG.nameGate || []).slice();
+  }
   const cam = state.cam;
   if (vw.lon != null) cam.lon = vw.lon;
   if (vw.lat != null) cam.lat = vw.lat;
@@ -958,6 +1038,238 @@ function drawProvinces(w, h) {
   });
 }
 
+
+/* ---------- N22：南海诸岛 / 九段线 / 南海插图 ----------
+   数据：window.__SOUTHSEA = regions/cn/assets/south_sea.json（make_cn_southsea.py）
+     dashes[10]  = 九段线各段折线 [[lon,lat]...]（DataV 100000_JD）
+     islands[138] = 岛礁多边形 { r:[[lon,lat]...], c:[lon,lat], a:面积, g:'hn'|'gd'|'tw' }
+     points[5]   = 要点圆点（曾母暗沙 / 黄岩岛 / 永兴岛 / 钓鱼岛 / 赤尾屿）
+     labels[10]  = 注记（南海 / 东沙·西沙·中沙·南沙群岛 / 各要点）
+   绘制：2D 叠加画布 #geo 屏幕空间（不读遮罩 —— 南海诸岛在「全国」视图的海南遮罩之外也须可见），
+         线宽按 CSS 像素恒定；全国总览（state.overview）显示注记，省级视图只画线 + 岛礁。
+   插图：全国总览时右下角 #southSeaInset 显示简化南海缩略图，点击进入 hainan 视图。 */
+const SOUTHSEA = NATIONAL ? (window.__SOUTHSEA || null) : null;
+const SS_VIEWS = ['all', 'hainan'];          // 显示南海诸岛 / 九段线的主图视图
+const SS_LABEL_OUT = 0.75;                    // 注记点投影到屏幕外该边距之外则不画（超宽视图裁切）
+const southSeaStats = { visible: false, dashes: 0, islands: 0, points: 0, labels: 0, names: [], inset: false };
+const ssData = (function () {
+  if (!SOUTHSEA) return null;
+  const mk = (lon, lat) => { const uv = uvOfLonLat(lon, lat), w = worldOfUV(uv[0], uv[1]); return { lon, lat, x: w.x, y: w.y, z: w.z }; };
+  const mkLL = a => mk(a[0], a[1]);
+  const loc = r => r.map(mkLL);          // 线 / 点：只取地形高程（低俯角时贴地）
+  const poly = r => r.map(p => {         // 岛礁：抬高 0.25 km，避免低俯角时被高程起伏遮住
+    const q = mk(p[0], p[1]); q.z += 0.25; return q;
+  });
+  return {
+    dashes: (SOUTHSEA.dashes || []).map(r => ({ pts: loc(r), c: mk(...(r[0] && r[1] ? [(r[0][0] + r[r.length - 1][0]) / 2, (r[0][1] + r[r.length - 1][1]) / 2] : r[0])) })),
+    islands: (SOUTHSEA.islands || []).map(it => ({ g: it.g, c: mkLL(it.c), a: it.a || 0, ring: poly(it.r || []) })),
+    points: (SOUTHSEA.points || []).map(p => Object.assign(mk(p.lon, p.lat), { name: p.name })),
+    labels: (SOUTHSEA.labels || []).map(p => Object.assign(mk(p.lon, p.lat), { name: p.name, kind: p.kind || 'place' }))
+  };
+})();
+function southSeaVisible() {
+  return !!(NATIONAL && ssData && currentView && SS_VIEWS.indexOf(currentView.code) >= 0);
+}
+function southSeaAtScreen(lon, lat) {
+  const [u, v] = uvOfLonLat(lon, lat), w = worldOfUV(u, v);
+  const s = screenOf({ x: w.x, y: w.y, z: w.z * state.vex + 0.25 });
+  return { x: s.x, y: s.y, vis: s.z < 1 };
+}
+// 屏幕空间描线：折线相邻顶点过近（<1.2 px）时合并，避免细小折返在端头堆成墨点
+function strokeScreenPoly(g, pts, dpr) {
+  g.beginPath();
+  let lx = 1e9, ly = 1e9, n = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i];
+    if (!(p.z < 1)) continue;
+    const x = p.x * dpr, y = p.y * dpr;
+    if (n && Math.abs(x - lx) < 1.2 * dpr && Math.abs(y - ly) < 1.2 * dpr) continue;
+    if (!n) g.moveTo(x, y); else g.lineTo(x, y);
+    lx = x; ly = y; n++;
+  }
+  if (n >= 2) g.stroke();
+}
+function drawSouthSea(w, h) {
+  southSeaStats.visible = false; southSeaStats.dashes = 0; southSeaStats.islands = 0;
+  southSeaStats.points = 0; southSeaStats.labels = 0; southSeaStats.names = [];
+  if (!gctx || !southSeaVisible()) return;
+  southSeaStats.visible = true;
+  const dpr = placeDpr, D = ssData, vx = state.vex, ov = !!state.overview;
+  const moving = isCamMoving();
+  const P = (q, lift) => { const s = screenOf({ x: q.x, y: q.y, z: q.z * vx + (lift || 0) }); s.vis = s.z < 1; return s; };
+  const inView = s => s.vis && s.x > -SS_LABEL_OUT * w && s.x < (1 + SS_LABEL_OUT) * w && s.y > -SS_LABEL_OUT * h && s.y < (1 + SS_LABEL_OUT) * h;
+  // 随镜头推近略加粗（全国 dist≈5304 为 3.4 px；海南视图 dist≈1100 约 4.6 px；封顶 5.5 px）
+  const kz = clamp(1 + 0.32 * Math.log(Math.max(1, (state.viewDist || 5304) / 2400)), 1, 1.75);
+  gctx.save();
+  gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  gctx.lineJoin = 'round'; gctx.lineCap = 'round';
+  // 1) 九段线：暗底描边 + 暖红主线（与省界白线、公路 / 铁路色都区分开）
+  const dashPx = D.dashes.map(d => d.pts.map(q => P(q, 0.15)));
+  gctx.strokeStyle = 'rgba(16,6,8,0.62)'; gctx.lineWidth = 3.4 * kz + 2.6;
+  let nd = 0; dashPx.forEach(ps => { if (ps.some(inView)) { strokeScreenPoly(gctx, ps, dpr); nd++; } });
+  gctx.strokeStyle = 'rgba(255,74,52,0.96)'; gctx.lineWidth = 3.4 * kz;
+  dashPx.forEach(ps => { if (ps.some(inView)) strokeScreenPoly(gctx, ps, dpr); });
+  southSeaStats.dashes = nd;
+  // 2) 岛礁：多边形填充 + 细描边；屏幕上过小（长边 < 2.2 px）时改画 1.6–2.6 px 圆点
+  let ni = 0;
+  const dotIslands = [];
+  gctx.fillStyle = 'rgba(255,236,196,0.96)';
+  gctx.strokeStyle = 'rgba(24,10,8,0.80)';
+  gctx.lineWidth = 0.7;
+  D.islands.forEach(it => {
+    const ps = it.ring.map(q => P(q, 0));
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, any = false;
+    for (let i = 0; i < ps.length; i++) {
+      const p = ps[i]; if (!p.vis) continue; any = true;
+      if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y;
+    }
+    if (!any || x1 < -20 || x0 > w + 20 || y1 < -20 || y0 > h + 20) return;
+    ni++;
+    const ext = Math.max(x1 - x0, y1 - y0);
+    const c = P(it.c, 0.2);
+    if (!c.vis) return;
+    if (ext < 2.2) { dotIslands.push(c, it); return; }
+    gctx.beginPath();
+    let first = true;
+    for (let i = 0; i < ps.length; i++) { const p = ps[i]; if (!p.vis) continue; if (first) { gctx.moveTo(p.x, p.y); first = false; } else gctx.lineTo(p.x, p.y); }
+    gctx.closePath(); gctx.fill(); gctx.stroke();
+  });
+  for (let i = 0; i < dotIslands.length; i += 2) {
+    const c = dotIslands[i], it = dotIslands[i + 1];
+    const r = clamp(0.9 + Math.sqrt(Math.max(0, it.a || 0)) * 1.1, 1.5, 3.0);
+    gctx.beginPath(); gctx.arc(c.x, c.y, r, 0, Math.PI * 2);
+    gctx.fillStyle = 'rgba(255,226,170,0.95)'; gctx.fill();
+    gctx.strokeStyle = 'rgba(24,10,8,0.75)'; gctx.lineWidth = 0.8; gctx.stroke();
+  }
+  southSeaStats.islands = ni;
+  // 3) 要点圆点（全国总览不画 —— 由注记带小点代替，避免与注记叠成两层）
+  if (!ov) {
+    let np = 0;
+    D.points.forEach(pt => {
+      const s = P(pt, 0.3); if (!inView(s)) return; np++;
+      gctx.beginPath(); gctx.arc(s.x, s.y, 3.4, 0, Math.PI * 2);
+      gctx.fillStyle = '#ffd86b'; gctx.fill();
+      gctx.lineWidth = 1.4; gctx.strokeStyle = 'rgba(20,10,6,0.9)'; gctx.stroke();
+    });
+    southSeaStats.points = np;
+  }
+  // 4) 注记（全国总览 + 海南视图）：海域 / 群岛 / 要点，按屏幕位置做简单避让。
+  //    海南视图镜头更近，字号略小、避让框更宽，避免盖住岛礁 / 九段线。
+  {
+    const boxes = [];
+    const put = (txt, x, y, fs, wt, color, halo, dot) => {
+      if (x < 6 || x > w - 6 || y < 64 || y > h - 40) return false;
+      gctx.font = wt + ' ' + fs + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+      gctx.textAlign = 'center'; gctx.textBaseline = 'middle';
+      const tw = gctx.measureText(txt).width, hw = tw / 2 + (dot ? 9 : 3), hh = fs / 2 + 2.5;
+      const X = moving ? x : Math.round(x), Y = moving ? y : Math.round(y);
+      for (let k = 0; k < boxes.length; k++) {
+        const b = boxes[k];
+        if (X + hw > b[0] && X - hw < b[2] && Y + hh > b[1] && Y - hh < b[3]) return false;
+      }
+      boxes.push([X - hw, Y - hh, X + hw, Y + hh]);
+      if (dot) {
+        gctx.beginPath(); gctx.arc(X, Y, 2.6, 0, Math.PI * 2);
+        gctx.fillStyle = '#ffd86b'; gctx.fill();
+        gctx.lineWidth = 1.1; gctx.strokeStyle = 'rgba(20,10,6,0.9)'; gctx.stroke();
+      }
+      gctx.lineWidth = 3.4; gctx.strokeStyle = halo; gctx.strokeText(txt, X, Y + (dot ? fs * 0.78 : 0));
+      gctx.fillStyle = color; gctx.fillText(txt, X, Y + (dot ? fs * 0.78 : 0));
+      southSeaStats.labels++; southSeaStats.names.push(txt);
+      return true;
+    };
+    const LS = ov ? 1 : 0.88;
+    const STY = {
+      sea:   { fs: 15 * LS, wt: '700', color: '#bfe6ff', halo: 'rgba(6,22,38,0.90)', off: [0, 0] },
+      group: { fs: 12.5 * LS, wt: '600', color: '#e6f4ff', halo: 'rgba(6,22,38,0.88)', off: [0, 0] },
+      place: { fs: 11.5 * LS, wt: '500', color: '#fff0cf', halo: 'rgba(10,16,24,0.88)', off: [0, 7] }
+    };
+    D.labels.forEach((L, li) => {
+      const st = STY[L.kind] || STY.place, s = P(L, 0.3); if (!inView(s)) return;
+      // 海南视图「南海」大字挪到左下空白处，避免压住南沙 / 中沙群岛注记
+      const off = (!ov && li === 0) ? [0, 46] : [st.off[0], st.off[1]];
+      put(L.name, s.x + off[0], s.y + off[1], st.fs, st.wt, st.color, st.halo, L.kind === 'place');
+    });
+  }
+  gctx.restore();
+}
+/* 全国总览右下角南海插图：简化投影（经度线性、纬度墨卡托），只画本插图框内的南海范围 */
+const insetCv = document.getElementById('southSeaInset');
+let insetCtx = null, insetShown = false;
+const INSET_BB = [105.0, 1.8, 124.3, 24.2];   // [lon_min, lat_min, lon_max, lat_max]（含东沙 / 钓鱼岛 / 曾母暗沙）
+function drawSouthSeaInset() {
+  if (!insetCv) return;
+  const show = !!(NATIONAL && ssData && state.overview);
+  if (insetShown !== show) { insetCv.style.display = show ? 'block' : 'none'; insetShown = show; }
+  southSeaStats.inset = show;
+  if (!show) return;
+  if (!insetCtx) insetCtx = insetCv.getContext('2d');
+  const g = insetCtx, W = 178, H = 226, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (insetCv.width !== Math.round(W * dpr) || insetCv.height !== Math.round(H * dpr)) {
+    insetCv.width = Math.round(W * dpr); insetCv.height = Math.round(H * dpr);
+  }
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+  const padL = 8, padR = 8, padT = 22, padB = 8;
+  const m0 = mercY(INSET_BB[1]), m1 = mercY(INSET_BB[3]);
+  // 插图是示意性缩略图，允许 X/Y 独立缩放以填满方框（否则南海纵向跨度大、横向窄，会压成一条线）
+  const sx = (W - padL - padR) / (INSET_BB[2] - INSET_BB[0]);
+  const sy = (H - padT - padB) / (m1 - m0);
+  const ox = padL, oy = padT;
+  const px = lon => ox + (lon - INSET_BB[0]) * sx, py = lat => oy + (m1 - mercY(lat)) * sy;
+  // 标题 + 底部提示
+  g.font = '600 11px "PingFang SC","Microsoft YaHei",sans-serif';
+  g.textAlign = 'left'; g.textBaseline = 'middle';
+  g.fillStyle = 'rgba(191,230,255,0.92)'; g.fillText('南海诸岛', 8, 11);
+  g.font = '500 9px "PingFang SC","Microsoft YaHei",sans-serif'; g.textAlign = 'right';
+  g.fillStyle = 'rgba(214,228,244,0.62)'; g.fillText('点击放大 ›', W - 8, 11);
+  // 海南岛 / 台湾岛等陆地（当前视图遮罩单位；只画插图框内的环）
+  const units = (REGION && REGION.units) || [];
+  g.fillStyle = 'rgba(176,204,170,0.62)'; g.strokeStyle = 'rgba(236,244,226,0.55)'; g.lineWidth = 0.6;
+  for (let k = 0; k < units.length; k++) {
+    const u = units[k];
+    if (currentView && Array.isArray(currentView.maskUnits) && currentView.maskUnits !== 'all' && String(u.adcode) !== '460000') continue;
+    (u.polygons || []).forEach(ring => {
+      if (ring.length < 3) return;
+      let minLon = 1e9, maxLon = -1e9, minLat = 1e9, maxLat = -1e9;
+      for (let i = 0; i < ring.length; i++) { const p = ring[i]; if (p[0] < minLon) minLon = p[0]; if (p[0] > maxLon) maxLon = p[0]; if (p[1] < minLat) minLat = p[1]; if (p[1] > maxLat) maxLat = p[1]; }
+      if (maxLon < INSET_BB[0] || minLon > INSET_BB[2] || maxLat < INSET_BB[1] || minLat > INSET_BB[3]) return;
+      g.beginPath();
+      for (let i = 0; i < ring.length; i++) { const p = ring[i]; if (i) g.lineTo(px(p[0]), py(p[1])); else g.moveTo(px(p[0]), py(p[1])); }
+      g.closePath(); g.fill(); g.stroke();
+    });
+  }
+  // 九段线
+  const dg = (SOUTHSEA.dashes || []);
+  g.lineJoin = 'round'; g.lineCap = 'round';
+  g.strokeStyle = 'rgba(20,8,10,0.6)'; g.lineWidth = 3.2;
+  dg.forEach(r => { g.beginPath(); r.forEach((p, i) => i ? g.lineTo(px(p[0]), py(p[1])) : g.moveTo(px(p[0]), py(p[1]))); g.stroke(); });
+  g.strokeStyle = 'rgba(255,84,62,0.98)'; g.lineWidth = 2.1;
+  dg.forEach(r => { g.beginPath(); r.forEach((p, i) => i ? g.lineTo(px(p[0]), py(p[1])) : g.moveTo(px(p[0]), py(p[1]))); g.stroke(); });
+  // 岛礁（南海诸岛岛礁点在插图内画点；其它陆地已由上面的遮罩环画出）
+  g.fillStyle = 'rgba(255,232,186,0.95)';
+  (SOUTHSEA.islands || []).forEach(it => {
+    const c = it.c; if (!c) return;
+    if (c[0] < INSET_BB[0] || c[0] > INSET_BB[2] || c[1] < INSET_BB[1] || c[1] > INSET_BB[3]) return;
+    if (String(it.g) !== 'hn') return;
+    const r = clamp(0.7 + Math.sqrt(Math.max(0, it.a || 0)) * 0.9, 1.1, 2.2);
+    g.beginPath(); g.arc(px(c[0]), py(c[1]), r, 0, Math.PI * 2); g.fill();
+  });
+  // 注记：南海 / 群岛 / 要点小点
+  const lbl = (t, lon, lat, fs, col, wt) => {
+    g.font = (wt || 600) + ' ' + fs + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineWidth = 2.6; g.strokeStyle = 'rgba(6,20,34,0.9)'; g.strokeText(t, px(lon), py(lat));
+    g.fillStyle = col; g.fillText(t, px(lon), py(lat));
+  };
+  lbl('南海', 115.2, 13.9, 11.5, '#bfe6ff', 700);
+  lbl('东沙群岛', 117.2, 21.3, 8.5, '#e6f4ff');
+  lbl('西沙群岛', 111.0, 17.4, 8.5, '#e6f4ff');
+  lbl('中沙群岛', 114.9, 15.4, 8.5, '#e6f4ff');
+  lbl('南沙群岛', 114.2, 10.0, 8.5, '#e6f4ff');
+  lbl('曾母暗沙', 112.3, 3.2, 8, '#ffe9c2', 500);
+  lbl('黄岩岛', 118.6, 15.6, 8, '#ffe9c2', 500);
+}
 
 /* ---------- 公路网图层（矢量瓦片 → 贴地 ribbon，屏幕宽度随相机距离自适应） ---------- */
 // 高速画双线（红色边线 + 浅色芯），国道 / 省道 / 县道用粗细不同的单线。
@@ -1862,23 +2174,48 @@ async function applyBaseTexture(force) {
    全国底图在香港/澳门仅约 25×20 px，推近后发糊。切到对应视图时，在 bbox 范围内
    改用 z14 局部底图（与 atlas_clean 同配色，无路无字），其余视图保持全国底图。 */
 const detailTex = {};
-function applyDetail(code) {
-  const d = (DETAILS && code) ? DETAILS[code] : null;
-  if (!d || !d.png || !Array.isArray(d.bbox) || d.bbox.length !== 4) {
-    state.detailCode = '';
-    uni.uDetailOn.value = 0;
-    return;
-  }
+// N22：bbox → 全国 UV 矩形 {u0,v0,u1,v1}（墨卡托口径，与 uvOfLonLat 完全一致）
+function detailRectOf(d) {
   const bb = d.bbox;
-  // 与 uvOfLonLat 同口径（墨卡托）：u=(lonToU(lon)-U0)/(U1-U0)，v=(latToV(lat)-V0)/(V1-V0)。
-  // 注意不要用线性纬度——地形网格 UV 是墨卡托参数，线性算出的 v 会整体偏移到地图北边。
   const u0 = (lonToU(bb[0]) - U0) / (U1 - U0), u1 = (lonToU(bb[2]) - U0) / (U1 - U0);
   const v0 = (latToV(bb[3]) - V0) / (V1 - V0), v1 = (latToV(bb[1]) - V0) / (V1 - V0);
-  uni.uDetailRect.value.set(u0, v0, u1, v1);
+  return { u0, v0, u1, v1 };
+}
+function applyDetail(code) {
+  const d = detailMeta(code);
+  if (!d || !Array.isArray(d.bbox) || d.bbox.length !== 4) {
+    state.detailCode = '';
+    uni.uDetailOn.value = 0;
+    uni.uDetailFade.value = 0;
+    return;
+  }
+  // 与 uvOfLonLat 同口径（墨卡托）：u=(lonToU(lon)-U0)/(U1-U0)，v=(latToV(lat)-V0)/(V1-V0)。
+  // 注意不要用线性纬度——地形网格 UV 是墨卡托参数，线性算出的 v 会整体偏移到地图北边。
+  const rc = detailRectOf(d);
+  uni.uDetailRect.value.set(rc.u0, rc.v0, rc.u1, rc.v1);
+  uni.uDetailFade.value = d.fade || 0;
   state.detailCode = code;
   if (detailTex[code]) {
     uni.uDetail.value = detailTex[code];
     uni.uDetailOn.value = 1;
+    return;
+  }
+  // PNG 来源：港澳台 = __DETAILS[code].png（首屏内联）；省级视图 = 懒加载分片 __VDETAIL[code].png
+  let png = d.png || '';
+  if (!png && window.__VDETAIL && window.__VDETAIL[code]) png = window.__VDETAIL[code].png || '';
+  if (!png) {
+    const url = VDETAIL_URLS && VDETAIL_URLS[code];
+    if (!url) { uni.uDetailOn.value = 0; return; }
+    state.vdetailLoading = state.vdetailLoading || {};
+    if (!state.vdetailLoading[code]) {
+      state.vdetailLoading[code] = true;
+      const sc = document.createElement('script');
+      sc.src = url;
+      sc.onload = () => { if (state.detailCode === code) applyDetail(code); };
+      sc.onerror = () => { state.vdetailLoading[code] = false; if (state.detailCode === code) uni.uDetailOn.value = 0; };
+      document.head.appendChild(sc);
+    }
+    uni.uDetailOn.value = 0;       // 分片加载中：先关闭 detail，加载完成后自动启用
     return;
   }
   const img = new Image();
@@ -1897,7 +2234,7 @@ function applyDetail(code) {
     uni.uDetailOn.value = 1;
   };
   img.onerror = () => { if (state.detailCode === code) uni.uDetailOn.value = 0; };
-  img.src = d.png.indexOf('data:') === 0 ? d.png : 'data:image/png;base64,' + d.png;
+  img.src = png.indexOf('data:') === 0 ? png : 'data:image/png;base64,' + png;
 }
 
 /* ---------- 图层开关 ---------- */
@@ -3441,7 +3778,7 @@ function tick() {
   const cand = [];
   const pinBoxes = [];
   const lvRank = s => (s.level === '5A' ? 0 : s.level === '4A' ? 1 : s.level === '3A' ? 2 : s.level === '2A' ? 3 : s.level === '1A' ? 4 : 5);
-  const LV_GATE = CFG.lvGate;   // 各等级出现的最大镜头距离 dist（区域配置）
+  const LV_GATE = state.gateNow;   // N23：按视图默认距离动态缩放的等级闸门
   const LV_Z = [500, 400, 300, 200, 150, 100];      // 需求 5：名称图层按等级排序（5A 最高，未评级最低）
   const tierRank = t => (t === 'A' ? 0 : t === 'B' ? 1 : t === 'C' ? 2 : t === 'D' ? 3 : 9);
   if (state.overview) {
@@ -3477,7 +3814,7 @@ function tick() {
   }
   // 名称闸门：镜头没放大时只显示等级徽标（4A/3A…），推近到一定倍数后才显示景区名称，
   // 免得几百个名称标签把地图糊住；等级越高，名称出现得越早。
-  const NAME_GATE = CFG.nameGate;   // 各等级出现名称的最大镜头距离 dist（区域配置）
+  const NAME_GATE = state.nameGateNow;   // N23：与 LV_GATE 同步，放出的景点同时显示名称
   cand.forEach(p => {                                   // 先量尺寸（必须 display:block 才量得到）
     const el = p.label, act = p.spot.id === state.active;
     const nameOn = act || dist <= NAME_GATE[lvRank(p.spot)];
@@ -3603,10 +3940,12 @@ function tick() {
       roadLodFade('secondary', dist) > 0.004) ensureRoadsLow();
   drawPlaces(w, h);
   drawProvinces(w, h);
+  drawSouthSea(w, h);                    // N22：南海诸岛 / 九段线（屏幕空间 2D，不读遮罩）
   dedupeLabels(cand);                     // r92 需求 1：同屏重复的景区名只保留一个
   layoutWaterLabels(w, h);
   drawRoadLabels(w, h);
   drawRailLabels(w, h);
+  drawSouthSeaInset();                  // N22：右下角南海诸岛插图（全国总览时显示）
   renderer.render(scene, camera);
 }
 /* ---------- r92 需求 1：景区重复 —— 同屏同名 / 近名标签只保留一个 ----------
@@ -3803,6 +4142,11 @@ async function boot() {
         return { rowShown: !!(r && r.style.display !== 'none'), value: s ? s.value : '', options: s ? s.options.length : 0, hint: h ? h.textContent : '' }; }
     },
     screenOf, worldOfSpot,
+    // N23：当前可见图钉 / 名称（探针核验「全景只显 5A、推近逐级放出」）
+    pinVis: () => pins.filter(p => p.g.visible).map(p => ({ id: p.spot.id, name: p.spot.name,
+      level: p.spot.level || '', shown: !!(p.label && p.label.style.display !== 'none'),
+      x: p.screen.x, y: p.screen.y, vis: !!p.screen.vis })),
+    gate: () => ({ lv: state.gateNow.slice(), name: state.nameGateNow.slice(), viewDist: state.viewDist }),
     view: { topPitch: TOP_PITCH, isTopDown, setTopDown, locked: topLocked, clearLock: clearTopLock,
             pitch: () => ({ target: state.cam.pitch, cur: state.cur.pitch }) },
     pinScreen: id => { const p = pins.find(x => x.spot.id === id); return p ? { x: p.screen.x, y: p.screen.y, vis: p.screen.vis } : null; },
@@ -3835,6 +4179,16 @@ async function boot() {
       const py = clamp(Math.floor(v * seaState.H), 0, seaState.H - 1);
       return seaState.data[(py * seaState.W + px) * 4] / 255;
     },
+    // N22：海域场 R/G 双通道采样（探针核验海闸门 / 渐变档）
+    seaAtGeoRG: (lon, lat) => {
+      const [u, v] = uvOfLonLat(lon, lat);
+      if (!seaState) return [0, 0];
+      const px = clamp(Math.floor(u * seaState.W), 0, seaState.W - 1);
+      const py = clamp(Math.floor(v * seaState.H), 0, seaState.H - 1);
+      const i = (py * seaState.W + px) * 4;
+      return [seaState.data[i] / 255, seaState.data[i + 1] / 255];
+    },
+    seaGateMode: () => uni.uSeaGate.value,
     layers: {
       roads: {
         get present() { return !!(ROADS && ROADS.data); },
@@ -3929,7 +4283,16 @@ async function boot() {
         rect: () => { const r = uni.uDetailRect.value; return [r.x, r.y, r.z, r.w]; },
         tex: () => { const t = uni.uDetail.value; return t && t.image ? [t.image.width, t.image.height] : null; },
         set: code => applyDetail(code || ''),
-        size: c => { const d = DETAILS && DETAILS[c]; return d ? { w: d.width, h: d.height, bbox: d.bbox.slice() } : null; }
+        size: c => { const d = detailMeta(c); return d ? { w: d.width, h: d.height, bbox: d.bbox.slice() } : null; },
+        maskActive: () => uni.uMaskDOn.value > 0.5,
+        maskTex: () => (maskStateD ? [maskStateD.W, maskStateD.H, maskStateD.rect.u0, maskStateD.rect.v0, maskStateD.rect.u1, maskStateD.rect.v1] : null),
+        // N22：省级视图高清水系底图（懒加载分片）
+        vpresent: !!VDETAIL_META,
+        vcodes: VDETAIL_META ? Object.keys(VDETAIL_META) : [],
+        vurls: VDETAIL_URLS ? Object.keys(VDETAIL_URLS) : [],
+        loaded: () => Object.keys(window.__VDETAIL || {}),
+        fade: () => uni.uDetailFade.value,
+        vmeta: c => (VDETAIL_META && VDETAIL_META[c] ? Object.assign({}, VDETAIL_META[c]) : null)
       },
       waterLabels: {
         present: !!WATERLABELS, total: WL.length,
@@ -3965,6 +4328,29 @@ async function boot() {
     setMask: on => {
       state.maskOn = !!on; uni.uMaskOn.value = on ? 1 : 0;
     },
+    // N22：南海诸岛 / 九段线 / 插图（探针 / 验收）
+    southSea: {
+      present: !!SOUTHSEA,
+      dashes: SOUTHSEA ? (SOUTHSEA.dashes || []).length : 0,
+      islands: SOUTHSEA ? (SOUTHSEA.islands || []).length : 0,
+      islandGroups: SOUTHSEA ? (SOUTHSEA.islands || []).reduce((m, it) => (m[it.g] = (m[it.g] || 0) + 1, m), {}) : {},
+      points: SOUTHSEA ? (SOUTHSEA.points || []).length : 0,
+      labels: SOUTHSEA ? (SOUTHSEA.labels || []).length : 0,
+      views: SS_VIEWS.slice(),
+      visible: () => southSeaVisible(),
+      stats: () => ({ visible: southSeaStats.visible, dashes: southSeaStats.dashes, islands: southSeaStats.islands,
+                      points: southSeaStats.points, labels: southSeaStats.labels, names: southSeaStats.names.slice(), inset: southSeaStats.inset }),
+      atScreen: (lon, lat) => southSeaAtScreen(lon, lat),
+      dashList: () => (SOUTHSEA ? (SOUTHSEA.dashes || []) : []).map(r => r.slice()),
+      islandList: () => (SOUTHSEA ? (SOUTHSEA.islands || []) : []).map(it => ({ c: it.c.slice(), a: it.a, g: it.g, n: (it.r || []).length })),
+      labelList: () => (SOUTHSEA ? (SOUTHSEA.labels || []) : []).map(x => Object.assign({}, x)),
+      pointList: () => (SOUTHSEA ? (SOUTHSEA.points || []) : []).map(x => Object.assign({}, x)),
+      inset: () => { const c = insetCv; if (!c) return null; const r = c.getBoundingClientRect();
+        return { shown: insetShown && c.style.display !== 'none', x: r.left, y: r.top, w: r.width, h: r.height,
+                 cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
+      },
+      insetBox: () => ({ lon0: INSET_BB[0], lat0: INSET_BB[1], lon1: INSET_BB[2], lat1: INSET_BB[3] })
+    },
     geoAtScreen,
     isOverview: () => !!state.overview,
     maskMix: () => uni.uMaskMix.value,
@@ -3981,6 +4367,7 @@ async function boot() {
       overview: () => !!state.overview
     }
   };
+  if (insetCv) insetCv.addEventListener('click', e => { e.stopPropagation(); if (NATIONAL && VIEWS.some(v => v.code === 'hainan')) applyView('hainan', {}); });
   window.__tour = {
     play: playTour, pause: pauseTour, goto: i => selectSpot(state.order[i], true),
     step: step, order: state.order, index: () => state.order.indexOf(state.active)

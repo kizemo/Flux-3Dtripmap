@@ -37,12 +37,20 @@ TERRARIUM = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}
 SAT_URL = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
 
 Z = 6
-BBOX = {"lon_min": 73.0, "lon_max": 134.99, "lat_min": 18.0, "lat_max": 54.0}
+BBOX = {"lon_min": 73.0, "lon_max": 134.99, "lat_min": 0.5, "lat_max": 54.0}   # N22：南延到赤道（含南海诸岛 / 九段线）；lat_min=0.5 取整到 z6 行 31，tile 边界 lat_bot=0°
 TOL_DEG = 0.012
 GRID_W = 720
 ELEV_SCALE = 32.0
 ASPECT = 1600.0 / 950.0
 TOP_PITCH = math.pi / 2
+# N23：全国总览按「UI 可见区」而非整块画布取景：左侧景点栏 326px + 图层栏 280px、
+# 顶栏 56px、底部导览条 64px。全国陆地边界必须完整落在这块可视矩形内。
+VIEW_W, VIEW_H = 1600.0, 950.0
+UI_PAD_L, UI_PAD_R, UI_PAD_T, UI_PAD_B = 330.0, 16.0, 56.0, 64.0
+# 海南 / 南海诸岛等南端岛礁由右下角插图承载，主图 fit 只取 lat≥17.5° 的大陆 + 海南 + 台湾本体。
+ALL_LAND_MIN_LAT = 17.5
+# 纵向二次平衡：bbox 的墨卡托中点投影后略偏下，按实测把视点北移该角度（0.7312°≈47 km）。
+ALL_LAT_ADJ = -0.7312
 
 
 def log(*a):
@@ -206,11 +214,20 @@ def gen_admin():
             units.append(u)
     except Exception as e:  # noqa: BLE001
         log("!! 上饶市补充失败:", e)
+    # N22：港澳台换用详细外轮廓（香港/澳门 DataV 区级边界 union；台湾 tw_detail 海岸线提取）
+    detail_stats = {}
+    try:
+        import make_cn_admin_detail as _md
+        detail_stats = _md.refine_units(units)
+        log("[admin] detail refine:", detail_stats)
+    except Exception as e:  # noqa: BLE001
+        log("!! 港澳台边界细化失败（保留省级简化边界）:", e)
     meta = {
         "source": "阿里云 DataV GeoAtlas 行政区划边界（areas_v3/bound）",
-        "method": "省级行政区外环简化（Douglas-Peucker），含上饶市补充单元；遮罩按所选单元在运行时重绘",
+        "method": "省级行政区外环简化（Douglas-Peucker），含上饶市补充单元；港澳台改用详细边界（区级 union / 底图海岸线，N22）；遮罩按所选单元在运行时重绘",
         "simplifyTolDeg": TOL_DEG,
         "built": "build_cn/make_cn_assets.py",
+        "detailRefine": detail_stats,
         "count": len(units),
     }
     out = os.path.join(ASSETS, "admin_region.json")
@@ -490,12 +507,35 @@ def gen_views():
         bbs = [u["bbox"] for u in units]
         return [min(b[0] for b in bbs), min(b[1] for b in bbs), max(b[2] for b in bbs), max(b[3] for b in bbs)]
 
-    # 全国视角：按省级单元并集 bbox
-    # 注意：并集 bbox 含南海诸岛（lat_min≈3.8°），按高度拟合会把大陆缩到约 57% 宽；
-    # 保留宽度拟合的全国取景（dist=5304，与 N0/N1 基线一致，ZOOM_REF/DIST_MAX 也以它为基准）。
+    # N23 全国视角：按「大陆 + 海南 + 台湾本体」的陆地边界拟合，并补偿左侧景点栏 / 图层栏遮挡。
+    # 南海诸岛与九段线由右下角插图完整呈现，主图 fit 不再纳入 lat<17.5° 的岛礁
+    # （否则大陆会被压到约 57% 宽、上下留白过大）。
     prov_units = [u for u in adm["units"] if not u.get("parent")]
-    all_bbox = union_bbox(prov_units)
-    all_view = fit_view(all_bbox, width_only=True)
+    land_pts = []
+    for u in prov_units:
+        for ring in u.get("polygons") or []:
+            if not ring or max(p[1] for p in ring) < ALL_LAND_MIN_LAT:
+                continue
+            land_pts.extend(ring)
+    lon_min, lon_max = min(p[0] for p in land_pts), max(p[0] for p in land_pts)
+    lat_min, lat_max = min(p[1] for p in land_pts), max(p[1] for p in land_pts)
+    ua, ub = (lon_min + 180) / 360, (lon_max + 180) / 360
+    va, vb = lat_to_v(lat_max), lat_to_v(lat_min)
+    w = (ub - ua) / (U1 - U0) * MW
+    h = (vb - va) / (V1 - V0) * MH
+    eff_w = VIEW_W - UI_PAD_L - UI_PAD_R
+    eff_h = VIEW_H - UI_PAD_T - UI_PAD_B
+    dist = max(w / (0.828 * ASPECT * eff_w / VIEW_W), h / (0.828 * eff_h / VIEW_H)) * 1.06
+    dist = max(120.0, math.ceil(dist / 50.0) * 50.0)
+    # 视口中心 → UI 可见区中心：X 需右移 157px ⇒ 视点向西移；Y 基本不变。
+    km_per_px = 0.828 * dist / VIEW_H
+    dx = (UI_PAD_L + eff_w / 2) - VIEW_W / 2
+    lon_center = round((lon_min + lon_max) / 2, 4)
+    lat_center = round(v_to_lat((va + vb) / 2), 4)
+    lon = round(lon_center - dx * km_per_px / (EARTH_CIRC / 360), 4)
+    lat = round(lat_center + ALL_LAT_ADJ, 4)
+    all_view = {"lon": lon, "lat": lat, "dist": dist, "pitch": TOP_PITCH}
+    log("[views] all_bbox(land)=%s all_view=%s" % ([lon_min, lat_min, lon_max, lat_max], all_view))
 
     views = [{
         "code": "all", "name": "全国", "title": "中国 · 3D 旅行地图",

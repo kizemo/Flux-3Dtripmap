@@ -245,6 +245,12 @@ def main():
         d_taiwan = load_json(os.path.join(A, "tw_detail.json"), None)   # N18 台湾 z11 底图
         if d_image or d_macao or d_taiwan:
             details = {"xianggang": d_image, "aomen": d_macao, "taiwan": d_taiwan}
+    # N22：省级视图高清水系底图清单（z9 局部底图，按视图懒加载分片 data/vdetail_<code>.js）
+    vdetail = load_json(os.path.join(A, "vdetail.json"), None) if national else None
+    vdetail_views = (vdetail or {}).get("views") or {}
+    # N22：南海诸岛 / 九段线矢量（九段线 10 段 + 岛礁多边形 + 注记，2D 叠加画布绘制）
+    south_sea = load_json(os.path.join(A, "south_sea.json"), None) if national else None
+    south_sea_js = ("window.__SOUTHSEA=" + dump_js(south_sea) + ";\n") if south_sea else ""
     # N19：港澳局部详细矢量路网（z14，独立懒加载分片 roads_hkmo.js，仅港澳视图启用）
     roads_hkmo = load_json(os.path.join(A, "roads_hkmo.json"), None) if national else None
     # N20：港澳全景榜单（壳内只注入 meta + rankings 列表；榜单引用的景点已由 merge_hkmo_rankings.py 并入 spots.json）
@@ -330,6 +336,7 @@ def main():
     meta_js = (
         "window.__CFG=" + dump_js(cfg) + ";\n"
         + ("window.__VIEWS=" + dump_js(views) + ";\n" if national else "")
+        + south_sea_js
         + hkmo_rank_js
     )
     details_js = ("window.__DETAILS=" + dump_js(details) + ";\n") if details is not None else ""
@@ -353,6 +360,10 @@ def main():
         "window.__WATERREGION=" + dump_js(water_region) + ";\n"
         "window.__RANGES=" + dump_js(ranges) + ";\n"
         + sea_js + mask_js + roadmask_js + ctrip_js + ctrip_poi_js + extra
+        + (("window.__VDETAIL_META=" + dump_js({c: {"bbox": v["bbox"], "width": v["width"], "height": v["height"], "fade": v.get("fade", 0)} for c, v in vdetail_views.items()}) + ";\n"
+            + "window.__VDETAIL=" + dump_js({c: {"bbox": v["bbox"], "width": v["width"], "height": v["height"], "fade": v.get("fade", 0),
+                                                 "png": "data:image/png;base64," + b64_file(os.path.join(A, v["file"]))} for c, v in vdetail_views.items()}) + ";\n")
+           if vdetail_views else "")
     )
 
     out = render_template(tpl, cfg, spots)
@@ -394,6 +405,19 @@ def main():
         # N20：徒步路线（麦理浩径）独立成片 trails.js（懒加载，仅香港视图按需拉取）
         if hk_trails is not None:
             shard_defs.append(("trails.js", "window.__TRAILS=" + dump_js(hk_trails) + ";\n"))
+        # N22：省级视图高清水系底图按视图分片 vdetail_<code>.js（懒加载，window.__VDETAIL[code]）
+        vdetail_names = []
+        for vc, vv in vdetail_views.items():
+            fp = os.path.join(A, vv["file"])
+            if not os.path.exists(fp):
+                print("!! 缺 vdetail 图:", fp)
+                continue
+            fn = "vdetail_%s.js" % vc
+            vdetail_names.append(fn)
+            payload = {"bbox": vv["bbox"], "width": vv["width"], "height": vv["height"],
+                       "fade": vv.get("fade", 0), "png": "data:image/png;base64," + b64_file(fp)}
+            shard_defs.append((fn, "window.__VDETAIL=window.__VDETAIL||{};window.__VDETAIL[%s]=%s;\n"
+                               % (json.dumps(vc), dump_js(payload))))
         opt = [
             ("spots.js", os.path.exists(os.path.join(RDIR, "spots.json")),
              "window.__SPOTS=" + dump_js(spots["spots"]) + ";\n"
@@ -424,7 +448,7 @@ def main():
         # 2026-12-21：分片线上带 30 天 Cache-Control，URL 追加内容哈希 ?v=<sha8> 防旧分片与新壳错配
         def _vq(js):
             return hashlib.sha256(js.encode("utf-8")).hexdigest()[:8]
-        LAZY = ("roads.js", "roads_low.js", "rail.js", "roads_hkmo.js", "trails.js")
+        LAZY = ("roads.js", "roads_low.js", "rail.js", "roads_hkmo.js", "trails.js") + tuple(vdetail_names)
         meta_js_split = meta_js
         shard_vq = {}
         for fn, js in chunks:
@@ -448,6 +472,13 @@ def main():
             # N20：徒步路线元数据（含分段里程）与分片 URL 写入壳
             meta_js_split += trails_meta_js
             meta_js_split += "window.__TRAILS_URL='data/trails.js%s';\n" % shard_vq.get("trails.js", "")
+        if vdetail_names:
+            # N22：省级视图高清水系底图元数据（bbox / 尺寸 / 边缘淡出）与懒加载分片 URL
+            vm = {c: {"bbox": vv["bbox"], "width": vv["width"], "height": vv["height"], "fade": vv.get("fade", 0)}
+                  for c, vv in vdetail_views.items() if ("vdetail_%s.js" % c) in vdetail_names}
+            vu = {c: "data/vdetail_%s.js%s" % (c, shard_vq.get("vdetail_%s.js" % c, "")) for c in vm}
+            meta_js_split += "window.__VDETAIL_META=" + dump_js(vm) + ";\n"
+            meta_js_split += "window.__VDETAIL_URLS=" + dump_js(vu) + ";\n"
         tags = "<script>" + meta_js_split + "</script>\n" + "\n".join(
             '<script src="data/%s?v=%s"></script>' % (fn, _vq(js)) for fn, js in chunks if fn not in LAZY)
         out = out.replace("<script>/*DATA*/</script>", tags)
