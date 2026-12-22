@@ -60,13 +60,20 @@ def render_template(tpl, cfg, spots):
             suffix = " · 图钉最矮"
         legend.append('<div class="lg-row"><span class="lg-bar" style="background:%s"></span>%s%s</div>' % (t["color"], t["name"], suffix))
     vc = cfg.get("viewCity") or {}
+    _national = bool(cfg.get("mode") == "national")
+    # N21：全国图顶栏「上海周边」按钮改为「全国」，点击跳转全国地图界面（applyView('all')）；
+    # 单省模式（sh/henan）保持原 viewCity 文案与「回到市区全景」语义不变。
+    _vc_label = "全国" if _national else vc.get("label", "")
+    _vc_title = ("跳转到全国地图界面（全国总览视角 + 全国省级行政区遮罩）" if _national
+                 else "回到%s全景（相机飞回默认取景）" % vc.get("label", ""))
     sw = "".join('<i style="background:%s"></i>' % c for c in cfg.get("elevSwatches", []))
     sc = "".join("<span>%s</span>" % s for s in cfg.get("elevScale", []))
     tiles = {
         "TITLE": cfg["title"],
         "DESC": cfg["desc"],
         "BRAND": cfg["brand"],
-        "VIEW_CITY_LABEL": vc.get("label", ""),
+        "VIEW_CITY_LABEL": _vc_label,
+        "VIEW_CITY_TITLE": _vc_title,
         "VEX": ("%g" % cfg["vex"]),
         "VEX_TEXT": ("%.1f×" % cfg["vex"]),
         "SUBTITLE": cfg["subtitle"],
@@ -230,13 +237,41 @@ def main():
     places = load_json(os.path.join(A, "places.json"), None)
     road_labels = load_json(os.path.join(A, "road_labels.json"), None)
     rail_labels = load_json(os.path.join(A, "rail_labels.json"), None) if national else None  # N14 铁路名称
-    # N17：港澳局部高细节底图（切到对应视图时叠加）；单文件模式内联，分片模式也内联（合计 <100 KB）
+    # N17/N18：港澳台局部高细节底图（切到对应视图时叠加）；单文件模式内联，分片模式也内联
     details = None
     if national:
         d_image = load_json(os.path.join(A, "hk_detail.json"), None)
         d_macao = load_json(os.path.join(A, "mo_detail.json"), None)
-        if d_image or d_macao:
-            details = {"xianggang": d_image, "aomen": d_macao}
+        d_taiwan = load_json(os.path.join(A, "tw_detail.json"), None)   # N18 台湾 z11 底图
+        if d_image or d_macao or d_taiwan:
+            details = {"xianggang": d_image, "aomen": d_macao, "taiwan": d_taiwan}
+    # N19：港澳局部详细矢量路网（z14，独立懒加载分片 roads_hkmo.js，仅港澳视图启用）
+    roads_hkmo = load_json(os.path.join(A, "roads_hkmo.json"), None) if national else None
+    # N20：港澳全景榜单（壳内只注入 meta + rankings 列表；榜单引用的景点已由 merge_hkmo_rankings.py 并入 spots.json）
+    hkmo_rankings = load_json(os.path.join(A, "hkmo_rankings.json"), None) if national else None
+    hkmo_rank_js = ""
+    if hkmo_rankings:
+        hkmo_rank_js = "window.__HKMO_RANKINGS=" + dump_js({
+            "meta": hkmo_rankings.get("meta", {}), "rankings": hkmo_rankings.get("rankings", [])}) + ";\n"
+    # N20：徒步路线（麦理浩径）——几何走懒加载分片 trails.js，壳内只放元数据（含分段里程，详情面板无需等分片）
+    hk_trails = load_json(os.path.join(A, "hk_trails.json"), None) if national else None
+    trails_meta = None
+    if hk_trails and isinstance(hk_trails.get("trails"), list):
+        mt = dict(hk_trails.get("meta") or {})
+        tr_sum = []
+        for tr in hk_trails["trails"]:
+            secs = [{"no": s.get("no"), "nameZh": s.get("nameZh") or s.get("name") or "",
+                     "from": s.get("from", ""), "to": s.get("to", ""),
+                     "lengthKm": s.get("lengthKm"), "geomKm": s.get("geomKm")}
+                    for s in (tr.get("sections") or [])]
+            tr_sum.append({"id": tr.get("id"), "name": tr.get("name"), "nameEn": tr.get("nameEn", ""),
+                           "nameZhHant": tr.get("nameZhHant", ""), "prov": tr.get("prov", ""),
+                           "spotId": tr.get("spotId", ""), "lengthKm": tr.get("lengthKm"),
+                           "geomKm": round(sum(s.get("geomKm") or 0 for s in (tr.get("sections") or [])), 2),
+                           "sectionCount": len(secs), "sections": secs})
+        trails_meta = {"generatedBy": mt.get("generatedBy", ""), "source": mt.get("source", ""),
+                       "count": len(tr_sum), "points": mt.get("points"), "trails": tr_sum}
+    trails_meta_js = ("window.__TRAILS_META=" + dump_js(trails_meta) + ";\n") if trails_meta is not None else ""
     water_labels = load_json(os.path.join(A, "water_labels.json"), None)
     water_region = load_json(os.path.join(A, "water_region.json"), None)
 
@@ -295,6 +330,7 @@ def main():
     meta_js = (
         "window.__CFG=" + dump_js(cfg) + ";\n"
         + ("window.__VIEWS=" + dump_js(views) + ";\n" if national else "")
+        + hkmo_rank_js
     )
     details_js = ("window.__DETAILS=" + dump_js(details) + ";\n") if details is not None else ""
     data_js = (
@@ -306,7 +342,10 @@ def main():
         "window.__ELEV=" + dump_js(elev) + ";\n"
         "window.__REGION=" + dump_js(region) + ";\n"
         "window.__ROADS=" + dump_js(roads) + ";\n"
+        + ("window.__ROADS_HKMO=" + dump_js(roads_hkmo) + ";\n" if roads_hkmo is not None else "")
         + ("window.__RAIL=" + dump_js(rail) + ";\n" if rail is not None else "")
+        + trails_meta_js
+        + ("window.__TRAILS=" + dump_js(hk_trails) + ";\n" if hk_trails is not None else "")
         + "window.__PLACES=" + dump_js(places) + ";\n"
         "window.__ROADLABELS=" + dump_js(road_labels) + ";\n"
         + ("window.__RAILABELS=" + dump_js(rail_labels) + ";\n" if rail_labels is not None else "")
@@ -346,9 +385,15 @@ def main():
             shard_defs.append(("roads.js", "window.__ROADS=" + dump_js(high_obj) + ";\n"))
             if low_obj is not None:
                 shard_defs.append(("roads_low.js", "window.__ROADS_LOW=" + dump_js(low_obj) + ";\n"))
+        # N19：港澳局部详细路网独立成片 roads_hkmo.js（懒加载，仅港澳视图启用，不占全国路网体积）
+        if roads_hkmo is not None:
+            shard_defs.append(("roads_hkmo.js", "window.__ROADS_HKMO=" + dump_js(roads_hkmo) + ";\n"))
         # N11：铁路独立分片 rail.js（懒加载，window.__RAIL），与公路分片互不影响
         if rail is not None:
             shard_defs.append(("rail.js", "window.__RAIL=" + dump_js(rail) + ";\n"))
+        # N20：徒步路线（麦理浩径）独立成片 trails.js（懒加载，仅香港视图按需拉取）
+        if hk_trails is not None:
+            shard_defs.append(("trails.js", "window.__TRAILS=" + dump_js(hk_trails) + ";\n"))
         opt = [
             ("spots.js", os.path.exists(os.path.join(RDIR, "spots.json")),
              "window.__SPOTS=" + dump_js(spots["spots"]) + ";\n"
@@ -379,7 +424,7 @@ def main():
         # 2026-12-21：分片线上带 30 天 Cache-Control，URL 追加内容哈希 ?v=<sha8> 防旧分片与新壳错配
         def _vq(js):
             return hashlib.sha256(js.encode("utf-8")).hexdigest()[:8]
-        LAZY = ("roads.js", "roads_low.js", "rail.js")
+        LAZY = ("roads.js", "roads_low.js", "rail.js", "roads_hkmo.js", "trails.js")
         meta_js_split = meta_js
         shard_vq = {}
         for fn, js in chunks:
@@ -391,10 +436,18 @@ def main():
             meta_js_split += "window.__ROADS_URL='data/roads.js%s';\n" % shard_vq.get("roads.js", "")
             if "roads_low.js" in shard_vq:
                 meta_js_split += "window.__ROADS_LOW_URL='data/roads_low.js%s';\n" % shard_vq["roads_low.js"]
+        if roads_hkmo is not None:
+            # N19：港澳详细路网分片元数据与 URL（仅港澳视图按需拉取；图例在加载前后都可读）
+            meta_js_split += "window.__ROADS_HKMO_META=" + dump_js(roads_hkmo["meta"]) + ";\n"
+            meta_js_split += "window.__ROADS_HKMO_URL='data/roads_hkmo.js%s';\n" % shard_vq.get("roads_hkmo.js", "")
         if rail is not None:
             # N11：铁路分片元数据与 URL 写入壳（图例行在 rail.js 未加载时也能显示段数）
             meta_js_split += "window.__RAIL_META=" + dump_js(rail["meta"]) + ";\n"
             meta_js_split += "window.__RAIL_URL='data/rail.js%s';\n" % shard_vq.get("rail.js", "")
+        if trails_meta is not None:
+            # N20：徒步路线元数据（含分段里程）与分片 URL 写入壳
+            meta_js_split += trails_meta_js
+            meta_js_split += "window.__TRAILS_URL='data/trails.js%s';\n" % shard_vq.get("trails.js", "")
         tags = "<script>" + meta_js_split + "</script>\n" + "\n".join(
             '<script src="data/%s?v=%s"></script>' % (fn, _vq(js)) for fn, js in chunks if fn not in LAZY)
         out = out.replace("<script>/*DATA*/</script>", tags)

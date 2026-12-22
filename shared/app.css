@@ -63,6 +63,14 @@ canvas#gl,#labels,#labels .lbl,#labels .lbl *{user-select:none;-webkit-user-sele
 .sb-tools input:focus{border-color:#f4a261}
 .sb-tools select{background:rgba(255,255,255,.06);border:1px solid var(--line2);border-radius:8px;
   padding:7px 6px;color:var(--txt);font-size:12px;outline:none}
+/* N20：港澳全景榜单选择器（仅港澳视图显示） */
+.sb-rank{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:8px;padding:7px 8px;
+  border:1px solid rgba(244,162,97,.32);border-radius:9px;background:rgba(244,162,97,.08)}
+.sb-rank-lb{font-size:11px;color:#f4a261;font-weight:700;white-space:nowrap}
+.sb-rank select{flex:1;min-width:0;background:rgba(0,0,0,.28);border:1px solid var(--line2);border-radius:7px;
+  padding:5px 6px;color:var(--txt);font-size:12px;outline:none}
+.sb-rank select:focus{border-color:#f4a261}
+.sb-rank-hint{flex:1 0 100%;font-size:10.5px;color:var(--txt3);line-height:1.45}
 .chips{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px 6px}
 .chip{font-size:11px;padding:4px 9px;border-radius:20px;border:1px solid var(--line2);
   color:var(--txt2);cursor:pointer;display:flex;align-items:center;gap:5px;user-select:none;transition:.15s}
@@ -139,6 +147,15 @@ canvas#gl,#labels,#labels .lbl,#labels .lbl *{user-select:none;-webkit-user-sele
 .d-sec p{font-size:12.5px;line-height:1.68;color:#d3e0ec}
 .d-sec.tips h4{color:#57c7b5}
 .d-sec.tips p{color:#cfe0dd}
+/* N20：徒步路线分段（麦理浩径 10 段） */
+.d-sec.trail h4{color:#4fd98a}
+.d-trail{display:flex;flex-direction:column;gap:2px;margin-top:3px}
+.d-trail-row{display:flex;align-items:baseline;gap:8px;font-size:12px;line-height:1.55;color:#d7e8dd;
+  padding:2px 0;border-bottom:1px dashed rgba(255,255,255,.07)}
+.d-trail-row b{color:#8dffb4;font-weight:700;flex:0 0 46px}
+.d-trail-row span{flex:1;min-width:0}
+.d-trail-row em{font-style:normal;color:var(--txt3);font-size:11px;flex:0 0 auto}
+.d-sec .d-trail-note{font-size:11px;color:var(--txt3);line-height:1.55;margin-top:6px}
 .d-acts{display:flex;gap:7px;margin-top:14px}
 .d-acts .tbtn{flex:1;text-align:center;padding:8px 0}
 .d-src{font-size:10px;color:var(--txt3);margin-top:12px;line-height:1.6;border-top:1px dashed var(--line);padding-top:9px}

@@ -42,13 +42,22 @@ let ROADS = window.__ROADS || null;      // 公路网图层（make_layers.py：O
 let ROADS_LOW = window.__ROADS_LOW || null;   // N10：县道分片（roads_low.js，仅 secondary），推到县道 LOD 距离内才按需加载
 const ROADS_META = window.__ROADS_META || null;  // N10：全国图合并后的完整路网元数据（拆片前），供图例与统计使用
 let roadsLowLoading = null;              // N10：县道分片加载 Promise
+let ROADS_HKMO = window.__ROADS_HKMO || null;   // N19：港澳局部详细路网分片（roads_hkmo.js，z14 街道级），仅港澳视图按需加载
+const ROADS_HKMO_META = window.__ROADS_HKMO_META || null;  // N19：港澳详细路网元数据（壳内注入，分片未加载时图例也可读）
+let roadsHkmoLoading = null;             // N19：港澳详细路网分片加载 Promise
 let RAIL = window.__RAIL || null;        // N11：铁路网图层（railways.json；全国图为独立懒加载分片 rail.js，故用 let）
 const RAIL_META = window.__RAIL_META || null;  // N11：铁路元数据（壳内注入，rail.js 未加载时图例/统计也完整）
 const PLACES = window.__PLACES || null;  // 地名图层：省/市/县（DataV）+ 镇（矢量瓦片 place=town）
 const SAT_URL = window.__ATLAS_SAT || null;        // 卫星影像图集（make_basemaps.py：Esri World Imagery）
 const ROADLABELS = window.__ROADLABELS || null;    // 公路名称标注（make_road_labels.py：transportation_name 层的 ref / name）
 const RAILABELS = window.__RAILABELS || null;      // N14 铁路名称标注（make_cn_rail_labels.py：线路名 + 高铁站名）
-const DETAILS = window.__DETAILS || null;          // N17 港澳局部高细节底图（make_cn_hk_detail.py：z14 无路无字底图）
+const DETAILS = window.__DETAILS || null;          // N17/N18 港澳台局部高细节底图（make_cn_hk_detail.py：港澳 z14 / 台湾 z11 无路无字底图）
+// N20：港澳全景榜单（{meta:{zoomAllFactor,defaults}, rankings:[{id,prov,name,spots:[id…]}]}；只含榜单元数据，景点本身已在 spots 内）
+const HKMO_RANK = window.__HKMO_RANKINGS || null;
+const RANKINGS = HKMO_RANK && Array.isArray(HKMO_RANK.rankings) ? HKMO_RANK.rankings : [];
+const TRAILS_META = window.__TRAILS_META || null;  // N20：徒步路线元数据（麦理浩径 10 段，壳内注入，分片未加载时详情也能列分段）
+let TRAILS = window.__TRAILS || null;              // N20：徒步路线几何分片（trails.js，仅香港视图按需加载）
+let trailsLoading = null;                          // N20：徒步路线分片加载 Promise
 const WATERLABELS = window.__WATERLABELS || null;  // 水系标注（make_water_labels.py：OSM natural=water / waterway=river|canal 的名称）
 const RANGES = window.__RANGES || [];             // 山系图层（regions/<code>/assets/ranges.json，可选）
 const NATIONAL = CFG.mode === 'national';         // 全国统一图（regions/cn：视图预设 + 动态遮罩）
@@ -152,7 +161,11 @@ const state = {
   baseOn: true, roadOn: true, roadNameOn: true, waterNameOn: true, peakNameOn: true, placeLv: 2, mapMode: 'map',
   railOn: true,          // N11：铁路网图层开关（全国概览视图默认关，切到区域视图打开）
   railNameOn: true,      // N14：铁路名称标注开关（跟随铁路图层）
-  detailCode: '',        // N17：当前启用的局部高细节底图（xianggang / aomen / ''）
+  detailCode: '',        // N17/N18：当前启用的局部高细节底图（xianggang / aomen / taiwan / ''）
+  hkmoDetail: false,     // N19：当前视图是否启用港澳局部详细路网（仅 xianggang / aomen）
+  // N20：港澳全景榜单筛选（rankProv = 港澳视图代码；rankFilter = 榜单 id / 'all'；rankZoomAll = 已放大到显示全部）
+  rankProv: '', rankFilter: null, rankZoomAll: false,
+  trailOn: true,         // N20：徒步路线图层开关（麦理浩径）
   overview: false, hoverUnit: null,   // R1：全国概览态（隐藏景区/水系/山系标签与公路）+ 当前悬停省份 adcode
   topLock: true,         // 2026-12-18 r93 需求 3：默认「俯视 + 全景」⇒ 俯视锁定默认开
   cam: defaultView(),    // 2026-12-18 r93 需求 3：默认视角 = 全景取景 + 正俯视
@@ -603,6 +616,14 @@ function updateStat() {
   const vis = SPOTS.filter(viewHit);
   const cities = new Set(vis.map(s => s.city).filter(Boolean)).size;
   const label = currentView ? (currentView.title || currentView.name || '') : '';
+  // N20：港澳全景榜单生效时，统计口径改为「榜单内站点 / 放大后全部站点」
+  const rk = rankActive();
+  if (rk) {
+    const inRank = vis.filter(s => rk.spots.indexOf(s.id) >= 0).length;
+    el.textContent = `${inRank} 站 · ${cities} 城市${label ? ' · ' + label : ''}`
+      + `（榜单「${rk.name}」· 放大看全部 ${vis.length} 站）`;
+    return;
+  }
   el.textContent = `${vis.length} 站 · ${cities} 城市${label ? ' · ' + label : ''}`
     + (vis.length !== SPOTS.length ? `（全国共 ${SPOTS.length} 站）` : '');
 }
@@ -639,8 +660,25 @@ function applyView(code, opts) {
   state.hoverUnit = null;
   if (ov) { setRoad(false); setRoadName(false); setWaterName(false); setPeakName(false); setRail(false); setRailName(false); }
   else { setRoad(true); setRoadName(true); setWaterName(true); setPeakName(true); setRail(true); setRailName(true); }
-  // N17：港澳视图启用 z14 局部高细节底图，切回其他视图立即关闭
+  // N17/N18：港澳台视图启用局部高细节底图，切回其他视图立即关闭
   if (DETAILS) applyDetail(v.code);
+  // N19：港澳视图启用 z14 局部详细路网（独立懒加载分片）；切到其他视图立即关闭并回退全国概览路网
+  const hkmoView = !!(NATIONAL && (v.code === 'xianggang' || v.code === 'aomen'));
+  if (state.hkmoDetail !== hkmoView) {
+    state.hkmoDetail = hkmoView;
+    if (ROADS || ROADS_HKMO) { buildRoadLegend(); bindRoadClassUI(); }
+  }
+  if (hkmoView) ensureHkmoRoads();
+  // N20：港澳视图启用全景榜单（默认榜单见 __HKMO_RANKINGS.meta.defaults）；其他视图关闭
+  const rankProv = hkmoView && RANKINGS.some(r => r.prov === v.code) ? v.code : '';
+  state.rankProv = rankProv;
+  state.rankFilter = rankProv ? defaultRankId(rankProv) : null;
+  state.rankZoomAll = false;
+  // N20：徒步路线图层（仅拥有路线数据的省份视图启用并懒加载；图例勾选行同步显隐）
+  const hasTrail = !!(NATIONAL && TRAILS_META && trailProvs.has(v.code));
+  const tRow = document.getElementById('lyTrailRow');
+  if (tRow) tRow.style.display = hasTrail ? '' : 'none';
+  if (hasTrail) ensureTrails();
   const vw = v.view || {};
   // N8：记录当前视图的默认相机距离，全国模式下公路分级阈值按它等比缩放
   state.viewDist = NATIONAL ? (vw.dist || 0) : 0;
@@ -663,6 +701,7 @@ function applyView(code, opts) {
               pitch: state.cur.pitch, bearing: state.cur.bearing } };
   }
   state.viewFilter = v.filter || null;
+  updateRankUI();                 // N20：榜单选择器 / 提示文案（需在 viewFilter 更新后算站点总数）
   const sel = document.getElementById('regionSel');
   if (sel && sel.value !== v.code) sel.value = v.code;
   const bt = document.getElementById('brandTitle');
@@ -928,11 +967,18 @@ const ROAD_STYLE = {
   trunk:     { color: '#ff9f1c', w: 1.45 },                                    // 国道/快速路：粗单线
   primary:   { color: '#ffe066', w: 1.1 },                                     // 省道/主干道：中单线
   secondary: { color: '#f2f6fa', w: 0.8 },                                     // 县道：细单线
+  tertiary:  { color: '#c9d6e6', w: 0.62 },                                    // N19 港澳支路：更细单线（仅港澳详细路网）
+  minor:     { color: '#a9bacd', w: 0.5 },                                     // N19 港澳街巷：最细单线（仅港澳详细路网）
   rail:      { color: '#2f5fd0', color2: '#eaf2ff', w: 1.9, double: true },    // N11 普速铁路：深蓝边线 + 浅色芯（独立图层，不进公路图例）
-  hsr:       { color: '#c0248f', color2: '#fdeef8', w: 2.3, double: true }     // N13 高速铁路：品红边线 + 浅色芯（与公路红/普速蓝都区分，图例分行）
+  hsr:       { color: '#c0248f', color2: '#fdeef8', w: 2.3, double: true },    // N13 高速铁路：品红边线 + 浅色芯（与公路红/普速蓝都区分，图例分行）
+  trail:     { color: '#0b6b3a', color2: '#8dffb4', w: 2.0, double: true }     // N20 徒步路线：深绿边线 + 亮绿芯（麦理浩径；独立图层，不进公路图例）
 };
 const roadGroup = new THREE.Group(); scene.add(roadGroup);
 const roadMeshes = [];
+// N19：港澳局部详细路网（z14）独立分组：仅在 xianggang/aomen 视图显示，替代全国概览路网（无缩放分级）
+const hkmoRoadGroup = new THREE.Group(); scene.add(hkmoRoadGroup);
+const hkmoRoadMeshes = [];
+const hkmoRoadSamples = {};
 let roadsLoading = null;                  // N7：全国公路分片懒加载 Promise
 const roadClassOn = {};                   // 图例勾选状态（每帧与缩放分级合成后决定 mesh.visible）
 const roadFadeNow = {};                   // 本帧各等级不透明度系数（0..1），路名标注同步用
@@ -943,6 +989,11 @@ const railMeshes = [];
 let railLoading = null;                   // 全国铁路分片懒加载 Promise
 const railSamples = {};                   // 验收用：铁路抽样点 [[lon, lat], ...]
 let railFadeNow = 0;
+// N20：徒步路线图层（麦理浩径等；独立分组，仅拥有路线数据的省份视图显示；无 LOD 分级）
+const trailGroup = new THREE.Group(); scene.add(trailGroup);
+const trailMeshes = [];                   // [{ id, name, spotId, prov, mesh }]
+const trailSamples = {};                  // 验收用：路线抽样点 { trailId: [[lon, lat], ...] }
+const trailProvs = new Set(((TRAILS_META && TRAILS_META.trails) || []).map(t => t.prov).filter(Boolean));
 // 缩放分级：默认全景（dist≈760）只画高速；推近后依次淡入 国道 → 省道 → 县道，
 // 避免全景下 11 万段公路糊成一张网。far = 完全隐藏的镜头距离，near = 完全显示的镜头距离。
 const ROAD_LOD = {
@@ -1150,6 +1201,27 @@ function buildRoads(src) {
   roadGroup.visible = state.roadOn;
 }
 
+function buildHkmoRoads(src) {
+  // N19：港澳局部详细路网（roads_hkmo.js，window.__ROADS_HKMO）→ 独立 hkmoRoadGroup（不参与全国公路分级/LOD）
+  const SRC = src || ROADS_HKMO;
+  if (!SRC || !SRC.data) return;
+  if (!src && hkmoRoadMeshes.length) return;
+  const byClass = decodeRoadBlob(SRC);
+  Object.keys(byClass).forEach(cls => {
+    if (hkmoRoadMeshes.some(r => r.cls === cls)) return;
+    const g = roadRibbonGeometry(byClass[cls], hkmoRoadSamples[cls] || (hkmoRoadSamples[cls] = []));
+    if (!g) return;
+    const mesh = new THREE.Mesh(g, roadMaterial(cls));
+    mesh.frustumCulled = false;
+    mesh.renderOrder = -1;
+    hkmoRoadGroup.add(mesh);
+    hkmoRoadMeshes.push({ cls, mesh });
+    if (roadClassOn[cls] === undefined) roadClassOn[cls] = true;
+  });
+  hkmoRoadGroup.visible = state.roadOn && state.hkmoDetail;
+  if (state.hkmoDetail) { buildRoadLegend(); bindRoadClassUI(); }
+}
+
 function buildRails(src) {
   // N11：铁路分片（rail.js，window.__RAIL）→ 独立 railGroup / railMeshes（不参与公路分级与公路图例）
   const SRC = src || RAIL;
@@ -1168,6 +1240,59 @@ function buildRails(src) {
   });
   railGroup.visible = state.railOn;
   buildRailLegend();
+}
+
+function buildTrails(src) {
+  // N20：徒步路线（trails.js，window.__TRAILS）→ 独立 trailGroup（复用公路的屏幕空间 ribbon；不参与公路分级 / 图例）
+  const SRC = src || TRAILS;
+  if (!SRC || !Array.isArray(SRC.trails)) return;
+  if (!src && trailMeshes.length) return;
+  SRC.trails.forEach(tr => {
+    if (trailMeshes.some(r => r.id === tr.id)) return;
+    const list = [], samples = trailSamples[tr.id] || (trailSamples[tr.id] = []);
+    (tr.sections || []).forEach(sec => {
+      (sec.chains || []).forEach(ch => { if (ch && ch.length >= 4) list.push(ch); });
+      // 验收抽样：每段取首条链中点（10 段自东向西分布，供探针核对路线覆盖范围）
+      const ch0 = (sec.chains || []).find(c => c && c.length >= 4);
+      if (ch0) { const k = (ch0.length >> 2) << 1; samples.push([ch0[k], ch0[k + 1]]); }
+    });
+    const g = roadRibbonGeometry(list, samples);
+    if (!g) return;
+    const mesh = new THREE.Mesh(g, roadMaterial('trail'));
+    mesh.frustumCulled = false;
+    mesh.renderOrder = 0;                // 路线压在公路之上，避免被街道网盖住
+    trailGroup.add(mesh);
+    trailMeshes.push({ id: tr.id, name: tr.name, spotId: tr.spotId || '', prov: tr.prov || '', mesh });
+  });
+  trailGroup.visible = state.trailOn;
+}
+function ensureTrails(cb) {
+  // N20：徒步路线分片懒加载：进入拥有路线数据的省份视图（香港）时拉取并建网格
+  const finish = () => {
+    if (!TRAILS || !Array.isArray(TRAILS.trails)) return;
+    if (!trailMeshes.length) buildTrails();
+    if (cb) cb();
+  };
+  if (TRAILS && TRAILS.trails) return finish();
+  const url = window.__TRAILS_URL;
+  if (!url) return;
+  if (trailsLoading) { trailsLoading.then(finish, () => {}); return; }
+  trailsLoading = new Promise((res, rej) => {
+    const sc = document.createElement('script');
+    sc.src = url;
+    sc.onload = () => { TRAILS = window.__TRAILS || null; trailsLoading = null; res(TRAILS); };
+    sc.onerror = () => { trailsLoading = null; rej(new Error('trails load failed')); };
+    document.head.appendChild(sc);
+  });
+  trailsLoading.then(finish, () => {});
+}
+function setTrail(on) {
+  // N20：徒步路线图层开关（独立于公路网；打开时才懒加载 trails.js）
+  state.trailOn = !!on;
+  trailGroup.visible = state.trailOn && trailMeshes.length > 0;
+  const cb = document.getElementById('lyTrail');
+  if (cb) cb.checked = state.trailOn;
+  if (state.trailOn) ensureTrails();
 }
 
 /* ---------- 地名图层（Canvas 2D 叠加：省 / 市 / 县 / 镇，可选显示到哪一级） ---------- */
@@ -1786,6 +1911,7 @@ function setBaseMode(mode) {
 function setRoad(on) {
   state.roadOn = !!on;
   roadGroup.visible = state.roadOn;
+  hkmoRoadGroup.visible = state.roadOn && state.hkmoDetail && hkmoRoadMeshes.length > 0;   // N19：港澳详细路网随公路开关
   const b = document.getElementById('roadBtn');
   if (b) b.classList.toggle('on', state.roadOn);
   // 底图本身不含公路：开关公路网只切矢量图层，不换底图
@@ -1831,6 +1957,26 @@ function ensureRoadsLow(cb) {
   });
   roadsLowLoading.then(finish, () => {});
 }
+function ensureHkmoRoads(cb) {
+  // N19：港澳详细路网分片懒加载：进入 xianggang/aomen 视图时拉取并建网格（加载完成前保留全国概览路网作回退）
+  const finish = () => {
+    if (!ROADS_HKMO || !ROADS_HKMO.data) return;
+    if (!hkmoRoadMeshes.length) buildHkmoRoads();
+    if (cb) cb();
+  };
+  if (ROADS_HKMO && ROADS_HKMO.data) return finish();
+  const url = window.__ROADS_HKMO_URL;
+  if (!url) return;
+  if (roadsHkmoLoading) { roadsHkmoLoading.then(finish, () => {}); return; }
+  roadsHkmoLoading = new Promise((res, rej) => {
+    const sc = document.createElement('script');
+    sc.src = url;
+    sc.onload = () => { ROADS_HKMO = window.__ROADS_HKMO || null; roadsHkmoLoading = null; res(ROADS_HKMO); };
+    sc.onerror = () => { roadsHkmoLoading = null; rej(new Error('roads_hkmo load failed')); };
+    document.head.appendChild(sc);
+  });
+  roadsHkmoLoading.then(finish, () => {});
+}
 function setRail(on) {
   // N11：铁路图层开关（独立于公路网；打开时才懒加载 rail.js）
   state.railOn = !!on;
@@ -1869,6 +2015,7 @@ function bindRoadClassUI() {
 function setRoadClass(cls, on) {
   roadClassOn[cls] = !!on;                // 实际可见性由 tick 按「勾选 × 缩放分级」每帧合成
   roadMeshes.forEach(r => { if (r.cls === cls) r.mesh.visible = !!on; });
+  hkmoRoadMeshes.forEach(r => { if (r.cls === cls) r.mesh.visible = !!on; });
   const cb = document.querySelector('#roadCls input[data-cls="' + cls + '"]');
   if (cb) cb.checked = !!on;
 }
@@ -1884,8 +2031,11 @@ function setBase(on) {
 }
 function buildRoadLegend() {
   const host = document.getElementById('roadCls');
-  if (!host || !ROADS) return;
-  const rm = ROADS_META || ROADS.meta;          // N10：全国图用拆片前的合并元数据（含县道计数）
+  if (!host) return;
+  // N19：港澳视图用详细路网元数据（__ROADS_HKMO_META）出图例，其他视图沿用全国合并元数据
+  const hkmo = !!(state.hkmoDetail && ROADS_HKMO_META);
+  const rm = hkmo ? ROADS_HKMO_META : (ROADS_META || (ROADS && ROADS.meta));   // N10：全国图用拆片前的合并元数据（含县道计数）
+  if (!rm) return;
   const labels = rm.labels || {}, counts = rm.counts || {};
   host.innerHTML = (rm.classes || []).slice().reverse().map(cls => {
     const st = ROAD_STYLE[cls] || { color: '#fff' };
@@ -1893,12 +2043,15 @@ function buildRoadLegend() {
       ? 'height:7px;background:linear-gradient(to bottom,transparent 0,' + st.color + ' 9%,' + st.color + ' 32%,' +
         st.color2 + ' 32%,' + st.color2 + ' 68%,' + st.color + ' 68%,' + st.color + ' 91%,transparent 100%)'
       : 'height:4px;background:' + st.color;
-    return '<label class="ly-row"><input type="checkbox" data-cls="' + cls + '" checked>' +
+    return '<label class="ly-row"><input type="checkbox" data-cls="' + cls + '"' +
+           (roadClassOn[cls] === false ? '' : ' checked') + '>' +
            '<i class="lg-bar" style="' + bar + '"></i>' +
            '<span>' + (labels[cls] || cls) + '</span><span class="ly-n">' + (counts[cls] || 0) + ' 段</span></label>';
   }).join('');
   host.insertAdjacentHTML('beforeend',
-    '<div style="font-size:11px;opacity:.72;margin-top:5px;line-height:1.35">默认只画高速；放大后依次显示国道 / 省道 / 县道</div>');
+    '<div style="font-size:11px;opacity:.72;margin-top:5px;line-height:1.35">' +
+    (hkmo ? '港澳局部路网（z14 详细街道；本视图隐藏全国概览路网，放大可看支路 / 街巷）'
+          : '默认只画高速；放大后依次显示国道 / 省道 / 县道') + '</div>');
 }
 function buildRailLegend() {
   // N11/N13：铁路图例（独立于公路图例；元数据来自壳内 __RAIL_META，rail.js 未加载时也能显示段数）
@@ -2633,14 +2786,75 @@ function driveText(min) {
 function kmText(min) { return Math.round(min * 1.45); }
 
 const lvKey = s => (s.level && LEVELS[s.level]) ? s.level : '无';
-/* 全国模式：按当前区域视图的 filter.provinces 收窄（省份代码与 spots.prov 对齐） */
+/* 全国模式：按当前区域视图的 filter.provinces 收窄（省份代码与 spots.prov 对齐）；
+   N20：filter.provCities 可对个别省份再按城市收窄（上海周边：江西只保留上饶，遮罩外的江西站点不再显示） */
 const viewHit = s => {
   if (!NATIONAL) return true;
   const f = state.viewFilter;
-  if (!f || !f.provinces || !f.provinces.length) return true;
-  return f.provinces.indexOf(s.prov) >= 0;
+  if (!f) return true;
+  if (f.provinces && f.provinces.length && f.provinces.indexOf(s.prov) < 0) return false;
+  if (f.provCities) {
+    const cs = f.provCities[s.prov];
+    if (cs && cs.length && cs.indexOf(s.city) < 0) return false;
+  }
+  return true;
 };
-const spotVisible = s => !!state.tierFilter[s.tier] && !!state.lvFilter[lvKey(s)] && viewHit(s);
+/* ---------- N20：港澳全景榜单（全景只显示所选榜单内景点；镜头放大到视图默认距离 × zoomAllFactor 以内后显示全部） ---------- */
+const RANK_ALL_FACTOR = (HKMO_RANK && HKMO_RANK.meta && HKMO_RANK.meta.zoomAllFactor) || 0.62;
+function rankListFor(prov) { return RANKINGS.filter(r => r.prov === prov); }
+function defaultRankId(prov) {
+  const d = (HKMO_RANK && HKMO_RANK.meta && HKMO_RANK.meta.defaults) || {};
+  const list = rankListFor(prov);
+  if (d[prov] && list.some(r => r.id === d[prov])) return d[prov];
+  return list.length ? list[0].id : 'all';
+}
+/* 当前生效的榜单：仅港澳视图 + 仍处全景距离内时生效；放大后返回 null ⇒ 显示全部景点 */
+function rankActive() {
+  if (!NATIONAL || !state.rankProv || state.rankZoomAll) return null;
+  const r = state.rankFilter;
+  if (!r || r === 'all') return null;
+  return RANKINGS.find(x => x.id === r && x.prov === state.rankProv) || null;
+}
+function rankHit(s) {
+  const rk = rankActive();
+  if (!rk) return true;
+  if (s.id === state.active) return true;      // 当前选中景点始终可见（深链 / 搜索定位不被榜单藏掉）
+  return rk.spots.indexOf(s.id) >= 0;
+}
+function updateRankUI() {
+  const row = document.getElementById('rankRow'), sel = document.getElementById('rankSel');
+  const hint = document.getElementById('rankHint');
+  const prov = state.rankProv;
+  const list = prov ? rankListFor(prov) : [];
+  if (row) row.style.display = list.length ? '' : 'none';
+  if (sel) {
+    if (!list.length) { sel.innerHTML = ''; sel._html = ''; }
+    else {
+      const html = list.map(r => '<option value="' + r.id + '">' + r.name + '（' + r.spots.length + ' 站）</option>').join('')
+        + '<option value="all">全部景点（不筛选）</option>';
+      if (sel._html !== html) { sel.innerHTML = html; sel._html = html; }
+      sel.value = list.some(r => r.id === state.rankFilter) ? state.rankFilter : 'all';
+    }
+  }
+  if (hint) {
+    if (!list.length) hint.textContent = '';
+    else {
+      const total = SPOTS.filter(viewHit).length;
+      const rk = list.find(r => r.id === state.rankFilter);
+      hint.textContent = state.rankZoomAll
+        ? `已放大：显示全部 ${total} 站景点（缩回全景自动收窄为榜单）`
+        : (rk ? `全景只显示「${rk.name}」${rk.spots.length} 站；放大后显示全部 ${total} 站` : `全景显示全部 ${total} 站；可切换榜单收窄`);
+    }
+  }
+}
+function setRankFilter(id) {
+  if (!state.rankProv) return;
+  state.rankFilter = id || 'all';
+  updateRankUI();
+  applyFilters(true);
+  updateStat();
+}
+const spotVisible = s => !!state.tierFilter[s.tier] && !!state.lvFilter[lvKey(s)] && viewHit(s) && rankHit(s);
 
 function sortedSpots() {
   let arr = SPOTS.filter(s => spotVisible(s) && queryHit(s));
@@ -2740,6 +2954,11 @@ function ctripUrl(s) {
   if (hit && hit.url) return hit.url;
   return (window.__CTRIP || {})[s.city] || CFG.ctripFallback;
 }
+/* N20：按景点 id 找徒步路线元数据（__TRAILS_META，含分段里程；不依赖 trails.js 是否已加载） */
+function trailForSpot(id) {
+  const list = (TRAILS_META && TRAILS_META.trails) || [];
+  return list.find(t => t.spotId === id) || null;
+}
 function renderDetail(s) {
   const ph = PHOTOS[s.id];
   const tier = TIERS[s.tier];
@@ -2761,6 +2980,13 @@ function renderDetail(s) {
         <span class="nm">${lvChip(o)}${cleanName(o)}</span>
         <span class="km">${o.city} · ${km < 10 ? km.toFixed(1) : Math.round(km)} km</span>
       </button>`).join('');
+  // N20：徒步路线（麦理浩径）在详情里列出 10 段官方分段与里程
+  const tr = trailForSpot(s.id);
+  const trHtml = tr && tr.sections && tr.sections.length ? `
+      <div class="d-sec trail"><h4>● 路线分段（${tr.sectionCount || tr.sections.length} 段 · 官方全程 ${tr.lengthKm} km）</h4>
+        <div class="d-trail">${tr.sections.map(sec => `<div class="d-trail-row"><b>第${sec.no}段</b><span>${sec.from} → ${sec.to}</span><em>${sec.lengthKm} km</em></div>`).join('')}</div>
+        <p class="d-trail-note">地图上绿色双线为该远足径全程走向（${tr.sectionCount || tr.sections.length} 段折线由 OpenStreetMap route=hiking 关系拼接，几何里程 ${tr.geomKm || '—'} km）；图层栏「徒步路线」可开关，选中本景点时路线加粗高亮。</p>
+      </div>` : '';
   detail.innerHTML = `
     <button class="fold-btn d-close" id="closeDetail" title="关闭详情" aria-label="关闭详情">✕</button>
     <div class="d-photo">${phBody}</div>
@@ -2783,6 +3009,7 @@ function renderDetail(s) {
         style="display:inline-block;margin:10px 0 2px;padding:7px 12px;border-radius:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#7fd4ff;text-decoration:none;font-size:13px">🧭 携程旅行 · 攻略·景点 ↗</a></div>
       <div class="d-sec"><h4>● 主要看点</h4><p>${s.spot}</p></div>
       <div class="d-sec tips"><h4>● 游玩 tips</h4><p>${s.tips}</p></div>
+      ${trHtml}
       <div class="d-sec"><h4>● 周边还有（直线距离最近 5 处）</h4><div class="d-nears">${near}</div></div>
       <div class="d-acts">
         <button class="tbtn" data-act="prev">◀ 上一站</button>
@@ -2829,8 +3056,10 @@ function focusSpot(id) {
   const tier = TIERS[s.tier];
   state.cam.lon = s.lon; state.cam.lat = s.lat;
   // 全国模式：按当前视图的取景距离等比拉近（全国尺度远大于分省，固定 62–168 不够看）
+  // N20：徒步路线（麦理浩径全程约 35 km 跨度）按「看得见整条线路」取景，而不是 0.18× 的街道级特写
   state.cam.dist = NATIONAL
-    ? clamp(((currentView && currentView.view && currentView.view.dist) || PANO_DIST) * 0.18, 40, DIST_MAX)
+    ? clamp(((currentView && currentView.view && currentView.view.dist) || PANO_DIST)
+            * (trailForSpot(s.id) ? 0.32 : 0.18), 40, DIST_MAX)
     : { A: 62, B: 92, C: 128, D: 168 }[s.tier];
   state.cam.pitch = topLocked() ? TOP_PITCH : 0.95;   // 俯视锁定 ⇒ 点图钉也不切回有角度的视图
 }
@@ -2897,7 +3126,9 @@ function bindUI() {
     if (e.target.closest('#closeDetail')) detail.classList.add('hidden');
   });
   document.getElementById('viewAll').addEventListener('click', () => {
-    if (NATIONAL) { applyView('all', {}); return; }
+    // N20：全国统一图下「全景」= 回到当前区域 / 省份视图的全景（相机飞回该视图默认取景 + 榜单复位）；
+    // 只有本来就在全国总览（all）时才留在全国总览 —— 不再把区域视图一脚踢回全国。
+    if (NATIONAL) { applyView(currentView ? currentView.code : 'all', {}); return; }
     const pv = panoramaView();
     clearTopLock();                        // 显式换视角 ⇒ 解除俯视锁定（否则按钮状态与实际视角不符）
     state.cam.lon = pv.lon; state.cam.lat = pv.lat; state.cam.dist = pv.dist; state.cam.pitch = pv.pitch;
@@ -2905,7 +3136,9 @@ function bindUI() {
     syncTopBtn();
   });
   document.getElementById('viewSH').addEventListener('click', () => {
-    if (NATIONAL) { applyView('sh', {}); return; }
+    // N21：全国统一图下该按钮已改为「全国」——点击直接跳转到全国地图界面（全国总览视图 all）；
+    // 单省模式（sh/henan）保持原语义：回到 viewCity 市区全景取景。
+    if (NATIONAL) { applyView('all', {}); return; }
     clearTopLock();
     const vc = CFG.viewCity; state.cam.lon = vc.lon; state.cam.lat = vc.lat; state.cam.dist = vc.dist; state.cam.pitch = vc.pitch;
     syncTopBtn();
@@ -2978,6 +3211,14 @@ function bindUI() {
     baseCb.checked = state.baseOn;
     baseCb.addEventListener('change', () => setBase(baseCb.checked));
   }
+  // N20：港澳全景榜单选择器（仅港澳视图显示；切榜单立即重算图钉 / 列表 / 统计）
+  const rankSel = document.getElementById('rankSel');
+  if (rankSel) rankSel.addEventListener('change', () => setRankFilter(rankSel.value));
+  const trCb = document.getElementById('lyTrail');
+  if (trCb) {
+    trCb.checked = state.trailOn;
+    trCb.addEventListener('change', () => setTrail(trCb.checked));
+  }
   const rnCb = document.getElementById('lyRoadName');
   if (rnCb) {
     rnCb.checked = state.roadNameOn;
@@ -3027,6 +3268,8 @@ function bindUI() {
       // N11：铁路图层全开（内部会按需懒加载 rail.js）；N14：铁路名称标注
       setRail(true);
       setRailName(true);
+      // N20：徒步路线图层全开（仅香港视图有数据）
+      setTrail(true);
       // 2026-12-18 需求 1（r91）：景区等级勾选框全开
       Object.keys(state.lvFilter).forEach(k => { state.lvFilter[k] = true; });
       syncLvChips();
@@ -3104,6 +3347,16 @@ function tick() {
   updateCamera();
 
   const dist = c.dist;
+  // N20：港澳视图 —— 镜头放大到视图默认距离 × RANK_ALL_FACTOR 以内 ⇒ 自动显示全部景点；缩回全景 ⇒ 收窄回所选榜单
+  if (NATIONAL && state.rankProv) {
+    const all = state.viewDist > 0 && dist <= state.viewDist * RANK_ALL_FACTOR;
+    if (all !== state.rankZoomAll) {
+      state.rankZoomAll = all;
+      applyFilters(true);
+      updateStat();
+      updateRankUI();
+    }
+  }
   const [w, h] = syncViewSize();
   syncTopBtn();
   syncZoomBtn();
@@ -3315,6 +3568,32 @@ function tick() {
     u.uRoadPx.value = roadPx;
     u.uDouble.value = st.double ? clamp((w * roadPx - 1.7) / 0.5, 0, 1) : 0;
   });
+  // N19：港澳局部详细路网（无 LOD，港澳视图内常显；已加载后隐藏全国概览路网，避免粗线与详细街道重叠）
+  const hkmoShow = state.roadOn && state.hkmoDetail && hkmoRoadMeshes.length > 0;
+  if (state.hkmoDetail && hkmoRoadMeshes.length) roadGroup.visible = false;
+  hkmoRoadGroup.visible = hkmoShow;
+  hkmoRoadMeshes.forEach(r => {
+    const u = r.mesh.material.uniforms, st = ROAD_STYLE[r.cls] || { w: 1 };
+    r.mesh.visible = hkmoShow && roadClassOn[r.cls] !== false;
+    u.uFade.value = 1;
+    const w = Math.max(st.w, hwFloor / roadPx);
+    u.uW.value = w;
+    u.uRoadPx.value = roadPx;
+    u.uDouble.value = st.double ? clamp((w * roadPx - 1.7) / 0.5, 0, 1) : 0;
+  });
+  // N20：徒步路线图层（麦理浩径；独立分组，仅在拥有路线数据的省份视图内显示；选中对应景点时加粗高亮）
+  const trailShow = state.trailOn && trailMeshes.length > 0 && !!currentView && trailProvs.has(currentView.code);
+  trailGroup.visible = trailShow;
+  trailMeshes.forEach(r => {
+    const u = r.mesh.material.uniforms, st = ROAD_STYLE.trail;
+    const hot = !!state.active && r.spotId === state.active;
+    r.mesh.visible = trailShow;
+    u.uFade.value = 1;
+    const w = Math.max(st.w * (hot ? 1.8 : 1), hwFloor / roadPx);
+    u.uW.value = w;
+    u.uRoadPx.value = roadPx;
+    u.uDouble.value = st.double ? clamp((w * roadPx - 1.7) / 0.5, 0, 1) : 0;
+  });
   // N10：未建网格的等级（县道分片尚未加载）也给出本帧 fade；进入县道淡入距离且高速分片已就绪时按需拉取 roads_low.js
   ((ROADS_META && ROADS_META.classes) || []).forEach(cls => {
     if (roadMeshes.some(r => r.cls === cls)) return;
@@ -3507,6 +3786,22 @@ async function boot() {
     views: VIEWS, applyView: (c, o) => applyView(c, o || {}),
     currentView: () => (currentView ? currentView.code : ''),
     viewFilter: () => state.viewFilter,
+    // N20：港澳全景榜单（探针 / 验收）
+    rankings: {
+      present: !!HKMO_RANK, total: RANKINGS.length,
+      list: () => RANKINGS.map(r => ({ id: r.id, prov: r.prov, name: r.name, short: r.short || '', count: r.spots.length, spots: r.spots.slice() })),
+      prov: () => state.rankProv,
+      current: () => state.rankFilter || '',
+      active: () => { const r = rankActive(); return r ? r.id : ''; },
+      zoomAll: () => !!state.rankZoomAll,
+      zoomAllFactor: RANK_ALL_FACTOR,
+      defaults: () => Object.assign({}, (HKMO_RANK && HKMO_RANK.meta && HKMO_RANK.meta.defaults) || {}),
+      set: id => setRankFilter(id),
+      visible: () => SPOTS.filter(s => spotVisible(s)).map(s => s.id),
+      visibleCount: () => SPOTS.filter(s => spotVisible(s)).length,
+      ui: () => { const r = document.getElementById('rankRow'), s = document.getElementById('rankSel'), h = document.getElementById('rankHint');
+        return { rowShown: !!(r && r.style.display !== 'none'), value: s ? s.value : '', options: s ? s.options.length : 0, hint: h ? h.textContent : '' }; }
+    },
     screenOf, worldOfSpot,
     view: { topPitch: TOP_PITCH, isTopDown, setTopDown, locked: topLocked, clearLock: clearTopLock,
             pitch: () => ({ target: state.cam.pitch, cur: state.cur.pitch }) },
@@ -3553,6 +3848,15 @@ async function boot() {
         get tol() { const m = ROADS_META || (ROADS && ROADS.meta); return m ? m.tol : 0; },
         load: cb => ensureRoads(typeof cb === 'function' ? cb : null),
         loadLow: cb => ensureRoadsLow(typeof cb === 'function' ? cb : null),
+        get hkmoPresent() { return !!(ROADS_HKMO && ROADS_HKMO.data); },
+        get hkmoLoading() { return !!roadsHkmoLoading; },
+        get hkmoMeta() { return ROADS_HKMO_META || (ROADS_HKMO && ROADS_HKMO.meta) || null; },
+        get hkmoSegments() { const m = ROADS_HKMO_META || (ROADS_HKMO && ROADS_HKMO.meta); return m ? m.segments : 0; },
+        hkmoActive: () => !!(state.roadOn && state.hkmoDetail && hkmoRoadMeshes.length > 0),
+        loadHkmo: cb => ensureHkmoRoads(typeof cb === 'function' ? cb : null),
+        hkmoMeshes: () => hkmoRoadMeshes.map(r => ({ cls: r.cls, visible: r.mesh.visible, tris: r.mesh.geometry.index.count / 3 })),
+        hkmoSamples: cls => hkmoRoadSamples[cls] || [],
+        groups: () => ({ roads: roadGroup.visible, hkmo: hkmoRoadGroup.visible }),
         meshes: () => roadMeshes.map(r => ({ cls: r.cls, visible: r.mesh.visible, tris: r.mesh.geometry.index.count / 3 })),
         samples: cls => roadSamples[cls] || [],
         set: setRoad, setClass: setRoadClass,
@@ -3574,6 +3878,22 @@ async function boot() {
         samples: cls => railSamples[cls] || [],
         fade: () => railFadeNow,
         style: () => Object.assign({}, ROAD_STYLE.rail)
+      },
+      // N20：徒步路线图层（麦理浩径）
+      trails: {
+        get present() { return !!(TRAILS && Array.isArray(TRAILS.trails)); },
+        get loading() { return !!trailsLoading; },
+        get meta() { return TRAILS_META; },
+        provs: () => Array.from(trailProvs),
+        on: () => state.trailOn, set: setTrail,
+        load: cb => ensureTrails(typeof cb === 'function' ? cb : null),
+        meshes: () => trailMeshes.map(r => ({ id: r.id, name: r.name, spotId: r.spotId, prov: r.prov,
+          visible: r.mesh.visible, tris: r.mesh.geometry.index.count / 3 })),
+        samples: id => trailSamples[id] || [],
+        group: () => trailGroup.visible,
+        highlight: () => (trailMeshes.find(r => r.spotId === state.active) || {}).id || '',
+        rowShown: () => { const r = document.getElementById('lyTrailRow'); return !!(r && r.style.display !== 'none'); },
+        style: () => Object.assign({}, ROAD_STYLE.trail)
       },
       places: {
         present: !!PLACES, total: PL.length, lv: () => state.placeLv,
@@ -3608,6 +3928,7 @@ async function boot() {
         code: () => state.detailCode,
         rect: () => { const r = uni.uDetailRect.value; return [r.x, r.y, r.z, r.w]; },
         tex: () => { const t = uni.uDetail.value; return t && t.image ? [t.image.width, t.image.height] : null; },
+        set: code => applyDetail(code || ''),
         size: c => { const d = DETAILS && DETAILS[c]; return d ? { w: d.width, h: d.height, bbox: d.bbox.slice() } : null; }
       },
       waterLabels: {

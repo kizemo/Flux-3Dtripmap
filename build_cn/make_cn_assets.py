@@ -513,9 +513,12 @@ def gen_views():
             bb = union_bbox(units)
             v = fit_view(bb)
             # 上海周边沿用 sh 基线视角距离（略近于纯俯视整幅，保持与旧图一致感）
+            # N20：遮罩只含沪苏浙皖 + 上饶市（361100），江西其余 10 市不在遮罩内 ⇒ filter 追加
+            # provCities 把江西收窄到上饶，避免地图上出现区域外的江西景点（164 站）
             views.append({"code": "sh", "name": "上海周边", "title": "上海周边 · 3D 旅行地图",
                           "view": v, "maskUnits": codes,
-                          "filter": {"provinces": ["sh", "jiangsu", "zhejiang", "anhui", "jiangxi"]}})
+                          "filter": {"provinces": ["sh", "jiangsu", "zhejiang", "anhui", "jiangxi"],
+                                     "provCities": {"jiangxi": ["上饶"]}}})
             continue
         pname = info["province"]
         u = by_name.get(pname)
@@ -615,7 +618,8 @@ def gen_views():
         "rangeTitle": "显示 / 隐藏 当前区域遮罩（区域外与画布同色）",
         "maskNote": "区域外 = 画布背景色（与画布同色，无边界 · 按所选区域的行政区划近似）",
         "subtitle": "全国统一地图 · 区域 = 视图定位 + 区域遮罩",
-        "viewCity": {"label": "上海周边", "lon": all_view["lon"], "lat": all_view["lat"],
+        # N21：全国图顶栏按钮改为「全国」（点击跳转全国总览 all）；viewCity 取全国默认视角
+        "viewCity": {"label": "全国", "lon": all_view["lon"], "lat": all_view["lat"],
                      "dist": all_view["dist"], "pitch": round(0.74, 4)},
         "hints": {
             "water": "水系名称（标签图层：长江 / 黄河 / 鄱阳湖 等湖泊与河流名称）",
@@ -668,6 +672,7 @@ def gen_views():
             "<p><b>区域遮罩</b>：所选区域 = 对应省级行政区外环的并集（上海周边含沪苏浙皖 + 上饶市），范围外渲染为画布背景色；全国视图按全国省级行政区外环并集遮罩，超出中国范围的区域同样置为画布背景色。</p>",
             "<p><b>路网与铁路</b>：公路网来自 OpenFreeMap 矢量瓦片（OpenMapTiles transportation 层，© OpenStreetMap contributors，ODbL-1.0）：高速 13,540 段 / 国道 20,706 段（z6 概览级）、省道 62,118 段（z7）合并为 data/roads.js 分片；县道 260,839 段（z9）单独成片 data/roads_low.js，推到县道淡入距离内才按需懒加载；铁路 17,820 段（z8 概览级）单独成片 data/rail.js，进入区域视图时加载，其中高铁 5,524 段（品红）/ 普速 12,296 段（蓝）——高铁由 CoMuNeLab 中国高铁网络（派生自 OSM，ODbL）highspeed=yes 走廊掩膜分类。公路网与铁路在图层栏各有独立开关（公路网另可按等级勾选、按缩放分级显示；铁路在区域视图默认显示）。公路名称标注 1,439 条（高速 801 / 国道 638，z6/z8 transportation_name 层）单独成片 data/roadlabels.js（首屏加载），按等级 LOD 与公路网同步显示，可独立勾选。</p>",
             "<p><b>交互</b>：纯前端分片数据包（dist/cn/index.html + data/*.js），离线可双击打开；景点为无图占位卡（暂无实拍照片），景区等级已含全国 5A（N4）、4A（N5）与 3A/2A/1A（N6）名录，公路网已含高速（N7）、国道（N8）、省道（N9）、县道（N10），铁路见 N11，公路名称标注见 N12，铁路高铁/普速细分见 N13。</p>",
+            "<p><b>图层补充（N14–N20）</b>：铁路名称标注 593 条（84 线路名 + 509 站名，N14）；水系 / 山系加密至 137 / 106 条（N15）；港澳台景点补充 251 条（N16，OSM/ODbL + 香港官方主要景点 CSV + 公开资料）与港澳必打卡榜单景点 28 条（N20，参考携程「香港必打卡景点榜」等公开榜单口径人工整理、坐标经 OSM 校核）；港澳台局部高细节底图（N17/N18：香港 z14 1024×727 / 澳门 z14 640×898 / 台湾 z11 2048×2845，OpenFreeMap 矢量瓦片无路无字渲染，© OSM contributors ODbL）；港澳局部详细矢量路网 64,303 段（N19，OpenFreeMap z14 transportation 层 6 类，© OSM contributors ODbL）；香港徒步路线麦理浩径 10 段 100 km（N20，OpenStreetMap route=hiking 关系拼接，© OSM contributors ODbL，几何 100.98 km）。港澳全景（默认视角）默认只显示所选榜单（香港必打卡 16 站 / 澳门必打卡 12 站）内景点，镜头放大到视图默认距离 0.62 倍以内自动显示全部景点（香港 78 站 / 澳门 32 站）。</p>",
         ],
     }
     rp = os.path.join(ROOT, "regions", "cn", "region.json")

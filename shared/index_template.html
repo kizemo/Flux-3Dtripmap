@@ -18,8 +18,8 @@
     <div class="sep"></div>
     <button class="tbtn" id="zoomBtn" title="地图缩放倍数（1× = 默认视角）。点击逐级放大，Ctrl/Shift+点击逐级缩小">缩放 1×</button>
     <div class="sep"></div>
-    <button class="tbtn" id="viewAll">全景</button>
-    <button class="tbtn" id="viewSH">{{VIEW_CITY_LABEL}}</button>
+    <button class="tbtn" id="viewAll" title="回到当前区域 / 省份视图的全景视角（相机飞回该视图默认取景；全国视图下为全国总览）">全景</button>
+    <button class="tbtn" id="viewSH" title="{{VIEW_CITY_TITLE}}">{{VIEW_CITY_LABEL}}</button>
     <button class="tbtn" id="topBtn" title="正俯视（垂直向下看，去掉看图角度）/ 再点一次恢复原视角">⤓ 俯视</button>
     <button class="tbtn" id="roadBtn" title="显示 / 隐藏公路网图层（高速 / 国道 / 省道 / 县道）">🛣 公路网</button>
     <div class="seg topseg" id="baseSeg" title="底图模式：地图（矢量渲染的无路无字底图）/ 卫星（Esri 卫星影像）">
@@ -43,6 +43,11 @@
           <option value="tier">按层级</option>
           <option value="city">按城市</option>
         </select>
+      </div>
+      <div class="sb-rank" id="rankRow" style="display:none">
+        <span class="sb-rank-lb">全景榜单</span>
+        <select id="rankSel" title="港澳全景榜单：全景（默认视角）只显示所选榜单内景点，镜头放大后自动显示全部景点"></select>
+        <div class="sb-rank-hint" id="rankHint"></div>
       </div>
     </div>
     <div class="chips">{{TIER_CHIPS}}</div>
@@ -74,6 +79,7 @@
     <label class="ly-row"><input type="checkbox" id="lyBase" checked><span>底图影像（关掉后只剩地形设色 + 公路网 + 地名）</span></label>
     <label class="ly-row"><input type="checkbox" id="lyRoadName" checked><span>路名标注（文本图层：G2 / G60 等公路编号与路名）</span></label>
     <label class="ly-row"><input type="checkbox" id="lyRailName" checked><span>铁路名称（高铁线路名 / 车站名）</span></label>
+    <label class="ly-row" id="lyTrailRow" style="display:none"><input type="checkbox" id="lyTrail" checked><i class="lg-bar" style="height:5px;background:linear-gradient(to bottom,#0b6b3a 0,#0b6b3a 30%,#8dffb4 30%,#8dffb4 70%,#0b6b3a 70%,#0b6b3a 100%)"></i><span>徒步路线（麦理浩径 · 10 段 100 km）</span></label>
     <label class="ly-row"><input type="checkbox" id="lyWaterName" checked><span>{{HINTS_WATER}}</span></label>
     <label class="ly-row"><input type="checkbox" id="lyPeakName" checked><span>{{HINTS_PEAK}}</span></label>
     <h5 style="margin-top:11px">图钉层级（高度与颜色）</h5>

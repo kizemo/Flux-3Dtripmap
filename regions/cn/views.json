@@ -36,7 +36,12 @@
     "zhejiang",
     "anhui",
     "jiangxi"
-   ]
+   ],
+   "provCities": {
+    "jiangxi": [
+     "上饶"
+    ]
+   }
   }
  },
  {
