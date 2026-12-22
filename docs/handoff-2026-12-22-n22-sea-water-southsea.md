@@ -87,12 +87,12 @@
   - `online_verify.mjs`：香港 detail 尺寸文案同步 1024×798。
 - **肉眼复核截图**：`reports/_n22_hk.png`（北界弯曲）、`reports/_n22_all.png` + `reports/_n22_all_inset.png`（九段线 / 岛礁 / 注记 / 插图）、`reports/_n22_hainan.png`（南海注记与要点）、`reports/_base_{henan,jiangsu,guangdong,zhejiang,all}.png`（水色 / 遮罩 / detail 边缘）。
 
-## 7. 本轮未提交 / 线上状态
+## 7. 提交 / 线上状态（2026-12-22 更新）
 
-- **未 commit / 未 push / 未部署**（用户本轮未授权）。线上 `https://www.aiec.fun/tripmap/cn/index.html` 仍是 N21 版本（N22 改动尚未上线）。
+- **已 commit / 已 push / 已部署**：N22 与 N23 一并提交为 `71b8be1`（93 文件），已推送 `origin main`（`b7bf56c..71b8be1`），并部署到 `https://www.aiec.fun/tripmap/cn/index.html`。详细回执见 `docs/handoff-2026-12-22-n23-framing-and-deploy.md` §5。
+- 线上复核：`online_verify` 39/39、`n22_probe`（`TARGET_URL=线上`）40/40、`n23_probe`（`TARGET_URL=线上`）17/17。
 - 本地预览：`F:/soft/00selfmade/Flux_3Dtripmap/dist/cn/index.html`（`file://` 打开；`data/*.js` 与壳配套，勿单独替换）。
-- 工作区改动：`shared/{app.js,build.py,app.css,index_template.html}`、`build_cn/{make_cn_assets.py,make_cn_hk_detail.py}` + 4 个新生成脚本、`regions/cn/assets/*`（含 31 张 vdetail png、sea.png/sea.json、south_sea.json）、`dist/cn/*`、`docs/{plan-national-map-2026-12-20.md,naming-convention.md,本文件}`、探针脚本。按既有约定 `reports/**`、`build/logs/**`、`build/verify/**`、`build_cn/cache/**`、`.workbuddy-ai/` **不入库**。
-- 提交前请按白名单显式 `git add`（禁止 `git add -A`），部署需用户明确授权后再执行。
+- 入库范围：`shared/{app.js,build.py,app.css,index_template.html}`、`build_cn/{make_cn_assets.py,make_cn_hk_detail.py,fetch_hkmo_detail_tiles.py}` + 4 个新生成脚本、`regions/cn/assets/*`（含 31 张 vdetail png、sea.png/sea.json、south_sea.json）、`dist/cn/*`、`docs/{plan-national-map-2026-12-20.md,naming-convention.md,本文件}`。按既有约定 `reports/**`、`build/logs/**`、`build/verify/**`、`build/smoke/**`、`build_cn/cache/**`、`build_hn/**`、`.workbuddy-ai/` **不入库**；提交按白名单显式 `git add`，禁止 `git add -A`。
 
 ## 8. 踩坑记录
 
@@ -106,7 +106,7 @@
 
 ## 9. 下一棒建议
 
-1. **提交 / 推送 / 部署（需用户授权）**：按 §7 白名单提交 N22（含新增脚本与资产、4 个新分片目录、文档与探针），推送后部署 `py -3 build/deploy_aiec.py --region cn`，再跑 `online_cn_check.py` + `online_verify.mjs` 验收。注意 N22 现在共 **45 个 data 文件**（原 14 个），部署脚本会递归收集全部。
+1. ~~提交 / 推送 / 部署（需用户授权）~~ **已完成**：N22 + N23 同批提交 `71b8be1` 并推送、部署；共 **45 个 data 文件**（原 14 个）已全部上传并 sha256 校验一致。下一棒无需重复该步骤。
 2. **目录页登记 `cn`**：`dist/index.html` / `dist/regions.json` 仍未登记全国图（需授权改 `regions/catalog.json` 并重跑 `shared/build_index.py`）。
 3. **港澳路名标注**（z14 `transportation_name`）、**台湾详细矢量路网**（当前台湾仍只有全国概览路网）、**真机 GPU 帧率复测**（N22 新增 31 张 detail 纹理（单张 ≤2048）、海域纹理 1536²、九段线 2D 每帧描线；SwiftShader 下 console 0，但帧率未在有头 GPU 复测）。
 4. **南海表现细化**（可选）：给永兴岛 / 黄岩岛 / 曾母暗沙等要点在 `admin_region.json` 海南单元补小环，使其参与地形遮罩；或把插图改为标准地图审图号版本（需用户提供合规底图）。

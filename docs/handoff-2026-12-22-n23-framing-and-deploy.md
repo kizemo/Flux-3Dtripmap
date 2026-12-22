@@ -46,7 +46,15 @@
 
 ## 5. 提交 / 推送 / 部署 / 线上验收回执
 
-（部署完成后回填）
+- **提交**：`71b8be1` — `feat(cn): add high-res water/sea field, South China Sea features, fix HK boundary, national framing and progressive spot labels (N22-N23)`，93 文件（+2034 / −96）。按白名单显式 `git add`，未纳入 `reports/**`、`build/logs/**`、`build/verify/**`、`build/smoke/**`、`build_cn/cache/**`、`build_hn/**`、`.workbuddy-ai/`。
+- **推送**：`git push origin main` → `b7bf56c..71b8be1  main -> main`（`https://github.com/kizemo/Flux-3Dtripmap.git`）。
+- **部署**：`py -3 build/deploy_aiec.py --region cn`。首页 + **45 个 data 文件**（含 `extra.js` 与 31 个 `vdetail_*.js`）全部上传至 `/var/www/wordpress/tripmap/cn/`，逐文件 sha256 远端一致（例：`index.html` 936598 B / `646b6542…`，`region.js` 430776 B / `dd1fa0a9…`）。
+- **线上资源门禁**：`py -3 -u reports/online_cn_check.py` → `SAME 14/14`（原始字节一致 13/14；`index.html` 线上多 472 B 为宿主注入 Jetpack EditURI + Cloudflare Beacon，属平台行为）；脚本版本参数与 N21 壳标记齐全。
+- **线上浏览器验收**：`node reports/online_verify.mjs` → **39/39 PASS**，`__READY` 17306 ms、console error 0，含顶栏「全国」、河南→全国相机 `95.1925 / 37.21 / 7400`、香港/上海/麦理浩径/榜单等既有功能。
+  - 过程中修正一处**探针口径**：香港 detail 纹理断言由旧 1024×727 改为 N22 细化后的 1024×798（`reports/online_verify.mjs`，不入库）。一次重跑出现 83.9 s 首屏耗时离群值，随后复跑回到 17.3 s，判定为线上网络抖动。
+- **线上专项复核**：`TARGET_URL=https://www.aiec.fun/tripmap/cn/index.html node reports/n22_probe.mjs` → **40/40 PASS**（海域场、港澳台边界、31 省 detail/遮罩、南海数据/绘制/插图/点击）；同法 `n23_probe.mjs` → **17/17 PASS**（全国取景 `x[421.6,1487.7] × y[69.1,848.7]`、中心偏差 12 px；河南/上海全景仅 5A，推近逐级放出；港澳台全显）。两探针均新增 `TARGET_URL` 环境变量支持（探针不入库）。
+- **地址**：线上 `https://www.aiec.fun/tripmap/cn/index.html`；本地 `F:/soft/00selfmade/Flux_3Dtripmap/dist/cn/index.html`。
+- 本回执回填后单独提交文档修订并推送（不触发重新部署，页面内容未变）。
 
 ## 6. 下一棒建议
 
