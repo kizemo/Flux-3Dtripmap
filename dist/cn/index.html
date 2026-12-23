@@ -419,7 +419,7 @@ canvas#geo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
     <div class="lg-row"><span class="lg-bar" style="background:#c9a15e"></span>等高线 100 m · 粗线 500 m</div>
     <div class="lg-row"><span class="lg-bar" style="background:transparent;border:1px dashed rgba(255,255,255,.35)"></span>区域外 = 画布背景色（与画布同色，无边界 · 按所选区域的行政区划近似）</div>
     <div class="hint">
-      <b>操作：</b>左键长按拖动=平移 · Ctrl+左键 / 右键长按拖动=转水平角度（上下调俯仰）· 滚轮=缩放 · 点击图钉=详情 · 全国视图点击省份=进入该区域地图 · 省级视图悬停地市看高亮、点击地市空白=进入该地市地图（点景点 / 山 / 水标签不跳转） ·
+      <b>操作：</b>左键长按拖动=平移 · Ctrl+左键 / 右键长按拖动=转水平角度（上下调俯仰）· 滚轮=缩放 · 点击图钉=详情 · 全国视图点击省份=进入该区域地图（全国视图只显示省级名称）· 省级视图悬停地市看高亮、点击地市空白=进入该地市地图（点景点 / 山 / 水标签不跳转）· 地市视图只显示该地市并默认显示全部景点，点遮罩空白或「← 返回全省」=回到全省 ·
       顶栏「缩放」=地图放大倍数（1× 为默认视角，点击逐级放大）<br>
       <b>景区标签：</b>镜头没放大时只显示等级徽标（4A/3A…），推近后逐级显示景区名称<br>
       <b>快捷键：</b>空格=导览开/关 · ←/→=上一站/下一站 · 顶栏「⤓ 俯视」= 正俯视 / 恢复原视角<br>
@@ -675,6 +675,7 @@ function defaultView() {
 const state = {
   vex: CFG.vex, sunAz: 315, tint: 0.80, shade: 1.0, maskOn: true, bias: -0.85,
   baseOn: true, roadOn: true, roadNameOn: true, waterNameOn: true, peakNameOn: true, placeLv: 2, mapMode: 'map',
+  placeLvProv: 2,        // N28：省级 / 地市视图记忆的地名级别（全国总览固定只显示到省级，返回省级视图时恢复）
   railOn: true,          // N11：铁路网图层开关（全国概览视图默认关，切到区域视图打开）
   railNameOn: true,      // N14：铁路名称标注开关（跟随铁路图层）
   detailCode: '',        // N17/N18：当前启用的局部高细节底图（xianggang / aomen / taiwan / ''）
@@ -1233,11 +1234,20 @@ function applyView(code, opts) {
   }
   // R1 全国概览：只显示全国省界 / 省名，默认不显示景区 / 水系 / 山系标签与公路（可手动再打开）
   const ov = v.code === 'all';
+  const wasOv = !!state.overview;
   state.overview = ov;
   state.hoverUnit = null;
   // N27：切换区域视图时退出地市视图（回到省级全景）
   state.cityView = null;
   state.hoverCity = null;
+  cityMaskAd = null;            // N28：省级 / 全国遮罩已重建，地市遮罩缓存失效
+  // N28：全国地图地名只显示到省级（区域名 = 省名，由 drawProvinces 绘制）；离开全国总览时恢复省级视图地名级别
+  if (ov && !wasOv) {
+    if (state.placeLv > 0) state.placeLvProv = state.placeLv;
+    setPlaceLv(1);
+  } else if (!ov && wasOv) {
+    setPlaceLv(state.placeLvProv || 2);
+  }
   const cbk = document.getElementById('cityBack');
   if (cbk) cbk.style.display = 'none';
   if (ov) { setRoad(false); setRoadName(false); setWaterName(false); setPeakName(false); setRail(false); setRailName(false); }
@@ -1333,7 +1343,7 @@ function applyView(code, opts) {
     reg.outsideRatio = mi.ratio; reg.holeFilled = mi.holeFilled || 0;
     reg.view = v.code; reg.title = v.title || v.name || '';
     reg.maskUnits = v.maskUnits; reg.maskOn = maskOn; reg.activeUnits = units.length;
-    reg.overview = ov;
+    reg.overview = ov; reg.city = null; reg.cityMask = false;
   }
   return { view: v.code, ratio: mi.ratio, holeFilled: mi.holeFilled || 0, units: units.length, maskOn, overview: ov };
 }
@@ -1582,6 +1592,7 @@ const citySpotMaps = {};       // 省级视图代码 → {spotId: adcode}
 const cityHasSpots = {};       // 省级视图代码 → 是否有 spotCity 归属表（决定地市视图是否按地市过滤景点）
 const cityLoading = {};        // 省级视图代码 → 分片加载 Promise
 const cityStats = { drawn: 0, names: 0, hover: null, active: null, prov: '', loaded: false, total: 0, boxes: [] };
+let cityMaskAd = null;         // N28：当前地市遮罩对应的 adcode（同一地市重复 applyCityView 时避免重复建 2048 遮罩）
 function cityShard(code) {
   return (window.__CITY && window.__CITY[code]) ? window.__CITY[code] : null;
 }
@@ -1650,7 +1661,11 @@ function cityAtScreen(cx, cy) {
   if (!NATIONAL || state.overview || !currentView) return null;
   if (!cityIndex[currentView.code]) return null;
   const g = geoAtScreen(cx, cy);
-  return g ? cityAtLonLat(g.lon, g.lat, currentView.code) : null;
+  if (!g) return null;
+  const c = cityAtLonLat(g.lon, g.lat, currentView.code);
+  // N28：地市视图只命中当前地市（其余区域已被遮罩），点击遮罩空白返回全省
+  if (state.cityView) return (c && String(c.adcode) === String(state.cityView.adcode)) ? c : null;
+  return c;
 }
 function cityModeActive() {
   return !!(NATIONAL && currentView && !state.overview && cityIndex[currentView.code]);
@@ -1676,6 +1691,32 @@ function applyCityView(city, opts) {
   if (!NATIONAL || !city || !currentView || city.parent !== currentView.code) return null;
   state.cityView = city;
   state.hoverCity = null;
+  const prov = currentView.code;
+  // N28：地市视图遮罩其他区域 —— 主遮罩与局部高精度遮罩都只按该地市多边形重建（区外深蓝，仅该地市可见）。
+  // 同一地市重复调用（如地市视图点「全景」）且遮罩已建时跳过，避免重复建 2048 遮罩卡顿。
+  let mi = null;
+  if (cityMaskAd !== String(city.adcode)) {
+    const prevMaskTex = uni.uMask.value;
+    const cityUnit = { adcode: city.adcode,
+      polygons: city.rings.map(r => r.map(p => [p.lon, p.lat])) };
+    mi = buildMaskTexture([cityUnit]);
+    const dm = detailMeta(prov);
+    if (dm) buildMaskTexture([cityUnit], { rect: detailRectOf(dm) });
+    else { uni.uMaskDOn.value = 0; maskStateD = null; }
+    state.maskOn = true;
+    uni.uMaskOn.value = 1;
+    if (prevMaskTex && prevMaskTex !== uni.uMask.value && !opts.instant) {
+      uni.uMaskPrev.value = prevMaskTex;
+      uni.uMaskMix.value = 0;
+      maskTween = { t0: performance.now(), dur: 900 };
+    } else {
+      setMaskInstant();
+      if (prevMaskTex && prevMaskTex !== uni.uMask.value && prevMaskTex !== uni.uMaskPrev.value && prevMaskTex.dispose) {
+        try { prevMaskTex.dispose(); } catch (_) {}
+      }
+    }
+    cityMaskAd = String(city.adcode);
+  }
   const cvw = city.view || {};
   const cam = state.cam;
   if (cvw.lon != null) cam.lon = cvw.lon;
@@ -1694,12 +1735,10 @@ function applyCityView(city, opts) {
       from: { lon: state.cur.lon, lat: state.cur.lat, dist: state.cur.dist,
               pitch: state.cur.pitch, bearing: state.cur.bearing } };
   }
-  // N23：等级闸门 / 路网 LOD 按地市取景距离重新缩放（推近 ⇒ 逐步放出 4A/3A… 与县道）
-  const prov = currentView.code;
+  // N23：等级闸门 / 路网 LOD 按地市取景距离重新缩放；
+  // N28：地市视图默认显示本市全部景点 —— 等级闸门 / 名称闸门全部放开（5A…未评级均显示图钉与名称）。
   state.viewDist = cvw.dist || state.viewDist;
-  const exempt = LV_UNRATED_VIEWS.indexOf(prov) >= 0;
-  state.gateNow = exempt ? LV_FRAC.map(() => Infinity)
-    : LV_FRAC.map(f => (f === Infinity ? Infinity : Math.max(40, state.viewDist * f)));
+  state.gateNow = LV_FRAC.map(() => Infinity);
   state.nameGateNow = state.gateNow.slice();
   applyFilters(true);
   if (state.active) {
@@ -1725,6 +1764,11 @@ function applyCityView(city, opts) {
       history.replaceState(null, '', '#/region=' + prov + '/city=' + encodeURIComponent(city.adcode) + ks);
     } catch (e) { /* file:// 个别内核会拒绝，忽略 */ }
   }
+  const reg = window.__app && window.__app.region;
+  if (reg) {
+    if (mi) { reg.outsideRatio = mi.ratio; reg.holeFilled = mi.holeFilled || 0; }
+    reg.city = city.adcode; reg.cityMask = true;
+  }
   return { city: city.code, adcode: city.adcode, name: city.name, view: city.view };
 }
 function drawCities(w, h) {
@@ -1745,6 +1789,8 @@ function drawCities(w, h) {
   const hovAd = state.hoverCity != null ? String(state.hoverCity) : null;
   const drawnList = [];
   list.forEach(c => {
+    // N28：地市视图只绘制当前地市（其余地市被遮罩，不再画边界 / 注记）
+    if (active && String(c.adcode) !== String(active.adcode)) return;
     const path = new Path2D();
     let any = false;
     for (let k = 0; k < c.rings.length; k++) {
@@ -2450,6 +2496,9 @@ function drawPlaces(w, h) {
   placeStats.byLv = { 1: 0, 2: 0, 3: 0, 4: 0 };
   placeStats.names = []; placeStats.boxes = [];
   if (!state.placeLv || !PL.length) return;
+  // N28：全国总览地名只显示到省级 —— 省名由 drawProvinces() 统一绘制（短名），
+  // 这里不再画 places 里的省 / 市全名，避免「黑龙江省 + 黑龙江」叠字和地市名满屏。
+  if (NATIONAL && state.overview) return;
   gctx.setTransform(placeDpr, 0, 0, placeDpr, 0, 0);
   gctx.textAlign = 'center';
   gctx.textBaseline = 'alphabetic';
@@ -3158,7 +3207,10 @@ function setRoadClass(cls, on) {
   if (cb) cb.checked = !!on;
 }
 function setPlaceLv(lv) {
-  state.placeLv = clamp(lv | 0, 0, 4);
+  lv = clamp(lv | 0, 0, 4);
+  // N28：全国地图不显示地、市名称，区域名称最高到省级（总览时 市/县/镇 点击收回到 省）
+  if (NATIONAL && state.overview) lv = Math.min(lv, 1);
+  state.placeLv = lv;
   document.querySelectorAll('#placeSeg button').forEach(b => b.classList.toggle('on', +b.dataset.lv === state.placeLv));
 }
 function setBase(on) {
@@ -3805,7 +3857,7 @@ canvas.addEventListener('pointermove', e => {
     let pu = null, hc = null;
     if (!p && NATIONAL) {
       if (state.overview) pu = provinceAtScreen(e.clientX, e.clientY);
-      else hc = cityAtScreen(e.clientX, e.clientY);      // N27：省级视图悬停地市高亮
+      else hc = state.cityView ? null : cityAtScreen(e.clientX, e.clientY);      // N27：省级视图悬停地市高亮（N28：地市视图不再悬停高亮）
     }
     state.hoverUnit = pu ? pu.adcode : null;
     state.hoverCity = hc ? hc.adcode : null;
@@ -4645,9 +4697,12 @@ function tick() {
     const hr = 0.30 * (p.lv ? p.lv.head : 1);
     const s2 = screenOf({ x: wp.x + hr, y: wp.y, z: hz });
     const r = Math.min(40, Math.max(4, Math.abs(s2.x - s.x)));
-    for (let k = 0; k < pinBoxes.length; k++) {
-      const o = pinBoxes[k], dx = s.x - o[0], dy = s.y - o[1], rr = (r + o[2]) * 1.1;
-      if (dx * dx + dy * dy < rr * rr) return hide();
+    // N28：地市视图默认显示本市全部景点 —— 不做图钉互相遮挡剔除（仅保留屏幕外剔除）
+    if (!state.cityView) {
+      for (let k = 0; k < pinBoxes.length; k++) {
+        const o = pinBoxes[k], dx = s.x - o[0], dy = s.y - o[1], rr = (r + o[2]) * 1.1;
+        if (dx * dx + dy * dy < rr * rr) return hide();
+      }
     }
     pinBoxes.push([s.x, s.y, r]);
       p.g.visible = true; p.screen.vis = true;
