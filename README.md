@@ -55,12 +55,12 @@
 
 | 地图 | 代码 | 产物 | 说明 |
 | --- | --- | --- | --- |
-| 全国统一图（含 34 省级 + 上海周边 + 上海） | `cn` | `dist/cn/index.html` + `dist/cn/data/*.js` | 壳页 + 47 懒加载分片（含 `places.js` 全国地名）；线上 <https://www.aiec.fun/tripmap/cn/index.html> |
+| 全国统一图（含 34 省级 + 上海周边 + 上海） | `cn` | `dist/cn/index.html` + `dist/cn/data/*.js` | 壳页 + 80 懒加载分片（含 `places.js` 全国地名 + `city_<code>.js` 地市数据）；线上 <https://www.aiec.fun/tripmap/cn/index.html> |
 | 上海周边（5 小时自驾圈） | `sh` | `dist/sh/index.html` | 单文件版；<https://www.aiec.fun/tripmap/sh/> |
 | 河南 | `henan` | `dist/henan/index.html` | 单文件版；<https://www.aiec.fun/tripmap/henan/> |
 | 目录页 | — | `dist/index.html`、`dist/regions.json` | 分区索引，卡片链接相对路径通用；<https://www.aiec.fun/tripmap/> |
 
-区域代码与目录命名规范见 [`docs/naming-convention.md`](docs/naming-convention.md)，各阶段交接与路线图在 [`docs/`](docs/)（最新：`docs/handoff-2026-12-22-n23-framing-and-deploy.md`）。
+区域代码与目录命名规范见 [`docs/naming-convention.md`](docs/naming-convention.md)，各阶段交接与路线图在 [`docs/`](docs/)（最新：`docs/handoff-2026-12-23-n27-cities.md`）。
 
 ## 目录结构
 
@@ -94,6 +94,15 @@ python shared/build_index.py       # 重建目录页
 - **等级来自公开名录。** 少数景点等级口径与官方名录可能略有出入；港澳台无 A 级评定，按无评级处理。
 - **景点照片。** 全国图景点为无图占位卡（文字介绍 + 外部链接）；上海单省版含部分实拍照片，逐张标注来源。
 - **部分锚点为常识值。** 山系 / 水系名称的代表点坐标未逐条联网核验。
+
+## 合规说明
+
+> **本地图为个人非营利示意地图，非测绘成果，不得用于行政、导航或出版。未取得测绘资质，未报送审核，无审图号。**
+
+- 行政边界、道路、水系为示意简化，仅供参考，不作导航依据。
+- 数据来源包括 OpenStreetMap、阿里云 DataV GeoAtlas、Esri 影像等，版权详见下方「数据来源与版权」。
+- 如需出版、新闻或商业用途，请使用自然资源部标准地图（https://bzdt.ch.mnr.gov.cn）。
+- 详细合规文档：[`docs/map-compliance-personal-site-2026-12-23.md`](docs/map-compliance-personal-site-2026-12-23.md)。
 
 ## 数据来源与版权
 

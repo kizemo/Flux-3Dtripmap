@@ -10,8 +10,9 @@
 
   内容：全国 36 个视图、7,797 个景点、390 个城市、34 个省级行政区，
   真 3D 地形、高清水系与海域场、南海诸岛与九段线、四级公路与铁路、
-  5A 渐进式景点标签等，与网页版 (https://www.aiec.fun/tripmap/cn/index.html)
-  完全一致。
+  5A 渐进式景点标签、全国地名 9,005 条（省/市/县/镇）、省级地市边界
+  与悬停交互（点击可进入地市全景）等，与网页版
+  (https://www.aiec.fun/tripmap/cn/index.html) 完全一致。
 
 二、运行要求
   - Windows 10 / 11 (x64)
@@ -41,9 +42,16 @@
 
 六、数据与版权
   地图数据来自 OpenStreetMap / OpenFreeMap、DataV.GeoAtlas 及公开景区资料，
-  仅供学习与旅行规划参考，详情见项目仓库 README.md。
+  仅供学习与旅行规划参考。本地图为个人非营利示意地图，非测绘成果，
+  未取得测绘资质，未报送审核，无审图号。
+  详细合规说明见项目仓库 README.md。
 
-七、源码与构建
+七、合规说明
+  本程序及地图仅供个人旅行规划参考，不得用于导航、行政或出版。
+  如需商用，请使用自然资源部标准地图（https://bzdt.ch.mnr.gov.cn）。
+  合规详情：docs/map-compliance-personal-site-2026-12-23.md
+
+八、源码与构建
   宿主源码：native\tripmap.c（Win32 + WebView2，单 C 文件）
   构建脚本：native\build.bat（调用本机 MSVC cl.exe，链接 WebView2LoaderStatic.lib）
   安装脚本：native\installer.nsi（NSIS 3.x）

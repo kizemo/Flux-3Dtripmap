@@ -1,6 +1,11 @@
 {
-  "_comment": "地图目录元数据。groups 定义 7 大分区与卡片顺序；regions 逐代码给出展示名/省级行政区/状态/版本日期。status: online=已上线, ready=待上线(产物已生成), wip=制作中, planned=未开始。区域代码口径见 docs/naming-convention.md。",
+  "_comment": "地图目录元数据。groups 定义分区与卡片顺序；regions 逐代码给出展示名/省级行政区/状态/版本日期。status: online=已上线, ready=待上线(产物已生成), wip=制作中, planned=未开始。区域代码口径见 docs/naming-convention.md。",
   "groups": [
+    {
+      "id": "national",
+      "name": "全国",
+      "codes": ["cn"]
+    },
     {
       "id": "huadong",
       "name": "华东",
@@ -38,6 +43,7 @@
     }
   ],
   "regions": {
+    "cn": { "name": "中国 3D 旅行地图集", "province": "全国统一 · 34 个省级行政区", "status": "online", "date": "2026-12-23" },
     "sh": { "name": "上海周边", "province": "上海市 · 周边 5 小时自驾圈", "status": "online", "date": "2026-12-20" },
     "jiangsu": { "name": "江苏", "province": "江苏省", "status": "planned" },
     "zhejiang": { "name": "浙江", "province": "浙江省", "status": "planned" },
