@@ -44,6 +44,8 @@ canvas#gl,#labels,#labels .lbl,#labels .lbl *{user-select:none;-webkit-user-sele
   cursor:pointer;outline:none;font-family:inherit}
 .region-sel:hover,.region-sel:focus{border-color:var(--a)}
 .region-sel option{background:#10202f;color:var(--txt)}
+/* N27：地市视图「← 返回全省」按钮（仅进入地市后显示） */
+#cityBack{padding:4px 9px;font-size:11.5px;border-radius:8px}
 .tbtn{background:rgba(255,255,255,.07);border:1px solid var(--line2);color:var(--txt);
   padding:7px 12px;border-radius:9px;font-size:12.5px;cursor:pointer;transition:.18s;white-space:nowrap}
 .tbtn:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.32)}
@@ -332,6 +334,7 @@ canvas#geo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 
   <div id="topbar">
     <div class="brand"><b id="brandTitle">中国 · 3D 旅行地图</b><select id="regionSel" class="region-sel" title="切换区域视图（相机定位 + 区域遮罩）" style="display:none"></select><span id="stat">加载中…</span></div>
+    <button class="tbtn" id="cityBack" title="返回当前省份视图（退出地市视图）" style="display:none">← 返回全省</button>
     <div class="sep"></div>
     <button class="tbtn" id="zoomBtn" title="地图缩放倍数（1× = 默认视角）。点击逐级放大，Ctrl/Shift+点击逐级缩小">缩放 1×</button>
     <div class="sep"></div>
@@ -416,7 +419,7 @@ canvas#geo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
     <div class="lg-row"><span class="lg-bar" style="background:#c9a15e"></span>等高线 100 m · 粗线 500 m</div>
     <div class="lg-row"><span class="lg-bar" style="background:transparent;border:1px dashed rgba(255,255,255,.35)"></span>区域外 = 画布背景色（与画布同色，无边界 · 按所选区域的行政区划近似）</div>
     <div class="hint">
-      <b>操作：</b>左键长按拖动=平移 · Ctrl+左键 / 右键长按拖动=转水平角度（上下调俯仰）· 滚轮=缩放 · 点击图钉=详情 · 全国视图点击省份=进入该区域地图 · 全国视图点击省份=进入该区域地图 ·
+      <b>操作：</b>左键长按拖动=平移 · Ctrl+左键 / 右键长按拖动=转水平角度（上下调俯仰）· 滚轮=缩放 · 点击图钉=详情 · 全国视图点击省份=进入该区域地图 · 省级视图悬停地市看高亮、点击地市空白=进入该地市地图（点景点 / 山 / 水标签不跳转） ·
       顶栏「缩放」=地图放大倍数（1× 为默认视角，点击逐级放大）<br>
       <b>景区标签：</b>镜头没放大时只显示等级徽标（4A/3A…），推近后逐级显示景区名称<br>
       <b>快捷键：</b>空格=导览开/关 · ←/→=上一站/下一站 · 顶栏「⤓ 俯视」= 正俯视 / 恢复原视角<br>
@@ -475,6 +478,8 @@ window.__TRAILS_META={"generatedBy":"build_cn/make_cn_hk_trails.py","source":"Op
 window.__TRAILS_URL='data/trails.js?v=3ccd8377';
 window.__VDETAIL_META={"sh":{"bbox":[114.32629,26.58365,123.39271,35.68335],"width":1024,"height":1203,"fade":0.05},"shanghai":{"bbox":[120.77107,30.59381,122.21123,31.95189],"width":1024,"height":1130,"fade":0.05},"jiangsu":{"bbox":[115.97092,30.45234,122.36768,35.43026],"width":1024,"height":950,"fade":0.05},"zhejiang":{"bbox":[117.69144,26.85985,123.17256,31.46135],"width":1024,"height":985,"fade":0.05},"anhui":{"bbox":[114.54937,29.02763,119.98273,35.01867],"width":1024,"height":1333,"fade":0.05},"fujian":{"bbox":[115.53318,23.21709,120.78402,28.64531],"width":1024,"height":1178,"fade":0.05},"jiangxi":{"bbox":[113.23603,24.09486,118.82317,30.46804],"width":1024,"height":1315,"fade":0.05},"shandong":{"bbox":[114.26624,34.0995,123.26676,38.653],"width":1024,"height":644,"fade":0.05},"henan":{"bbox":[109.92102,31.03525,117.08318,36.71165],"width":1024,"height":978,"fade":0.05},"hubei":{"bbox":[107.82783,28.73207,116.67867,33.57273],"width":1024,"height":655,"fade":0.05},"hunan":{"bbox":[108.40845,24.25328,114.63525,30.51062],"width":1024,"height":1160,"fade":0.05},"guangdong":{"bbox":[109.12789,19.84084,117.72041,25.88056],"width":1024,"height":782,"fade":0.05},"guangxi":{"bbox":[103.95971,20.63894,112.58939,26.76176],"width":1024,"height":794,"fade":0.05},"hainan":{"bbox":[107.94386,2.67978,118.48624,21.30772],"width":1024,"height":1859,"fade":0.05},"beijing":{"bbox":[115.2801,39.32942,117.6611,41.17258],"width":1024,"height":1039,"fade":0.05},"tianjin":{"bbox":[116.61302,38.4376,118.15988,40.3675],"width":1024,"height":1654,"fade":0.05},"hebei":{"bbox":[113.01661,35.59296,120.32059,43.07193],"width":1024,"height":1358,"fade":0.05},"shanxi":{"bbox":[109.92585,34.15263,114.87265,41.16807],"width":1024,"height":1837,"fade":0.05},"neimenggu":{"bbox":[95.15021,36.29145,128.09119,54.45245],"width":1024,"height":814,"fade":0.05},"liaoning":{"bbox":[118.35983,38.38781,126.27747,43.82379],"width":1024,"height":934,"fade":0.05},"jilin":{"bbox":[120.96698,40.48632,131.99591,46.68428],"width":1024,"height":796,"fade":0.05},"heilongjiang":{"bbox":[120.20825,42.71607,135.0,54.27293],"width":1024,"height":1215,"fade":0.05},"shaanxi":{"bbox":[105.09285,31.15347,111.65035,40.13883],"width":1024,"height":1730,"fade":0.05},"gansu":{"bbox":[91.19285,31.8798,109.85865,43.5094],"width":1024,"height":809,"fade":0.05},"qinghai":{"bbox":[88.44835,31.06661,104.02315,39.73209],"width":1024,"height":700,"fade":0.05},"ningxia":{"bbox":[104.05094,34.94848,107.89536,39.67162],"width":1024,"height":1583,"fade":0.05},"xinjiang":{"bbox":[71.90053,33.29582,97.98817,50.21468],"width":1024,"height":899,"fade":0.05},"chongqing":{"bbox":[104.95325,27.88011,110.54324,32.484],"width":1024,"height":976,"fade":0.05},"sichuan":{"bbox":[96.56387,25.46721,109.33073,34.89159],"width":1024,"height":876,"fade":0.05},"guizhou":{"bbox":[103.18182,24.296,110.01668,29.54],"width":1024,"height":882,"fade":0.05},"yunnan":{"bbox":[96.92179,20.58095,106.79921,29.78645],"width":1024,"height":1056,"fade":0.05},"xizang":{"bbox":[76.94512,26.1811,100.56398,37.156],"width":1024,"height":561,"fade":0.05}};
 window.__VDETAIL_URLS={"sh":"data/vdetail_sh.js?v=43312e13","shanghai":"data/vdetail_shanghai.js?v=5ed2c7ed","jiangsu":"data/vdetail_jiangsu.js?v=a3e090fc","zhejiang":"data/vdetail_zhejiang.js?v=8dddf6c8","anhui":"data/vdetail_anhui.js?v=c01d2686","fujian":"data/vdetail_fujian.js?v=c0bb8f6c","jiangxi":"data/vdetail_jiangxi.js?v=b0058b1f","shandong":"data/vdetail_shandong.js?v=5e7a30c2","henan":"data/vdetail_henan.js?v=b8a56e68","hubei":"data/vdetail_hubei.js?v=d4cf5e3e","hunan":"data/vdetail_hunan.js?v=45bf7b05","guangdong":"data/vdetail_guangdong.js?v=2cb5e46e","guangxi":"data/vdetail_guangxi.js?v=6149f7e9","hainan":"data/vdetail_hainan.js?v=2cf883bd","beijing":"data/vdetail_beijing.js?v=59036c48","tianjin":"data/vdetail_tianjin.js?v=b82d88ee","hebei":"data/vdetail_hebei.js?v=d2ca3ebc","shanxi":"data/vdetail_shanxi.js?v=e051389f","neimenggu":"data/vdetail_neimenggu.js?v=d6388ff3","liaoning":"data/vdetail_liaoning.js?v=941e735b","jilin":"data/vdetail_jilin.js?v=448dd7ab","heilongjiang":"data/vdetail_heilongjiang.js?v=5a17a907","shaanxi":"data/vdetail_shaanxi.js?v=649159c5","gansu":"data/vdetail_gansu.js?v=bfdf5bd3","qinghai":"data/vdetail_qinghai.js?v=8bc6c5db","ningxia":"data/vdetail_ningxia.js?v=caab763e","xinjiang":"data/vdetail_xinjiang.js?v=fea16d12","chongqing":"data/vdetail_chongqing.js?v=d48abbc9","sichuan":"data/vdetail_sichuan.js?v=28ca912d","guizhou":"data/vdetail_guizhou.js?v=6837c2cb","yunnan":"data/vdetail_yunnan.js?v=b6aa649a","xizang":"data/vdetail_xizang.js?v=e0d14f51"};
+window.__CITY_META={"shanghai":{"count":16,"points":2205,"bbox":[120.8568,30.6756,122.1227,31.8725],"spots":228},"jiangsu":{"count":13,"points":4057,"bbox":[116.3638,30.758,121.9752,35.1229],"spots":870},"zhejiang":{"count":11,"points":5098,"bbox":[118.0284,27.1362,122.8399,31.1788],"spots":1261},"anhui":{"count":16,"points":5294,"bbox":[114.8834,29.3953,119.6491,34.6508],"spots":460},"fujian":{"count":9,"points":4881,"bbox":[115.8534,23.549,120.7256,28.3121],"spots":153},"jiangxi":{"count":11,"points":5182,"bbox":[113.5788,24.4863,118.4819,30.0767],"spots":217},"shandong":{"count":16,"points":7108,"bbox":[114.8193,34.3774,122.7158,38.4019],"spots":340},"henan":{"count":18,"points":6468,"bbox":[110.3605,31.3834,116.6503,36.3659],"spots":337},"hubei":{"count":17,"points":6512,"bbox":[108.367,29.0295,116.1352,33.2756],"spots":243},"hunan":{"count":14,"points":7504,"bbox":[108.7922,24.6365,114.2601,30.126],"spots":180},"guangdong":{"count":21,"points":8139,"bbox":[109.6549,20.2117,117.1929,25.5168],"spots":276},"guangxi":{"count":14,"points":7178,"bbox":[104.4509,20.8993,112.0619,26.3856],"spots":292},"hainan":{"count":19,"points":1240,"bbox":[108.5911,3.8401,117.8359,20.1635],"spots":41},"xianggang":{"count":18,"points":1261,"bbox":[113.8435,22.1523,114.4466,22.5591],"spots":78},"aomen":{"count":8,"points":86,"bbox":[113.5333,22.1062,113.6039,22.2141],"spots":32},"beijing":{"count":16,"points":3851,"bbox":[115.4234,39.4428,117.5146,41.0608],"spots":84},"tianjin":{"count":16,"points":2587,"bbox":[116.708,38.5556,118.0648,40.253],"spots":56},"hebei":{"count":11,"points":3077,"bbox":[113.4654,36.0482,119.8724,42.6186],"spots":199},"shanxi":{"count":11,"points":2529,"bbox":[110.2296,34.5835,114.5689,40.7399],"spots":193},"neimenggu":{"count":12,"points":3259,"bbox":[97.1728,37.4068,126.0684,53.3372],"spots":162},"liaoning":{"count":14,"points":6847,"bbox":[118.8462,38.7198,125.7911,43.4896],"spots":163},"jilin":{"count":9,"points":6276,"bbox":[121.6444,40.8663,131.3207,46.3036],"spots":94},"heilongjiang":{"count":13,"points":6262,"bbox":[121.1824,43.4258,135.0946,53.5636],"spots":143},"shaanxi":{"count":10,"points":3014,"bbox":[105.4935,31.7052,111.2475,39.587],"spots":192},"gansu":{"count":14,"points":4458,"bbox":[92.3401,32.5941,108.7123,42.7952],"spots":180},"qinghai":{"count":8,"points":4303,"bbox":[89.4047,31.599,103.071,39.2083],"spots":38},"ningxia":{"count":5,"points":2072,"bbox":[104.2872,35.2383,107.6593,39.3816],"spots":68},"xinjiang":{"count":24,"points":5087,"bbox":[73.5065,34.3345,96.3862,49.1758],"spots":141},"chongqing":{"count":38,"points":6496,"bbox":[105.2898,28.1613,110.1989,32.2012],"spots":161},"sichuan":{"count":21,"points":6671,"bbox":[97.3501,26.0459,108.5465,34.3124],"spots":333},"guizhou":{"count":9,"points":5565,"bbox":[103.6014,24.6182,109.5964,29.2195],"spots":141},"yunnan":{"count":16,"points":5225,"bbox":[97.5287,21.1418,106.1924,29.2233],"spots":184},"xizang":{"count":7,"points":6080,"bbox":[78.3955,26.8548,99.1162,36.4833],"spots":91}};
+window.__CITY_URLS={"shanghai":"data/city_shanghai.js?v=6a80f8c5","jiangsu":"data/city_jiangsu.js?v=efec0e8c","zhejiang":"data/city_zhejiang.js?v=ef8dcd0f","anhui":"data/city_anhui.js?v=c94f51b7","fujian":"data/city_fujian.js?v=7faeb7cc","jiangxi":"data/city_jiangxi.js?v=87b2c42e","shandong":"data/city_shandong.js?v=db58e5b4","henan":"data/city_henan.js?v=7b289f30","hubei":"data/city_hubei.js?v=8404c237","hunan":"data/city_hunan.js?v=353532c2","guangdong":"data/city_guangdong.js?v=29f321aa","guangxi":"data/city_guangxi.js?v=636ae6f0","hainan":"data/city_hainan.js?v=577e4bed","xianggang":"data/city_xianggang.js?v=135bfb46","aomen":"data/city_aomen.js?v=6b5aad1a","beijing":"data/city_beijing.js?v=6f4cd30b","tianjin":"data/city_tianjin.js?v=6cc613fd","hebei":"data/city_hebei.js?v=a58828bb","shanxi":"data/city_shanxi.js?v=41fab6f7","neimenggu":"data/city_neimenggu.js?v=25188f1f","liaoning":"data/city_liaoning.js?v=5727c5f6","jilin":"data/city_jilin.js?v=237772dc","heilongjiang":"data/city_heilongjiang.js?v=75d6b00d","shaanxi":"data/city_shaanxi.js?v=19e6f85c","gansu":"data/city_gansu.js?v=c81f15c1","qinghai":"data/city_qinghai.js?v=47e49905","ningxia":"data/city_ningxia.js?v=1c0aead9","xinjiang":"data/city_xinjiang.js?v=841c5d33","chongqing":"data/city_chongqing.js?v=f7319dec","sichuan":"data/city_sichuan.js?v=586eefcc","guizhou":"data/city_guizhou.js?v=6b960a00","yunnan":"data/city_yunnan.js?v=b0e16623","xizang":"data/city_xizang.js?v=b0ad5bfe"};
 </script>
 <script src="data/region.js?v=b292c78d"></script>
 <script src="data/elev.js?v=0311f781"></script>
@@ -550,6 +555,9 @@ const DETAILS = window.__DETAILS || null;          // N17/N18 港澳台局部高
 // N22：省级视图高清水系底图（z9，按视图懒加载分片 data/vdetail_<code>.js，清单由 build.py 注入壳）
 const VDETAIL_META = window.__VDETAIL_META || null;
 const VDETAIL_URLS = window.__VDETAIL_URLS || null;
+// N27：地市边界 / 地市视图（按省级视图懒加载分片 data/city_<code>.js，清单由 build.py 注入壳）
+const CITY_META = window.__CITY_META || null;
+const CITY_URLS = window.__CITY_URLS || null;
 function detailMeta(code) {
   if (!code) return null;
   if (DETAILS && DETAILS[code]) return DETAILS[code];
@@ -677,6 +685,7 @@ const state = {
   // N23：当前视图的等级闸门（按视图默认距离动态缩放）；港澳台无评级，全部常显
   gateNow: (CFG.lvGate || []).slice(), nameGateNow: (CFG.nameGate || []).slice(), viewDist: 0,
   overview: false, hoverUnit: null,   // R1：全国概览态（隐藏景区/水系/山系标签与公路）+ 当前悬停省份 adcode
+  cityView: null, hoverCity: null,    // N27：当前进入的地市（省级视图点击地市空白进入）+ 悬停地市 adcode
   topLock: true,         // 2026-12-18 r93 需求 3：默认「俯视 + 全景」⇒ 俯视锁定默认开
   cam: defaultView(),    // 2026-12-18 r93 需求 3：默认视角 = 全景取景 + 正俯视
   cur: null, active: null, hover: null, playing: false, speed: 1,
@@ -1143,16 +1152,18 @@ function maskAt(u, v) {
 }
 
 /* ---------- 全国统一图：区域视图（相机定位 + 区域遮罩 + 景点过滤）---------- */
-/* hash 格式：#/region=<code> 或 #/region=<code>/spot=<id>；也兼容裸 #<code>（code 须是视图代码） */
+/* hash 格式：#/region=<code>[/city=<adcode>][/spot=<id>]；也兼容裸 #<code>（code 须是视图代码） */
 function parseViewHash() {
   const raw = (location.hash || '').replace(/^#\/?/, '');
   if (!raw) return null;
   const rm = raw.match(/(?:^|\/)region=([a-z0-9_-]+)/i);
   const sm = raw.match(/(?:^|\/)spot=([^/&]+)/);
-  if (rm) return { code: rm[1].toLowerCase(), spot: sm ? decodeURIComponent(sm[1]) : null };
+  const cm = raw.match(/(?:^|\/)city=([a-z0-9_-]+)/i);
+  if (rm) return { code: rm[1].toLowerCase(), spot: sm ? decodeURIComponent(sm[1]) : null,
+                   city: cm ? cm[1].toLowerCase() : null };
   if (raw.indexOf('=') < 0) {
     const bare = decodeURIComponent(raw.split('/')[0]).toLowerCase();
-    if (VIEWS.some(v => v.code === bare)) return { code: bare, spot: null };
+    if (VIEWS.some(v => v.code === bare)) return { code: bare, spot: null, city: null };
   }
   return null;
 }
@@ -1170,7 +1181,9 @@ function updateStat() {
   }
   const vis = SPOTS.filter(viewHit);
   const cities = new Set(vis.map(s => s.city).filter(Boolean)).size;
-  const label = currentView ? (currentView.title || currentView.name || '') : '';
+  let label = currentView ? (currentView.title || currentView.name || '') : '';
+  // N27：地市视图下统计口径 = 该地市景点，标题追加地市名（如「河南省 · 洛阳」）
+  if (state.cityView) label = (label ? label + ' · ' : '') + (state.cityView.disp || state.cityView.name || '');
   // N20：港澳全景榜单生效时，统计口径改为「榜单内站点 / 放大后全部站点」
   const rk = rankActive();
   if (rk) {
@@ -1222,10 +1235,17 @@ function applyView(code, opts) {
   const ov = v.code === 'all';
   state.overview = ov;
   state.hoverUnit = null;
+  // N27：切换区域视图时退出地市视图（回到省级全景）
+  state.cityView = null;
+  state.hoverCity = null;
+  const cbk = document.getElementById('cityBack');
+  if (cbk) cbk.style.display = 'none';
   if (ov) { setRoad(false); setRoadName(false); setWaterName(false); setPeakName(false); setRail(false); setRailName(false); }
   else { setRoad(true); setRoadName(true); setWaterName(true); setPeakName(true); setRail(true); setRailName(true); }
   // N17/N18/N22：有局部高精度底图的视图启用 detail（港澳台内联纹理 / 省级视图懒加载分片），其余关闭
   applyDetail(v.code);
+  // N27：省级视图按需懒加载地市边界分片（台湾等无地市数据的视图自动跳过；加载完成后下一帧自动绘制）
+  if (NATIONAL && !ov) ensureCity(v.code);
   // N19：港澳视图启用 z14 局部详细路网（独立懒加载分片）；切到其他视图立即关闭并回退全国概览路网
   const hkmoView = !!(NATIONAL && (v.code === 'xianggang' || v.code === 'aomen'));
   if (state.hkmoDetail !== hkmoView) {
@@ -1322,6 +1342,14 @@ function onRegionHashChange() {
   const h = parseViewHash();
   if (!h) return;
   if (!currentView || h.code !== currentView.code) applyView(h.code, { keepSpot: true });
+  // N27：深链 #/region=<省>/city=<adcode> ⇒ 等该省地市分片加载后进入地市视图
+  if (h.city) {
+    ensureCity(h.code).then(list => {
+      if (!list || !currentView || currentView.code !== h.code) return;
+      const c = list.find(x => x.adcode === String(h.city)) || list.find(x => x.code === h.city);
+      if (c) applyCityView(c, { keepSpot: true });
+    });
+  }
   if (h.spot && SPOTS.some(s => s.id === h.spot)) selectSpot(h.spot, true);
 }
 function initNationalUI() {
@@ -1541,6 +1569,276 @@ function drawProvinces(w, h) {
   });
 }
 
+
+/* ---------- N27：地市边界 / 悬停 / 点击进入地市视图 ----------
+   数据：regions/cn/assets/city_region.json（make_cn_cities.py），构建期按省级视图拆成懒加载分片
+         data/city_<code>.js（window.__CITY[code] = {cities:[…], spotCity:{spotId: adcode}}）；
+         壳内只注入 __CITY_META（每省地市数 / 点数 / bbox）与 __CITY_URLS（分片 URL）。
+   交互：省级视图绘制地市边界（暗底 + 浅线，比省界细）；悬停高亮 + 金色描边（同全国总览省界悬停）；
+         点击空白（非景点 / 山 / 水标签）进入该地市视图：相机按 city.view（已按 UI 可见区完整拟合）
+         飞到地市全景，遮罩仍为省级（周边地市可见、可继续点击切换），统计 / 列表 / 图钉按该地市收窄。 */
+const cityIndex = {};          // 省级视图代码 → [{adcode,code,name,disp,level,parent,center,bbox,view,rings}]
+const citySpotMaps = {};       // 省级视图代码 → {spotId: adcode}
+const cityHasSpots = {};       // 省级视图代码 → 是否有 spotCity 归属表（决定地市视图是否按地市过滤景点）
+const cityLoading = {};        // 省级视图代码 → 分片加载 Promise
+const cityStats = { drawn: 0, names: 0, hover: null, active: null, prov: '', loaded: false, total: 0, boxes: [] };
+function cityShard(code) {
+  return (window.__CITY && window.__CITY[code]) ? window.__CITY[code] : null;
+}
+function buildCityIndex(code, shard) {
+  if (cityIndex[code]) return cityIndex[code];
+  const list = (shard.cities || []).map(c => {
+    const rings = [];
+    (c.polygons || []).forEach(ring => {
+      const pts = [];
+      for (let i = 0; i < ring.length; i++) {
+        const p = ring[i];
+        const uv = uvOfLonLat(p[0], p[1]);
+        const w = worldOfUV(uv[0], uv[1]);
+        pts.push({ lon: p[0], lat: p[1], x: w.x, y: w.y, z: w.z });
+      }
+      if (pts.length >= 3) rings.push(pts);
+    });
+    const ctr = c.center || [(c.bbox[0] + c.bbox[2]) / 2, (c.bbox[1] + c.bbox[3]) / 2];
+    const cu = uvOfLonLat(ctr[0], ctr[1]), cw = worldOfUV(cu[0], cu[1]);
+    return {
+      adcode: String(c.adcode), code: c.code || '', name: c.name || '',
+      short: c.short || '', disp: c.disp || c.short || c.name || '',
+      level: c.level || 'city', parent: c.parent || code, prov: c.prov || '',
+      center: { lon: ctr[0], lat: ctr[1], x: cw.x, y: cw.y, z: cw.z },
+      bbox: c.bbox, view: c.view || null, rings
+    };
+  });
+  cityIndex[code] = list;
+  const m = shard.spotCity || {};
+  citySpotMaps[code] = m;
+  cityHasSpots[code] = Object.keys(m).length > 0;
+  return list;
+}
+function ensureCity(code) {
+  if (!NATIONAL || !code) return Promise.resolve(null);
+  if (cityIndex[code]) return Promise.resolve(cityIndex[code]);
+  const sh = cityShard(code);
+  if (sh) return Promise.resolve(buildCityIndex(code, sh));
+  const url = CITY_URLS && CITY_URLS[code];
+  if (!url) return Promise.resolve(null);
+  if (cityLoading[code]) return cityLoading[code];
+  cityLoading[code] = new Promise(res => {
+    const sc = document.createElement('script');
+    sc.src = url;
+    sc.onload = () => {
+      cityLoading[code] = null;
+      const s = cityShard(code);
+      res(s ? buildCityIndex(code, s) : null);
+    };
+    sc.onerror = () => { cityLoading[code] = null; console.warn('city shard load failed:', code); res(null); };
+    document.head.appendChild(sc);
+  });
+  return cityLoading[code];
+}
+function cityAtLonLat(lon, lat, prov) {
+  const list = cityIndex[prov];
+  if (!list) return null;
+  for (let i = 0; i < list.length; i++) {
+    const c = list[i], b = c.bbox;
+    if (lon < b[0] || lon > b[2] || lat < b[1] || lat > b[3]) continue;
+    for (let k = 0; k < c.rings.length; k++) if (pointInRing(lon, lat, c.rings[k])) return c;
+  }
+  return null;
+}
+function cityAtScreen(cx, cy) {
+  if (!NATIONAL || state.overview || !currentView) return null;
+  if (!cityIndex[currentView.code]) return null;
+  const g = geoAtScreen(cx, cy);
+  return g ? cityAtLonLat(g.lon, g.lat, currentView.code) : null;
+}
+function cityModeActive() {
+  return !!(NATIONAL && currentView && !state.overview && cityIndex[currentView.code]);
+}
+/* 点击位置是否压在任一可见 DOM 标签上（景点标签 / 山名 / 水系名 / 海拔 / 边缘名）——
+   这些标签本身有 pointer-events，但水系名 / 海拔 / 边缘名为 pointer-events:none（点击会穿透到画布），
+   故点击时统一按元素矩形判定，避免「点标签却跳进地市」。 */
+function labelAtScreen(cx, cy) {
+  const els = document.querySelectorAll('#labels .lbl');
+  for (let i = 0; i < els.length; i++) {
+    const el = els[i];
+    if (el.style.display === 'none') continue;
+    const r = el.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) continue;
+    if (cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom) return el;
+  }
+  return null;
+}
+/* 进入地市视图：相机飞到地市全景（city.view 已按 UI 可见区完整拟合，四边留白 ≥ 20px），
+   地市统计 / 列表 / 图钉按 spotCity 收窄；省级遮罩 / 局部高精度底图保持不变（周边地市可见、可点击切换）。 */
+function applyCityView(city, opts) {
+  opts = opts || {};
+  if (!NATIONAL || !city || !currentView || city.parent !== currentView.code) return null;
+  state.cityView = city;
+  state.hoverCity = null;
+  const cvw = city.view || {};
+  const cam = state.cam;
+  if (cvw.lon != null) cam.lon = cvw.lon;
+  if (cvw.lat != null) cam.lat = cvw.lat;
+  if (cvw.dist != null) cam.dist = cvw.dist;
+  cam.pitch = cvw.pitch != null ? cvw.pitch : TOP_PITCH;
+  cam.bearing = -0.35;
+  state.topLock = true;
+  pitchBeforeTop = null;
+  if (opts.instant) {
+    state.cur.lon = cam.lon; state.cur.lat = cam.lat; state.cur.dist = cam.dist;
+    state.cur.pitch = cam.pitch; state.cur.bearing = cam.bearing;
+    camTween = null;
+  } else {
+    camTween = { t0: performance.now(), dur: 1100,
+      from: { lon: state.cur.lon, lat: state.cur.lat, dist: state.cur.dist,
+              pitch: state.cur.pitch, bearing: state.cur.bearing } };
+  }
+  // N23：等级闸门 / 路网 LOD 按地市取景距离重新缩放（推近 ⇒ 逐步放出 4A/3A… 与县道）
+  const prov = currentView.code;
+  state.viewDist = cvw.dist || state.viewDist;
+  const exempt = LV_UNRATED_VIEWS.indexOf(prov) >= 0;
+  state.gateNow = exempt ? LV_FRAC.map(() => Infinity)
+    : LV_FRAC.map(f => (f === Infinity ? Infinity : Math.max(40, state.viewDist * f)));
+  state.nameGateNow = state.gateNow.slice();
+  applyFilters(true);
+  if (state.active) {
+    const cur = SPOTS.find(x => x.id === state.active);
+    if (!cur || !viewHit(cur)) {
+      state.active = null;
+      const d = document.getElementById('detail');
+      if (d) d.classList.add('hidden');
+    }
+  }
+  updateRankUI();
+  updateStat();
+  syncZoomBtn();
+  const cbk = document.getElementById('cityBack');
+  if (cbk) cbk.style.display = '';
+  if (!opts.noHash) {
+    try {
+      let ks = '';
+      if (opts.keepSpot && state.active) {
+        const cur = SPOTS.find(x => x.id === state.active);
+        if (cur && viewHit(cur)) ks = '/spot=' + encodeURIComponent(state.active);
+      }
+      history.replaceState(null, '', '#/region=' + prov + '/city=' + encodeURIComponent(city.adcode) + ks);
+    } catch (e) { /* file:// 个别内核会拒绝，忽略 */ }
+  }
+  return { city: city.code, adcode: city.adcode, name: city.name, view: city.view };
+}
+function drawCities(w, h) {
+  cityStats.drawn = 0; cityStats.names = 0; cityStats.hover = null; cityStats.active = null;
+  cityStats.prov = ''; cityStats.loaded = false; cityStats.total = 0; cityStats.boxes = [];
+  if (!gctx) return;
+  if (!(NATIONAL && !state.overview && currentView)) return;
+  const prov = currentView.code;
+  const list = cityIndex[prov];
+  cityStats.prov = prov;
+  cityStats.loaded = !!list;
+  cityStats.total = list ? list.length : 0;
+  if (!list || !list.length) return;
+  gctx.setTransform(placeDpr, 0, 0, placeDpr, 0, 0);
+  gctx.lineJoin = 'round'; gctx.lineCap = 'round';
+  const vx = state.vex;
+  const active = state.cityView;
+  const hovAd = state.hoverCity != null ? String(state.hoverCity) : null;
+  const drawnList = [];
+  list.forEach(c => {
+    const path = new Path2D();
+    let any = false;
+    for (let k = 0; k < c.rings.length; k++) {
+      const ring = c.rings[k];
+      for (let i = 0; i < ring.length; i++) {
+        const q = ring[i];
+        v3.set(q.x, q.y, q.z * vx + 0.25).project(camera);
+        const sx = (v3.x * 0.5 + 0.5) * w, sy = (-v3.y * 0.5 + 0.5) * h;
+        if (i === 0) path.moveTo(sx, sy); else path.lineTo(sx, sy);
+        any = true;
+      }
+      path.closePath();
+    }
+    if (any) drawnList.push({ c, path });
+  });
+  const act = active ? drawnList.find(x => x.c.adcode === String(active.adcode)) : null;
+  const hov = hovAd ? drawnList.find(x => x.c.adcode === hovAd) : null;
+  if (act) { gctx.fillStyle = 'rgba(255,224,102,0.12)'; gctx.fill(act.path); }
+  if (hov && hov !== act) { gctx.fillStyle = 'rgba(255,224,102,0.20)'; gctx.fill(hov.path); }
+  gctx.save();
+  // 地市边界：深色暗底 + 亮白细线（底图有地形 / 路网 / 地名，线宽与对比度比全国总览省界略强，保证清晰可辨）
+  gctx.strokeStyle = 'rgba(6,16,26,0.62)';
+  gctx.lineWidth = 4.4;
+  drawnList.forEach(x => gctx.stroke(x.path));
+  gctx.strokeStyle = active ? 'rgba(240,247,255,0.55)' : 'rgba(240,247,255,0.92)';
+  gctx.lineWidth = 1.55;
+  drawnList.forEach(x => gctx.stroke(x.path));
+  if (act) {
+    gctx.strokeStyle = 'rgba(6,16,26,0.72)'; gctx.lineWidth = 5.2; gctx.stroke(act.path);
+    gctx.strokeStyle = 'rgba(255,206,64,0.98)'; gctx.lineWidth = 3.0; gctx.stroke(act.path);
+    gctx.strokeStyle = '#fff7d6'; gctx.lineWidth = 1.15; gctx.stroke(act.path);
+  }
+  if (hov && hov !== act) {
+    gctx.strokeStyle = 'rgba(6,16,26,0.72)'; gctx.lineWidth = 5.2; gctx.stroke(hov.path);
+    gctx.strokeStyle = 'rgba(255,210,72,0.98)'; gctx.lineWidth = 3.2; gctx.stroke(hov.path);
+    gctx.strokeStyle = '#fff7d6'; gctx.lineWidth = 1.2; gctx.stroke(hov.path);
+  }
+  gctx.restore();
+  cityStats.drawn = drawnList.length;
+  cityStats.hover = hovAd;
+  cityStats.active = active ? String(active.adcode) : null;
+  // 地市注记：悬停 / 选中优先且必定显示；其余城市仅在未被地名层注记覆盖时补标（直辖市辖区等）
+  const moving = isCamMoving();
+  const boxes = [];
+  const placeBoxes = placeStats.boxes || [];
+  const placeNames = (placeStats.names || []).map(a => a[3] || '');
+  const order = drawnList.slice().sort((a, b) => {
+    const sc = x => (x === hov ? 0 : x === act ? 1 : 2);
+    return sc(a) - sc(b);
+  });
+  gctx.textAlign = 'center'; gctx.textBaseline = 'middle';
+  order.forEach(x => {
+    const c = x.c;
+    const isH = x === hov, isA = x === act;
+    const txt = c.disp || c.short || c.name;
+    if (!txt) return;
+    const ctr = c.center;
+    v3.set(ctr.x, ctr.y, ctr.z * vx + 0.4).project(camera);
+    if (!(v3.z < 1)) return;
+    const sx = (v3.x * 0.5 + 0.5) * w, sy = (-v3.y * 0.5 + 0.5) * h;
+    if (sx < -40 || sx > w + 40 || sy < 60 || sy > h - 30) return;
+    if (!isH && !isA) {
+      const core = txt.replace(/(自治州|地区|林区|盟|市|区|县|州)$/, '');
+      let dup = false;
+      if (core) { for (let k = 0; k < placeNames.length; k++) if (placeNames[k] && placeNames[k].indexOf(core) >= 0) { dup = true; break; } }
+      if (!dup) {
+        for (let k = 0; k < placeBoxes.length; k++) {
+          const b = placeBoxes[k];
+          if (sx + 12 > b[0] && sx - 12 < b[2] && sy + 8 > b[1] && sy - 8 < b[3]) { dup = true; break; }
+        }
+      }
+      if (dup) return;
+    }
+    const fs = isH ? 15 : (isA ? 15.5 : 12.5);
+    gctx.font = (isH || isA ? '700 ' : '600 ') + fs + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+    const tw = gctx.measureText(txt).width;
+    const bx = moving ? sx : Math.round(sx), by = moving ? sy : Math.round(sy);
+    const hw = tw / 2 + 3, hh = fs / 2 + 2;
+    let clash = false;
+    for (let k = 0; k < boxes.length; k++) {
+      const b = boxes[k];
+      if (bx + hw > b[0] && bx - hw < b[2] && by + hh > b[1] && by - hh < b[3]) { clash = true; break; }
+    }
+    if (clash && !isH && !isA) return;
+    boxes.push([bx - hw, by - hh, bx + hw, by + hh]);
+    gctx.lineWidth = 3.2;
+    gctx.strokeStyle = 'rgba(6,16,26,0.82)';
+    gctx.strokeText(txt, bx, by);
+    gctx.fillStyle = (isH || isA) ? '#ffe066' : '#eaf2ff';
+    gctx.fillText(txt, bx, by);
+    cityStats.names++;
+    if (cityStats.boxes.length < 80) cityStats.boxes.push([bx - hw, by - hh, bx + hw, by + hh, c.adcode, txt]);
+  });
+}
 
 /* ---------- N22：南海诸岛 / 九段线 / 南海插图 ----------
    数据：window.__SOUTHSEA = regions/cn/assets/south_sea.json（make_cn_southsea.py）
@@ -2966,6 +3264,7 @@ function addIsoLabel(kind, text, u, v, icon, opts) {
     el.addEventListener('pointerdown', e => {
       if (e.button === 1) return;         // 中键不参与地图交互
       e.preventDefault();
+      dragStartOnLabel = true;            // N27：点中山名 / 山系标签 ⇒ 不触发地市跳转
       onCanvasPointerDown(e);             // 转发给画布（函数声明，已提升）
     });
     el.addEventListener('contextmenu', e => e.preventDefault());
@@ -3385,6 +3684,7 @@ function buildLabels() {
       e.preventDefault();
       // 只有「左键抬手」才算点中标签⇒选中该景点；右键拖动是转水平角，不能被误判成点击。
       dragStartLabel = e.button === 0 ? p.spot.id : null;
+      dragStartOnLabel = true;                 // N27：点中景点标签 ⇒ 不触发地市跳转
       onCanvasPointerDown(e);
     });
     // 2026-12-18 r91d：画布上早已 preventDefault 掉 contextmenu，标签上原先没有 ⇒
@@ -3487,6 +3787,7 @@ function setCamTargetWorld(x, y) {
 /* ---------- 交互控制 ---------- */
 let dragging = false, dragMode = 0, lastX = 0, lastY = 0, moved = 0, dragStartPin = false;
 let dragStartLabel = null;      // 需求 3：拖动起点若压在标签上，记下该景点 id（单击 = 选中它）
+let dragStartOnLabel = false;   // N27：拖动起点压在任一 DOM 标签上（景点 / 山名 / 水系名…）⇒ 单击不触发地市跳转
 function onCanvasPointerDown(e) {
   e.preventDefault();            // 需求 3：阻止浏览器原生文字选区 / 拖拽默认行为
   cancelCamTween(true);
@@ -3497,14 +3798,18 @@ function onCanvasPointerDown(e) {
   canvas.classList.add('dragging');
   try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
 }
-canvas.addEventListener('pointerdown', onCanvasPointerDown);
+canvas.addEventListener('pointerdown', e => { dragStartOnLabel = false; onCanvasPointerDown(e); });
 canvas.addEventListener('pointermove', e => {
   if (!dragging) {
     const p = pick(e.clientX, e.clientY);
-    let pu = null;
-    if (!p && NATIONAL && state.overview) pu = provinceAtScreen(e.clientX, e.clientY);
+    let pu = null, hc = null;
+    if (!p && NATIONAL) {
+      if (state.overview) pu = provinceAtScreen(e.clientX, e.clientY);
+      else hc = cityAtScreen(e.clientX, e.clientY);      // N27：省级视图悬停地市高亮
+    }
     state.hoverUnit = pu ? pu.adcode : null;
-    canvas.style.cursor = (p || pu) ? 'pointer' : '';
+    state.hoverCity = hc ? hc.adcode : null;
+    canvas.style.cursor = (p || pu || hc) ? 'pointer' : '';
     return;
   }
   const dx = e.clientX - lastX, dy = e.clientY - lastY;
@@ -3553,15 +3858,33 @@ function endDrag(e) {
         if (pu && pu.view) applyView(pu.view, {});
         else clearSelection();
       }
+      else if (NATIONAL && e && cityModeActive()) {
+        // N27：省级视图点击地市空白 ⇒ 进入该地市视图（点在景点 / 山名 / 水系名等标签上不跳转）
+        if (dragStartOnLabel || labelAtScreen(e.clientX, e.clientY)) clearSelection();
+        else {
+          const c = cityAtScreen(e.clientX, e.clientY);
+          if (c) {
+            if (state.cityView && state.cityView.adcode === c.adcode) clearSelection();
+            else applyCityView(c, {});
+          } else if (state.cityView) {
+            // 地市视图下点击省级范围之外（遮罩区）⇒ 返回全省视图
+            applyView(currentView.code, {});
+          } else clearSelection();
+        }
+      }
       else clearSelection();                         // 点空白 ⇒ 取消选中
     } else if (!dragStartPin) {
       clearSelection();                             // 从空白处 / 标签处拖动 ⇒ 取消选中
     }
   }
-  dragging = false; dragStartLabel = null; canvas.classList.remove('dragging');
+  dragging = false; dragStartLabel = null; dragStartOnLabel = false; canvas.classList.remove('dragging');
 }
 canvas.addEventListener('pointerup', endDrag);
-canvas.addEventListener('pointercancel', () => { dragging = false; canvas.classList.remove('dragging'); });
+canvas.addEventListener('pointercancel', () => { dragging = false; dragStartOnLabel = false; canvas.classList.remove('dragging'); });
+canvas.addEventListener('pointerleave', () => {
+  if (dragging) return;
+  state.hoverUnit = null; state.hoverCity = null;
+});
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 canvas.addEventListener('wheel', e => {
   e.preventDefault();
@@ -3631,11 +3954,18 @@ const lvKey = s => (s.level && LEVELS[s.level]) ? s.level : '无';
 const viewHit = s => {
   if (!NATIONAL) return true;
   const f = state.viewFilter;
-  if (!f) return true;
-  if (f.provinces && f.provinces.length && f.provinces.indexOf(s.prov) < 0) return false;
-  if (f.provCities) {
-    const cs = f.provCities[s.prov];
-    if (cs && cs.length && cs.indexOf(s.city) < 0) return false;
+  if (f) {
+    if (f.provinces && f.provinces.length && f.provinces.indexOf(s.prov) < 0) return false;
+    if (f.provCities) {
+      const cs = f.provCities[s.prov];
+      if (cs && cs.length && cs.indexOf(s.city) < 0) return false;
+    }
+  }
+  // N27：地市视图按 spotCity 归属收窄（该省分片带 spotCity 表时生效）
+  const cv = state.cityView;
+  if (cv) {
+    const m = citySpotMaps[cv.parent];
+    if (m && cityHasSpots[cv.parent]) return String(m[s.id] || '') === String(cv.adcode);
   }
   return true;
 };
@@ -3651,6 +3981,7 @@ function defaultRankId(prov) {
 /* 当前生效的榜单：仅港澳视图 + 仍处全景距离内时生效；放大后返回 null ⇒ 显示全部景点 */
 function rankActive() {
   if (!NATIONAL || !state.rankProv || state.rankZoomAll) return null;
+  if (state.cityView) return null;   // N27：地市视图显示本市全部景点，不受港澳全景榜单收窄
   const r = state.rankFilter;
   if (!r || r === 'all') return null;
   return RANKINGS.find(x => x.id === r && x.prov === state.rankProv) || null;
@@ -3880,7 +4211,7 @@ function selectSpot(id, fly) {
   // 深链：把当前景点写进地址栏，刷新 / 复制链接回来还是这一站
   // 全国模式：#/region=<区域代码>/spot=<景点id>（区域视图与景点同时保留）
   try {
-    if (NATIONAL && currentView) history.replaceState(null, '', '#/region=' + currentView.code + '/spot=' + encodeURIComponent(id));
+    if (NATIONAL && currentView) history.replaceState(null, '', '#/region=' + currentView.code + (state.cityView ? '/city=' + encodeURIComponent(state.cityView.adcode) : '') + '/spot=' + encodeURIComponent(id));
     else history.replaceState(null, '', '#' + id);
   } catch (e) { /* file:// 下个别内核会拒绝，忽略即可 */ }
   renderDetail(s);
@@ -3968,7 +4299,12 @@ function bindUI() {
   document.getElementById('viewAll').addEventListener('click', () => {
     // N20：全国统一图下「全景」= 回到当前区域 / 省份视图的全景（相机飞回该视图默认取景 + 榜单复位）；
     // 只有本来就在全国总览（all）时才留在全国总览 —— 不再把区域视图一脚踢回全国。
-    if (NATIONAL) { applyView(currentView ? currentView.code : 'all', {}); return; }
+    // N27：地市视图下「全景」= 重新完整显示该地市（相机飞回地市默认取景）。
+    if (NATIONAL) {
+      if (state.cityView) { applyCityView(state.cityView, {}); return; }
+      applyView(currentView ? currentView.code : 'all', {});
+      return;
+    }
     const pv = panoramaView();
     clearTopLock();                        // 显式换视角 ⇒ 解除俯视锁定（否则按钮状态与实际视角不符）
     state.cam.lon = pv.lon; state.cam.lat = pv.lat; state.cam.dist = pv.dist; state.cam.pitch = pv.pitch;
@@ -3983,6 +4319,9 @@ function bindUI() {
     const vc = CFG.viewCity; state.cam.lon = vc.lon; state.cam.lat = vc.lat; state.cam.dist = vc.dist; state.cam.pitch = vc.pitch;
     syncTopBtn();
   });
+  // N27：地市视图「← 返回全省」按钮（仅进入地市后显示）
+  const cityBack = document.getElementById('cityBack');
+  if (cityBack) cityBack.addEventListener('click', () => { if (currentView) applyView(currentView.code, {}); });
   const topBtn = document.getElementById('topBtn');
   if (topBtn) topBtn.addEventListener('click', () => setTopDown(!topLocked()));
   syncTopBtn();
@@ -4443,6 +4782,7 @@ function tick() {
       roadLodFade('secondary', dist) > 0.004) ensureRoadsLow();
   drawPlaces(w, h);
   drawProvinces(w, h);
+  drawCities(w, h);                      // N27：省级视图地市边界 / 悬停高亮 / 地市注记
   drawSouthSea(w, h);                    // N22：南海诸岛 / 九段线（屏幕空间 2D，不读遮罩）
   dedupeLabels(cand);                     // r92 需求 1：同屏重复的景区名只保留一个
   layoutWaterLabels(w, h);
@@ -4600,7 +4940,15 @@ async function boot() {
     // 注意：applyView 会 replaceState 重写 hash（丢掉 /spot= 段），所以这里用 boot 前捕获的原始 hash。
     const hv = bootHash || parseViewHash();
     const wantN = hv && hv.spot ? SPOTS.find(x => x.id === hv.spot) : null;
-    if (wantN) selectSpot(wantN.id, true);
+    // N27：深链带 city=<adcode> ⇒ 等该省地市分片加载后直接进入地市视图（保持完整居中取景）
+    if (hv && hv.city) {
+      const list = await ensureCity(hv.code);
+      const c = list ? (list.find(x => x.adcode === String(hv.city)) || list.find(x => x.code === hv.city)) : null;
+      if (c && currentView && currentView.code === hv.code) {
+        applyCityView(c, { instant: true, keepSpot: !!wantN });
+        if (wantN && viewHit(wantN)) selectSpot(wantN.id, true);
+      } else if (wantN) selectSpot(wantN.id, true);
+    } else if (wantN) selectSpot(wantN.id, true);
   } else {
     // 深链：地址栏带 #景点id 时直接落到那一站（分享 / 刷新后回到原处）
     const wantId = (location.hash || '').replace(/^#/, '').trim();
@@ -4859,6 +5207,48 @@ async function boot() {
     maskMix: () => uni.uMaskMix.value,
     camTweening: () => !!camTween,
     maskTweening: () => !!maskTween,
+    // N27：地市边界 / 悬停 / 地市视图（探针 / 验收）
+    cities: {
+      meta: () => (CITY_META ? Object.keys(CITY_META) : []),
+      metaOf: code => (CITY_META && CITY_META[code] ? Object.assign({}, CITY_META[code]) : null),
+      urls: () => (CITY_URLS ? Object.keys(CITY_URLS) : []),
+      loaded: () => Object.keys(cityIndex),
+      prov: () => (currentView ? currentView.code : ''),
+      ensure: code => ensureCity(code || (currentView && currentView.code)).then(l => (l ? l.length : 0)),
+      total: code => { const c = code || (currentView && currentView.code); const l = c && cityIndex[c]; return l ? l.length : 0; },
+      list: code => {
+        const c = code || (currentView && currentView.code);
+        const l = (c && cityIndex[c]) || [];
+        return l.map(x => ({ adcode: x.adcode, code: x.code, name: x.name, disp: x.disp, level: x.level,
+          parent: x.parent, center: [x.center.lon, x.center.lat], bbox: x.bbox.slice(),
+          view: x.view ? Object.assign({}, x.view) : null, rings: x.rings.length,
+          points: x.rings.reduce((a, r) => a + r.length, 0) }));
+      },
+      atGeo: (lon, lat) => {
+        const prov = currentView && currentView.code;
+        const c = prov ? cityAtLonLat(lon, lat, prov) : null;
+        return c ? { adcode: c.adcode, code: c.code, name: c.name, disp: c.disp, level: c.level, view: c.view } : null;
+      },
+      atScreen: (x, y) => { const c = cityAtScreen(x, y); return c ? { adcode: c.adcode, code: c.code, name: c.name, disp: c.disp } : null; },
+      hover: () => state.hoverCity,
+      current: () => (state.cityView ? { adcode: state.cityView.adcode, code: state.cityView.code,
+        name: state.cityView.name, disp: state.cityView.disp, parent: state.cityView.parent,
+        view: state.cityView.view ? Object.assign({}, state.cityView.view) : null } : null),
+      active: () => !!state.cityView,
+      enter: (key, opts) => {
+        const prov = currentView && currentView.code;
+        const l = (prov && cityIndex[prov]) || [];
+        const c = l.find(x => x.adcode === String(key) || x.code === key);
+        return c ? applyCityView(c, opts || {}) : null;
+      },
+      back: () => { if (currentView) applyView(currentView.code, {}); },
+      stats: () => ({ drawn: cityStats.drawn, names: cityStats.names, hover: cityStats.hover,
+        active: cityStats.active, prov: cityStats.prov, loaded: cityStats.loaded, total: cityStats.total,
+        boxes: cityStats.boxes.slice() }),
+      spotCity: id => { const prov = currentView && currentView.code; const m = prov && citySpotMaps[prov]; return m ? (m[id] || '') : ''; },
+      visible: () => SPOTS.filter(s => spotVisible(s)).map(s => s.id),
+      backShown: () => { const b = document.getElementById('cityBack'); return !!(b && b.style.display !== 'none'); }
+    },
     provinces: {
       total: () => buildProvIndex().length,
       stats: () => ({ drawn: provStats.drawn, names: provStats.names, hover: provStats.hover,

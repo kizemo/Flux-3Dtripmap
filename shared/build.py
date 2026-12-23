@@ -248,6 +248,33 @@ def main():
     # N22：省级视图高清水系底图清单（z9 局部底图，按视图懒加载分片 data/vdetail_<code>.js）
     vdetail = load_json(os.path.join(A, "vdetail.json"), None) if national else None
     vdetail_views = (vdetail or {}).get("views") or {}
+    # N27：地市边界 + 地市视图（make_cn_cities.py → city_region.json；按省级视图拆懒加载分片 data/city_<code>.js）
+    city_region = load_json(os.path.join(A, "city_region.json"), None) if national else None
+    city_by_prov, city_meta, city_spot_by_prov = {}, {}, {}
+    if city_region and isinstance(city_region.get("cities"), list):
+        _spot_city = city_region.get("spotCity") or {}
+        _ad_prov = {}
+        for _c in city_region["cities"]:
+            _pv = _c.get("parent")
+            if not _pv:
+                continue
+            city_by_prov.setdefault(_pv, []).append(_c)
+            _ad_prov[str(_c.get("adcode"))] = _pv
+        for _sid, _ad in _spot_city.items():
+            _pv = _ad_prov.get(str(_ad))
+            if _pv:
+                city_spot_by_prov.setdefault(_pv, {})[_sid] = _ad
+        for _pv, _cs in city_by_prov.items():
+            city_meta[_pv] = {
+                "count": len(_cs),
+                "points": sum(len(r) for _c in _cs for r in (_c.get("polygons") or [])),
+                "bbox": [min(c["bbox"][0] for c in _cs), min(c["bbox"][1] for c in _cs),
+                         max(c["bbox"][2] for c in _cs), max(c["bbox"][3] for c in _cs)],
+                "spots": len(city_spot_by_prov.get(_pv, {})),
+            }
+
+    def _city_payload(pv):
+        return {"cities": city_by_prov[pv], "spotCity": city_spot_by_prov.get(pv, {})}
     # N22：南海诸岛 / 九段线矢量（九段线 10 段 + 岛礁多边形 + 注记，2D 叠加画布绘制）
     south_sea = load_json(os.path.join(A, "south_sea.json"), None) if national else None
     south_sea_js = ("window.__SOUTHSEA=" + dump_js(south_sea) + ";\n") if south_sea else ""
@@ -364,6 +391,10 @@ def main():
             + "window.__VDETAIL=" + dump_js({c: {"bbox": v["bbox"], "width": v["width"], "height": v["height"], "fade": v.get("fade", 0),
                                                  "png": "data:image/png;base64," + b64_file(os.path.join(A, v["file"]))} for c, v in vdetail_views.items()}) + ";\n")
            if vdetail_views else "")
+        # N27：单文件 / 单省模式内联全部地市数据（分片模式改为 __CITY_META + __CITY_URLS + data/city_<code>.js）
+        + (("window.__CITY_META=" + dump_js(city_meta) + ";\n"
+            + "window.__CITY=" + dump_js({pv: _city_payload(pv) for pv in city_by_prov}) + ";\n")
+           if city_by_prov else "")
     )
 
     out = render_template(tpl, cfg, spots)
@@ -418,6 +449,13 @@ def main():
                        "fade": vv.get("fade", 0), "png": "data:image/png;base64," + b64_file(fp)}
             shard_defs.append((fn, "window.__VDETAIL=window.__VDETAIL||{};window.__VDETAIL[%s]=%s;\n"
                                % (json.dumps(vc), dump_js(payload))))
+        # N27：地市边界 + 地市视图按省级视图拆片 city_<code>.js（懒加载，window.__CITY[code] = {cities, spotCity}）
+        city_names = []
+        for pv in city_by_prov:
+            fn = "city_%s.js" % pv
+            city_names.append(fn)
+            shard_defs.append((fn, "window.__CITY=window.__CITY||{};window.__CITY[%s]=%s;\n"
+                               % (json.dumps(pv), dump_js(_city_payload(pv)))))
         opt = [
             ("spots.js", os.path.exists(os.path.join(RDIR, "spots.json")),
              "window.__SPOTS=" + dump_js(spots["spots"]) + ";\n"
@@ -448,7 +486,7 @@ def main():
         # 2026-12-21：分片线上带 30 天 Cache-Control，URL 追加内容哈希 ?v=<sha8> 防旧分片与新壳错配
         def _vq(js):
             return hashlib.sha256(js.encode("utf-8")).hexdigest()[:8]
-        LAZY = ("roads.js", "roads_low.js", "rail.js", "roads_hkmo.js", "trails.js") + tuple(vdetail_names)
+        LAZY = ("roads.js", "roads_low.js", "rail.js", "roads_hkmo.js", "trails.js") + tuple(vdetail_names) + tuple(city_names)
         meta_js_split = meta_js
         shard_vq = {}
         for fn, js in chunks:
@@ -479,6 +517,12 @@ def main():
             vu = {c: "data/vdetail_%s.js%s" % (c, shard_vq.get("vdetail_%s.js" % c, "")) for c in vm}
             meta_js_split += "window.__VDETAIL_META=" + dump_js(vm) + ";\n"
             meta_js_split += "window.__VDETAIL_URLS=" + dump_js(vu) + ";\n"
+        if city_names:
+            # N27：地市边界元数据（每省地市数 / 点数 / bbox）与懒加载分片 URL（切到省级视图时按需拉取）
+            cm = {pv: city_meta[pv] for pv in city_by_prov if ("city_%s.js" % pv) in city_names}
+            cu = {pv: "data/city_%s.js%s" % (pv, shard_vq.get("city_%s.js" % pv, "")) for pv in cm}
+            meta_js_split += "window.__CITY_META=" + dump_js(cm) + ";\n"
+            meta_js_split += "window.__CITY_URLS=" + dump_js(cu) + ";\n"
         tags = "<script>" + meta_js_split + "</script>\n" + "\n".join(
             '<script src="data/%s?v=%s"></script>' % (fn, _vq(js)) for fn, js in chunks if fn not in LAZY)
         out = out.replace("<script>/*DATA*/</script>", tags)
@@ -489,6 +533,7 @@ def main():
               "| data", len(chunks), "files",
               round(sum(os.path.getsize(os.path.join(ddir, fn)) for fn in names) / 1e6, 2), "MB",
               "| views", len(views), "| regions", len(region.get("units", [])),
+              "| cities", len(city_by_prov), "/", sum(len(v) for v in city_by_prov.values()),
               "| clean", os.path.exists(clean_path), "| sat", os.path.exists(sat_path))
         return
     out = out.replace("/*DATA*/", data_js).replace("/*THREE*/", three).replace("/*APP*/", app)

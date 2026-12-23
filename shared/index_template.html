@@ -16,6 +16,7 @@
 
   <div id="topbar">
     <div class="brand"><b id="brandTitle">{{BRAND}}</b><select id="regionSel" class="region-sel" title="切换区域视图（相机定位 + 区域遮罩）" style="display:none"></select><span id="stat">加载中…</span></div>
+    <button class="tbtn" id="cityBack" title="返回当前省份视图（退出地市视图）" style="display:none">← 返回全省</button>
     <div class="sep"></div>
     <button class="tbtn" id="zoomBtn" title="地图缩放倍数（1× = 默认视角）。点击逐级放大，Ctrl/Shift+点击逐级缩小">缩放 1×</button>
     <div class="sep"></div>
@@ -94,7 +95,7 @@
     <div class="lg-row"><span class="lg-bar" style="background:#c9a15e"></span>等高线 100 m · 粗线 500 m</div>
     <div class="lg-row"><span class="lg-bar" style="background:transparent;border:1px dashed rgba(255,255,255,.35)"></span>{{MASK_NOTE}}</div>
     <div class="hint">
-      <b>操作：</b>左键长按拖动=平移 · Ctrl+左键 / 右键长按拖动=转水平角度（上下调俯仰）· 滚轮=缩放 · 点击图钉=详情 · 全国视图点击省份=进入该区域地图 · 全国视图点击省份=进入该区域地图 ·
+      <b>操作：</b>左键长按拖动=平移 · Ctrl+左键 / 右键长按拖动=转水平角度（上下调俯仰）· 滚轮=缩放 · 点击图钉=详情 · 全国视图点击省份=进入该区域地图 · 省级视图悬停地市看高亮、点击地市空白=进入该地市地图（点景点 / 山 / 水标签不跳转） ·
       顶栏「缩放」=地图放大倍数（1× 为默认视角，点击逐级放大）<br>
       <b>景区标签：</b>镜头没放大时只显示等级徽标（4A/3A…），推近后逐级显示景区名称<br>
       <b>快捷键：</b>空格=导览开/关 · ←/→=上一站/下一站 · 顶栏「⤓ 俯视」= 正俯视 / 恢复原视角<br>

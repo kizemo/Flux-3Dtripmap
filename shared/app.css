@@ -37,6 +37,8 @@ canvas#gl,#labels,#labels .lbl,#labels .lbl *{user-select:none;-webkit-user-sele
   cursor:pointer;outline:none;font-family:inherit}
 .region-sel:hover,.region-sel:focus{border-color:var(--a)}
 .region-sel option{background:#10202f;color:var(--txt)}
+/* N27：地市视图「← 返回全省」按钮（仅进入地市后显示） */
+#cityBack{padding:4px 9px;font-size:11.5px;border-radius:8px}
 .tbtn{background:rgba(255,255,255,.07);border:1px solid var(--line2);color:var(--txt);
   padding:7px 12px;border-radius:9px;font-size:12.5px;cursor:pointer;transition:.18s;white-space:nowrap}
 .tbtn:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.32)}
