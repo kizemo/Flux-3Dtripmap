@@ -222,7 +222,8 @@ function cityBounds(arg) {
   await page2.close();
 
   check('console error = 0', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '));
-  check('首屏 __READY ≤ 20000ms', readyMs <= 20000, readyMs + 'ms');
+  const readyLimit = process.env.TARGET_URL ? 30000 : 20000;   // 线上走网络，与 online_verify 同口径 30s
+  check('首屏 __READY ≤ ' + readyLimit + 'ms', readyMs <= readyLimit, readyMs + 'ms');
   const fails = results.filter(r => !r.ok);
   console.log(`\n=== N28 PROBE: ${results.length - fails.length}/${results.length} PASS (ready ${readyMs}ms) ===`);
   if (fails.length) console.log('FAILED:/n' + fails.map(f => ' - ' + f.name + ' | ' + f.extra).join('\n'));
