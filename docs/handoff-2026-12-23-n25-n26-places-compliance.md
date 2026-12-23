@@ -67,7 +67,7 @@
 
 | 对象 | 状态 |
 | --- | --- |
-| git `main` | `25343ec`（N26 合规声明与全面检查收尾），已推送 `221f560..25343ec` |
+| git `main` | `7b6ff56`（本轮 handoff / plan / naming-convention 文档提交，已推送 `25343ec..7b6ff56`）；上一提交 `25343ec`（N26 合规声明与全面检查收尾），`221f560`（N25） |
 | 本地 `dist/cn` | N26 版（含 `#mapNote`），940,354 B；47 data 分片 |
 | 线上 `aiec.fun/tripmap/cn/` | **N25 版**（无 `#mapNote`）；`data/places.js` 已上线；**N26 页面改动尚未部署** |
 | 线上 `henan/` `sh/` | N25 版（无 `#mapNote`） |
@@ -88,7 +88,7 @@
 ## 8. 踩坑
 
 - **Cloudflare 缓存**：`www.aiec.fun` 由 Cloudflare 代理，`index.html` 响应 `Cache-Control: max-age=7200`，无 query 时被 `cf-cache-status: HIT` 缓存旧版；部署后必须 purge 对应 URL（带 query 请求为 `DYNAMIC` 回源，不代表普通访问已更新）。
-- **git 推送代理**：`git config http.proxy=http://127.0.0.1:7897` 已失效；当前环境代理端口为 **51799**（每次会话可能变化），推送用 `env -u https_proxy -u HTTPS_PROXY -u http_proxy -u HTTP_PROXY git -c http.proxy=http://127.0.0.1:51799 push origin main`；先 `env | grep -i proxy` 确认端口。
+- **git 推送代理**：`git config http.proxy=http://127.0.0.1:7897` 已失效；环境代理端口**每次会话会变化**（本轮曾为 51799、57623，7897 亦可用），推送前先 `env | grep -i proxy` 取当前端口，并用 `env -u https_proxy -u HTTPS_PROXY -u http_proxy -u HTTP_PROXY git -c http.proxy=http://127.0.0.1:<port> push origin main`；可用 `curl -x http://127.0.0.1:<port> -s -o /dev/null -w "%{http_code}" https://github.com` 先验端口。
 - **探针约定**：`Infinity` 经 Playwright 序列化为 `null`，判据用 `!Number.isFinite(x)`；懒加载分片需用 rAF `settle(frames)` 等帧，不要用固定 timeout；`n25_probe` 读 `window.__app.layers.places` 而非 `window.__app.places`。
 - **线上 `online_cn_check.py` 易被 SIGTERM 截断**（exit 1），改用 `curl + sha256sum` 或 `online_verify.mjs` 替代核对。
 - **`dist/henan` / `dist/sh` 单文件版**：N26 重建后体积 12.1 MB / 28.4 MB（内联全部共享运行时与数据），线上仍是 N25 版 12,019,446 B；部署时注意大文件上传耗时。
