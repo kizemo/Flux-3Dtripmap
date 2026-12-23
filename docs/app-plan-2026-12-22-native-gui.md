@@ -122,12 +122,12 @@ app/
     build.bat          # 直设 MSVC 环境变量编译（不依赖 vcvars64.bat / reg.exe）
     installer.nsi      # NSIS 3.x 安装/卸载脚本
     sdk/               # WebView2.h + WebView2EnvironmentOptions.h + WebView2LoaderStatic.lib
-  dist/cn/             # 复用现有构建产物（index.html + 46 data 分片，27.5 MB）
+  dist/cn/             # 复用现有构建产物（index.html + 47 data 分片，28.05 MB，含 N25 places.js）
   tripmap.exe          # 宿主程序，199,680 B
   README.txt           # 使用说明
   .gitignore
-  Flux-3Dtripmap-Portable-1.0.0.0.zip    # 绿色免安装版，14.55 MB（49 项）
-  Flux-3Dtripmap-Setup-1.0.0.0.exe       # NSIS 安装器，12.45 MB（LZMA）
+  Flux-3Dtripmap-Portable-1.0.0.0.zip    # 绿色免安装版（解压 28 MB，含 48 个 cn 文件）
+  Flux-3Dtripmap-Setup-1.0.0.0.exe       # NSIS 安装器（LZMA）
 ```
 
 ### 实现要点
@@ -142,10 +142,10 @@ app/
 | 指标 | 计划目标 | 实测 | 结论 |
 | --- | --- | --- | --- |
 | 宿主 exe | < 1 MB | **199,680 B（195 KB）** | ✅ |
-| 绿色版 zip | ≈28–30 MB | **14.55 MB**（49 项，含 46 分片，解压 27.52 MB） | ✅ 更优 |
-| NSIS 安装器 | ≈28–30 MB | **12.45 MB**（LZMA 固体压缩） | ✅ 更优 |
+| 绿色版 zip | ≈28–30 MB | **14.0 MB**（含 48 个 cn 文件，解压 28 MB） | ✅ 更优 |
+| NSIS 安装器 | ≈28–30 MB | **11.97 MB**（LZMA 固体压缩） | ✅ 更优 |
 | 宿主进程工作集（WebView2 环境初始化后） | < 20 MB | **约 58–60 MB** | ⚠️ 高于预期，见下 |
-| 地图数据一致性 | 与 `dist/cn/` 一致 | 47 个文件 sha256 全部一致 | ✅ |
+| 地图数据一致性 | 与 `dist/cn/` 一致 | 48 个文件 sha256 全部一致 | ✅ |
 
 > 宿主进程工作集实测约 59 MB，高于计划中 <20 MB 的乐观估计（主要来自静态链接的 WebView2Loader 与宿主初始化时加载的系统模块）；相较 Electron（200–300 MB）仍低一个数量级，且 exe 体积与分发包显著更优。真正的 WebGL 渲染开销在 WebView2 渲染进程，与浏览器打开同页相当，属不可避免部分。
 
