@@ -67,7 +67,7 @@
 
 | 对象 | 状态 |
 | --- | --- |
-| git `main` | `7b6ff56`（本轮 handoff / plan / naming-convention 文档提交，已推送 `25343ec..7b6ff56`）；上一提交 `25343ec`（N26 合规声明与全面检查收尾），`221f560`（N25） |
+| git `main` | `a49972a`（本轮 handoff 文档提交；含 `7b6ff56` 主体与代理端口/HEAD 小修，已推送）；上一提交 `25343ec`（N26 合规声明与全面检查收尾），`221f560`（N25） |
 | 本地 `dist/cn` | N26 版（含 `#mapNote`），940,354 B；47 data 分片 |
 | 线上 `aiec.fun/tripmap/cn/` | **N25 版**（无 `#mapNote`）；`data/places.js` 已上线；**N26 页面改动尚未部署** |
 | 线上 `henan/` `sh/` | N25 版（无 `#mapNote`） |
