@@ -12,6 +12,10 @@ URLS = [
     "https://www.aiec.fun/tripmap/sh/index.html",
     "https://www.aiec.fun/tripmap/henan/",
     "https://www.aiec.fun/tripmap/henan/index.html",
+    "https://www.aiec.fun/tripmap/cn/",
+    "https://www.aiec.fun/tripmap/cn/index.html",
+    "https://www.aiec.fun/tripmap/cn/data/spots.js",
+    "https://www.aiec.fun/tripmap/cn/data/city_henan.js",
 ]
 
 txt = open(SRC, encoding="utf-8", errors="ignore").read()
