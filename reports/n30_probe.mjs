@@ -305,7 +305,9 @@ async function landStats(page, buf) {
   check('F2 深链地市视图已生效（开封市 410200）', !!deep.cur && String(deep.cur.adcode) === '410200', JSON.stringify(deep.cur));
   // ---- L4（N31 round6）：地市视图 5A 手绘景点图标 ----
   await page.evaluate(() => { const a = window.__app; if (a.layers && a.layers.spotIcons) a.layers.spotIcons.ensure(); });
-  await sleep(3500);
+  // N31：5A 图标分片 2.7 MB，线上首次加载比本地慢得多 —— 按「条件到达」等，不要用固定 sleep（否则线上误判 FAIL）
+  await page.waitForFunction("window.__app && window.__app.layers && window.__app.layers.spotIcons && window.__app.layers.spotIcons.count() > 0", { timeout: 180000 }).catch(() => {});
+  await sleep(1500);
   await page.screenshot({ path: path.join(OUT, 'kaifeng_icons.png') });   // N31：图标加载完成后的地市视图截图
   const l4 = await page.evaluate(() => {
     const a = window.__app, si = (a.layers && a.layers.spotIcons) || {};
