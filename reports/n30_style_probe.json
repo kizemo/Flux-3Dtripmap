@@ -65,7 +65,7 @@
     {
       "name": "S11 同一标签区域手绘前后像素确有变化（色差 > 12）",
       "ok": true,
-      "extra": "dist=12.2 clip"
+      "extra": "dist=14.0 clip"
     },
     {
       "name": "R1 切回地图：模式与 body 类还原",

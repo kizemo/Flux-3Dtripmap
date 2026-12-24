@@ -29,6 +29,15 @@ async function waitIdle(page, timeout = 20000) {
   await page.waitForFunction('!window.__app.camTweening() && !window.__app.maskTweening()', { timeout });
   await sleep(250);
 }
+// 等 n 个真实渲染帧（不靠墙钟）：SwiftShader 下单帧可能 >400ms，
+// 固定 sleep 会在「标签还没被下一帧重排」时取样（K6 曾因此误报 63/63）。
+async function frames(page, n = 3) {
+  await page.evaluate((n) => new Promise(res => {
+    let i = 0;
+    const f = () => { if (++i >= n) res(); else requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  }), n);
+}
 // 读取截图 PNG 并算中心区域平均 RGB（用浏览器 canvas 解码，避免额外依赖）
 async function centerAvg(page, buf) {
   const b64 = buf.toString('base64');
@@ -183,6 +192,31 @@ async function landStats(page, buf) {
   if (roadColor.has) {
     check('D1 手绘公路 motorway 芯色 = #fff3d4', String(roadColor.sk).toLowerCase() === '#fff3d4', roadColor.sk);
   } else check('D1 公路接口缺失（跳过配色断言）', true, 'no roads color2 api');
+
+  // ---- K. N30 round5 判别性断言：手绘路网降密 / 线宽收细 / 图钉墨线外壳 / 标签倾斜 ----
+  const kSnap = () => page.evaluate(() => {
+    const a = window.__app, rd = (a.layers && a.layers.roads) || {};
+    const vis = Array.from(document.querySelectorAll('.lbl')).filter(e => { const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2; });
+    const p0 = a.pins && a.pins[0];
+    const pal = {};
+    ['motorway', 'trunk', 'primary', 'secondary'].forEach(c => { if (rd.palette) pal[c] = rd.palette(c); });
+    return {
+      fade: rd.fade ? rd.fade() : null,
+      meshes: rd.meshes ? rd.meshes().map(m => ({ cls: m.cls, visible: m.visible })) : null,
+      pal, lodTable: rd.lodTable ? rd.lodTable() : null,
+      ink: p0 && p0.headInk ? { head: !!p0.headInk.visible, cone: !!(p0.coneInk && p0.coneInk.visible) } : null,
+      lblVis: vis.length, lblRot: vis.filter(e => (e.style.transform || '').indexOf('rotate(') >= 0).length,
+      lblRotCss: vis.filter(e => {
+        const m = getComputedStyle(e).transform || '';
+        const q = m.match(/^matrix(?:3d)?\(([^)]+)\)/);
+        if (!q) return false;
+        const v = q[1].split(',').map(Number);
+        return Math.abs(v[1]) > 1e-6 || Math.abs(v[2]) > 1e-6;   // b / c 分量非 0 = 真有旋转
+      }).length
+    };
+  });
+  await frames(page, 3);
+  const kSk = await kSnap();
   await page.evaluate(() => window.__app.layers.base.setMode('map'));
   await page.waitForFunction("window.__app.layers.base.kind()==='clean'", { timeout: 30000 });
   await sleep(400);
@@ -194,6 +228,30 @@ async function landStats(page, buf) {
   });
   check('E1 切回地图：uSketch=0 / body 类清除 / kind=clean', back.mode === 'map' && back.sketch === 0 && back.sat === 0 && !back.cls.includes('sketch-mode') && back.kind === 'clean', JSON.stringify(back));
   if (roadColor.has) check('E2 切回地图恢复原公路配色 #fff0ea', String(back.road).toLowerCase() === '#fff0ea', back.road);
+
+  // ---- K. round5 判别性断言（地图模式对照）----
+  await frames(page, 3);
+  const kMap = await kSnap();
+  const kHid = ['secondary', 'tertiary', 'minor'];
+  check('K1 手绘：县道 / 支路 / 街巷不画（LOD 系数 0 且无可见网格）',
+    !!kSk.fade && kHid.every(c => !(c in kSk.fade) || kSk.fade[c] === 0) && !(kSk.meshes || []).some(m => kHid.indexOf(m.cls) >= 0 && m.visible),
+    JSON.stringify({ fade: kSk.fade, meshes: kSk.meshes }));
+  check('K2 地图模式路网分级表未改（round4 口径）',
+    !!kMap.lodTable && kMap.lodTable.trunk.far === 660 && kMap.lodTable.trunk.near === 580 &&
+    kMap.lodTable.primary.far === 470 && kMap.lodTable.primary.near === 400 && kMap.lodTable.secondary.far === 330,
+    JSON.stringify(kMap.lodTable));
+  check('K3 手绘：国道 / 省道淡入不比地图模式更早（同机位系数 ≤ 地图）',
+    !!kSk.fade && !!kMap.fade && ['trunk', 'primary'].every(c => (kSk.fade[c] || 0) <= (kMap.fade[c] || 0) + 1e-6),
+    JSON.stringify({ sk: { trunk: kSk.fade && kSk.fade.trunk, primary: kSk.fade && kSk.fade.primary }, map: { trunk: kMap.fade && kMap.fade.trunk, primary: kMap.fade && kMap.fade.primary } }));
+  check('K4 手绘线宽比地图模式细（高速 / 国道 / 省道）',
+    ['motorway', 'trunk', 'primary'].every(c => kSk.pal[c] && kMap.pal[c] && kSk.pal[c].w < kMap.pal[c].w),
+    JSON.stringify({ sk: ['motorway', 'trunk', 'primary'].map(c => kSk.pal[c] && kSk.pal[c].w), map: ['motorway', 'trunk', 'primary'].map(c => kMap.pal[c] && kMap.pal[c].w) }));
+  check('K5 图钉墨线外壳：手绘开 / 地图关',
+    !!kSk.ink && kSk.ink.head === true && kSk.ink.cone === true && !!kMap.ink && kMap.ink.head === false && kMap.ink.cone === false,
+    JSON.stringify({ sk: kSk.ink, map: kMap.ink }));
+  check('K6 标签随机倾斜：手绘全部可见标签带 rotate / 地图零个（inline + 计算矩阵）',
+    kSk.lblVis > 0 && kSk.lblRot === kSk.lblVis && kSk.lblRotCss > 0 && kMap.lblRot === 0 && kMap.lblRotCss === 0,
+    JSON.stringify({ sk: kSk.lblRot + '/' + kSk.lblVis + ' css' + kSk.lblRotCss, map: kMap.lblRot + '/' + kMap.lblVis + ' css' + kMap.lblRotCss }));
   await page.waitForLoadState('networkidle', { timeout: 20000 }).catch(() => {});
   const backShot = await stableShot(page);
   const avgBack = backShot.avg;

@@ -90,6 +90,22 @@ function applyPinSketchStyle(on) {
     set(p.halo, SK_PIN.halo, THREE.NormalBlending);
     set(p.ring, SK_PIN.ring); if (p.ring2) set(p.ring2, SK_PIN.ring);
     set(p.beam, SK_PIN.beam);
+    // N30 五轮：墨线轮廓只在手绘模式显示；手绘下图钉压掉高光（像墨笔点上去的，不反光）
+    if (p.headInk) p.headInk.visible = !!on;
+    if (p.coneInk) p.coneInk.visible = !!on;
+    [p.head, p.cone].forEach(m => {
+      if (!m || !m.material) return;
+      if (m.userData.skSpec === undefined) {
+        m.userData.skSpec = m.material.specular ? m.material.specular.clone() : null;
+        m.userData.skShin = m.material.shininess;
+      }
+      if (on) { if (m.material.specular) m.material.specular.setHex(0x000000); m.material.shininess = 1; }
+      else {
+        if (m.material.specular && m.userData.skSpec) m.material.specular.copy(m.userData.skSpec);
+        m.material.shininess = m.userData.skShin;
+      }
+      m.material.needsUpdate = true;
+    });
   });
 }
 const SPOTS = window.__SPOTS || [], TIERS = window.__TIERS || {};
@@ -498,15 +514,30 @@ ${HYPO_SKETCH_GLSL}
         col *= 1.0 - 0.38 * cX * cw;
         // N30：手绘模式把等高线画成深棕墨线（细线 100 m / 粗线 500 m），并叠加一层细碎纸纹
         if (uSketch > 0.5) {
-          // 纸纹：按高程纹理像素取样（细颗粒 2 texel + 两级低频色晕），镜头移动时不闪烁
+          // N30 五轮：纸张肌理加强 —— 屏幕 + 世界双锚定：细颗粒 + 双向纤维 + 多级色晕 + 斑点 + 渍痕
           vec2 gp = vUv / max(uElevTexel, vec2(1e-6));
           vec2 sc = gl_FragCoord.xy;
           float g1 = skHash(floor(sc * 0.5));                    // 屏幕细颗粒（2 px）
-          float g4 = skNoise(vec2(sc.x * 0.16, sc.y * 0.75));      // 横向纤维
-          float g2 = skNoise(gp / 22.0);
+          float g0 = skHash(floor(sc));                          // 屏幕极细颗粒（1 px）
+          float g4 = skNoise(vec2(sc.x * 0.16, sc.y * 0.75));     // 横向纤维
+          float g5 = skNoise(vec2(sc.x * 0.72, sc.y * 0.17));     // 纵向纤维
+          float g2 = skNoise(gp / 22.0);                          // 世界锚定：随镜头缩放，不闪
           float g3 = skNoise(gp / 90.0);
-          col *= 1.0 + (g1 - 0.5) * 0.085 + (g4 - 0.5) * 0.075 + (g2 - 0.5) * 0.110 + (g3 - 0.5) * 0.130;
-          col = mix(col, col * vec3(1.06, 0.99, 0.88), clamp((g3 - 0.5) * 1.3 + 0.35, 0.0, 1.0));
+          float g6 = skNoise(gp / 300.0);
+          float s1 = skNoise(sc / 48.0);                          // 屏幕锚定：任何缩放都看得见纸面不匀
+          float s2 = skNoise(sc / 190.0);
+          float grain = (g1 - 0.5) * 0.110 + (g0 - 0.5) * 0.050 + (g4 - 0.5) * 0.090 + (g5 - 0.5) * 0.065;
+          float mott  = (g2 - 0.5) * 0.115 + (g3 - 0.5) * 0.140 + (g6 - 0.5) * 0.125
+                      + (s1 - 0.5) * 0.095 + (s2 - 0.5) * 0.125;
+          col *= 1.0 + grain + mott;
+          // 色晕偏暖：亮处偏黄、暗处偏棕（只拉开冷暖，不改整体均值方向）
+          col = mix(col, col * vec3(1.07, 0.99, 0.86), clamp((g3 - 0.5) * 1.5 + (s2 - 0.5) * 1.2 + 0.35, 0.0, 1.0));
+          // 纸面斑点（夹杂物）：稀疏深点 + 稀疏亮点
+          col *= 1.0 - 0.15 * smoothstep(0.80, 0.94, skNoise(sc / 2.7));
+          col *= 1.0 + 0.06 * smoothstep(0.84, 0.96, skNoise(sc / 3.9 + 31.0));
+          // 渍痕：低频场的等值线画成极淡的深边，像旧纸的水渍边
+          float stn = s2 * 0.62 + s1 * 0.38;
+          col *= 1.0 - 0.045 * (1.0 - smoothstep(0.0, 0.030, abs(stn - 0.50)));
           // 深墨线等高线：100 m 细线加宽到 2.2 px、500 m 粗线 3.4 px
           float hw = h + (skNoise(gp / 34.0) - 0.5) * uContour * 0.30;   // 手绘抖动
           float cMs = contourBandW(hw, uContour, 3.0);
@@ -1780,9 +1811,10 @@ const ROAD_STYLE = {
   trail:     { color: '#0b6b3a', color2: '#8dffb4', w: 2.0, double: true }     // N20 徒步路线：深绿边线 + 亮绿芯（麦理浩径；独立图层，不进公路图例）
 };
 const SKETCH_ROAD_STYLE = {             // N30：手绘视图路网配色（奶油色描边 + 深棕墨芯；rail/hsr/trail 沿用原色）
-  motorway:  { color: '#4a2c10', color2: '#fff3d4', w: 2.6, double: true },
-  trunk:     { color: '#6b4420', w: 1.45 },
-  primary:   { color: '#2e1d0e', w: 1.1 },
+  // N30 五轮：线宽整体收细（手绘路网只留骨干，不抢纸面）
+  motorway:  { color: '#4a2c10', color2: '#fff3d4', w: 2.3, double: true },
+  trunk:     { color: '#6b4420', w: 1.25 },
+  primary:   { color: '#2e1d0e', w: 0.95 },
   secondary: { color: '#a07a52', w: 0.8 },
   tertiary:  { color: '#8c6b48', w: 0.62 },
   minor:     { color: '#7a5c3c', w: 0.5 },
@@ -1820,9 +1852,22 @@ const ROAD_LOD = {
   primary:   { far: 470, near: 400 },
   secondary: { far: 330, near: 265 }
 };
+// N30 五轮：手绘视图路网降密 —— 县道 / 支路 / 街巷一律不画，国道 / 省道要推得更近才淡入。
+// 只在 state.mapMode === 'sketch' 生效；地图 / 卫星模式的分级与像素完全不变。
+const SKETCH_ROAD_HIDE = { secondary: 1, tertiary: 1, minor: 1 };
+const SKETCH_ROAD_LOD = {
+  trunk:   { far: 520, near: 440 },
+  primary: { far: 330, near: 260 }
+};
+function roadStyleOf(cls) {                // 当前模式下的线型（手绘模式用 SKETCH_ROAD_STYLE 的线宽）
+  return (state.mapMode === 'sketch' && SKETCH_ROAD_STYLE[cls]) || ROAD_STYLE[cls] || { w: 1 };
+}
 function roadLodFade(cls, dist) {
-  const L = ROAD_LOD[cls];
-  if (!L || !roadLodOn) return 1;
+  if (!roadLodOn) return 1;                // 验收 / 探针可关：关掉后各等级在任何缩放都画
+  const sk = state.mapMode === 'sketch';
+  if (sk && SKETCH_ROAD_HIDE[cls]) return 0;
+  const L = (sk && SKETCH_ROAD_LOD[cls]) || ROAD_LOD[cls];
+  if (!L) return 1;
   // N8：全国模式各视图默认距离差异大（120-5304），按视图默认距离 / 760 等比缩放 far/near，
   // 保持「默认视角只画高速、推近约 15% 开始淡入该等级」的口径；单省模式 k=1 沿用原阈值。
   const k = (NATIONAL && state.viewDist > 0) ? state.viewDist / 760 : 1;
@@ -2960,7 +3005,9 @@ function buildRoadLegend() {
   const rm = hkmo ? ROADS_HKMO_META : (ROADS_META || (ROADS && ROADS.meta));   // N10：全国图用拆片前的合并元数据（含县道计数）
   if (!rm) return;
   const labels = rm.labels || {}, counts = rm.counts || {};
-  host.innerHTML = (rm.classes || []).slice().reverse().map(cls => {
+  // N30 五轮：手绘模式不画县道 / 支路 / 街巷，图例同步隐藏这些行
+  const skHide = state.mapMode === 'sketch' ? SKETCH_ROAD_HIDE : null;
+  host.innerHTML = (rm.classes || []).slice().reverse().filter(cls => !(skHide && skHide[cls])).map(cls => {
     const baseSt = ROAD_STYLE[cls] || { color: '#fff' };
     const st = (state.mapMode === 'sketch' && SKETCH_ROAD_STYLE[cls]) ? Object.assign({}, baseSt, SKETCH_ROAD_STYLE[cls]) : baseSt;
     const bar = st.double
@@ -2974,8 +3021,10 @@ function buildRoadLegend() {
   }).join('');
   host.insertAdjacentHTML('beforeend',
     '<div style="font-size:11px;opacity:.72;margin-top:5px;line-height:1.35">' +
-    (hkmo ? '港澳局部路网（z14 详细街道；本视图隐藏全国概览路网，放大可看支路 / 街巷）'
-          : '默认只画高速；放大后依次显示国道 / 省道 / 县道') + '</div>');
+    (state.mapMode === 'sketch'
+      ? '手绘视图只画高速 / 国道 / 省道（县道与支路不画），推近后依次淡入'
+      : (hkmo ? '港澳局部路网（z14 详细街道；本视图隐藏全国概览路网，放大可看支路 / 街巷）'
+              : '默认只画高速；放大后依次显示国道 / 省道 / 县道')) + '</div>');
 }
 function buildRailLegend() {
   // N11/N13：铁路图例（独立于公路图例；元数据来自壳内 __RAIL_META，rail.js 未加载时也能显示段数）
@@ -3387,6 +3436,8 @@ function buildPins() {
     disc: new THREE.CircleGeometry(0.62, 24),
     beam: new THREE.CylinderGeometry(0.12, 0.30, 1, 12, 1, true)
   };
+  // N30 五轮：手绘墨线轮廓（反向外壳：放大一圈、只画背面、深棕墨色；仅 sketch 模式显示）
+  const inkMat = new THREE.MeshBasicMaterial({ color: 0x2a1606, side: THREE.BackSide });
   SPOTS.forEach(s => {
     const tier = TIERS[s.tier];
     const col = new THREE.Color(tier.color);
@@ -3433,11 +3484,21 @@ function buildPins() {
       depthWrite: false, side: THREE.DoubleSide
     }));
     beam.position.y = tier.height / 2;
+    // N30 五轮：墨线外壳（背面 + 放大），默认隐藏，手绘模式由 applyPinSketchStyle 打开
+    const headInk = new THREE.Mesh(geo.ball, inkMat);
+    headInk.position.y = tier.height;
+    headInk.scale.setScalar((lv ? lv.head : 1) * 1.20);
+    headInk.visible = false;
+    const coneInk = new THREE.Mesh(geo.cone, inkMat);
+    coneInk.rotation.x = Math.PI;
+    coneInk.scale.set(1.16, H / 0.9 * 1.02, 1.16);
+    coneInk.position.y = H / 2;
+    coneInk.visible = false;
 
-    g.add(disc, cone, head, halo, ring, beam);
+    g.add(disc, cone, head, halo, ring, beam, headInk, coneInk);
     if (ring2) g.add(ring2);
     pinGroup.add(g);
-    pins.push({ spot: s, g, head, halo, ring, ring2, beam, cone, disc, tier, lv, world: w, label: null, screen: { x: 0, y: 0, vis: false } });
+    pins.push({ spot: s, g, head, halo, ring, ring2, beam, cone, disc, headInk, coneInk, tier, lv, world: w, label: null, screen: { x: 0, y: 0, vis: false } });
   });
 }
 
@@ -4265,9 +4326,21 @@ function placeLabel(el, x, y) {
   const ox = Math.round(el._w / 2), oy = el._h;
   const moving = isCamMoving();
   const tx = moving ? x : Math.round(x), ty = moving ? y : Math.round(y);
-  el.style.transform = `translate3d(${tx - ox}px,${ty - oy}px,0)`;
+  el.style.transform = `translate3d(${tx - ox}px,${ty - oy}px,0)` + skRot(el);
 }
 function hideLabel(el) { if (el.style.display !== 'none') { el.style.display = 'none'; el._dirty = true; } }
+// N30 五轮：手绘模式标签随机小角度倾斜 + 不规则圆角（按文字哈希取，跨帧稳定；地图模式不加任何东西）
+function skHashStr(t) { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function skLabelVars(el) {
+  if (el.__skInit) return;
+  el.__skInit = true;
+  const h = skHashStr(el.textContent || '');
+  const a = ((h % 1000) / 1000 - 0.5) * 3.2;                       // -1.6° .. +1.6°
+  const r1 = 5 + (h % 7), r2 = 3 + ((h >>> 3) % 5), r3 = 7 + ((h >>> 6) % 6), r4 = 3 + ((h >>> 9) % 5);
+  el.__skRot = ' rotate(' + a.toFixed(2) + 'deg)';
+  el.style.setProperty('--sk-r', r1 + 'px ' + r2 + 'px ' + r3 + 'px ' + r4 + 'px / ' + r4 + 'px ' + r3 + 'px ' + r2 + 'px ' + r1 + 'px');
+}
+function skRot(el) { return state.mapMode === 'sketch' ? (skLabelVars(el), el.__skRot) : ''; }
 // 图钉标签的四个候选方位：up=图钉上方（默认）down=下方 right=右侧 left=左侧
 function placeLabelMode(el, x, y, mode) {
   const moving = isCamMoving();
@@ -4277,7 +4350,7 @@ function placeLabelMode(el, x, y, mode) {
   else if (mode === 'right') { ax = x + 12; ox = 0; oy = Math.round(lh / 2); }
   else if (mode === 'left') { ax = x - 12; ox = lw; oy = Math.round(lh / 2); }
   const tx = moving ? ax : Math.round(ax), ty = moving ? ay : Math.round(ay);
-  el.style.transform = `translate3d(${tx - ox}px,${ty - oy}px,0)`;
+  el.style.transform = `translate3d(${tx - ox}px,${ty - oy}px,0)` + skRot(el);
 }
 let lastTickT = 0;
 function tick() {
@@ -4516,7 +4589,7 @@ function tick() {
   const roadPx = ROAD_MIN_HALF_PX * renderer.getPixelRatio() * roadZoom;
   const hwFloor = ROAD_MIN_HALF_PX_FLOOR * renderer.getPixelRatio();
   roadMeshes.forEach(r => {
-    const u = r.mesh.material.uniforms, st = ROAD_STYLE[r.cls] || { w: 1 };
+    const u = r.mesh.material.uniforms, st = roadStyleOf(r.cls);
     const fade = (roadClassOn[r.cls] === false ? 0 : 1) * roadLodFade(r.cls, dist);
     roadFadeNow[r.cls] = fade;
     r.mesh.visible = fade > 0.004;        // 分级隐藏时整块不提交绘制，省填充率
@@ -4542,8 +4615,8 @@ function tick() {
   if (state.hkmoDetail && hkmoRoadMeshes.length) roadGroup.visible = false;
   hkmoRoadGroup.visible = hkmoShow;
   hkmoRoadMeshes.forEach(r => {
-    const u = r.mesh.material.uniforms, st = ROAD_STYLE[r.cls] || { w: 1 };
-    r.mesh.visible = hkmoShow && roadClassOn[r.cls] !== false;
+    const u = r.mesh.material.uniforms, st = roadStyleOf(r.cls);
+    r.mesh.visible = hkmoShow && roadClassOn[r.cls] !== false && !(state.mapMode === 'sketch' && SKETCH_ROAD_HIDE[r.cls]);
     u.uFade.value = 1;
     const w = Math.max(st.w, hwFloor / roadPx);
     u.uW.value = w;

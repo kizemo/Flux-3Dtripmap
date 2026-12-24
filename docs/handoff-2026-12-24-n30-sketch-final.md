@@ -1,5 +1,9 @@
 # handoff-2026-12-24-n30-sketch-final.md
 
+> **本文档已被 round5 取代（2026-12-24 晚）**：round5 在此基础上按用户问卷改了纸纹 / 标签 / 图钉 / 手绘路网降密，
+> 终态见 `docs/handoff-2026-12-24-n30-sketch-round5.md`。
+> **线上 aiec.fun 仍是本文档（round4）**；round5 已构建 / 已打包 / 门禁全绿，已提交推送、**未部署**。
+
 ## 1. 本轮结论（N30 手绘底图视图 · 全链收口）
 
 **N30 已完成并上线。** 在「地图 / 卫星」之外新增第三底图模式「手绘」，已完成 构建 → 调参（round1–round4）→ 门禁 → 回归 → APP 重打包 → 部署 aiec.fun → 线上验收；本轮末尾按白名单提交并推送。
@@ -69,7 +73,7 @@ style 探针关键实测（21/21）：P1 基线标签未套楷体（地图模式
 
 - `dist/cn/index.html` **987,181 B**；`dist/cn/data/` **80** 个分片。
 - APP：`app/dist/cn` **81** 文件与 `dist/cn` sha256 全一致；绿色版 `app/Flux-3Dtripmap-Portable-1.0.0.0.zip` **15,690,450 B**（83 条目，testzip OK）；NSIS 安装器 `app/Flux-3Dtripmap-Setup-1.0.0.0.exe` **13,111,611 B**（`makensis.exe -V2 app\native\installer.nsi`，EXIT=0）。
-- 部署：`py -3 -X utf8 build/deploy_aiec.py --region cn` 上传 **81** 文件到 `/var/www/wordpress/tripmap/cn/`，远端 sha256 全 OK（DEPLOY_EXIT=0）；`py -3 -X utf8 build/_purge_cf.py` 清 Cloudflare 缓存成功。
+- 部署：`py -3 -X utf8 build/deploy_aiec.py --region cn` 上传 **81** 文件到 `/var/www/wordpress/tripmap/cn/`，部署脚本自检回执 `DEPLOY_EXIT=0`、远端 sha256 全部一致；`py -3 -X utf8 build/_purge_cf.py` 清 Cloudflare 缓存成功（`PURGE_SUCCESS=True`）。
 - 线上验收：`reports/online_verify.mjs` **39/39 PASS**；线上 `reports/n30_probe.mjs` **20/20**。
 - 文档小改：`README.md`（9,588 B，「两种底图」→「三种底图」含手绘说明、景点规模 7,809）、`app/README.txt`（3,168 B）。
 

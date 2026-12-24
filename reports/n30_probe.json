@@ -1,6 +1,6 @@
 {
-  "pass": 20,
-  "total": 20,
+  "pass": 26,
+  "total": 26,
   "results": [
     {
       "name": "A1 #baseSeg 三按钮 map/sat/sketch",
@@ -45,17 +45,17 @@
     {
       "name": "C1 手绘中心区偏暖（R>B）",
       "ok": true,
-      "extra": "{\"r\":129.7,\"g\":109.6,\"b\":80.5}"
+      "extra": "{\"r\":128.1,\"g\":108.4,\"b\":79.7}"
     },
     {
       "name": "C2 手绘 vs 地图 色差 > 18",
       "ok": true,
-      "extra": "dist=24.1"
+      "extra": "dist=24.4"
     },
     {
       "name": "C3 手绘 vs 卫星 色差 > 18",
       "ok": true,
-      "extra": "dist=63.0"
+      "extra": "dist=64.7"
     },
     {
       "name": "C4 地图 vs 卫星 仍互不相同（模式互不干扰）",
@@ -78,6 +78,36 @@
       "extra": "#fff0ea"
     },
     {
+      "name": "K1 手绘：县道 / 支路 / 街巷不画（LOD 系数 0 且无可见网格）",
+      "ok": true,
+      "extra": "{\"fade\":{\"motorway\":1,\"trunk\":0,\"primary\":0,\"secondary\":0},\"meshes\":[{\"cls\":\"motorway\",\"visible\":true},{\"cls\":\"trunk\",\"visible\":false},{\"cls\":\"primary\",\"visible\":false}]}"
+    },
+    {
+      "name": "K2 地图模式路网分级表未改（round4 口径）",
+      "ok": true,
+      "extra": "{\"motorway\":null,\"trunk\":{\"far\":660,\"near\":580},\"primary\":{\"far\":470,\"near\":400},\"secondary\":{\"far\":330,\"near\":265}}"
+    },
+    {
+      "name": "K3 手绘：国道 / 省道淡入不比地图模式更早（同机位系数 ≤ 地图）",
+      "ok": true,
+      "extra": "{\"sk\":{\"trunk\":0,\"primary\":0},\"map\":{\"trunk\":0,\"primary\":0}}"
+    },
+    {
+      "name": "K4 手绘线宽比地图模式细（高速 / 国道 / 省道）",
+      "ok": true,
+      "extra": "{\"sk\":[2.3,1.25,0.95],\"map\":[2.6,1.45,1.1]}"
+    },
+    {
+      "name": "K5 图钉墨线外壳：手绘开 / 地图关",
+      "ok": true,
+      "extra": "{\"sk\":{\"head\":true,\"cone\":true},\"map\":{\"head\":false,\"cone\":false}}"
+    },
+    {
+      "name": "K6 标签随机倾斜：手绘全部可见标签带 rotate / 地图零个（inline + 计算矩阵）",
+      "ok": true,
+      "extra": "{\"sk\":\"63/63 css63\",\"map\":\"0/63 css0\"}"
+    },
+    {
       "name": "E3 切回地图后画面与基线一致（色差 < 3）",
       "ok": true,
       "extra": "dist=0.00 stable=true d=0.00"
@@ -95,7 +125,7 @@
     {
       "name": "G2 全国总览手绘陆地仍是羊皮纸（亮部 R>B+25 且暖色占比 > 0.6）",
       "ok": true,
-      "extra": "{\"litFrac\":0.249,\"r\":138.3,\"g\":113.5,\"b\":83.5,\"warmFrac\":0.83}"
+      "extra": "{\"litFrac\":0.236,\"r\":139.3,\"g\":114.6,\"b\":84.6,\"warmFrac\":0.823}"
     },
     {
       "name": "H1 console error = 0",
@@ -119,9 +149,9 @@
       "h": 950
     },
     "sketch": {
-      "r": 129.69649710213034,
-      "g": 109.59846393327068,
-      "b": 80.48022889254386,
+      "r": 128.09886043233084,
+      "g": 108.42208548715539,
+      "b": 79.72996455983709,
       "w": 1600,
       "h": 950
     }
