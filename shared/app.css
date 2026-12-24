@@ -334,8 +334,8 @@ body.sketch-mode .lbl.peak{background:rgba(236,222,188,.92);color:#4a2c14;border
 body.sketch-mode .lbl.peakname{background:rgba(122,84,44,.95);color:#fdf3d8;border-color:#2a1606;box-shadow:1px 1px 0 rgba(42,22,6,.6)}
 body.sketch-mode .lbl.peakname.range{background:rgba(104,68,32,.96);border-color:#221204}
 body.sketch-mode .lbl.peakname:hover,body.sketch-mode .lbl.peakname.pkhover{background:#8a5a2c;border-color:#221204}
-body.sketch-mode .lbl.watername.lake{background:rgba(26,78,82,.92);color:#eaf6f1;border-color:#0f3236;box-shadow:1px 1px 0 rgba(15,50,54,.6)}
-body.sketch-mode .lbl.watername.river{background:rgba(36,92,96,.88);color:#e3f2ee;border-color:#143b3f;box-shadow:1px 1px 0 rgba(20,59,63,.55)}
+body.sketch-mode .lbl.watername.lake{background:rgba(46,104,146,.9);color:#eef7ff;border-color:#123a5c;box-shadow:1px 1px 0 rgba(18,58,92,.6)}
+body.sketch-mode .lbl.watername.river{background:rgba(58,118,158,.88);color:#e8f4ff;border-color:#1b466e;box-shadow:1px 1px 0 rgba(27,70,110,.55)}
 body.sketch-mode .lbl.edge{background:#c9802b;color:#2a1606;border-color:#2a1606}
 body.sketch-mode .lv{box-shadow:none;border:1px solid rgba(58,36,18,.55);font-family:"STKaiti","KaiTi","楷体",serif;
   border-radius:6px 3px 7px 3px / 3px 7px 3px 6px;text-shadow:none}

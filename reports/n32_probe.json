@@ -1,0 +1,897 @@
+{
+  "meta": {
+    "target": "file:///F:/soft/00selfmade/Flux_3Dtripmap/dist/cn/index.html?cb=1798137214455",
+    "edge": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+    "startedAt": "2026-12-24T18:33:34.455Z",
+    "thresholds": {
+      "inkDark": 6,
+      "inkRatio": 0.018,
+      "inkFracMin": 0.015,
+      "inkFracMul": 2.5,
+      "inkTop": 10,
+      "radTop": 3,
+      "topFracMin": 0.02,
+      "topMul": 2,
+      "waterLuma": 165,
+      "waterBRMin": 10,
+      "waterGBMin": 15,
+      "oldTealLuma": 93.5,
+      "mtnHMin": 800,
+      "hachureTopDelta": 0.01,
+      "hachurePlainMul": 2,
+      "hachureDiffMin": 0.02,
+      "waterBGap": 8,
+      "waterMinFrac": 0.25,
+      "diffInk": 12,
+      "diffMul": 1.5,
+      "diffDelta": 0.005,
+      "tileBand": [
+        4,
+        9
+      ],
+      "waterDist": 120
+    }
+  },
+  "a": {
+    "runtimeProvince": {
+      "view": "henan",
+      "pinCount": 7809,
+      "pinsVisible": 17,
+      "spotLblVisible": 14,
+      "isoVisible": 45,
+      "iconTotal": 0,
+      "iconVisible": 0,
+      "pinsOut": 0,
+      "lblOut": 0,
+      "isoOut": 0,
+      "iconOut": 0,
+      "pinsOutSample": [],
+      "lblOutSample": [],
+      "isoOutSample": []
+    },
+    "cityView": {
+      "adcode": "410300",
+      "name": "洛阳市",
+      "disp": "洛阳",
+      "dist": 307,
+      "nCity": 18
+    },
+    "cityFacts": {
+      "adcode": "410300",
+      "city": "洛阳",
+      "zoomDist": 1535,
+      "iconTotal": 359,
+      "iconVisible": 4,
+      "iconOut": 0,
+      "icons": [
+        {
+          "sx": 865.426,
+          "sy": 420.274,
+          "matchId": "cn4a-1496",
+          "matchDist": 9.8,
+          "prov": "henan",
+          "city": "洛阳",
+          "level": "4A"
+        },
+        {
+          "sx": 825.269,
+          "sy": 379.638,
+          "matchId": "hn-196",
+          "matchDist": 19.6,
+          "prov": "henan",
+          "city": "洛阳",
+          "level": "4A"
+        },
+        {
+          "sx": 812.385,
+          "sy": 509.653,
+          "matchId": "hn-chongdugou",
+          "matchDist": 15.3,
+          "prov": "henan",
+          "city": "洛阳",
+          "level": "4A"
+        },
+        {
+          "sx": 797.349,
+          "sy": 502.52700000000004,
+          "matchId": "cn4a-1479",
+          "matchDist": 10.5,
+          "prov": "henan",
+          "city": "洛阳",
+          "level": "4A"
+        }
+      ],
+      "near": {
+        "fiveAInProv": 17,
+        "onScreen": 17,
+        "onScreenOtherCity": 13
+      },
+      "pinsVisible": 42
+    },
+    "deepLink": {
+      "view": "henan",
+      "hash": "#/region=henan",
+      "pinsVisible": 42,
+      "pinCount": 7809,
+      "spotLblVisible": 35,
+      "isoVisible": 6,
+      "iconTotal": 359,
+      "iconVisible": 4,
+      "pinsOut": 0,
+      "lblOut": 0,
+      "isoOut": 0,
+      "iconOut": 0,
+      "pinsOutSample": [],
+      "lblOutSample": [],
+      "isoOutSample": []
+    }
+  },
+  "b": {
+    "mtnErr": null,
+    "mtnCam": {
+      "lon": 113.68919904381272,
+      "lat": 36.09448883494203,
+      "dist": 70.00090150927878
+    },
+    "mtnTop": [
+      {
+        "lon": 113.6892,
+        "lat": 36.0945,
+        "h": 1312,
+        "slope": 1.1966
+      },
+      {
+        "lon": 113.4075,
+        "lat": 35.4491,
+        "h": 1120,
+        "slope": 1.1257
+      },
+      {
+        "lon": 111.9054,
+        "lat": 33.6712,
+        "h": 832,
+        "slope": 1.057
+      },
+      {
+        "lon": 111.6238,
+        "lat": 34.2367,
+        "h": 832,
+        "slope": 0.9166
+      },
+      {
+        "lon": 110.7789,
+        "lat": 34.4244,
+        "h": 992,
+        "slope": 0.8944
+      },
+      {
+        "lon": 112.4687,
+        "lat": 33.6712,
+        "h": 1152,
+        "slope": 0.8676
+      }
+    ],
+    "mtnN": 152,
+    "flatsN": 97,
+    "candsN": 177,
+    "dpr": 1,
+    "viewport": {
+      "w": 1600,
+      "h": 950
+    },
+    "screenshot": {
+      "w": 1600,
+      "h": 950
+    },
+    "patch": {
+      "rect": {
+        "x": 808,
+        "y": 158,
+        "w": 200,
+        "h": 200
+      },
+      "peak": {
+        "lon": 113.6892,
+        "lat": 36.0945,
+        "h": 1312,
+        "slope": 1.1966,
+        "x": 935,
+        "y": 164,
+        "vis": true
+      },
+      "plainDemo": {
+        "lon": 114.3463,
+        "lat": 36.0945,
+        "h": 64,
+        "slope": 0.0394,
+        "dist": 70
+      },
+      "hot": {
+        "sx": 908,
+        "sy": 258,
+        "lon": 113.6921,
+        "lat": 36.0887,
+        "h": 1275,
+        "slope": 1.1839
+      },
+      "flat": {
+        "sx": 958,
+        "sy": 283,
+        "lon": 114.4495,
+        "lat": 36.1859,
+        "h": 64,
+        "slope": 0
+      },
+      "scanN": 1008
+    },
+    "sketch": {
+      "x": 808,
+      "y": 158,
+      "w": 200,
+      "h": 200,
+      "n": 40000,
+      "inkFrac": 0.07618,
+      "inkRGB": [
+        75,
+        52.6,
+        29.5
+      ],
+      "meanRGB": [
+        53.1,
+        49.5,
+        36
+      ],
+      "meanLuma": 49.1,
+      "rsMean": -0.20326,
+      "rsMax": 1.6335,
+      "topFrac": 0.21455,
+      "topMean": 19.59,
+      "topMax": 145.3,
+      "acf": [
+        290.87,
+        278.18,
+        267.94,
+        259.81,
+        253.17,
+        247.54,
+        242.28,
+        237.07,
+        232.42,
+        228.32,
+        224.82
+      ]
+    },
+    "map": {
+      "x": 808,
+      "y": 158,
+      "w": 200,
+      "h": 200,
+      "n": 40000,
+      "inkFrac": 0.01607,
+      "inkRGB": [
+        81.6,
+        85.3,
+        56.3
+      ],
+      "meanRGB": [
+        70.4,
+        85.7,
+        73.1
+      ],
+      "meanLuma": 79.7,
+      "rsMean": -0.15833,
+      "rsMax": 1.59501,
+      "topFrac": 0.09773,
+      "topMean": 30.99,
+      "topMax": 180.9,
+      "acf": [
+        471.13,
+        457.39,
+        445.8,
+        436.2,
+        427.86,
+        419.72,
+        411.93,
+        404.32,
+        397.62,
+        391.51,
+        387.03
+      ]
+    },
+    "hachureDiff": {
+      "changedFrac": 0.3161,
+      "x": 1075,
+      "y": 200,
+      "meanAbs": 8.816,
+      "darkerFrac": 0.33117,
+      "size": 200,
+      "n": 40000,
+      "maxH": 514,
+      "meanH": 429,
+      "nPts": 64
+    },
+    "hachurePlainDiff": {
+      "changedFrac": 0.09863,
+      "x": 325,
+      "y": 750,
+      "meanAbs": 1.495,
+      "darkerFrac": 0.11123,
+      "size": 200,
+      "n": 40000,
+      "maxH": 344,
+      "meanH": 280,
+      "nPts": 64
+    },
+    "hachureWhole": {
+      "n": 1520000,
+      "changedFrac": 0.06399,
+      "meanAbs": 1.177,
+      "darkerFrac": 0.07611
+    },
+    "hachureBestRect": {
+      "x": 1075,
+      "y": 200,
+      "w": 200,
+      "h": 200
+    },
+    "hachureBestPatch": {
+      "x": 1075,
+      "y": 200,
+      "w": 200,
+      "h": 200,
+      "n": 40000,
+      "inkFrac": 0.2612,
+      "inkRGB": [
+        147.4,
+        110,
+        58.4
+      ],
+      "meanRGB": [
+        181.7,
+        140.6,
+        75.2
+      ],
+      "meanLuma": 145.5,
+      "rsMean": 0.00428,
+      "rsMax": 0.21662,
+      "topFrac": 0.78758,
+      "topMean": 31.86,
+      "topMax": 148.9,
+      "acf": [
+        545.79,
+        502.21,
+        462.93,
+        429.26,
+        412.22,
+        395.97,
+        389.62,
+        378.66,
+        374.35,
+        368.59,
+        352.31
+      ]
+    },
+    "hachureBestWindow": {
+      "changedFrac": 0.3161,
+      "x": 1075,
+      "y": 200,
+      "meanAbs": 8.816,
+      "darkerFrac": 0.33117,
+      "size": 200,
+      "n": 40000,
+      "maxH": 514,
+      "meanH": 429,
+      "nPts": 64
+    },
+    "hachurePlainBestWindow": {
+      "changedFrac": 0.09863,
+      "x": 325,
+      "y": 750,
+      "meanAbs": 1.495,
+      "darkerFrac": 0.11123,
+      "size": 200,
+      "n": 40000,
+      "maxH": 344,
+      "meanH": 280,
+      "nPts": 64
+    },
+    "hachureChangedFrac": 0.26253,
+    "hachurePlainChangedFrac": 0.09863,
+    "hachureDiffFixed": {
+      "n": 40000,
+      "changedFrac": 0.03843,
+      "meanAbs": 0.887,
+      "darkerFrac": 0.05393
+    },
+    "hachurePlainDiffFixed": {
+      "n": 40000,
+      "changedFrac": 0,
+      "meanAbs": 0,
+      "darkerFrac": 0
+    },
+    "hachureSliding": {
+      "best": {
+        "changedFrac": 0.3161,
+        "x": 1075,
+        "y": 200,
+        "meanAbs": 8.816,
+        "darkerFrac": 0.33117,
+        "size": 200,
+        "n": 40000,
+        "maxH": 514,
+        "meanH": 429,
+        "nPts": 64
+      },
+      "plain": {
+        "changedFrac": 0.09863,
+        "x": 325,
+        "y": 750,
+        "meanAbs": 1.495,
+        "darkerFrac": 0.11123,
+        "size": 200,
+        "n": 40000,
+        "maxH": 344,
+        "meanH": 280,
+        "nPts": 64
+      },
+      "nWin": 960
+    },
+    "hachureSameFrame": {
+      "mtn": {
+        "changedFrac": 0.26253,
+        "x": 950,
+        "y": 75,
+        "meanAbs": 5.644,
+        "darkerFrac": 0.28713,
+        "size": 200,
+        "n": 40000,
+        "maxH": 874,
+        "meanH": 596,
+        "nPts": 64
+      },
+      "plain": {
+        "changedFrac": 0.08235,
+        "x": 1350,
+        "y": 175,
+        "meanAbs": 1.029,
+        "darkerFrac": 0.11315,
+        "size": 200,
+        "n": 40000,
+        "maxH": 326,
+        "meanH": 207,
+        "nPts": 40
+      },
+      "nWin": 960
+    }
+  },
+  "c": {
+    "samples": [
+      {
+        "name": "青海湖",
+        "lon": 100.2,
+        "lat": 36.9,
+        "view": "all",
+        "x": 887.0394015893398,
+        "y": 481.75186299362315,
+        "vis": true,
+        "mask": 0,
+        "seaRG": [
+          0,
+          1
+        ],
+        "sampled": true,
+        "rect": {
+          "x": 869,
+          "y": 464,
+          "w": 36,
+          "h": 36
+        },
+        "n": 1296,
+        "waterPx": 0,
+        "waterFrac": 0,
+        "rgb": null,
+        "luma": null,
+        "bMinusG": null,
+        "bMinusR": null,
+        "best": null
+      },
+      {
+        "name": "太湖",
+        "lon": 120.2,
+        "lat": 31.2,
+        "view": "jiangsu",
+        "x": 974.076275334342,
+        "y": 827.511093597587,
+        "vis": true,
+        "mask": 0,
+        "seaRG": [
+          0,
+          1
+        ],
+        "sampled": true,
+        "rect": {
+          "x": 956,
+          "y": 810,
+          "w": 36,
+          "h": 36
+        },
+        "n": 1296,
+        "waterPx": 1180,
+        "waterFrac": 0.9105,
+        "rgb": [
+          142.2,
+          186.1,
+          211.8
+        ],
+        "luma": 175.9,
+        "bMinusG": 25.7,
+        "bMinusR": 69.6,
+        "best": {
+          "rgb": [
+            136,
+            180,
+            208
+          ],
+          "luma": 170,
+          "bMinusG": 28,
+          "bMinusR": 72
+        }
+      },
+      {
+        "name": "鄱阳湖",
+        "lon": 116.3,
+        "lat": 29.1,
+        "view": "jiangxi",
+        "x": 837.7650592973724,
+        "y": 192.3532538795239,
+        "vis": true,
+        "mask": 0,
+        "seaRG": [
+          0,
+          1
+        ],
+        "sampled": true,
+        "rect": {
+          "x": 820,
+          "y": 174,
+          "w": 36,
+          "h": 36
+        },
+        "n": 1296,
+        "waterPx": 1193,
+        "waterFrac": 0.9205,
+        "rgb": [
+          142.2,
+          185,
+          210.3
+        ],
+        "luma": 175.1,
+        "bMinusG": 25.2,
+        "bMinusR": 68.1,
+        "best": {
+          "rgb": [
+            138,
+            182,
+            209
+          ],
+          "luma": 171.9,
+          "bMinusG": 27,
+          "bMinusR": 71
+        }
+      },
+      {
+        "name": "洞庭湖",
+        "lon": 112.9,
+        "lat": 29.3,
+        "view": "hunan",
+        "x": 996.0435354569613,
+        "y": 170.41922931164322,
+        "vis": true,
+        "mask": 0,
+        "seaRG": [
+          0,
+          1
+        ],
+        "sampled": true,
+        "rect": {
+          "x": 978,
+          "y": 152,
+          "w": 36,
+          "h": 36
+        },
+        "n": 1296,
+        "waterPx": 722,
+        "waterFrac": 0.5571,
+        "rgb": [
+          142.8,
+          185.4,
+          210.2
+        ],
+        "luma": 175.5,
+        "bMinusG": 24.9,
+        "bMinusR": 67.5,
+        "best": {
+          "rgb": [
+            142,
+            185,
+            211
+          ],
+          "luma": 175.1,
+          "bMinusG": 26,
+          "bMinusR": 69
+        }
+      },
+      {
+        "name": "滇池",
+        "lon": 102.7,
+        "lat": 24.9,
+        "view": "yunnan",
+        "x": 885.0839809979259,
+        "y": 514.2423424096041,
+        "vis": true,
+        "mask": 0,
+        "seaRG": [
+          0,
+          1
+        ],
+        "sampled": true,
+        "rect": {
+          "x": 867,
+          "y": 496,
+          "w": 36,
+          "h": 36
+        },
+        "n": 1296,
+        "waterPx": 164,
+        "waterFrac": 0.1265,
+        "rgb": [
+          140.2,
+          182,
+          207.7
+        ],
+        "luma": 172.4,
+        "bMinusG": 25.7,
+        "bMinusR": 67.5,
+        "best": {
+          "rgb": [
+            139,
+            182,
+            209
+          ],
+          "luma": 172.2,
+          "bMinusG": 27,
+          "bMinusR": 70
+        }
+      },
+      {
+        "name": "巢湖",
+        "lon": 117.45,
+        "lat": 31.55,
+        "view": "anhui",
+        "x": 826.0551441961287,
+        "y": 560.1749186032878,
+        "vis": true,
+        "mask": 0,
+        "seaRG": [
+          0,
+          1
+        ],
+        "sampled": true,
+        "rect": {
+          "x": 808,
+          "y": 542,
+          "w": 36,
+          "h": 36
+        },
+        "n": 1296,
+        "waterPx": 787,
+        "waterFrac": 0.6073,
+        "rgb": [
+          140.8,
+          183.8,
+          209.3
+        ],
+        "luma": 173.9,
+        "bMinusG": 25.5,
+        "bMinusR": 68.5,
+        "best": {
+          "rgb": [
+            136,
+            180,
+            208
+          ],
+          "luma": 170,
+          "bMinusG": 28,
+          "bMinusR": 72
+        }
+      },
+      {
+        "name": "洪泽湖",
+        "lon": 118.6,
+        "lat": 33.3,
+        "view": "jiangsu",
+        "x": 988.9883460751639,
+        "y": 266.41707086402,
+        "vis": true,
+        "mask": 1,
+        "seaRG": [
+          0,
+          1
+        ],
+        "sampled": true,
+        "rect": {
+          "x": 971,
+          "y": 248,
+          "w": 36,
+          "h": 36
+        },
+        "n": 1296,
+        "waterPx": 0,
+        "waterFrac": 0,
+        "rgb": null,
+        "luma": null,
+        "bMinusG": null,
+        "bMinusR": null,
+        "best": null
+      }
+    ],
+    "used": {
+      "name": "鄱阳湖",
+      "lon": 116.3,
+      "lat": 29.1,
+      "view": "jiangxi",
+      "screen": {
+        "x": 837.7650592973724,
+        "y": 192.3532538795239
+      },
+      "seaRG": [
+        0,
+        1
+      ],
+      "mask": 0,
+      "sample": {
+        "rect": {
+          "x": 820,
+          "y": 174,
+          "w": 36,
+          "h": 36
+        },
+        "n": 1296,
+        "waterPx": 1193,
+        "waterFrac": 0.9205,
+        "rgb": [
+          142.2,
+          185,
+          210.3
+        ],
+        "luma": 175.1,
+        "bMinusG": 25.2,
+        "bMinusR": 68.1,
+        "best": {
+          "rgb": [
+            138,
+            182,
+            209
+          ],
+          "luma": 171.9,
+          "bMinusG": 27,
+          "bMinusR": 71
+        }
+      },
+      "oldTealConst": [
+        0.15,
+        0.36,
+        0.37
+      ],
+      "newConst": [
+        0.55,
+        0.75,
+        0.88
+      ],
+      "oldRenderedDerived": null,
+      "oldRenderedLuma": 93.5,
+      "oldTealLumaMeasured": 93.5,
+      "newLuma": 171.9
+    }
+  },
+  "consoleErrors": [],
+  "pass": 19,
+  "total": 19,
+  "results": [
+    {
+      "name": "A1a 运行中切省：可见图钉全部属于该省（越界 0）",
+      "ok": true,
+      "extra": "可见图钉 17/7809，越界 0"
+    },
+    {
+      "name": "A1b 运行中切省：可见图钉标签全部属于该省（越界 0）",
+      "ok": true,
+      "extra": "可见标签 14，越界 0"
+    },
+    {
+      "name": "A1c 运行中切省：可见等高线/山峰标签全在省遮罩内（越界 0）",
+      "ok": true,
+      "extra": "可见 iso 标签 45，越界 0"
+    },
+    {
+      "name": "A1d 运行中切省：DOM 图标层无越界图钉",
+      "ok": true,
+      "extra": "图标层 DOM 图标 0 个，显示 0，越界 0"
+    },
+    {
+      "name": "B1 山区块有墨线（手绘「细暗线」占比 ≥ 0.02）",
+      "ok": true,
+      "extra": "排线最密窗口 topFrac=0.78758 DEM 选点块 topFrac=0.21455 平均RGB=181.7,140.6,75.2"
+    },
+    {
+      "name": "B2 山纹理真实存在：同机位关掉排线后像素明显变化且以变暗为主（山区最佳 200×200 窗口变化占比 ≥ 0.02）",
+      "ok": true,
+      "extra": "山区最佳窗口变化占比=0.26253 变暗占比=0.28713 窗口@(1075,200) 整幅变化占比=0.06399 整幅变暗占比=0.07611"
+    },
+    {
+      "name": "B3 山纹理是山区特有（同帧对照）：山区最佳窗口变化占比 ≥ 2 × 平原最佳窗口变化占比",
+      "ok": true,
+      "extra": "山区最佳窗口=0.26253 平原最佳窗口=0.08235"
+    },
+    {
+      "name": "A2a 地市视图：#spotIcons 显示的图钉全部属于该地市（越界 0）",
+      "ok": true,
+      "extra": "显示 4/359，越界 0"
+    },
+    {
+      "name": "A2b 地市视图：图钉图标非空（>0）且视野内存在他市 5A 站点（断言有效）",
+      "ok": true,
+      "extra": "图标 4，视野内他市 5A 站点 13（省内 5A 共 17）"
+    },
+    {
+      "name": "A3a 深链首屏：可见图钉全部属于该省（越界 0）",
+      "ok": true,
+      "extra": "可见图钉 42/7809，越界 0"
+    },
+    {
+      "name": "A3b 深链首屏：可见图钉标签全部属于该省（越界 0）",
+      "ok": true,
+      "extra": "可见标签 35，越界 0"
+    },
+    {
+      "name": "A3c 深链首屏：可见等高线/山峰标签全在省遮罩内（越界 0）",
+      "ok": true,
+      "extra": "可见 iso 标签 6，越界 0"
+    },
+    {
+      "name": "A3d 深链首屏：DOM 图标层无越界图钉",
+      "ok": true,
+      "extra": "图标 4/359，越界 0"
+    },
+    {
+      "name": "C1 手绘模式下采到明确水体（窗内蓝调像素存在）",
+      "ok": true,
+      "extra": "鄱阳湖 (116.3,29.1) → 屏幕(838,192) 水面像素 rgb=[138,182,209]（窗内蓝调像素占比 0.9205）"
+    },
+    {
+      "name": "C2 手绘水体偏蓝（b−r ≥ 10，旧青绿仅约 6）",
+      "ok": true,
+      "extra": "b-r=71 b-g=27 rgb=[138,182,209]"
+    },
+    {
+      "name": "C3 手绘水体是浅蓝而非旧青绿（b−g ≥ 15，旧青绿实测约 −13）",
+      "ok": true,
+      "extra": "b-g=27（旧青绿实测约 −13.1）"
+    },
+    {
+      "name": "C4 手绘水体亮度明显高于旧青绿实测基线（luma ≥ 165）",
+      "ok": true,
+      "extra": "luma=171.9（旧青绿实测基线 93.5）"
+    },
+    {
+      "name": "C5 与旧青绿实测基线的亮度差 ≥ 40",
+      "ok": true,
+      "extra": "新 171.9 vs 旧(实测) 93.5，差 78.4"
+    },
+    {
+      "name": "Z1 console error = 0",
+      "ok": true,
+      "extra": "[]"
+    }
+  ]
+}

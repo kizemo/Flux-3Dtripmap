@@ -15,3 +15,11 @@ build/fix_assets.py
 build/fix_spots.py
 build/summarize_report.py
 build/dbg_elev_py.py
+
+# N32：景区照片素材缓存（全尺寸原图近 1 GB + 缓存 + 抽样目录，均不入库；
+# 缩略图（regions/cn/assets/photos/）与索引作为「绘制参考素材」入库）
+build_cn/_photos/
+build_cn/cache/
+build_cn/_sample_spot_icons/
+build_cn/_probe_*.py
+build_cn/_fetch_full.log

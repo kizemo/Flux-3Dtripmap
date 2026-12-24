@@ -15,6 +15,7 @@ URLS = [
     "https://www.aiec.fun/tripmap/cn/",
     "https://www.aiec.fun/tripmap/cn/index.html",
     "https://www.aiec.fun/tripmap/cn/data/spots.js",
+    "https://www.aiec.fun/tripmap/cn/data/spoticons.js",
     "https://www.aiec.fun/tripmap/cn/data/city_henan.js",
 ]
 

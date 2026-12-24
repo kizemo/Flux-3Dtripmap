@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import colorsys
 import hashlib
 import io
 import json
@@ -32,7 +33,7 @@ import re
 import sys
 from collections import Counter
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 # --------------------------------------------------------------------------- #
 # constants
@@ -45,6 +46,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPOTS_JSON = os.path.join(ROOT, "regions", "cn", "spots.json")
 OUT_JSON = os.path.join(ROOT, "regions", "cn", "assets", "spot_icons.json")
 SAMPLE_DIR = os.path.join(ROOT, "build_cn", "_sample_spot_icons")
+PHOTOS_JSON = os.path.join(ROOT, "regions", "cn", "assets", "photos.json")
+PHOTO_DIR = os.path.join(ROOT, "build_cn", "_photos")
 
 INK = (58, 36, 18)          # #3a2412  deep sepia ink
 PAPER = (247, 238, 212)    # #f7eed4  cream paper
@@ -259,6 +262,46 @@ class Ctx:
 
     def wash_ellipse(self, cx, cy, rx, ry, color, alpha=170, blobs=2):
         self.wash(ellipse_pts(cx, cy, rx, ry), color, alpha, blobs)
+
+    def wash_gradient(self, pts, colors, alpha=205, blobs=3, factor=0.76):
+        """Fill a polygon with a vertical gradient (colors listed top -> bottom)."""
+        if len(pts) < 3 or len(colors) < 2:
+            return
+        k = self.k
+        xs = [p[0] for p in pts]
+        ys = [p[1] for p in pts]
+        px0 = int(round(min(xs) * k))
+        py0 = int(round(min(ys) * k))
+        pw = max(1, int(round((max(xs) - min(xs)) * k)))
+        ph = max(1, int(round((max(ys) - min(ys)) * k)))
+        strip = Image.new("RGB", (1, len(colors)))
+        sp = strip.load()
+        for i, col in enumerate(colors):
+            sp[0, i] = tuple(int(v) for v in col[:3])
+        grad = strip.resize((pw, ph), Image.BILINEAR).convert("RGBA")
+        mask = Image.new("L", self.img.size, 0)
+        ImageDraw.Draw(mask).polygon([self._s(p) for p in pts], fill=255)
+        grad.putalpha(mask.crop((px0, py0, px0 + pw, py0 + ph)))
+        layer = Image.new("RGBA", self.img.size, (0, 0, 0, 0))
+        layer.alpha_composite(grad, (px0, py0))
+        rng = self.rng
+        ld = ImageDraw.Draw(layer)
+        cx = sum(p[0] for p in pts) / len(pts)
+        cy = sum(p[1] for p in pts) / len(pts)
+        pool = darken(colors[-1], factor)
+        for _ in range(blobs):
+            ex, ey = pts[rng.randrange(len(pts))]
+            dx, dy = cx - ex, cy - ey
+            length = math.hypot(dx, dy) or 1.0
+            r = rng.uniform(1.2, 2.8)
+            off = rng.uniform(0.15, 0.85)
+            bx = ex + dx / length * r * off * 1.4
+            by = ey + dy / length * r * off * 1.4
+            ld.ellipse(
+                [(bx - r) * k, (by - r * 0.75) * k, (bx + r) * k, (by + r * 0.75) * k],
+                fill=pool + (min(255, alpha + 45),),
+            )
+        self.img.alpha_composite(layer)
 
     def hatch(self, pts, color, width=1, spacing=3.0, direction=None, jitter=0.5):
         """Short jittered strokes clipped to a polygon (simple scanline test)."""
@@ -787,6 +830,488 @@ ARCHETYPES = {
 }
 
 # --------------------------------------------------------------------------- #
+# photo-derived drawing
+# --------------------------------------------------------------------------- #
+
+# 照片构图在 72x72 设计空间里的位置（上部 60%，右下留给印章）
+PHOTO_BOX = (4.0, 5.0, 64.0, 39.0)     # x, y, w, h
+MASK_W, MASK_H = 40, 25                # 掩膜分辨率（1.6:1，与设计框同比例）
+
+
+def _find_full_photo(sid):
+    """build_cn/_photos/<id>.<ext> 里找原图。"""
+    for ext in (".jpg", ".jpeg", ".png", ".webp", ".gif"):
+        p = os.path.join(PHOTO_DIR, sid + ext)
+        if os.path.exists(p) and os.path.getsize(p) > 1024:
+            return p
+    return None
+
+
+def load_photo_index():
+    """→ {sid: {"path": 原图路径, "rec": photos.json 里的记录}}。"""
+    idx = {}
+    if not os.path.exists(PHOTOS_JSON):
+        return idx
+    try:
+        with open(PHOTOS_JSON, "r", encoding="utf-8") as fh:
+            photos = json.load(fh)
+    except Exception:
+        return idx
+    for sid, rec in photos.items():
+        path = _find_full_photo(sid)
+        if path:
+            idx[str(sid)] = {"path": path, "rec": rec}
+    return idx
+
+
+def open_photo(path):
+    """读原图：EXIF 旋转 → RGB。失败返回 None。"""
+    try:
+        im = Image.open(path)
+        im.load()
+        im = ImageOps.exif_transpose(im)
+        return im.convert("RGB")
+    except Exception:
+        return None
+
+
+def _accent(rgb, sat_max=0.58, val_lo=0.36, val_hi=0.86, sand_mix=0.20):
+    """把照片主色调成「羊皮纸手绘」可用的暖色：压饱和、限明度、掺一点砂色。"""
+    try:
+        r, g, b = (max(0, min(255, int(c))) / 255.0 for c in rgb[:3])
+    except Exception:
+        return SAND
+    h, s, v = colorsys.rgb_to_hsv(r, g, b)
+    s = min(s, sat_max)
+    v = max(val_lo, min(val_hi, v))
+    r, g, b = colorsys.hsv_to_rgb(h, s, v)
+    sr, sg, sb = SAND
+    k = sand_mix
+    return (
+        int(round((r * (1 - k) + sr / 255.0 * k) * 255)),
+        int(round((g * (1 - k) + sg / 255.0 * k) * 255)),
+        int(round((b * (1 - k) + sb / 255.0 * k) * 255)),
+    )
+
+
+def photo_palette(im, k=4):
+    """照片主色（按像素占比降序）→ [(rgb, count)]。"""
+    small = im.convert("RGB")
+    small.thumbnail((80, 80))
+    try:
+        q = small.quantize(colors=k, method=Image.MEDIANCUT)
+    except Exception:
+        return []
+    pal = q.getpalette() or []
+    counts = q.getcolors() or []
+    out = []
+    for cnt, idx in sorted(counts, reverse=True):
+        rgb = tuple(pal[idx * 3: idx * 3 + 3])
+        if len(rgb) >= 3:
+            out.append((rgb, cnt))
+    return out
+
+
+def _band_mean(im, y0, y1):
+    """照片某条横带的平均色。"""
+    w, h = im.size
+    box = (0, int(h * y0), w, max(int(h * y1), int(h * y0) + 1))
+    band = im.crop(box).resize((1, 1), Image.LANCZOS)
+    return band.getpixel((0, 0))
+
+
+def _center_crop(im, aspect):
+    """按目标宽高比居中裁切。"""
+    w, h = im.size
+    if w <= 0 or h <= 0:
+        return im
+    cur = w / h
+    if cur > aspect:
+        nw = int(h * aspect)
+        left = (w - nw) // 2
+        return im.crop((left, 0, left + nw, h))
+    nh = int(w / aspect)
+    top = int((h - nh) * 0.38)          # 略偏上，主体通常在中上部
+    top = max(0, min(h - nh, top))
+    return im.crop((0, top, w, top + nh))
+
+
+def _largest_component(mask, w, h):
+    """4 连通标记，返回最大连通块的像素集合（list[bool]）。"""
+    best = [False] * (w * h)
+    best_area = 0
+    for start in range(w * h):
+        if not mask[start]:
+            continue
+        stack = [start]
+        comp = [False] * (w * h)
+        area = 0
+        while stack:
+            i = stack.pop()
+            if comp[i]:
+                continue
+            comp[i] = True
+            area += 1
+            x, y = i % w, i // w
+            if x > 0 and mask[i - 1] and not comp[i - 1]:
+                stack.append(i - 1)
+            if x < w - 1 and mask[i + 1] and not comp[i + 1]:
+                stack.append(i + 1)
+            if y > 0 and mask[i - w] and not comp[i - w]:
+                stack.append(i - w)
+            if y < h - 1 and mask[i + w] and not comp[i + w]:
+                stack.append(i + w)
+        if area > best_area:
+            best_area = area
+            best = comp
+    return best
+
+
+def _drop_specks(mask, w, h, min_area):
+    """去掉面积过小的连通块（噪点），只留下成形的轮廓。"""
+    out = [False] * (w * h)
+    seen = [False] * (w * h)
+    for start in range(w * h):
+        if not mask[start] or seen[start]:
+            continue
+        stack = [start]
+        comp = []
+        while stack:
+            i = stack.pop()
+            if seen[i]:
+                continue
+            seen[i] = True
+            comp.append(i)
+            x, y = i % w, i // w
+            if x > 0 and mask[i - 1] and not seen[i - 1]:
+                stack.append(i - 1)
+            if x < w - 1 and mask[i + 1] and not seen[i + 1]:
+                stack.append(i + 1)
+            if y > 0 and mask[i - w] and not seen[i - w]:
+                stack.append(i - w)
+            if y < h - 1 and mask[i + w] and not seen[i + w]:
+                stack.append(i + w)
+        if len(comp) >= min_area:
+            for i in comp:
+                out[i] = True
+    return out
+
+
+def photo_masks(im):
+    """返回 (union, comp, bg)。
+
+    union —— 所有与背景色有差异的像素（去掉孤立噪点），用来画主体轮廓：
+             山脊、塔身、城墙的整条线都在里面。
+    comp  —— 最大连通块，画内部结构（塔、殿、亭）。
+    bg    —— 估计出来的背景色（通常是天空色）。
+
+    背景色取「顶部两行里最亮的那批像素」——风景照的天空几乎总在最亮处，
+    这样山/塔/楼与天空的差异才能被切出来。用整圈边框做背景会把地面也
+    混进来，轮廓就会塌成一条平线。
+
+    两条通道取并集：
+      ① 背景剔除——与背景色差异大的像素为主体；
+      ② 局部对比（去模糊后的差值）——天空/远景里也能抠出塔、楼、崖。
+    """
+    small = _center_crop(im, 1.6).resize((MASK_W, MASK_H), Image.LANCZOS).convert("RGB")
+    px = list(small.getdata())
+    n = len(px)
+
+    top_px = [px[x] for x in range(MASK_W)] + [px[MASK_W + x] for x in range(MASK_W)]
+    top_px.sort(key=lambda c: -(c[0] * 299 + c[1] * 587 + c[2] * 114))
+    sky_ref = top_px[: max(1, len(top_px) // 4)]
+    bg = tuple(sum(c[i] for c in sky_ref) // len(sky_ref) for i in range(3))
+
+    gray = small.convert("L")
+    diff = ImageChops.difference(gray, gray.filter(ImageFilter.GaussianBlur(5)))
+    dpx = list(diff.getdata())
+
+    dist = [sum(abs(c[j] - bg[j]) for j in range(3)) for c in px]
+    order = sorted(dist)
+    p75 = order[int(n * 0.75)]
+    thr = max(34, min(140, int(p75 * 1.15)))
+
+    cand_bg = [i for i in range(n) if dist[i] > thr]
+    cand_sal = [i for i in range(n) if dpx[i] > 28]
+
+    def mask_of(indices):
+        m = [False] * n
+        for i in indices:
+            m[i] = True
+        return m
+
+    def pick(indices):
+        if len(indices) < n * 0.02:
+            return None
+        m = mask_of(indices)
+        comp = _largest_component(m, MASK_W, MASK_H)
+        area = sum(1 for v in comp if v)
+        if area < n * 0.02 or area > n * 0.85:
+            return None
+        return comp
+
+    for indices in (cand_bg, cand_sal):
+        comp = pick(indices)
+        if comp is not None:
+            union = _drop_specks(mask_of(indices), MASK_W, MASK_H, max(3, int(n * 0.012)))
+            if sum(1 for v in union if v) >= max(3, int(n * 0.02)):
+                return union, comp, bg
+
+    # 退化：取偏暗的一侧当主体
+    lum = list(gray.getdata())
+    cut = sorted(lum)[int(n * 0.45)]
+    dark = [i for i in range(n) if lum[i] <= cut]
+    comp = pick(dark)
+    if comp is not None:
+        return mask_of(dark), comp, bg
+    return None, None, None
+
+
+def _span_contour(comp, w, h):
+    """连通块 → 闭合多边形（逐行左右边界，平滑后拼接）。"""
+    rows = []
+    for y in range(h):
+        xs = [x for x in range(w) if comp[y * w + x]]
+        if xs:
+            rows.append((y, min(xs), max(xs)))
+    if len(rows) < 3:
+        return None
+    ys = [r[0] for r in rows]
+    left = [r[1] for r in rows]
+    right = [r[2] for r in rows]
+
+    def smooth(seq):
+        out = []
+        for i in range(len(seq)):
+            a = seq[max(0, i - 1)]
+            b = seq[i]
+            c = seq[min(len(seq) - 1, i + 1)]
+            out.append((a + b + c) / 3.0)
+        return out
+
+    left = smooth(left)
+    right = smooth(right)
+    return list(zip(ys, left, right))
+
+
+def _skyline(comp, w, h):
+    """逐列取连通块的最上沿 → 天际线（照片里主体轮廓的真实天际线）。
+
+    缺失的列用邻列插值；再做 3 点中值滤波去掉单像素噪点。
+    """
+    top = [None] * w
+    for x in range(w):
+        for y in range(h):
+            if comp[y * w + x]:
+                top[x] = y
+                break
+    known = [i for i in range(w) if top[i] is not None]
+    if len(known) < max(3, w // 8):
+        return None
+    # 线性插值补齐空洞
+    for i in range(w):
+        if top[i] is None:
+            lo = max([k for k in known if k < i], default=known[0])
+            hi = min([k for k in known if k > i], default=known[-1])
+            if lo == hi:
+                top[i] = top[lo]
+            else:
+                t = (i - lo) / float(hi - lo)
+                top[i] = top[lo] * (1 - t) + top[hi] * t
+    med = []
+    for i in range(w):
+        a, b, c = top[max(0, i - 1)], top[i], top[min(w - 1, i + 1)]
+        med.append(sorted((a, b, c))[1])
+    return med
+
+
+def _fill_gaps(seq, w):
+    """None 位置按已知值线性插值。"""
+    known = [i for i in range(w) if seq[i] is not None]
+    if not known:
+        return None
+    out = list(seq)
+    for i in range(w):
+        if out[i] is None:
+            lo = max([k for k in known if k < i], default=known[0])
+            hi = min([k for k in known if k > i], default=known[-1])
+            if lo == hi:
+                out[i] = float(out[lo])
+            else:
+                t = (i - lo) / float(hi - lo)
+                out[i] = out[lo] * (1 - t) + out[hi] * t
+    return out
+
+
+def _median3(seq):
+    out = []
+    n = len(seq)
+    for i in range(n):
+        a, b, c = seq[max(0, i - 1)], seq[i], seq[min(n - 1, i + 1)]
+        out.append(sorted((a, b, c))[1])
+    return out
+
+
+def _subject_contour(comp, w, h):
+    """主体真实轮廓：逐列取上沿与下沿（空洞插值 + 中值滤波）。"""
+    top = [None] * w
+    bot = [None] * w
+    for x in range(w):
+        ys = [y for y in range(h) if comp[y * w + x]]
+        if ys:
+            top[x] = float(ys[0])
+            bot[x] = float(ys[-1])
+    known = [x for x in range(w) if top[x] is not None]
+    if len(known) < max(3, w // 10):
+        return None
+    top = _fill_gaps(top, w)
+    bot = _fill_gaps(bot, w)
+    if top is None or bot is None:
+        return None
+    return _median3(top), _median3(bot), known[0], known[-1]
+
+
+def _subject_profile(im, comp, bands=5):
+    """主体自上而下的平均色（照片自己的纵向色调）。"""
+    small = _center_crop(im, 1.6).resize((MASK_W, MASK_H), Image.LANCZOS).convert("RGB")
+    px = list(small.getdata())
+    rows = [y for y in range(MASK_H) if any(comp[y * MASK_W + x] for x in range(MASK_W))]
+    if len(rows) < 2:
+        return None
+    top, bot = rows[0], rows[-1]
+    colors = []
+    for i in range(bands):
+        y0 = top + (bot - top) * i // bands
+        y1 = max(y0 + 1, top + (bot - top) * (i + 1) // bands)
+        sel = [px[y * MASK_W + x] for y in range(y0, y1) for x in range(MASK_W)
+               if comp[y * MASK_W + x]]
+        if not sel:
+            colors.append(None)
+            continue
+        n = len(sel)
+        colors.append(tuple(sum(c[j] for c in sel) // n for j in range(3)))
+    out = []
+    last = None
+    for col in colors:
+        if col is None:
+            col = last or (124, 154, 134)
+        last = col
+        out.append(col)
+    return out
+
+
+def _horizon_row(im):
+    """照片的地平线行（相邻行均亮度变化最大的地方）。"""
+    small = _center_crop(im, 1.6).resize((MASK_W, MASK_H), Image.LANCZOS).convert("L")
+    rows = list(small.getdata())
+    means = [sum(rows[y * MASK_W:(y + 1) * MASK_W]) / float(MASK_W) for y in range(MASK_H)]
+    best, best_v = MASK_H // 2, 0.0
+    for y in range(2, MASK_H - 2):
+        v = abs(means[y + 1] - means[y - 1])
+        if v > best_v:
+            best, best_v = y, v
+    return best
+
+
+def _smooth_prof(prof, k):
+    """轮廓的滑动平均（远景用）。"""
+    n = len(prof)
+    out = []
+    for i in range(n):
+        a = max(0, i - k)
+        b = min(n, i + k + 1)
+        out.append(sum(prof[a:b]) / float(b - a))
+    return out
+
+
+def render_photo_icon(c: Ctx, im):
+    """用照片画一版手绘图标；返回 True 表示画成功（False → 回退到原型）。
+
+    构图沿用既有原型的语汇：天空（照片顶部色）+ 远景（照片轮廓的平滑版，
+    当作远处的山影）+ 主体（照片里主体的真实轮廓，逐列取上沿与下沿）+ 前景
+    地面（照片底部色）。轮廓与纵向渐变都取自照片本身，所以每张照片画出的
+    山峰、塔、城墙、湖岸都不一样。
+    """
+    x0, y0, bw, bh = PHOTO_BOX
+    sx = bw / MASK_W
+    sy = bh / MASK_H
+    ground_y = y0 + bh * 0.88
+    bottom_y = y0 + bh
+
+    union, comp, bg = photo_masks(im)
+    if union is None or comp is None:
+        return False
+    cont = _subject_contour(union, MASK_W, MASK_H)
+    if cont is None:
+        return False
+    top, bot, lo, hi = cont
+
+    # 轮廓起伏放大：照片里的微弱起伏在 72px 的画布上几乎看不出来
+    med = sorted(top)[len(top) // 2]
+    top = [med + (v - med) * 1.7 for v in top]
+    # 两端落到地面，避免出现「方块」轮廓
+    edge_row = (ground_y - y0) / sy - 0.5
+    for x in (lo, lo + 1, hi - 1, hi):
+        if lo < x < hi:
+            top[x] = max(top[x], edge_row)
+
+    def x_of(col):
+        return x0 + col * sx
+
+    def y_of(row):
+        return y0 + max(0.0, min(row, MASK_H - 1)) * sy
+
+    # 天空
+    sky = _accent(_band_mean(im, 0.0, 0.16))
+    c.wash([(x0, y0), (x0 + bw, y0), (x0 + bw, bottom_y), (x0, bottom_y)], sky, 130, blobs=2)
+
+    # 远景：轮廓的平滑版（山谷里的山影）
+    if hi - lo >= MASK_W * 0.5:
+        smooth = _smooth_prof(top, 6)
+        far_poly = []
+        for x in range(lo, hi + 1):
+            far_poly.append((x_of(x), min(ground_y - 1.0, y_of(smooth[x]) + 1.6 * sy)))
+        far_poly += [(x_of(hi), ground_y), (x_of(lo), ground_y)]
+        far_col = _accent(_band_mean(im, 0.28, 0.52), sand_mix=0.16)
+        c.wash(far_poly, far_col, 120, blobs=3)
+
+    # 主体：照片里主体的真实轮廓（上沿 + 下沿）
+    body = []
+    for x in range(lo, hi + 1):
+        body.append((x_of(x), y_of(top[x])))
+    for x in range(hi, lo - 1, -1):
+        body.append((x_of(x), min(ground_y, y_of(bot[x]))))
+    prof = _subject_profile(im, union) or [(124, 154, 134)]
+    grads = [_accent(col, sand_mix=0.10) for col in prof]
+    if len(grads) == 1:
+        grads = [grads[0], darken(grads[0], 0.88)]
+    c.wash_gradient(body, grads, alpha=210, blobs=3)
+    c.poly(body, 1.6, INK)
+
+    # 内部主体（塔、殿、亭）：比轮廓略深
+    inner = _subject_contour(comp, MASK_W, MASK_H)
+    n_union = sum(1 for v in union if v)
+    if inner is not None and n_union and sum(1 for v in comp if v) < n_union * 0.75:
+        itop, ibot, ilo, ihi = inner
+        if ihi - ilo >= 2:
+            ipts = []
+            for x in range(ilo, ihi + 1):
+                ipts.append((x_of(x), y_of(itop[x])))
+            for x in range(ihi, ilo - 1, -1):
+                ipts.append((x_of(x), min(ground_y, y_of(ibot[x]))))
+            iprof = _subject_profile(im, comp) or grads
+            c.wash(ipts, _accent(iprof[-1], sand_mix=0.04), 95, blobs=2)
+            c.poly(ipts, 1, INK)
+
+    # 前景地面
+    fg = _accent(_band_mean(im, 0.86, 1.0))
+    fg_top = wave_pts(x0, x0 + bw, ground_y, 1.8, 12, phase=0.9)
+    c.wash(fg_top + [(x0 + bw, bottom_y), (x0, bottom_y)], fg, 150, blobs=2)
+    c.line(fg_top, 2, INK)
+    return True
+
+
+# --------------------------------------------------------------------------- #
 # classification
 # --------------------------------------------------------------------------- #
 
@@ -1017,15 +1542,26 @@ def draw_seal(c: Ctx, font, char):
                   fill=(255, 255, 255, 255), anchor="mm")
 
 
-def render_icon(spot):
-    """Render one spot into a 72x72 RGBA image."""
+def render_icon(spot, photo=None):
+    """Render one spot into a 72x72 RGBA image.
+
+    When a photo exists for the spot it is used as the drawing reference
+    (palette + silhouette); the archetype motif stays as the fallback and
+    still decides the seal character.
+    """
     sid = str(spot.get("id", ""))
     rng = random.Random(stable_seed(sid))
     big = Image.new("RGBA", (SIZE * SUPERSAMPLE, SIZE * SUPERSAMPLE), (0, 0, 0, 0))
     c = Ctx(big, rng, k=SUPERSAMPLE)
 
     arch = classify(spot)
-    ARCHETYPES[arch](c)
+    from_photo = False
+    if photo is not None:
+        im = photo
+        if im is not None:
+            from_photo = render_photo_icon(c, im)
+    if not from_photo:
+        ARCHETYPES[arch](c)
 
     # seal
     font = load_font(15 * SUPERSAMPLE)
@@ -1035,7 +1571,7 @@ def render_icon(spot):
     # kill the LANCZOS ringing so the background is strictly transparent
     alpha = img.getchannel("A").point(lambda v: 0 if v < 12 else v)
     img.putalpha(alpha)
-    return img, arch
+    return img, arch, from_photo
 
 
 def encode_png(img):
@@ -1070,18 +1606,28 @@ def load_5a_spots():
 
 def generate():
     spots = load_5a_spots()
+    photo_index = load_photo_index()
     icons = {}
     archetype_counts = Counter()
     sizes = []
     samples = []
+    photo_used = 0
+    photo_ids = []
     for spot in spots:
-        img, arch = render_icon(spot)
-        data = encode_png(img)
         sid = str(spot.get("id"))
+        photo = None
+        entry = photo_index.get(sid)
+        if entry is not None:
+            photo = open_photo(entry["path"])
+        img, arch, from_photo = render_icon(spot, photo)
+        data = encode_png(img)
         icons[sid] = "data:image/png;base64," + base64.b64encode(data).decode("ascii")
         archetype_counts[arch] += 1
+        if from_photo:
+            photo_used += 1
+            photo_ids.append(sid)
         sizes.append(len(data))
-        samples.append((sid, arch, pick_char(spot.get("name"), arch), data))
+        samples.append((sid, arch, pick_char(spot.get("name"), arch), data, from_photo))
 
     out = {
         "meta": {
@@ -1090,6 +1636,8 @@ def generate():
             "generator": "make_cn_spot_icons.py",
             "palette": {"ink": "#3a2412", "paper": "#f7eed4"},
             "archetypes": dict(sorted(archetype_counts.items())),
+            "photos": photo_used,
+            "photoIds": photo_ids,
         },
         "icons": icons,
     }
@@ -1098,23 +1646,40 @@ def generate():
     with open(OUT_JSON, "wb") as fh:
         fh.write(payload)
 
-    # review artifacts
+    # review artifacts: 至少 12 张，且要含照片派生与原型两类
     os.makedirs(SAMPLE_DIR, exist_ok=True)
-    picks = [samples[i] for i in (0, len(samples) // 5, len(samples) // 3,
-                                  len(samples) // 2, 2 * len(samples) // 3,
-                                  len(samples) - 1)]
-    for sid, _arch, _ch, data in picks:
+    for old in os.listdir(SAMPLE_DIR):
+        if old.endswith(".png"):
+            try:
+                os.remove(os.path.join(SAMPLE_DIR, old))
+            except OSError:
+                pass
+    photo_samples = [s for s in samples if s[4]]
+    arch_samples = [s for s in samples if not s[4]]
+
+    def spread(seq, n):
+        if not seq or n <= 0:
+            return []
+        if len(seq) <= n:
+            return list(seq)
+        step = len(seq) / float(n)
+        return [seq[int(i * step)] for i in range(n)]
+
+    picks = spread(photo_samples, 8) + spread(arch_samples, 8)
+    for sid, _arch, _ch, data, _fp in picks:
         with open(os.path.join(SAMPLE_DIR, sid + ".png"), "wb") as fh:
             fh.write(data)
 
-    report(sizes, archetype_counts, len(payload), samples)
+    report(sizes, archetype_counts, len(payload), samples, photo_used)
     return 0
 
 
-def report(sizes, archetype_counts, total_bytes, samples):
+def report(sizes, archetype_counts, total_bytes, samples, photo_used=0):
     sizes_sorted = sorted(sizes)
     avg = sum(sizes) / len(sizes) if sizes else 0
     print("spot_icons: count=%d" % len(sizes))
+    print("photo-derived icons: %d  (archetype-only: %d)"
+          % (photo_used, len(sizes) - photo_used))
     print("archetype histogram:")
     for name, n in sorted(archetype_counts.items()):
         print("  %-12s %3d" % (name, n))
@@ -1176,6 +1741,32 @@ def check():
             if w < 24 or h < 24:
                 errors.append("%s: trivial bbox %s" % (sid, bbox))
 
+    # --- photo-derived invariants ------------------------------------- #
+    photo_ids = meta.get("photoIds")
+    n_photos = meta.get("photos")
+    if photo_ids is not None:
+        if n_photos is None:
+            errors.append("meta.photos missing")
+        elif int(n_photos) != len(photo_ids):
+            errors.append("meta.photos(%s) != len(photoIds)(%d)" % (n_photos, len(photo_ids)))
+        missing_p = [p for p in photo_ids if p not in icons]
+        if missing_p:
+            errors.append("photoIds not in icons: %s" % missing_p[:5])
+        if photo_ids:
+            digests = set()
+            for sid in photo_ids:
+                uri = icons.get(sid)
+                if not uri:
+                    continue
+                digests.add(hashlib.sha256(
+                    base64.b64decode(uri.split(",", 1)[1])).hexdigest())
+            # 照片派生的图标必须彼此不同（不能所有景点共用一个通用块）
+            if len(digests) < max(2, int(len(photo_ids) * 0.9)):
+                errors.append("photo icons too similar: %d distinct / %d"
+                              % (len(digests), len(photo_ids)))
+    elif n_photos:
+        errors.append("meta.photos present but meta.photoIds missing")
+
     if errors:
         print("FAIL: %d problem(s)" % len(errors))
         for e in errors[:20]:
@@ -1186,6 +1777,7 @@ def check():
     print("PASS: %d icons, all %dx%d RGBA, png bytes min=%d avg=%.0f max=%d, json bytes=%d"
           % (len(icons), SIZE, SIZE, sizes[0], sum(sizes) / len(sizes), sizes[-1], len(raw)))
     print("archetypes: %s" % json.dumps(meta.get("archetypes", {}), ensure_ascii=False))
+    print("photo-derived: %d / %d" % (int(meta.get("photos") or 0), len(icons)))
     return 0
 
 

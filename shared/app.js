@@ -311,6 +311,8 @@ const uni = {
   uSeaFadeLo: { value: NATIONAL ? 0.2 : 0.3462 }, // N22：渐变带起点 = D_GRAD_LO / D_GRAD_HI（全国 8/40 km，单省 45/130 km）
   uSat: { value: 0 },                    // 1 = 卫星影像模式（提亮 / 提饱和 / 强晕渲 / 弱化分层设色）
   uSketch: { value: 0 },                 // N30：1 = 手绘视图（暖色晕渲 + 墨线等高线 + 浅色海域 + 深色海岸线；0 = 原观感，保证 map/sat 像素不变）
+  uHachure: { value: 1 },                // N32：山区手绘排线开关（1 = 画山形纹理；0 = 关闭，供探针做同机位差分取证；map/sat 模式本就不画排线）
+  uProj: { value: new THREE.Matrix4() }, // N32：相机投影矩阵（three.js 片元着色器只注入 viewMatrix，不注入 projectionMatrix；排线方向需要完整投影）
   uMaskPrev: { value: null }, uMaskMix: { value: 1 },  // R3：区域切换遮罩交叉淡入（prev → cur）
   // N17：港澳局部高细节底图。uDetailRect = (u0,v0,u1,v1) 全国 UV 范围，uDetailOn=1 时在该范围内替换 uMap 采样。
   uDetail: { value: null }, uDetailRect: { value: new THREE.Vector4(0, 0, 0, 0) }, uDetailOn: { value: 0 },
@@ -371,7 +373,8 @@ function buildTerrain() {
       uniform vec2 uElevTexel; uniform float uElevScale; uniform vec2 uMetersPerTexel;
       uniform vec3 uSun; uniform float uTint; uniform float uShade; uniform float uVex;
       uniform vec3 uFog; uniform float uFogDensity; uniform float uMaskOn; uniform float uContour;
-      uniform float uBias; uniform float uBase; uniform float uSat; uniform float uSketch; uniform float uSeaGate; uniform float uSeaFadeLo;
+      uniform float uBias; uniform float uBase; uniform float uSat; uniform float uSketch; uniform float uHachure; uniform float uSeaGate; uniform float uSeaFadeLo;
+      uniform mat4 uProj;                  // N32：相机投影矩阵（片元着色器没有内建 projectionMatrix，由 onBeforeRender 每帧灌入）
       varying vec2 vUv; varying vec3 vW;
       // ---- N30 手绘视图观感参数（uSketch=1 时生效；全部按 uSketch 加权混合，uSketch=0 时像素与原版一致）----
       const vec3 SK_PAPER   = vec3(0.760, 0.690, 0.545);   // 底图整体染成暖黄羊皮纸
@@ -379,7 +382,8 @@ function buildTerrain() {
       const float SK_SHADE_LO = 0.30;                      // 晕渲暗面保留亮度（比卫星模式更「立」）
       const float SK_SHADE_HI = 1.06;                      // 晕渲亮面上限
       const float SK_INK    = 0.78;                        // 等高线墨线强度
-      const float SK_SEA_R  = 0.150, SK_SEA_G = 0.360, SK_SEA_B = 0.370;  // 手绘海域（青绿）
+      // N32：手绘水系改浅蓝 —— 内陆河湖用浅青蓝（与手绘纸面一致），海域用稍深的蓝作区分
+      const float SK_SEA_R  = 0.550, SK_SEA_G = 0.750, SK_SEA_B = 0.880;
       const float SK_LAND_R = 1.04, SK_LAND_G = 1.00, SK_LAND_B = 0.93;   // 受光面暖色偏移
       // 屏幕空间导数：让手绘墨线 / 海岸线按像素而非按 UV 取宽（近看不出糊、远看不断）
       float skLine(float v, float w){ return 1.0 - smoothstep(0.0, w, abs(v)); }
@@ -544,6 +548,62 @@ ${HYPO_SKETCH_GLSL}
           float cXs = contourBandW(hw, uContour * 5.0, 4.6);
           float ink = smoothstep(0.20, 0.85, cMs) * 0.70 + smoothstep(0.20, 0.85, cXs) * 1.0;
           col = mix(col, vec3(0.27, 0.16, 0.08), clamp(ink * SK_INK, 0.0, 0.92));
+          // N32：山区手绘排线（山形纹理）—— 沿屏幕上的坡向画短墨线，
+          //   只出现在「有海拔 + 有坡度」的山区；排线间距与线宽按屏幕像素给 ⇒ 任何缩放下观感一致。
+          //   相位与抖动都用屏幕锚定（与纸纹同一套手法），推近后不会退化成平涂。
+          {
+            // N32 修正：山区手绘排线（山形纹理）。
+            //   方向：DEM 四点梯度的「世界坡向」（自高向低），经 viewMatrix 投影到屏幕方向。
+            //     旧写法用 dFdx(h) 取屏幕坡向 —— 远景（全国总览）下每像素高差趋零，
+            //     gm 落到 1e-7 阈值以下 ⇒ 整块被跳过；且世界坡向与屏幕方向会随镜头歪斜。
+            //   相位与线宽：屏幕锚定（gl_FragCoord）⇒ 任何缩放下观感一致。
+            {
+              float hl2 = elev(vUv - vec2(uElevTexel.x * 2.0, 0.0));
+              float hr2 = elev(vUv + vec2(uElevTexel.x * 2.0, 0.0));
+              float hd2 = elev(vUv - vec2(0.0, uElevTexel.y * 2.0));
+              float hu2 = elev(vUv + vec2(0.0, uElevTexel.y * 2.0));
+              // 世界坡向：x 向东、y 向北；下坡方向 = -梯度
+              vec2 gW = vec2((hr2 - hl2) / (4.0 * mx), (hd2 - hu2) / (4.0 * my));
+              float gw = length(gW);
+              if (gw > 1e-8) {
+                vec2 downW = -gW / gw;
+                // 屏幕方向：把「东 / 北」两个世界基向量分别投影到屏幕（NDC 差分，步长 0.5 km），
+                //   再按坡向系数线性组合。
+                //   注意：片元着色器里 three.js 只注入 viewMatrix，没有 projectionMatrix ⇒ 用 uProj。
+                //   （早期版本直接写 projectionMatrix ⇒ 整个地形材质编译失败、整屏不渲染。）
+                vec4 c0 = uProj * viewMatrix * vec4(vW, 1.0);
+                vec4 cE = uProj * viewMatrix * vec4(vW + vec3(0.5, 0.0, 0.0), 1.0);
+                vec4 cN = uProj * viewMatrix * vec4(vW + vec3(0.0, 0.5, 0.0), 1.0);
+                vec2 n0 = c0.xy / max(c0.w, 1e-6);
+                vec2 sE = cE.xy / max(cE.w, 1e-6) - n0;
+                vec2 sN = cN.xy / max(cN.w, 1e-6) - n0;
+                float lE = length(sE), lN = length(sN);
+                vec2 dirRaw = sE * downW.x + sN * downW.y;
+                float dl = length(dirRaw);
+                vec2 dirS = (dl > 1e-9) ? dirRaw / dl
+                          : ((lE > 1e-9) ? sE / lE : ((lN > 1e-9) ? sN / lN : vec2(0.0, 1.0)));
+                float vd = length(dirS);                   // 恒 > 0（已带兜底方向）
+                if (vd > 1e-8) {
+                  vec2 dirS2 = dirS;                       // 屏幕上的下坡方向
+                  vec2 perpS = vec2(-dirS2.y, dirS2.x);     // 垂直于坡向 ⇒ 排线间距方向
+                  float jit = (skNoise(sc / 34.0) - 0.5) * 0.30;   // 手绘抖动（相位单位）
+                  float ph = dot(sc, perpS) * 0.16 + jit;          // 排线间距 ≈ 6.2 px
+                  float tri = abs(fract(ph - 0.5) - 0.5);         // 到排线中心的相位距离
+                  // 线宽：旧写法只有 ≈0.35 px（相位阈值 0.03/0.085），亚像素 ⇒ 几乎看不见
+                  float stroke = 1.0 - smoothstep(0.08, 0.19, tri);   // 线宽 ≈ 1.2 px
+                  // 门控：海拔 + 坡度（slope 已含垂直夸张 uVex=20）
+                  //   N32 放宽：旧阈值 smoothstep(150,700,h) 让 h=175 m 的中低海拔山脊几乎不画
+                  //   （≈0.002），山纹等于没有；新阈值 380 m 以上满强度，80 m 起渐入。
+                  float mtn = smoothstep(80.0, 380.0, h) * smoothstep(0.03, 0.15, slope);
+                  float dense = smoothstep(700.0, 1600.0, h) * 0.30;   // 更高处排线加密
+                  // 远景淡出：全国总览保留一点纹理，但不喧宾夺主
+                  float far = smoothstep(1200.0, 5000.0, length(vW - cameraPosition));
+                  float amt = clamp(stroke * mtn * (0.36 + dense), 0.0, 0.62) * (1.0 - 0.5 * far);
+                  col = mix(col, vec3(0.30, 0.18, 0.09), amt * uHachure);
+                }
+              }
+            }
+          }
         }
         // 2026-12-16 需求 5（海 → 内陆河流的过渡色带）：
         //   uSea.r = 海域闸门（开放水域核心 ∪ 核心周围 D_SEA_KM 内的水面；
@@ -566,8 +626,14 @@ ${HYPO_SKETCH_GLSL}
         // 单省图保持原内陆蓝（0.160,0.360,0.470）。
         vec3 wcol = mix(vec3(0.070,0.190,0.278), mix(vec3(0.160,0.360,0.470), vec3(0.667,0.827,0.875), uSeaGate), fade);
         // N30：手绘模式的海域改成青绿手绘色，内陆河湖也从蓝改成青绿（与参考图一致）
-        if (uSketch > 0.5) wcol = mix(vec3(0.070, 0.190, 0.215), vec3(SK_SEA_R, SK_SEA_G, SK_SEA_B), fade);
-        col = mix(col, mix(col*0.8 + wcol*0.35, wcol, 0.5), wat2*0.9);
+        // N32：按用户要求改为「浅蓝」—— 内陆河湖 = SK_SEA（浅青蓝），海域 = 稍深的蓝作区分
+        if (uSketch > 0.5) wcol = mix(vec3(0.180, 0.370, 0.470), vec3(SK_SEA_R, SK_SEA_G, SK_SEA_B), fade);
+        if (uSketch > 0.5) {
+          // N32：手绘水系直接用「浅蓝」着色（不再被底图暗色稀释）⇒ 河湖呈浅蓝、与纸面风格一致
+          col = mix(col, wcol, wat2 * 0.92);
+        } else {
+          col = mix(col, mix(col*0.8 + wcol*0.35, wcol, 0.5), wat2*0.9);
+        }
         // 岸线仍由**全分辨率**底图水色判据 wat 决定（1 texel ≈ 0.12 km），
         // 1/4 降采样的闸门只负责「是不是海」，不再负责岸线 ⇒ 海岸线是底图原始精度，不渗色。
         float seaAmt = wat * gateMix * (1.0 - fade);   // wat 已含 (1.0 - uSat)：卫星模式不做水色处理
@@ -608,6 +674,9 @@ ${HYPO_SKETCH_GLSL}
         gl_FragColor = vec4(col, (1.0 - m) * (1.0 - seaAmt));
       }`
   });
+  // N32：片元着色器没有内建 projectionMatrix（three.js 只注入 viewMatrix），
+  //   排线方向要用完整投影 ⇒ 每次绘制前把相机投影矩阵灌进 uProj。
+  mat.onBeforeRender = (renderer, scene, camera) => { uni.uProj.value.copy(camera.projectionMatrix); };
   terrain = new THREE.Mesh(g, mat);
   terrain.renderOrder = -2;            // 透明队列里最先画：公路（-1）与图钉光晕（0）都在它之后
   scene.add(terrain);
@@ -1001,8 +1070,12 @@ function applyView(code, opts) {
       history.replaceState(null, '', '#/region=' + v.code + keepSpot);
     } catch (e) { /* file:// 个别内核会拒绝，忽略 */ }
   }
+  // N32：区域过滤（p.hidden / state.order）每次切视图都要重算 ——
+  //   之前只有「非首次」切视图才调 applyFilters ⇒ 深链直接进入省 / 地市时，
+  //   外省外市的图钉与标签照样画在地图上（侧栏列表却是过滤过的，两边对不上）。
+  //   buildPins 在 applyView 之前已完成，这里可以安全调用。
+  applyFilters(true);
   if (!opts.initial) {
-    applyFilters(true);
     // 切换区域后，原选中景点若不在新视图范围内 ⇒ 清掉选中与详情面板（别留着外省景点）
     if (state.active) {
       const cur = SPOTS.find(x => x.id === state.active);
@@ -3601,7 +3674,8 @@ function buildSpotIcons() {
         }));
         const wp = p.world || { x: 0, y: 0, z: 0 };
         spr.position.set(wp.x, wp.y, wp.z + 0.28);      // 贴地摆放（单位 = km；z = 高程轴）
-        spotIconWorld[p.spot.id] = { x: wp.x, y: wp.y, z: wp.z };
+        // N32：连同 pin 一起记下来 —— 图标层要按 pin 的区域过滤决定显隐
+        spotIconWorld[p.spot.id] = { x: wp.x, y: wp.y, z: wp.z, pin: p };
         const el = document.createElement('img');
         el.className = 'spoticon';
         el.width = SPOT_ICON_PX; el.height = SPOT_ICON_PX;
@@ -3649,7 +3723,11 @@ function updateSpotIcons() {
     const s = spotIconSprites[id], w = spotIconWorld[id];
     if (!w) continue;
     const scr = screenOf({ x: w.x, y: w.y, z: w.z });
-    const on = scr.z < 1 && scr.x > -60 && scr.x < vw + 60 && scr.y > -60 && scr.y < vh + 60;
+    // N32：手绘图标层同样服从区域过滤 —— 超出当前省 / 地市的 5A 图标不画
+    //   （p.hidden 由 applyFilters 统一算，viewHit 判省 / 地市归属）
+    const pin = w.pin;
+    const inRegion = pin ? (viewHit(pin.spot) && !pin.hidden) : true;
+    const on = inRegion && scr.z < 1 && scr.x > -60 && scr.x < vw + 60 && scr.y > -60 && scr.y < vh + 60;
     s.visible = on;
     const el = spotIconEls[id];
     if (el) {
@@ -4602,6 +4680,9 @@ function tick() {
         if (dist > PeakLabelGate) vis = false;
         else if (vf && l.prov && vf.indexOf(l.prov) < 0) vis = false;
         else if (state.maskOn && maskAt(l.uv[0], l.uv[1]) > 0.5) vis = false;
+      } else if (l.uv) {
+        // N32：海拔 / 边缘名等其余 iso 标签同样受遮罩约束 —— 当前省 / 地市之外不显示
+        if (state.maskOn && maskAt(l.uv[0], l.uv[1]) > 0.5) vis = false;
       }
     }
     if (vis && state.overview) vis = false;   // R1：全国概览不显示山系 / 山名 / 海拔等 iso 标签
@@ -5198,6 +5279,7 @@ async function boot() {
         on: () => state.baseOn, set: setBase,
         mode: () => state.mapMode, setMode: setBaseMode,
         kind: () => baseTex.kind, want: desiredBaseKind,
+        hachure: () => uni.uHachure.value, setHachure: (v) => { uni.uHachure.value = v ? 1 : 0; return uni.uHachure.value; },
         sat: () => uni.uSat.value,
         sketch: () => uni.uSketch.value, pinSketch: () => (pins && pins[0] && pins[0].head && pins[0].head.material && pins[0].head.material.color ? pins[0].head.material.color.getHexString() : null), sketchAsset: () => !!(CLEAN_URL || ATLAS_URL),
         clean: () => !!CLEAN_URL, satAsset: () => !!SAT_URL,
