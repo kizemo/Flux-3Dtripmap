@@ -115,7 +115,16 @@ README「需要知道的边界」已如实写明这一点。
 - 白名单（显式 `git add`，禁 `git add -A` / `git add .`）：
   `shared/app.js`、`shared/index_template.html`、`shared/build.py`、`regions/cn/region.json`、`regions/cn/assets/spot_icons.json`、`build_cn/make_cn_spot_icons.py`、`build_cn/make_cn_assets.py`、`dist/cn/index.html`、`dist/cn/data/spoticons.js`、`reports/n30_probe.mjs`、`reports/n30_probe.json`、`reports/n30_style_probe.mjs`、`docs/img/*.jpg`、`docs/handoff-2026-12-24-n31-round6-sketch-default.md`、`docs/plan-national-map-2026-12-20.md`（§10 第 32 条）。
 - 不入库：`build/verify/**`、`build/logs/**`、`app/dist/**`、zip / 安装器、`reports/patch_n31_*.py`、`reports/_n31*`、`reports/n30_shots/`、`.workbuddy-ai/`。
-- 部署：`py -3 -X utf8 build/deploy_aiec.py --region cn` → `py -3 -X utf8 build/_purge_cf.py` → 线上验收 `TARGET_URL=https://www.aiec.fun/tripmap/cn/index.html?cb=<ts> node reports/n30_probe.mjs`。
+- **提交 / 推送回执（盘上回读）**：
+  - `3e9c6fb`（18 文件：代码 / 资产 / dist / 探针 / 文档 / docs/img）→ 推送 `a0aa1d8..3e9c6fb main -> main`。
+  - `a8cd0d6`（`README.md`，16 insertions / 2 deletions）→ 推送 `3e9c6fb..a8cd0d6 main -> main`。
+  - `e9cd450`（`reports/n30_probe.mjs`，L4 断言改条件等待）→ 推送 `a8cd0d6..e9cd450 main -> main`。
+- **部署回执**：`py -3 -X utf8 build\deploy_aiec.py --region cn` 退出码 0，逐文件「本地 sha256 == 远端 sha256 => OK」；线上地址 `https://www.aiec.fun/tripmap/cn/index.html`；随后 `py -3 -X utf8 build\_purge_cf.py` → `PURGE_SUCCESS= True ERRORS= []`。
+- **线上验收回执**（`TARGET_URL=https://www.aiec.fun/tripmap/cn/index.html?cb=<ts>` + `node reports\n30_probe.mjs`）：
+  - 第一次 **31/32**，唯一红项 `L4 地市视图 5A 手绘图标已加载并显示`（`count=0`）。
+  - 根因 = **探针固定 `sleep(3500)` 不够**，不是应用缺陷：图标分片 `data/spoticons.js?v=271abc93` 线上可取（HTTP 200，2,714,813 B，内容与本地逐字节一致），但线上 2.7 MB 懒加载慢于 3.5 s。
+  - 修法 = 只改探针：`reports/n30_probe.mjs` 的 L4 由固定 sleep 改为 `waitForFunction(count() > 0, timeout 180000)`，应用代码与 dist 未动 ⇒ 无需重新部署。
+  - 复跑：**本地 32/32 PASS、线上 32/32 PASS**（L4 `count=359 / sprites=359 / visible=1 / city=true`）。
 
 ## 8. 已知差距 / 风险 / 下一步
 
