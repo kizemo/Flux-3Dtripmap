@@ -128,6 +128,94 @@
 
 ---
 
-## 7. 提交 / 推送 / 部署回执
+## 7. 提交 / 推送 / 部署回执（2026-12-25，盘上回读）
 
-（本节在收尾时按盘上实际值回填：提交号、推送区间、部署文件数与远端 sha 校验、线上验收条数、CF 清缓存结果。）
+### 7.1 提交 / 推送
+
+| 项 | 值 |
+|---|---|
+| 分支 | `main` |
+| 本轮提交 | `27e4829` |
+| 提交标题 | feat(n32): 区域遮罩 + 手绘山纹理 + 浅蓝水系 + 实拍照片图标 |
+| 提交文件数 | 376 |
+| 推送区间 | `13f7d86..27e4829` |
+| 推送后领先 origin/main | 0 个提交 |
+| 提交方式 | 白名单逐路径 `git add -- <path>`（`reports/_n32_commit.ps1`，禁 `git add -A` / `git add .`） |
+
+### 7.2 桌面打包（重打：修 uProj 之前的包已作废）
+
+| 产物 | 字节 | SHA256 |
+|---|---|---|
+| 绿色版 zip（`app/Flux-3Dtripmap-Portable-1.0.0.0.zip`） | 17670588 | `f794c47ab35a06ee24703094629948420525116fd67fdae6c4f32283a13d5135` |
+| NSIS 安装器（`app/Flux-3Dtripmap-Setup-1.0.0.0.exe`） | 15107699 | `c4e719a3b8a7c23b29e07180077fb48338ade17e7b9b72325637f116ee25afb0` |
+
+### 7.3 部署 / 清缓存 / 线上验收
+
+**部署 aiec.fun（`build/deploy_aiec.py --region cn`）**
+
+```
+上传: cn/data/vdetail_qinghai.js -> /var/www/wordpress/tripmap/cn/data/vdetail_qinghai.js  用时 0.1s  远端 63577 bytes  sha256 766a99a319b2db78 / 远端 766a99a319b2db78 => OK
+上传: cn/data/vdetail_sh.js -> /var/www/wordpress/tripmap/cn/data/vdetail_sh.js  用时 0.2s  远端 174394 bytes  sha256 acbd8451a58c5d25 / 远端 acbd8451a58c5d25 => OK
+上传: cn/data/vdetail_shaanxi.js -> /var/www/wordpress/tripmap/cn/data/vdetail_shaanxi.js  用时 0.2s  远端 178787 bytes  sha256 3001aefe807b33be / 远端 3001aefe807b33be => OK
+上传: cn/data/vdetail_shandong.js -> /var/www/wordpress/tripmap/cn/data/vdetail_shandong.js  用时 0.1s  远端 89304 bytes  sha256 2aa6549b00dcbc91 / 远端 2aa6549b00dcbc91 => OK
+上传: cn/data/vdetail_shanghai.js -> /var/www/wordpress/tripmap/cn/data/vdetail_shanghai.js  用时 0.1s  远端 77152 bytes  sha256 0ae798b9f7199c93 / 远端 0ae798b9f7199c93 => OK
+上传: cn/data/vdetail_shanxi.js -> /var/www/wordpress/tripmap/cn/data/vdetail_shanxi.js  用时 0.2s  远端 169266 bytes  sha256 e6c8c8336dac97f9 / 远端 e6c8c8336dac97f9 => OK
+上传: cn/data/vdetail_sichuan.js -> /var/www/wordpress/tripmap/cn/data/vdetail_sichuan.js  用时 0.2s  远端 134233 bytes  sha256 06df81a11893f4fa / 远端 06df81a11893f4fa => OK
+上传: cn/data/vdetail_tianjin.js -> /var/www/wordpress/tripmap/cn/data/vdetail_tianjin.js  用时 0.2s  远端 167657 bytes  sha256 0c047b92d3f7fd7c / 远端 0c047b92d3f7fd7c => OK
+上传: cn/data/vdetail_xinjiang.js -> /var/www/wordpress/tripmap/cn/data/vdetail_xinjiang.js  用时 0.2s  远端 105849 bytes  sha256 67a1c5648be0629d / 远端 67a1c5648be0629d => OK
+上传: cn/data/vdetail_xizang.js -> /var/www/wordpress/tripmap/cn/data/vdetail_xizang.js  用时 0.4s  远端 85277 bytes  sha256 8980fd006e3bcf91 / 远端 8980fd006e3bcf91 => OK
+上传: cn/data/vdetail_yunnan.js -> /var/www/wordpress/tripmap/cn/data/vdetail_yunnan.js  用时 0.2s  远端 136981 bytes  sha256 b9e124a5cb9580ac / 远端 b9e124a5cb9580ac => OK
+上传: cn/data/vdetail_zhejiang.js -> /var/www/wordpress/tripmap/cn/data/vdetail_zhejiang.js  用时 0.2s  远端 112259 bytes  sha256 b3080e110a49c7ea / 远端 b3080e110a49c7ea => OK
+上传: cn/data/waterlabels.js -> /var/www/wordpress/tripmap/cn/data/waterlabels.js  用时 0.1s  远端 15645 bytes  sha256 31a210e3e45d7f73 / 远端 31a210e3e45d7f73 => OK
+可访问地址: https://www.aiec.fun/tripmap/（目录页）; 上海版 https://www.aiec.fun/tripmap/sh/
+```
+
+**Cloudflare 清缓存（`build/_purge_cf.py`）**
+
+```
+PURGE_SUCCESS= True ERRORS= []
+```
+
+**线上分片 sha 比对（`reports/online_cn_check.py`）**
+
+```
+data/roads_low.js    online   6814619 280d1091d6a09a93  local   6814619 280d1091d6a09a93  same True  cc max-age=2592000  cf-cache None
+data/roads_hkmo.js   online   1534735 88028ba49205695d  local   1534735 88028ba49205695d  same True  cc max-age=2592000  cf-cache None
+data/rail.js         online    666104 794b4c330ee69d25  local    666104 794b4c330ee69d25  same True  cc max-age=2592000  cf-cache None
+data/trails.js       online     22876 52da28c55daa05e1  local     22876 52da28c55daa05e1  same True  cc max-age=2592000  cf-cache None
+data/roadlabels.js   online     49525 7725d278b0004f49  local     49525 7725d278b0004f49  same True  cc max-age=2592000  cf-cache None
+data/railabels.js    online     19753 830cd5e8fbafa723  local     19753 830cd5e8fbafa723  same True  cc max-age=2592000  cf-cache None
+data/ranges.js       online     19126 d64d307697d1c5a7  local     19126 d64d307697d1c5a7  same True  cc max-age=2592000  cf-cache None
+data/waterlabels.js  online     15645 31a210e3e45d7f73  local     15645 31a210e3e45d7f73  same True  cc max-age=2592000  cf-cache None
+data/extra.js        online    152280 3b811cae05c9dfb9  local    152280 3b811cae05c9dfb9  same True  cc max-age=2592000  cf-cache None
+data/places.js       online    331403 d263c8c7b4f60c7b  local    331403 d263c8c7b4f60c7b  same True  cc max-age=2592000  cf-cache None
+SAME 16/16 (raw byte-identical 15/16)
+script srcs: ['data/region.js?v=b292c78d', 'data/elev.js?v=0311f781', 'data/base.js?v=246c6dfc', 'data/spots.js?v=fcb28632', 'data/places.js?v=8645ac87', 'data/roadlabels.js?v=f0f07068', 'data/railabels.js?v=8acd631f', 'data/waterlabels.js?v=38587171', 'data/ranges.js?v=89b981f0', 'data/extra.js?v=0083c073', '${ph.data}']
+N21 shell markers: True True True True True True
+lazy urls: ['data/roads.js?v=af59318d', 'data/roads_low.js?v=4805a35d', 'data/roads_hkmo.js?v=7190b850', 'data/rail.js?v=8c74c53e', 'data/trails.js?v=3ccd8377']
+```
+
+**线上行为验收（`reports/online_verify.mjs`）**
+
+```
+PASS | N20 __TRAILS_META 麦理浩径 10 段 + __TRAILS_URL 带 ?v= + 首屏不加载 trails.js | {"present":false,"script":false,"url":"data/trails.js?v=3ccd8377"}
+PASS | N21 顶栏按钮文案 = 全国（无「上海周边」） | 全国 | 跳转到全国地图界面（全国总览视角 + 全国省级行政区遮罩）
+PASS | 线上香港视图 detail 启用且纹理 1024×798（N22 细化边界后） | {"code":"xianggang","active":true,"tex":[1024,798]}
+PASS | N19 香港视图 hkmo 路网启用（6 类网格 / 189,374 三角面）且隐藏全国概览路网 | {"active":true,"groups":{"roads":false,"hkmo":true},"meshes":6,"tris":189374}
+PASS | N20 香港全景默认榜单 hk-must 只显示 16 站（香港共 78 站） | {"cur":"hk-must","visible":16,"total":78}
+PASS | N20 麦理浩径分片加载：1 条路线网格可见、三角面 > 1000、图例行显示 | [{"id":"maclehose","name":"麦理浩径","spotId":"hk-217","prov":"xianggang","visible":true,"tris":2130}]
+PASS | N20 放大到 dist=40（≤45.88）自动显示香港全部 78 站 | {"zoomAll":true,"visible":78,"stat":"78 站 · 1 城市 · 香港 · 3D 旅行地图（全国共 7809 站）"}
+PASS | N20 缩回全景（dist=74）恢复榜单 16 站 | {"zoomAll":false,"active":"hk-must","visible":16}
+PASS | N20 选中 hk-217 麦理浩径：路线高亮 + 详情 10 段（北潭涌 → … → 屯门） | {"hl":"maclehose","rows":10}
+PASS | N20 上海周边可见 2872 站（江西仅上饶 53 站） | {"visible":2872,"jx":53,"stat":"2872 站 · 42 城市 · 上海周边 · 3D 旅行地图（全国共 7809 站）"}
+PASS | N20 上海周边点「全景」仍留 sh（相机飞回 1354） | {"view":"sh","dist":1354,"want":1354}
+PASS | N21 河南视图点「全国」→ all / #/region=all / 相机收敛全国默认取景 / 可见 7809 | {"view":"all","hash":"#/region=all","visible":7809,"cam":{"lon":95.1925,"lat":37.21,"dist":7400}}
+PASS | console error = 0 | []
+=== ONLINE VERIFY: 39/39 PASS (ready 17479ms) ===
+```
+
+### 7.4 门禁（全部串行，日志落 `reports/_n31_logs/`）
+
+- `reports/n32_probe.mjs`：**19/19 PASS**（A 段区域遮罩 8 项 + B 段手绘山纹理 3 项 + C 段浅蓝水系 5 项 + Z1 console error 0）
+- B 段口径（补丁 J 后）：同一帧内滑窗 200×200 窗口对照 —— 山区窗口变化占比 0.26253 / 变暗占比 0.28713；平原对照窗口 0.08235（3.19×）
+- 回归：n30 / n28 / n27 / n25 / n7 / n0 详见 `reports/_n31_logs/`
