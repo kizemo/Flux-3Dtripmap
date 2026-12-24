@@ -81,6 +81,10 @@ const snap = (page) => page.evaluate(() => {
 
   await page.goto(FILE, { waitUntil: 'load' });
   await page.waitForFunction('window.__READY === true', { timeout: 60000 });
+  // N31：默认底图改为手绘 ⇒ 基线截图前显式切到「地图」模式（探针不再依赖默认值）
+  await page.evaluate(() => window.__app.layers.base.setMode('map'));
+  await page.waitForFunction("window.__app.layers.base.kind()==='clean'", { timeout: 30000 });
+  await page.waitForTimeout(900);
   await waitIdle(page);
   await page.evaluate(() => { const a = window.__app; if (a.applyView) a.applyView('henan', { instant: true }); });
   await waitIdle(page);

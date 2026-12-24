@@ -109,9 +109,15 @@ async function landStats(page, buf) {
     return { n: btns.length, modes: btns.map(b => b.dataset.mode), txt: btns.map(b => b.textContent.trim()),
       on: btns.filter(b => b.classList.contains('on')).map(b => b.dataset.mode) };
   });
-  check('A1 #baseSeg 三按钮 map/sat/sketch', seg.n === 3 && seg.modes.join(',') === 'map,sat,sketch', JSON.stringify(seg.modes));
+  check('A1 #baseSeg 三按钮 sketch/map/sat（N31：手绘在第一位）', seg.n === 3 && seg.modes.join(',') === 'sketch,map,sat', JSON.stringify(seg.modes));
   check('A2 含「手绘」文案', seg.txt.some(t => t.includes('手绘')), seg.txt.join(' | '));
-  check('A3 初始高亮 map', seg.on.join(',') === 'map', seg.on.join(','));
+  check('A3 初始高亮 sketch（N31 默认手绘视图）', seg.on.join(',') === 'sketch', seg.on.join(','));
+  // ---- L1（N31 round6）：启动默认底图模式 = 手绘 ----
+  const l1 = await page.evaluate(() => {
+    const a = window.__app, L = a.layers.base;
+    return { mode: L.mode(), kind: L.kind(), sketch: L.sketch(), body: document.body.className };
+  });
+  check('L1 启动默认底图 = 手绘（cfg.baseMode）', l1.mode === 'sketch' && l1.kind === 'sketch' && l1.sketch === 1 && String(l1.body).includes('sketch-mode'), JSON.stringify(l1));
 
   // ---- B. 切到河南省视图（有地形起伏，便于对比） ----
   await page.evaluate(() => { const a = window.__app; if (a.applyView) a.applyView('henan', { instant: true }); });
@@ -139,6 +145,11 @@ async function landStats(page, buf) {
     return { shot, avg, d, tries, stable: d < 0.5 };
   }
 
+  // N31 round6：默认底图改为手绘 ⇒ 基线截图前显式切到「地图」模式（探针不再依赖默认值）
+  await page.evaluate(() => window.__app.layers.base.setMode('map'));
+  await page.waitForFunction("window.__app.layers.base.kind()==='clean'", { timeout: 30000 });
+  await sleep(800);
+
   // 地图模式基线
   const mapState = await page.evaluate(() => {
     const a = window.__app, L = a.layers.base;
@@ -148,6 +159,19 @@ async function landStats(page, buf) {
   const baseShot = await stableShot(page, path.join(OUT, 'henan_map.png'));
   const shotMap = baseShot.shot, avgMap = baseShot.avg;
   check('B0 基线画面已稳定（连续两次色差 < 0.5）', baseShot.stable, 'stable=' + baseShot.stable + ' d=' + baseShot.d.toFixed(2) + ' tries=' + baseShot.tries);
+  // ---- L2（N31 round6）：省级地图高速公路不显示具体路名，统一显示「高速」 ----
+  const l2 = await page.evaluate(() => {
+    const a = window.__app;
+    const rl = (a.layers && a.layers.roadLabels) || {};
+    const st = rl.stats ? rl.stats() : null;
+    const names = (st && st.names) || [];
+    const mw = names.filter(n => n[0] === 'motorway');
+    return { generic: window.__n31 ? window.__n31.roadLabelGeneric() : null,
+             drawn: names.length, mwCount: mw.length,
+             mwTexts: Array.from(new Set(mw.map(n => n[3]))).slice(0, 8),
+             trunkTexts: names.filter(n => n[0] === 'trunk').map(n => n[3]).slice(0, 4) };
+  });
+  check('L2 省级视图高速路名统一显示「高速」', l2.generic === true && l2.mwCount > 0 && l2.mwTexts.length > 0 && l2.mwTexts.every(t => t === '高速'), JSON.stringify(l2));
 
   // 卫星模式
   await page.evaluate(() => window.__app.layers.base.setMode('sat'));
@@ -217,6 +241,9 @@ async function landStats(page, buf) {
   });
   await frames(page, 3);
   const kSk = await kSnap();
+  // ---- L3（N31 round6）：手绘路网墨线抖动开关 ----
+  const l3sk = await page.evaluate(() => (window.__n31 ? window.__n31.sketchRoads() : []));
+  check('L3 手绘模式路网 uSketch 全为 1（墨线抖动生效）', l3sk.length > 0 && l3sk.every(v => v === 1), JSON.stringify(l3sk.slice(0, 8)));
   await page.evaluate(() => window.__app.layers.base.setMode('map'));
   await page.waitForFunction("window.__app.layers.base.kind()==='clean'", { timeout: 30000 });
   await sleep(400);
@@ -232,6 +259,8 @@ async function landStats(page, buf) {
   // ---- K. round5 判别性断言（地图模式对照）----
   await frames(page, 3);
   const kMap = await kSnap();
+  const l3map = await page.evaluate(() => (window.__n31 ? window.__n31.sketchRoads() : []));
+  check('L3b 地图模式路网 uSketch 全为 0（地图 / 卫星像素零改动）', l3map.length > 0 && l3map.every(v => v === 0), JSON.stringify(l3map.slice(0, 8)));
   const kHid = ['secondary', 'tertiary', 'minor'];
   check('K1 手绘：县道 / 支路 / 街巷不画（LOD 系数 0 且无可见网格）',
     !!kSk.fade && kHid.every(c => !(c in kSk.fade) || kSk.fade[c] === 0) && !(kSk.meshes || []).some(m => kHid.indexOf(m.cls) >= 0 && m.visible),
@@ -261,6 +290,8 @@ async function landStats(page, buf) {
   await page.goto(FILE + '#/region=henan/city=410200', { waitUntil: 'load', timeout: 120000 });
   await page.waitForFunction('window.__READY === true', { timeout: 180000 });
   await waitIdle(page);
+  // N31：深链地市视图要等该省地市分片（city_henan.js）加载后才会进入 ⇒ 显式等待
+  await page.waitForFunction('window.__app && window.__app.cities && window.__app.cities.active()', { timeout: 90000 }).catch(() => {});
   await sleep(500);
   await page.evaluate(() => window.__app.layers.base.setMode('sketch'));
   await page.waitForFunction("window.__app.layers.base.kind()==='sketch'", { timeout: 60000 });
@@ -271,6 +302,17 @@ async function landStats(page, buf) {
       pins: a.pinVis ? a.pinVis().filter(x => x.vis).length : -1 };
   });
   check('F1 深链地市视图 + 手绘仍生效', deep.mode === 'sketch' && deep.sketch === 1 && deep.kind === 'sketch', JSON.stringify(deep));
+  check('F2 深链地市视图已生效（开封市 410200）', !!deep.cur && String(deep.cur.adcode) === '410200', JSON.stringify(deep.cur));
+  // ---- L4（N31 round6）：地市视图 5A 手绘景点图标 ----
+  await page.evaluate(() => { const a = window.__app; if (a.layers && a.layers.spotIcons) a.layers.spotIcons.ensure(); });
+  await sleep(3500);
+  await page.screenshot({ path: path.join(OUT, 'kaifeng_icons.png') });   // N31：图标加载完成后的地市视图截图
+  const l4 = await page.evaluate(() => {
+    const a = window.__app, si = (a.layers && a.layers.spotIcons) || {};
+    return { count: si.count ? si.count() : 0, sprites: si.sprites ? si.sprites() : 0,
+             visible: si.visible ? si.visible() : 0, city: si.cityActive ? si.cityActive() : false };
+  });
+  check('L4 地市视图 5A 手绘图标已加载并显示', l4.count > 0 && l4.sprites > 0 && l4.visible > 0 && l4.city === true, JSON.stringify(l4));
   await page.screenshot({ path: path.join(OUT, 'kaifeng_sketch.png') });
 
   // ---- G. 全国总览手绘 ----

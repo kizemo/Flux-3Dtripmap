@@ -769,6 +769,7 @@ def gen_views():
             "<p><b>图层补充（N14–N20）</b>：铁路名称标注 593 条（84 线路名 + 509 站名，N14）；水系 / 山系加密至 137 / 106 条（N15）；港澳台景点补充 251 条（N16，OSM/ODbL + 香港官方主要景点 CSV + 公开资料）与港澳必打卡榜单景点 28 条（N20，参考携程「香港必打卡景点榜」等公开榜单口径人工整理、坐标经 OSM 校核）；港澳台局部高细节底图（N17/N18：香港 z14 1024×727 / 澳门 z14 640×898 / 台湾 z11 2048×2845，OpenFreeMap 矢量瓦片无路无字渲染，© OSM contributors ODbL）；港澳局部详细矢量路网 64,303 段（N19，OpenFreeMap z14 transportation 层 6 类，© OSM contributors ODbL）；香港徒步路线麦理浩径 10 段 100 km（N20，OpenStreetMap route=hiking 关系拼接，© OSM contributors ODbL，几何 100.98 km）。港澳全景（默认视角）默认只显示所选榜单（香港必打卡 16 站 / 澳门必打卡 12 站）内景点，镜头放大到视图默认距离 0.62 倍以内自动显示全部景点（香港 78 站 / 澳门 32 站）。</p>",
         ],
     }
+    cfg["baseMode"] = "sketch"      # N31：全国图默认底图模式 = 手绘
     rp = os.path.join(ROOT, "regions", "cn", "region.json")
     with open(rp, "w", encoding="utf-8") as f:
         json.dump(cfg, f, ensure_ascii=False, indent=2)

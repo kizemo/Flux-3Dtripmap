@@ -247,6 +247,9 @@ def main():
             details = {"xianggang": d_image, "aomen": d_macao, "taiwan": d_taiwan}
     # N22：省级视图高清水系底图清单（z9 局部底图，按视图懒加载分片 data/vdetail_<code>.js）
     vdetail = load_json(os.path.join(A, "vdetail.json"), None) if national else None
+    # N31：5A 手绘景点图标（每个 5A 景点一张 72x72 手绘 PNG，base64 内联；进地市视图时懒加载）
+    spot_icons = load_json(os.path.join(A, "spot_icons.json"), None) if national else None
+    spot_icons_js = ("window.__SPOTICONS=" + dump_js(spot_icons) + ";\n") if spot_icons is not None else ""
     vdetail_views = (vdetail or {}).get("views") or {}
     # N27：地市边界 + 地市视图（make_cn_cities.py → city_region.json；按省级视图拆懒加载分片 data/city_<code>.js）
     city_region = load_json(os.path.join(A, "city_region.json"), None) if national else None
@@ -368,7 +371,7 @@ def main():
     )
     details_js = ("window.__DETAILS=" + dump_js(details) + ";\n") if details is not None else ""
     data_js = (
-        meta_js + details_js +
+        meta_js + details_js + spot_icons_js +
         "window.__SPOTS=" + dump_js(spots["spots"]) + ";\n"
         "window.__TIERS=" + dump_js(spots["tiers"]) + ";\n"
         "window.__PHOTOS=" + dump_js(ph) + ";\n"
@@ -434,6 +437,9 @@ def main():
         if rail is not None:
             shard_defs.append(("rail.js", "window.__RAIL=" + dump_js(rail) + ";\n"))
         # N20：徒步路线（麦理浩径）独立成片 trails.js（懒加载，仅香港视图按需拉取）
+        # N31：5A 手绘景点图标独立分片 spoticons.js（懒加载，进入地市视图时按需拉取）
+        if spot_icons is not None:
+            shard_defs.append(("spoticons.js", "window.__SPOTICONS=" + dump_js(spot_icons) + ";\n"))
         if hk_trails is not None:
             shard_defs.append(("trails.js", "window.__TRAILS=" + dump_js(hk_trails) + ";\n"))
         # N22：省级视图高清水系底图按视图分片 vdetail_<code>.js（懒加载，window.__VDETAIL[code]）
@@ -486,7 +492,7 @@ def main():
         # 2026-12-21：分片线上带 30 天 Cache-Control，URL 追加内容哈希 ?v=<sha8> 防旧分片与新壳错配
         def _vq(js):
             return hashlib.sha256(js.encode("utf-8")).hexdigest()[:8]
-        LAZY = ("roads.js", "roads_low.js", "rail.js", "roads_hkmo.js", "trails.js") + tuple(vdetail_names) + tuple(city_names)
+        LAZY = ("roads.js", "roads_low.js", "rail.js", "roads_hkmo.js", "trails.js", "spoticons.js") + tuple(vdetail_names) + tuple(city_names)
         meta_js_split = meta_js
         shard_vq = {}
         for fn, js in chunks:
@@ -517,6 +523,10 @@ def main():
             vu = {c: "data/vdetail_%s.js%s" % (c, shard_vq.get("vdetail_%s.js" % c, "")) for c in vm}
             meta_js_split += "window.__VDETAIL_META=" + dump_js(vm) + ";\n"
             meta_js_split += "window.__VDETAIL_URLS=" + dump_js(vu) + ";\n"
+        if spot_icons is not None:
+            # N31：图标分片元数据（数量 / 尺寸 / 原型统计）与懒加载 URL 写入壳
+            meta_js_split += "window.__SPOTICONS_META=" + dump_js(spot_icons.get("meta", {})) + ";\n"
+            meta_js_split += "window.__SPOTICONS_URL='data/spoticons.js%s';\n" % shard_vq.get("spoticons.js", "")
         if city_names:
             # N27：地市边界元数据（每省地市数 / 点数 / bbox）与懒加载分片 URL（切到省级视图时按需拉取）
             cm = {pv: city_meta[pv] for pv in city_by_prov if ("city_%s.js" % pv) in city_names}

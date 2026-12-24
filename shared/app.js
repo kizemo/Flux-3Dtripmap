@@ -250,7 +250,7 @@ function defaultView() {
 }
 const state = {
   vex: CFG.vex, sunAz: 315, tint: 0.80, shade: 1.0, maskOn: true, bias: -0.85,
-  baseOn: true, roadOn: true, roadNameOn: true, waterNameOn: true, peakNameOn: true, placeLv: 2, mapMode: 'map',
+  baseOn: true, roadOn: true, roadNameOn: true, waterNameOn: true, peakNameOn: true, placeLv: 2, mapMode: (CFG.baseMode === 'sketch' ? 'sketch' : 'map'),   // N31：手绘版默认视图（cfg.baseMode='sketch'）
   placeLvProv: 2,        // N28：省级 / 地市视图记忆的地名级别（全国总览固定只显示到省级，返回省级视图时恢复）
   railOn: true,          // N11：铁路网图层开关（全国概览视图默认关，切到区域视图打开）
   railNameOn: true,      // N14：铁路名称标注开关（跟随铁路图层）
@@ -1415,6 +1415,7 @@ function applyCityView(city, opts) {
   }
   // N23：等级闸门 / 路网 LOD 按地市取景距离重新缩放；
   // N28：地市视图默认显示本市全部景点 —— 等级闸门 / 名称闸门全部放开（5A…未评级均显示图钉与名称）。
+  ensureSpotIcons();                                       // N31：地市视图按需拉取 5A 手绘图标分片
   state.viewDist = cvw.dist || state.viewDist;
   state.gateNow = LV_FRAC.map(() => Infinity);
   state.nameGateNow = state.gateNow.slice();
@@ -1901,13 +1902,25 @@ function roadMaterial(cls) {
       uRoadW: roadUni.uRoadW, uLift: roadUni.uLift, uSize: roadUni.uSize,
       uRoadPx: { value: ROAD_MIN_HALF_PX }, uPxScale: roadUni.uPxScale, uViewport: roadUni.uViewport,
       uColor: { value: new THREE.Color(st.color) }, uColor2: { value: new THREE.Color(st.color2 || st.color) },
-      uDouble: { value: 0 }, uW: { value: st.w }, uOpacity: { value: 0.96 }, uFade: { value: 1 }
+      uDouble: { value: 0 }, uW: { value: st.w }, uOpacity: { value: 0.96 }, uFade: { value: 1 },
+      // N31：手绘墨线抖动（uSketch>0.5 生效；地图 / 卫星模式 uSketch=0 ⇒ 像素零改动）
+      uSketch: { value: state.mapMode === 'sketch' ? 1 : 0 }, uWobblePx: { value: 1.15 }, uWobbleLenPx: { value: 78 }
     },
     vertexShader: `
       attribute vec3 aOff;
       uniform float uVex; uniform float uRoadW; uniform float uLift; uniform float uW; uniform vec2 uSize;
       uniform float uRoadPx; uniform float uPxScale; uniform vec2 uViewport;
+      uniform float uSketch; uniform float uWobblePx; uniform float uWobbleLenPx;
       varying vec2 vUv; varying float vEdge;
+      // N31：手绘墨线值噪声（波长按屏幕像素折算 ⇒ 任何缩放下抖动观感一致）
+      float skHash21(vec2 p){ p = fract(p * vec2(127.1, 311.7)); p += dot(p, p + 34.23); return fract(p.x * p.y); }
+      float skVNoise(vec2 p){
+        vec2 i = floor(p), f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        float a = skHash21(i), b = skHash21(i + vec2(1.0, 0.0));
+        float c = skHash21(i + vec2(0.0, 1.0)), d = skHash21(i + vec2(1.0, 1.0));
+        return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+      }
       void main(){
         vUv = vec2(position.x / uSize.x + 0.5, 0.5 - position.y / uSize.y);
         vEdge = aOff.z;
@@ -1918,6 +1931,18 @@ function roadMaterial(cls) {
         // 先把切向投影到屏幕，再取它的垂线作为屏幕法向 —— 这样挤出方向才垂直于公路。
         float miter = max(length(aOff.xy), 1e-4);
         vec2 nUnit = aOff.xy / miter;
+        // N31：手绘墨线抖动 —— 沿路法向低频起伏 + 线宽起伏（幅度按屏幕像素折算）
+        float wVar = 1.0;
+        if (uSketch > 0.5) {
+          float ze0 = max(-(viewMatrix * vec4(p, 1.0)).z, 1.0);
+          float px0 = ze0 / (projectionMatrix[1][1] * uViewport.y * 0.5);   // 每个设备像素对应多少世界单位
+          float wl = max(uWobbleLenPx * px0, 1e-7);
+          float amp = uWobblePx * px0;
+          vec2 np = p.xy / wl;
+          float n1 = skVNoise(np), n2 = skVNoise(np * 2.37 + 19.3);
+          p.xy += nUnit * ((n1 - 0.5) * amp);
+          wVar = 0.78 + 0.44 * n2;
+        }
         vec3 tW = vec3(nUnit.y, -nUnit.x, 0.0);
         mat4 mvp = projectionMatrix * viewMatrix * modelMatrix;
         vec4 c0 = mvp * vec4(p, 1.0);
@@ -1928,7 +1953,7 @@ function roadMaterial(cls) {
         float len = length(d);
         vec2 dir = len > 1e-3 ? d / len : vec2(1.0, 0.0);             // 屏幕切向
         vec2 nrm = vec2(-dir.y, dir.x);                               // 屏幕法向
-        vec2 offPx = nrm * (aOff.z * uW * uRoadPx * miter);           // 半宽（设备像素）
+        vec2 offPx = nrm * (aOff.z * uW * uRoadPx * miter * wVar);      // 半宽（设备像素；N31 手绘模式线宽起伏）
         c0.xy += offPx / (uViewport * 0.5) * c0.w;
         // 深度预偏置：ribbon 两个边缘共用中心线深度，俯视时近侧半边会落到地形后面。
         // 按「屏幕半宽对应的地面深度差」把片元往相机方向拉（只动深度，不动屏幕位置）。
@@ -1974,6 +1999,7 @@ function applyRoadPalette(sketchOn) {
     if (!st) return;
     m.uniforms.uColor.value.set(st.color);
     m.uniforms.uColor2.value.set(st.color2 || st.color);
+    if (m.uniforms.uSketch) m.uniforms.uSketch.value = sketchOn ? 1 : 0;   // N31：手绘墨线抖动开关
   });
 }
 
@@ -2327,6 +2353,13 @@ const ROADLABEL_STYLE = {
 const ROADLABEL_HALO_W = 3.8;   // 描边线宽：3.2 -> 3.8，亮底图（城区/水面反光）上字形不再被纹理吃掉
 const roadLabelFont = st => st.weight + ' ' + st.size + 'px "PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif';
 
+// N31：省级地图不显示高速公路的具体名称（省级尺度上太密、辨识度低），统一显示「高速」；
+//      地市视图与全国总览仍显示真实路名。
+function roadLabelGenericMode() {
+  if (!NATIONAL || !currentView) return false;
+  if (state.cityView) return false;
+  return currentView.code !== 'all';
+}
 function drawRoadLabels(w, h) {
   roadLabelStats.cand = 0; roadLabelStats.drawn = 0; roadLabelStats.names = []; roadLabelStats.boxes = [];
   if (!gctx || !RL.length) return;
@@ -2360,10 +2393,12 @@ function drawRoadLabels(w, h) {
     cand.push(r);
   }
   roadLabelStats.cand = cand.length;
+  const generic = roadLabelGenericMode();
   for (let i = 0; i < cand.length; i++) {
     const r = cand[i], st = ROADLABEL_STYLE[r.cls] || ROADLABEL_STYLE.secondary;
+    const txt = (generic && r.cls === 'motorway') ? '高速' : r.text;   // N31：省级高速只写「高速」
     gctx.font = skFont(roadLabelFont(st));
-    if (!r.tw) r.tw = gctx.measureText(r.text).width;
+    if (!r.tw || r._twTxt !== txt) { r.tw = gctx.measureText(txt).width; r._twTxt = txt; }
     const hw = r.tw / 2 + 4;
     const x = moving ? r.sx : Math.round(r.sx), y = moving ? r.sy : Math.round(r.sy);
     const top = y - st.size - 1, bot = y + 3;
@@ -2377,11 +2412,11 @@ function drawRoadLabels(w, h) {
     if (roadLabelStats.boxes.length < 800) roadLabelStats.boxes.push([x - hw, top, x + hw, bot]);
     gctx.lineWidth = ROADLABEL_HALO_W;
     gctx.strokeStyle = st.halo;
-    gctx.strokeText(r.text, x, y);
+    gctx.strokeText(txt, x, y);
     gctx.fillStyle = st.color;
-    gctx.fillText(r.text, x, y);
+    gctx.fillText(txt, x, y);
     roadLabelStats.drawn++;
-    if (roadLabelStats.names.length < 800) roadLabelStats.names.push([r.cls, r.lon, r.lat, r.text, x, y]);
+    if (roadLabelStats.names.length < 800) roadLabelStats.names.push([r.cls, r.lon, r.lat, txt, x, y]);
   }
 }
 
@@ -3502,6 +3537,141 @@ function buildPins() {
   });
 }
 
+/* ---------- N31：地市视图 5A 手绘景点图标（data/spoticons.js 懒加载分片） ---------- */
+const SPOT_ICON_PX = 54;                     // 图标屏幕高度（CSS px）：任何缩放下大小一致（画布 72px 内有效绘制约 60%）
+const SPOT_ICON_DY = 12;                    // 图标相对锚点下移（避开上方的文字标签）
+const tmpIconVec = new THREE.Vector3();      // 图标尺寸换算用的临时向量
+const SPOTICONS = { icons: {}, meta: null };  // 运行时已加载的图标表 { spotId: dataURI }
+let spotIconsLoading = null;
+const spotIconSprites = {};                   // spotId -> THREE.Sprite
+const spotIconWorld = {};                     // spotId -> {x,y,z} 世界坐标
+const fiveAPins = [];                         // 5A 图钉（地市视图内用图标替代原图钉）
+const spotIconGroup = new THREE.Group(); scene.add(spotIconGroup);   // 图标独立图层（不随图钉组隐藏）
+const spotIconEls = {};                     // spotId -> DOM <img>（与标签同一套定位逻辑，最可靠）
+const spotIconHost = (function () {
+  const h = document.createElement('div');
+  h.id = 'spotIcons';
+  h.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:520;overflow:hidden';
+  const lb = document.getElementById('labels');
+  if (lb && lb.parentNode) lb.parentNode.insertBefore(h, lb); else document.body.appendChild(h);
+  return h;
+})();
+let spotIconsHidden = false;
+function ensureSpotIcons(cb) {
+  const finish = () => {
+    if (SPOTICONS.icons && Object.keys(SPOTICONS.icons).length) buildSpotIcons();
+    if (cb) cb();
+  };
+  if (window.__SPOTICONS && window.__SPOTICONS.icons) {
+    SPOTICONS.icons = window.__SPOTICONS.icons;
+    if (window.__SPOTICONS.meta) SPOTICONS.meta = window.__SPOTICONS.meta;
+    return finish();
+  }
+  const url = window.__SPOTICONS_URL;
+  if (!url) return;
+  if (spotIconsLoading) { spotIconsLoading.then(finish, () => {}); return; }
+  spotIconsLoading = new Promise((res, rej) => {
+    const sc = document.createElement('script');
+    sc.src = url;
+    sc.onload = () => {
+      const d = window.__SPOTICONS;
+      if (d && d.icons) { SPOTICONS.icons = d.icons; if (d.meta) SPOTICONS.meta = d.meta; }
+      spotIconsLoading = null; res(d);
+    };
+    sc.onerror = () => { spotIconsLoading = null; rej(new Error('spoticons load failed')); };
+    document.head.appendChild(sc);
+  });
+  spotIconsLoading.then(finish, () => {});
+}
+function buildSpotIcons() {
+  const icons = SPOTICONS.icons || {};
+  if (!fiveAPins.length) pins.forEach(p => { if (p.spot && p.spot.level === '5A') fiveAPins.push(p); });
+  pins.forEach(p => {
+    if (!p || !p.spot || p.spot.level !== '5A') return;
+    if (spotIconSprites[p.spot.id]) return;
+    const uri = icons[p.spot.id];
+    if (!uri) return;
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const tex = new THREE.Texture(img);
+        tex.needsUpdate = true;
+        const spr = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: tex, transparent: true, depthWrite: false, depthTest: false
+        }));
+        const wp = p.world || { x: 0, y: 0, z: 0 };
+        spr.position.set(wp.x, wp.y, wp.z + 0.28);      // 贴地摆放（单位 = km；z = 高程轴）
+        spotIconWorld[p.spot.id] = { x: wp.x, y: wp.y, z: wp.z };
+        const el = document.createElement('img');
+        el.className = 'spoticon';
+        el.width = SPOT_ICON_PX; el.height = SPOT_ICON_PX;
+        el.style.width = SPOT_ICON_PX + 'px'; el.style.height = SPOT_ICON_PX + 'px';
+        el.alt = '';
+        el.src = uri;
+        el.style.display = 'none';
+        el.style.position = 'absolute';
+        el.style.left = '0'; el.style.top = '0';
+        el.style.pointerEvents = 'none';
+        spotIconHost.appendChild(el);
+        spotIconEls[p.spot.id] = el;
+        spotIconGroup.add(spr);
+        spr.renderOrder = 940;
+        spr.visible = false;
+        p.iconSpr = spr;
+        spotIconSprites[p.spot.id] = spr;
+      } catch (_) {}
+    };
+    img.onerror = () => {};
+    img.src = uri;
+  });
+}
+
+/* N31：图标图层逐帧更新（可见性 / 屏幕恒定尺寸 / 地市视图内隐藏 5A 原图钉） */
+function updateSpotIcons() {
+  const cityOn = !!state.cityView;
+  const vh = VIEW_H || window.innerHeight, vw = VIEW_W || window.innerWidth;
+  if (!cityOn) {
+    if (spotIconsHidden) return;
+    for (const id in spotIconSprites) spotIconSprites[id].visible = false;
+    for (const id in spotIconEls) spotIconEls[id].style.display = 'none';
+    for (const p of fiveAPins) {
+      if (p.head) p.head.visible = true;
+      if (p.cone) p.cone.visible = true;
+      if (p.headInk) p.headInk.visible = state.mapMode === 'sketch';
+      if (p.coneInk) p.coneInk.visible = state.mapMode === 'sketch';
+    }
+    spotIconsHidden = true;
+    return;
+  }
+  spotIconsHidden = false;
+  const k2 = 2 * Math.tan(camera.fov * Math.PI / 360) / Math.max(vh, 1);
+  for (const id in spotIconSprites) {
+    const s = spotIconSprites[id], w = spotIconWorld[id];
+    if (!w) continue;
+    const scr = screenOf({ x: w.x, y: w.y, z: w.z });
+    const on = scr.z < 1 && scr.x > -60 && scr.x < vw + 60 && scr.y > -60 && scr.y < vh + 60;
+    s.visible = on;
+    const el = spotIconEls[id];
+    if (el) {
+      if (on) {
+        el.style.display = 'block';
+        el.style.transform = 'translate(' + (scr.x - SPOT_ICON_PX / 2) + 'px,' + (scr.y - SPOT_ICON_PX / 2 + SPOT_ICON_DY) + 'px)';
+      } else el.style.display = 'none';
+    }
+    if (on) {
+      const dv = camera.position.distanceTo(tmpIconVec.set(w.x, w.y, w.z));
+      const si = SPOT_ICON_PX * k2 * dv;
+      s.scale.set(si, si, 1);
+    }
+  }
+  for (const p of fiveAPins) {
+    if (p.head) p.head.visible = false;
+    if (p.cone) p.cone.visible = false;
+    if (p.headInk) p.headInk.visible = false;
+    if (p.coneInk) p.coneInk.visible = false;
+  }
+}
+
 /* ---------- 标签 DOM ---------- */
 const labelHost = document.getElementById('labels');
 function buildLabels() {
@@ -4512,11 +4682,13 @@ function tick() {
         if (dx * dx + dy * dy < rr * rr) return hide();
       }
     }
+      // N31：地市视图下 5A 景点用手绘图标替代原图钉（head/cone 隐藏，地面环保留）
     pinBoxes.push([s.x, s.y, r]);
       p.g.visible = true; p.screen.vis = true;
       cand.push(p);
     });
   }
+  updateSpotIcons();                 // N31：5A 手绘图标图层逐帧更新
   // 名称闸门：镜头没放大时只显示等级徽标（4A/3A…），推近到一定倍数后才显示景区名称，
   // 免得几百个名称标签把地图糊住；等级越高，名称出现得越早。
   const NAME_GATE = state.nameGateNow;   // N23：与 LV_GATE 同步，放出的景点同时显示名称
@@ -5132,6 +5304,8 @@ async function boot() {
     play: playTour, pause: pauseTour, goto: i => selectSpot(state.order[i], true),
     step: step, order: state.order, index: () => state.order.indexOf(state.active)
   };
+  // N31：5A 手绘图标图层挂到 __app（window.__app 在 boot() 内才创建，此处再挂）
+  if (window.__app && window.__app.layers && !window.__app.layers.spotIcons) window.__app.layers.spotIcons = SPOT_ICON_LAYER;
   window.__READY = true;
 }
 
@@ -5140,4 +5314,40 @@ boot().catch(err => {
   const l = document.getElementById('loading');
   if (l) l.innerHTML = `<p style="color:#f4a261">加载失败：${err && err.message ? err.message : err}</p>`;
 });
+  /* ---------- N31：手绘路网 / 省级路名 / 5A 手绘景点图标 —— 对外探针接口 ---------- */
+  const SPOT_ICON_LAYER = {
+        present: !!(window.__SPOTICONS && window.__SPOTICONS.icons),
+        meta: () => (SPOTICONS.meta || null),
+        count: () => Object.keys(SPOTICONS.icons || {}).length,
+        sprites: () => Object.keys(spotIconSprites).length,
+        ensure: (cb) => ensureSpotIcons(cb),
+        cityActive: () => !!state.cityView,
+        visible: () => Object.keys(spotIconEls).filter(id => spotIconEls[id].style.display === 'block').length,
+        spriteVisible: () => pins.filter(p => p.iconSpr && p.iconSpr.visible && p.g.visible && p.screen.vis).length,
+        debug: () => {
+          const out = { total: pins.length, withIcon: 0, onScreen: [], screenIcons: 0, fiveAOnScreen: 0 };
+          pins.forEach(p => {
+            if (!p.iconSpr) return;
+            out.withIcon++;
+            if (p.screen.vis) {
+              out.screenIcons++;
+              if (p.spot.level === '5A') out.fiveAOnScreen++;
+              if (out.onScreen.length < 12) out.onScreen.push({
+                id: p.spot.id, name: p.spot.name, level: p.spot.level, gvis: p.g.visible,
+                svis: p.screen.vis, iconVis: p.iconSpr.visible, scale: p.iconSpr.scale.x,
+                sx: p.screen.x, sy: p.screen.y
+              });
+            }
+          });
+          return out;
+        }
+  };
+  try {
+    window.__n31 = {
+      mapMode: () => state.mapMode,
+      roadLabelGeneric: () => roadLabelGenericMode(),
+      sketchRoads: () => roadMatList.map(m => (m.uniforms.uSketch ? m.uniforms.uSketch.value : -1)),
+      wobblePx: () => (roadMatList[0] && roadMatList[0].uniforms.uWobblePx ? roadMatList[0].uniforms.uWobblePx.value : -1)
+    };
+  } catch (_) {}
 })();

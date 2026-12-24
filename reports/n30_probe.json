@@ -1,21 +1,26 @@
 {
-  "pass": 26,
-  "total": 26,
+  "pass": 32,
+  "total": 32,
   "results": [
     {
-      "name": "A1 #baseSeg 三按钮 map/sat/sketch",
+      "name": "A1 #baseSeg 三按钮 sketch/map/sat（N31：手绘在第一位）",
       "ok": true,
-      "extra": "[\"map\",\"sat\",\"sketch\"]"
+      "extra": "[\"sketch\",\"map\",\"sat\"]"
     },
     {
       "name": "A2 含「手绘」文案",
       "ok": true,
-      "extra": "🗺 地图 | 🛰 卫星 | 🖌 手绘"
+      "extra": "🖌 手绘 | 🗺 地图 | 🛰 卫星"
     },
     {
-      "name": "A3 初始高亮 map",
+      "name": "A3 初始高亮 sketch（N31 默认手绘视图）",
       "ok": true,
-      "extra": "map"
+      "extra": "sketch"
+    },
+    {
+      "name": "L1 启动默认底图 = 手绘（cfg.baseMode）",
+      "ok": true,
+      "extra": "{\"mode\":\"sketch\",\"kind\":\"sketch\",\"sketch\":1,\"body\":\"sketch-mode\"}"
     },
     {
       "name": "B1 地图基线 kind=clean(uSketch=0)",
@@ -26,6 +31,11 @@
       "name": "B0 基线画面已稳定（连续两次色差 < 0.5）",
       "ok": true,
       "extra": "stable=true d=0.00 tries=0"
+    },
+    {
+      "name": "L2 省级视图高速路名统一显示「高速」",
+      "ok": true,
+      "extra": "{\"generic\":true,\"drawn\":27,\"mwCount\":27,\"mwTexts\":[\"高速\"],\"trunkTexts\":[]}"
     },
     {
       "name": "B2 卫星模式 uSat=1 / uSketch=0 / kind=sat",
@@ -45,27 +55,32 @@
     {
       "name": "C1 手绘中心区偏暖（R>B）",
       "ok": true,
-      "extra": "{\"r\":128.1,\"g\":108.4,\"b\":79.7}"
+      "extra": "{\"r\":127.5,\"g\":107.7,\"b\":78.8}"
     },
     {
       "name": "C2 手绘 vs 地图 色差 > 18",
       "ok": true,
-      "extra": "dist=24.4"
+      "extra": "dist=25.3"
     },
     {
       "name": "C3 手绘 vs 卫星 色差 > 18",
       "ok": true,
-      "extra": "dist=64.7"
+      "extra": "dist=67.3"
     },
     {
       "name": "C4 地图 vs 卫星 仍互不相同（模式互不干扰）",
       "ok": true,
-      "extra": "dist=50.9"
+      "extra": "dist=52.2"
     },
     {
       "name": "D1 手绘公路 motorway 芯色 = #fff3d4",
       "ok": true,
       "extra": "#fff3d4"
+    },
+    {
+      "name": "L3 手绘模式路网 uSketch 全为 1（墨线抖动生效）",
+      "ok": true,
+      "extra": "[1,1,1,1,1]"
     },
     {
       "name": "E1 切回地图：uSketch=0 / body 类清除 / kind=clean",
@@ -76,6 +91,11 @@
       "name": "E2 切回地图恢复原公路配色 #fff0ea",
       "ok": true,
       "extra": "#fff0ea"
+    },
+    {
+      "name": "L3b 地图模式路网 uSketch 全为 0（地图 / 卫星像素零改动）",
+      "ok": true,
+      "extra": "[0,0,0,0,0]"
     },
     {
       "name": "K1 手绘：县道 / 支路 / 街巷不画（LOD 系数 0 且无可见网格）",
@@ -118,6 +138,16 @@
       "extra": "{\"mode\":\"sketch\",\"sketch\":1,\"kind\":\"sketch\",\"cur\":{\"adcode\":\"410200\",\"code\":\"henan-kaifeng\",\"name\":\"开封市\",\"disp\":\"开封\",\"parent\":\"henan\",\"view\":{\"lon\":114.3635,\"lat\":34.6071,\"dist\":170,\"pitch\":1.5707963267948966}},\"pins\":32}"
     },
     {
+      "name": "F2 深链地市视图已生效（开封市 410200）",
+      "ok": true,
+      "extra": "{\"adcode\":\"410200\",\"code\":\"henan-kaifeng\",\"name\":\"开封市\",\"disp\":\"开封\",\"parent\":\"henan\",\"view\":{\"lon\":114.3635,\"lat\":34.6071,\"dist\":170,\"pitch\":1.5707963267948966}}"
+    },
+    {
+      "name": "L4 地市视图 5A 手绘图标已加载并显示",
+      "ok": true,
+      "extra": "{\"count\":359,\"sprites\":359,\"visible\":1,\"city\":true}"
+    },
+    {
       "name": "G1 全国总览手绘生效",
       "ok": true,
       "extra": "{\"mode\":\"sketch\",\"kind\":\"sketch\",\"stat\":\"7809 站 · 390 城市 · 中国 · 3D 旅行地图\"}"
@@ -135,23 +165,23 @@
   ],
   "avg": {
     "map": {
-      "r": 117.93954123590225,
-      "g": 116.12055529448621,
-      "b": 100.49533012218045,
+      "r": 117.67900219298245,
+      "g": 116.33203614505013,
+      "b": 100.52446056547619,
       "w": 1600,
       "h": 950
     },
     "sat": {
-      "r": 150.088086427005,
-      "g": 140.74127212562658,
-      "b": 131.29849526159148,
+      "r": 150.68973703790726,
+      "g": 141.60222822681703,
+      "b": 132.12749158051378,
       "w": 1600,
       "h": 950
     },
     "sketch": {
-      "r": 128.09886043233084,
-      "g": 108.42208548715539,
-      "b": 79.72996455983709,
+      "r": 127.52967868890977,
+      "g": 107.7250744047619,
+      "b": 78.84075912437343,
       "w": 1600,
       "h": 950
     }
