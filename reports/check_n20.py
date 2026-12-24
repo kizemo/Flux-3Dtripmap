@@ -4,7 +4,7 @@
 检查：
   1) 资产 hkmo_rankings.json：4 榜单 / 28 精选景点 / 引用完整 / 坐标合法
   2) 资产 hk_trails.json：10 段 / 1087 点 / 官方 100.0 km / 几何 ≈100.98 km / 坐标在香港 bbox
-  3) spots.json：7797 站、hkmo_rank 28 条、被替代 3 条已移除、hk-217 麦理浩径 + 别名
+  3) spots.json：7809 站、hkmo_rank 28 条、被替代 3 条已移除、hk-217 麦理浩径 + 别名
   4) views.json：sh 视图 filter.provCities（江西只留上饶）；按 filter 计算的可见数 = 2872
   5) 构建产物 dist/cn：壳内 __HKMO_RANKINGS / __TRAILS_META / __TRAILS_URL(?v=)、trails.js 分片懒加载
   6) 源码：app.js（viewAll 留在当前区域、viewHit provCities、rankHit、ROAD_STYLE.trail、ensureTrails）、
@@ -111,7 +111,7 @@ def main():
     sd = json.load(open(os.path.join(ROOT, "regions", "cn", "spots.json"), encoding="utf-8"))
     spots = sd["spots"]
     by = {s["id"]: s for s in spots}
-    ck("spots.json 总数 7797（N16 7772 - 3 替代 + 28 精选）", len(spots) == 7797, len(spots))
+    ck("spots.json 总数 7809（N16 7772 - 3 替代 + 28 精选 + N29 开封古迹 12）", len(spots) == 7809, len(spots))
     ck("srcRegion=hkmo_rank 28 条、hkmo_tw 248 条、香港 78 / 澳门 32",
        sum(1 for s in spots if s.get("srcRegion") == "hkmo_rank") == 28 and
        sum(1 for s in spots if s.get("srcRegion") == "hkmo_tw") == 248 and

@@ -275,6 +275,8 @@ regions/cn/
 
 ---
 
+30. **N29 开封古迹景点补充（2026-12-24，已提交 / 推送 / 部署）**：用户反馈开封缺少「繁塔」「朱仙镇」等古迹；新增 `build_cn/make_cn_kf_heritage.py` + `regions/cn/assets/kaifeng_heritage.json`（繁塔 / 朱仙镇 / 朱仙镇岳飞庙 / 朱仙镇清真寺 / 州桥及汴河遗址 / 开封博物馆 / 镇河铁犀 / 开封东大寺 / 刘青霞故居 / 双龙巷 / 开封鼓楼 / 大梁门，共 12 条，OSM 坐标、国保/省保/开封文旅局口径），`build_cn/merge_kf_heritage.py` 追加式并入 `regions/cn/spots.json`（全国 `7,797 → 7,809`、河南 `337 → 349`、开封 `20 → 32`）；重跑 `make_cn_cities.py` 更新 `spotCity`；更新 `n1/n6/n16/n20/n21/online_verify/check_n20` 硬编码计数；新增 `reports/n29_probe.mjs` **15/15 PASS**；回归 `n28` 20/20、`n27` 29/29、`n1` 29/29、`n6` 27/27 等全绿。重建 `dist/cn`（80 分片），同步 APP 重打包。**下一阶段 N30：手绘底图视图**。
+
 ## 10. 执行顺序建议（下一棒）
 
 1. （已完成）N1 景点合入 + 视图按省过滤 + 全国尺度阈值，门禁 29/29 + 20/20。
