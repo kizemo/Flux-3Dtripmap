@@ -105,16 +105,13 @@ py -3 -X utf8 shared/build.py cn
 - 州桥遗址与开封府/大相国寺直线距离 <1 km，但景点主题不同，不影响展示。
 - 繁塔与北宋东京城遗址直线距离仅 30 m，二者都属国保单位但主题不同，数据上分别保留。
 
-## 7. 下一步（N30）
+## 7. 下一步（N30）——已完成
 
-用户已提出下一阶段需求：在「地图」「卫星」视图之外，新增「手绘」底图视图。参考图位于：
-`C:\Users\Duanyi\.workbuddy-ai\clipboard-images\clipboard-2026-12-23T13-13-14-190Z-b603fdc3.jpg`。
+**N30 手绘底图视图已完成并上线**（构建 → 调参 round1-4 → 门禁 → 回归 → APP 重打包 → 部署 aiec.fun → 线上验收），本轮按白名单提交并推送。
 
-实现思路（待细化）：
-- 模板：`#baseSeg` 增加 `data-mode="sketch"` 按钮
-- 运行时：`state.mapMode` 增加 `'sketch'`，`setBaseMode`/`desiredBaseKind`/`applyBaseTexture` 扩展
-- 着色器：新增 `uSketch` uniform，切换为手绘配色（纸张/羊皮纸、柔和水彩、弱化晕渲、描边加粗）
-- 资产：考虑生成 `atlas_sketch.jpg` 或运行时 Canvas 滤镜处理 `atlas_clean.jpg`
-- 交互/图层：路网/铁路/徒步在手绘模式下改用描边/虚线手绘风格
-- 门禁：新增 `reports/n30_probe.mjs`
-- 部署：同步 `dist/cn` 与 APP 重打包
+- 终态交接：`docs/handoff-2026-12-24-n30-sketch-final.md`（实现锚点、门禁实测值、部署回执、已知差距、下一阶段候选）
+- 开工交接（已加「已过时」横幅，其调参方向经核实不成立）：`docs/handoff-2026-12-24-n30-sketch-base.md`
+- 门禁：`reports/n30_probe.mjs` 线上 20/20、本地 20/20；`reports/n30_style_probe.mjs` 21/21；回归 `n28` 20/20、`n27` 29/29、`n25` 23/23、`n7` 32/32、`n0` TOTAL=31 FAIL=0；线上 `reports/online_verify.mjs` 39/39
+- 部署：`build/deploy_aiec.py --region cn` 上传 81 文件、远端 sha256 全 OK；`build/_purge_cf.py` 清 Cloudflare 缓存成功
+- 待用户拍板：最终观感（本轮模型不能看图，图像理解结论与程序化实测冲突）
+- 下一阶段候选（需授权）：手绘路网降密、3D 手绘地标模型、纸纹随镜头移动、真机 GPU 帧率复测

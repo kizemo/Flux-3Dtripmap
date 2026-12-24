@@ -1,0 +1,129 @@
+{
+  "pass": 20,
+  "total": 20,
+  "results": [
+    {
+      "name": "A1 #baseSeg 三按钮 map/sat/sketch",
+      "ok": true,
+      "extra": "[\"map\",\"sat\",\"sketch\"]"
+    },
+    {
+      "name": "A2 含「手绘」文案",
+      "ok": true,
+      "extra": "🗺 地图 | 🛰 卫星 | 🖌 手绘"
+    },
+    {
+      "name": "A3 初始高亮 map",
+      "ok": true,
+      "extra": "map"
+    },
+    {
+      "name": "B1 地图基线 kind=clean(uSketch=0)",
+      "ok": true,
+      "extra": "{\"mode\":\"map\",\"kind\":\"clean\",\"want\":\"clean\",\"sat\":0,\"sketch\":0,\"cls\":\"\"}"
+    },
+    {
+      "name": "B0 基线画面已稳定（连续两次色差 < 0.5）",
+      "ok": true,
+      "extra": "stable=true d=0.00 tries=0"
+    },
+    {
+      "name": "B2 卫星模式 uSat=1 / uSketch=0 / kind=sat",
+      "ok": true,
+      "extra": "{\"mode\":\"sat\",\"kind\":\"sat\",\"sat\":1,\"sketch\":0}"
+    },
+    {
+      "name": "B3 手绘模式：mapMode=sketch / uSketch=1 / uSat=0 / kind=sketch",
+      "ok": true,
+      "extra": "{\"mode\":\"sketch\",\"kind\":\"sketch\",\"sat\":0,\"sketch\":1}"
+    },
+    {
+      "name": "B4 body.sketch-mode 与按钮高亮",
+      "ok": true,
+      "extra": "sketch-mode / sketch"
+    },
+    {
+      "name": "C1 手绘中心区偏暖（R>B）",
+      "ok": true,
+      "extra": "{\"r\":129.7,\"g\":109.6,\"b\":80.5}"
+    },
+    {
+      "name": "C2 手绘 vs 地图 色差 > 18",
+      "ok": true,
+      "extra": "dist=24.1"
+    },
+    {
+      "name": "C3 手绘 vs 卫星 色差 > 18",
+      "ok": true,
+      "extra": "dist=63.0"
+    },
+    {
+      "name": "C4 地图 vs 卫星 仍互不相同（模式互不干扰）",
+      "ok": true,
+      "extra": "dist=50.9"
+    },
+    {
+      "name": "D1 手绘公路 motorway 芯色 = #fff3d4",
+      "ok": true,
+      "extra": "#fff3d4"
+    },
+    {
+      "name": "E1 切回地图：uSketch=0 / body 类清除 / kind=clean",
+      "ok": true,
+      "extra": "{\"mode\":\"map\",\"kind\":\"clean\",\"sat\":0,\"sketch\":0,\"cls\":\"\",\"road\":\"#fff0ea\"}"
+    },
+    {
+      "name": "E2 切回地图恢复原公路配色 #fff0ea",
+      "ok": true,
+      "extra": "#fff0ea"
+    },
+    {
+      "name": "E3 切回地图后画面与基线一致（色差 < 3）",
+      "ok": true,
+      "extra": "dist=0.00 stable=true d=0.00"
+    },
+    {
+      "name": "F1 深链地市视图 + 手绘仍生效",
+      "ok": true,
+      "extra": "{\"mode\":\"sketch\",\"sketch\":1,\"kind\":\"sketch\",\"cur\":{\"adcode\":\"410200\",\"code\":\"henan-kaifeng\",\"name\":\"开封市\",\"disp\":\"开封\",\"parent\":\"henan\",\"view\":{\"lon\":114.3635,\"lat\":34.6071,\"dist\":170,\"pitch\":1.5707963267948966}},\"pins\":32}"
+    },
+    {
+      "name": "G1 全国总览手绘生效",
+      "ok": true,
+      "extra": "{\"mode\":\"sketch\",\"kind\":\"sketch\",\"stat\":\"7809 站 · 390 城市 · 中国 · 3D 旅行地图\"}"
+    },
+    {
+      "name": "G2 全国总览手绘陆地仍是羊皮纸（亮部 R>B+25 且暖色占比 > 0.6）",
+      "ok": true,
+      "extra": "{\"litFrac\":0.249,\"r\":138.3,\"g\":113.5,\"b\":83.5,\"warmFrac\":0.83}"
+    },
+    {
+      "name": "H1 console error = 0",
+      "ok": true,
+      "extra": "[]"
+    }
+  ],
+  "avg": {
+    "map": {
+      "r": 117.93954123590225,
+      "g": 116.12055529448621,
+      "b": 100.49533012218045,
+      "w": 1600,
+      "h": 950
+    },
+    "sat": {
+      "r": 150.088086427005,
+      "g": 140.74127212562658,
+      "b": 131.29849526159148,
+      "w": 1600,
+      "h": 950
+    },
+    "sketch": {
+      "r": 129.69649710213034,
+      "g": 109.59846393327068,
+      "b": 80.48022889254386,
+      "w": 1600,
+      "h": 950
+    }
+  }
+}

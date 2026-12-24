@@ -14,6 +14,9 @@ html,body{height:100%;overflow:hidden;background:#0a1622;
   radial-gradient(120% 90% at 50% 8%,#1d4a6b 0%,#123047 38%,#0a1622 78%);
   background-color:#0a1622}
 canvas#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+/* N30 手绘视图：页面夜空换成深墨青（参考图的深海蓝黑），顶栏渐变与面板也跟着压暗一点 */
+body.sketch-mode #app{background:radial-gradient(120% 90% at 50% 8%,#0d2a2f 0%,#0b1f25 42%,#061216 82%);background-color:#061216}
+body.sketch-mode #topbar{background:linear-gradient(180deg,rgba(4,10,14,.94),rgba(4,10,14,.30) 70%,transparent)}
 canvas#gl.dragging{cursor:grabbing}
 /* 需求 3（2026-12-16）：地图层整体禁止浏览器原生文字选区 —— 左键拖动不再误选中标签文字。
    面板（侧栏 / 详情 / 图层 / 顶栏）不在此列，正文仍可正常选中复制。 */
@@ -316,3 +319,24 @@ canvas#geo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   text-decoration:none;cursor:pointer;padding:2px 6px;border-radius:6px;white-space:nowrap;transition:.15s;
   text-shadow:0 1px 2px rgba(0,0,0,.75)}
 #mapNote:hover{color:rgba(255,224,178,.92);background:rgba(8,22,36,.72)}
+
+/* ---------- N30 手绘视图：DOM 标签换成羊皮纸 + 墨线风格（仅 sketch 模式；地图 / 卫星零改动） ---------- */
+body.sketch-mode .lbl{font-family:"STKaiti","KaiTi","楷体","FangSong","仿宋","Songti SC",serif;
+  background:rgba(247,238,212,.93);color:#3a2412;border:1.5px solid #5b3a1e;border-radius:3px;
+  box-shadow:1px 1px 0 rgba(58,36,18,.55);letter-spacing:.5px}
+body.sketch-mode .lbl:hover{background:#fdf6e2;border-color:#2a1606}
+body.sketch-mode .lbl.tiny{opacity:.92}
+body.sketch-mode .lbl.act{background:#b5651d;color:#fff7e6;border-color:#2a1606;box-shadow:2px 2px 0 rgba(42,22,6,.7)}
+body.sketch-mode .lbl.peak{background:rgba(236,222,188,.92);color:#4a2c14;border-color:#6b4423}
+body.sketch-mode .lbl.peakname{background:rgba(122,84,44,.95);color:#fdf3d8;border-color:#2a1606;box-shadow:1px 1px 0 rgba(42,22,6,.6)}
+body.sketch-mode .lbl.peakname.range{background:rgba(104,68,32,.96);border-color:#221204}
+body.sketch-mode .lbl.peakname:hover,body.sketch-mode .lbl.peakname.pkhover{background:#8a5a2c;border-color:#221204}
+body.sketch-mode .lbl.watername.lake{background:rgba(26,78,82,.92);color:#eaf6f1;border-color:#0f3236;box-shadow:1px 1px 0 rgba(15,50,54,.6)}
+body.sketch-mode .lbl.watername.river{background:rgba(36,92,96,.88);color:#e3f2ee;border-color:#143b3f;box-shadow:1px 1px 0 rgba(20,59,63,.55)}
+body.sketch-mode .lbl.edge{background:#c9802b;color:#2a1606;border-color:#2a1606}
+body.sketch-mode .lv{box-shadow:none;border:1px solid rgba(58,36,18,.55);font-family:"STKaiti","KaiTi","楷体",serif}
+body.sketch-mode .lv5{background:#b5651d;color:#fff7e6}
+body.sketch-mode .lv4{background:#9c4a2a;color:#fff2e0}
+body.sketch-mode .lv3{background:#3f7f82;color:#f2fbfa}
+body.sketch-mode .lv2{background:#b9a98a;color:#2a1606}
+body.sketch-mode .lv1{background:#d8ccb2;color:#3a2412}

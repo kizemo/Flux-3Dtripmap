@@ -33,10 +33,70 @@ const HYPO_GLSL = (function () {
   s += '        return c;' + '\n' + '      }';
   return s;
 })();
+/* N30 手绘视图海拔设色：复用同一批 elevBands 阈值，换成羊皮纸 / 赭石 / 青绿的手绘色带 */
+const HYPO_SKETCH_GLSL = (function () {
+  const f = v => (Math.round(v * 1000) / 1000).toFixed(3);
+  const vec = c => 'vec3(' + c.map(f).join(',') + ')';
+  let s = '      vec3 hypoS(float h){' + '\n' + '        vec3 c = ' + vec(CFG.elevSketchColor || [0.50, 0.66, 0.44]) + ';' + '\n';
+  (CFG.elevSketchBands || []).forEach((b) => {
+    s += '        c = mix(c, ' + vec(b[2]) + ', smoothstep(' + f(b[0]) + ', ' + f(b[1]) + ', h));' + '\n';
+  });
+  s += '        return c;' + '\n' + '      }';
+  return s;
+})();
+/* ---------- N30 手绘模式：canvas 注记与图钉手绘化（仅 sketch 生效；map / sat 像素与配色零改动） ---------- */
+const SK_SANS = '"STKaiti","KaiTi","楷体","FangSong","仿宋","Songti SC",serif';
+const SK_INK_FILL = '#3a2412', SK_INK_HALO = 'rgba(250,240,214,.92)';
+function skFont(f) {
+  if (state.mapMode !== 'sketch' || typeof f !== 'string') return f;
+  const i = f.indexOf('px ');
+  return i < 0 ? f : f.slice(0, i + 3) + SK_SANS;
+}
+function skPatchTextCtx(c) {
+  if (!c || c.__skPatched || typeof c.fillText !== 'function') return;
+  c.__skPatched = true;
+  const ft = c.fillText.bind(c), st = c.strokeText.bind(c);
+  c.fillText = function (t, x, y) {
+    if (state.mapMode !== 'sketch') return ft(t, x, y);
+    const keep = c.fillStyle; c.fillStyle = SK_INK_FILL;
+    try { return ft(t, x, y); } finally { c.fillStyle = keep; }
+  };
+  c.strokeText = function (t, x, y) {
+    if (state.mapMode !== 'sketch') return st(t, x, y);
+    const keep = c.strokeStyle; c.strokeStyle = SK_INK_HALO;
+    try { return st(t, x, y); } finally { c.strokeStyle = keep; }
+  };
+}
+const SK_PIN = { head: 0x8a3f1c, cone: 0x5b3a1e, halo: 0x2a1606, ring: 0x5b3a1e, beam: 0xb9772f };
+function applyPinSketchStyle(on) {
+  if (!Array.isArray(pins)) return;
+  pins.forEach(p => {
+    const set = (m, hex, blend) => {
+      if (!m || !m.material || !m.material.color) return;
+      if (m.userData.skBase === undefined) {
+        m.userData.skBase = m.material.color.clone();
+        m.userData.skBlend = m.material.blending;
+      }
+      if (on) {
+        m.material.color.setHex(hex);
+        if (blend !== undefined) m.material.blending = blend;
+      } else {
+        m.material.color.copy(m.userData.skBase);
+        m.material.blending = m.userData.skBlend;
+      }
+      if (m.material.blending !== undefined) m.material.needsUpdate = true;
+    };
+    set(p.head, SK_PIN.head); set(p.cone, SK_PIN.cone);
+    set(p.halo, SK_PIN.halo, THREE.NormalBlending);
+    set(p.ring, SK_PIN.ring); if (p.ring2) set(p.ring2, SK_PIN.ring);
+    set(p.beam, SK_PIN.beam);
+  });
+}
 const SPOTS = window.__SPOTS || [], TIERS = window.__TIERS || {};
 const PHOTOS = window.__PHOTOS || {};
 const ATLAS_URL = window.__ATLAS, ELEV = window.__ELEV;
 const CLEAN_URL = window.__ATLAS_CLEAN || null;  // 无路无字的矢量渲染底图（make_cleanbase.py）
+const SKETCH_URL = window.__ATLAS_SKETCH || null; // N30：手绘底图（运行时由 clean 底图改造：暖调纸感 + 轻微笔触抖动；缺省退回 clean）
 const REGION = window.__REGION || null;  // 行政区划边界并集（regions/<code>/assets/admin_region.json，make_region*.py 生成）
 let ROADS = window.__ROADS || null;      // 公路网图层（make_layers.py：OpenFreeMap 矢量瓦片）；全国图为分片懒加载，故用 let
 let ROADS_LOW = window.__ROADS_LOW || null;   // N10：县道分片（roads_low.js，仅 secondary），推到县道 LOD 距离内才按需加载
@@ -234,6 +294,7 @@ const uni = {
   uSeaGate: { value: NATIONAL ? 1 : 0 }, // N22：全国图按闸门裁剪（z9 高清水系里粗网格未解析的小河道 gate=0，不能被误判为海）
   uSeaFadeLo: { value: NATIONAL ? 0.2 : 0.3462 }, // N22：渐变带起点 = D_GRAD_LO / D_GRAD_HI（全国 8/40 km，单省 45/130 km）
   uSat: { value: 0 },                    // 1 = 卫星影像模式（提亮 / 提饱和 / 强晕渲 / 弱化分层设色）
+  uSketch: { value: 0 },                 // N30：1 = 手绘视图（暖色晕渲 + 墨线等高线 + 浅色海域 + 深色海岸线；0 = 原观感，保证 map/sat 像素不变）
   uMaskPrev: { value: null }, uMaskMix: { value: 1 },  // R3：区域切换遮罩交叉淡入（prev → cur）
   // N17：港澳局部高细节底图。uDetailRect = (u0,v0,u1,v1) 全国 UV 范围，uDetailOn=1 时在该范围内替换 uMap 采样。
   uDetail: { value: null }, uDetailRect: { value: new THREE.Vector4(0, 0, 0, 0) }, uDetailOn: { value: 0 },
@@ -294,8 +355,31 @@ function buildTerrain() {
       uniform vec2 uElevTexel; uniform float uElevScale; uniform vec2 uMetersPerTexel;
       uniform vec3 uSun; uniform float uTint; uniform float uShade; uniform float uVex;
       uniform vec3 uFog; uniform float uFogDensity; uniform float uMaskOn; uniform float uContour;
-      uniform float uBias; uniform float uBase; uniform float uSat; uniform float uSeaGate; uniform float uSeaFadeLo;
+      uniform float uBias; uniform float uBase; uniform float uSat; uniform float uSketch; uniform float uSeaGate; uniform float uSeaFadeLo;
       varying vec2 vUv; varying vec3 vW;
+      // ---- N30 手绘视图观感参数（uSketch=1 时生效；全部按 uSketch 加权混合，uSketch=0 时像素与原版一致）----
+      const vec3 SK_PAPER   = vec3(0.760, 0.690, 0.545);   // 底图整体染成暖黄羊皮纸
+      const float SK_SAT    = 0.70;                        // 底图饱和度（越接近 0 越像纯纸张）
+      const float SK_SHADE_LO = 0.30;                      // 晕渲暗面保留亮度（比卫星模式更「立」）
+      const float SK_SHADE_HI = 1.06;                      // 晕渲亮面上限
+      const float SK_INK    = 0.78;                        // 等高线墨线强度
+      const float SK_SEA_R  = 0.150, SK_SEA_G = 0.360, SK_SEA_B = 0.370;  // 手绘海域（青绿）
+      const float SK_LAND_R = 1.04, SK_LAND_G = 1.00, SK_LAND_B = 0.93;   // 受光面暖色偏移
+      // 屏幕空间导数：让手绘墨线 / 海岸线按像素而非按 UV 取宽（近看不出糊、远看不断）
+      float skLine(float v, float w){ return 1.0 - smoothstep(0.0, w, abs(v)); }
+      // N30 二轮：纸纹（细颗粒 + 低频色晕）与加宽墨线等高线；仅手绘分支调用
+      float skHash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+      float skNoise(vec2 p){
+        vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(skHash(i), skHash(i + vec2(1.0, 0.0)), f.x),
+                   mix(skHash(i + vec2(0.0, 1.0)), skHash(i + vec2(1.0, 1.0)), f.x), f.y);
+      }
+      float contourBandW(float h, float interval, float wmul){
+        float f = h / interval;
+        float w = max(fwidth(f), 1e-5) * wmul;
+        float d = abs(fract(f - 0.5) - 0.5) / w;
+        return 1.0 - smoothstep(0.0, 1.2, d);
+      }
       // ---- 卫星模式观感参数（uSat=1 时生效）----
       // 卫星底图只有一张（不再有「抹掉公路」的 satnoroads），色调 / 清晰度一律在这里调，
       // 构建期不对影像做任何像素级修补。
@@ -326,6 +410,7 @@ function buildTerrain() {
         return mix(prev, c, smoothstep(lo - 0.10*(hi-lo), lo + 0.10*(hi-lo), h));
       }
 ${HYPO_GLSL}
+${HYPO_SKETCH_GLSL}
       void main(){
         vec3 base = texture2D(uMap, vUv, uBias).rgb;            // 负 LOD 偏置：缩小时仍保持锐利
         // N17：港澳视图推近后，全国底图在该区域仅约 25×20 px。切到对应视图时改采样 z14 局部底图。
@@ -354,6 +439,25 @@ ${HYPO_GLSL}
         // 卫星影像里的水体是深蓝/黑，颜色判据不成立 ⇒ 卫星模式下不做水色处理。
         float blue = (base.b - base.r) * 255.0;
         float wat = smoothstep(6.0, 26.0, blue) * smoothstep(0.50, 0.66, base.b) * (1.0 - uSat);
+        // N30：手绘模式把底图（含高清水系 detail）先做成「暖调羊皮纸」：降饱和 + 染暖。
+        // 再做一层反相边缘增强，让水系 / 山谷保留手绘的粗墨线感。
+        if (uSketch > 0.5) {
+          vec3 skc = mix(vec3(lum), base, SK_SAT) * SK_PAPER * 1.28;
+          // 用简单拉普拉斯差分提取局部对比：把 OSM 水系/道路暗线转成深棕墨线，保留面积不过曝
+          vec3 nb = texture2D(uMap, vUv + vec2(uElevTexel.x * 2.0, 0.0), uBias).rgb;
+          vec3 sb = texture2D(uMap, vUv - vec2(uElevTexel.x * 2.0, 0.0), uBias).rgb;
+          vec3 eb = texture2D(uMap, vUv + vec2(0.0, uElevTexel.y * 2.0), uBias).rgb;
+          vec3 wb = texture2D(uMap, vUv - vec2(0.0, uElevTexel.y * 2.0), uBias).rgb;
+          float nbl = dot(nb, vec3(0.299, 0.587, 0.114));
+          float sbl = dot(sb, vec3(0.299, 0.587, 0.114));
+          float ebl = dot(eb, vec3(0.299, 0.587, 0.114));
+          float wbl = dot(wb, vec3(0.299, 0.587, 0.114));
+          float lap = clamp(abs(lum - (nbl + sbl + ebl + wbl) * 0.25) * 4.0, 0.0, 1.0);
+          float inkEdge = smoothstep(0.18, 0.55, lap);
+          skc = mix(skc, vec3(0.28, 0.16, 0.09), inkEdge * 0.55);
+          base = skc;
+          lum = dot(base, vec3(0.299, 0.587, 0.114));
+        }
         vec3 tinted = hypo(max(h, 2.0)) * mix(1.0, detail, 0.70 * uBase);
         // 不再用高程门槛挡设色：DEM 在长三角平原大量返回 0，门槛会把整片平原排除在设色之外。
         // 水面已由上面的底图蓝色判定，这里只需把水面排除。
@@ -361,6 +465,12 @@ ${HYPO_GLSL}
         // 卫星模式：分层设色只做 32% 的轻微叠色，影像本身才是主角
         float tintAmt = uTint * (1.0 - wat) * mix(1.0, SAT_TINT, uSat);
         vec3 col = mix(base, tinted, max(tintAmt, 1.0 - uBase));
+        // N30：手绘模式下改用暖色手绘色带（赭石 / 青绿），几乎不用底图混色（羊皮纸底图只留纸纹）。
+        // 同时强制压低 uBase 影响，让色带成为主色；并在陆地上加强墨线等高线（inkLine）。
+        if (uSketch > 0.5) {
+          vec3 skt = hypoS(max(h, 2.0)) * mix(1.0, detail, 0.26);
+          col = mix(base, skt, max(0.92 * uTint * (1.0 - wat), 0.78));
+        }
         float hl = elev(vUv - vec2(uElevTexel.x, 0.0));
         float hr = elev(vUv + vec2(uElevTexel.x, 0.0));
         float hd = elev(vUv - vec2(0.0, uElevTexel.y));
@@ -371,9 +481,11 @@ ${HYPO_GLSL}
         float relief = smoothstep(2.0, 45.0, h);              // 低丘也出立体感
         // 卫星模式：晕渲对比更强（暗面更暗、亮面更亮），山体更「立」
         float shLo = mix(0.42, SAT_SHADE_LO, uSat), shHi = mix(0.70, SAT_SHADE_HI, uSat);
+        if (uSketch > 0.5) { shLo = SK_SHADE_LO; shHi = SK_SHADE_HI; }
         float shade = mix(1.0, shLo + shHi * lam, uShade * relief);
         // 背光面偏冷、受光面偏暖：强化「山从图上立起来」的错觉
         vec3 lit = mix(vec3(0.86,0.92,1.05), vec3(1.04,1.01,0.96), smoothstep(0.25, 0.75, lam));
+        if (uSketch > 0.5) lit = mix(vec3(0.74, 0.78, 0.86), vec3(SK_LAND_R, SK_LAND_G, SK_LAND_B), smoothstep(0.25, 0.75, lam));
         col *= mix(vec3(1.0), shade * lit, relief);
         // 坡度压暗：陡坡略暗，沟谷自然变深（卫星模式下开启，平原几乎不受影响）
         float slope = length(vec2((hl-hr)/(2.0*mx), (hd-hu)/(2.0*my))) * uVex;
@@ -384,6 +496,24 @@ ${HYPO_GLSL}
         float cw = smoothstep(5.0, 45.0, h) * mix(1.0, SAT_CONTOUR, uSat);
         col *= 1.0 - 0.20 * cM * cw;
         col *= 1.0 - 0.38 * cX * cw;
+        // N30：手绘模式把等高线画成深棕墨线（细线 100 m / 粗线 500 m），并叠加一层细碎纸纹
+        if (uSketch > 0.5) {
+          // 纸纹：按高程纹理像素取样（细颗粒 2 texel + 两级低频色晕），镜头移动时不闪烁
+          vec2 gp = vUv / max(uElevTexel, vec2(1e-6));
+          vec2 sc = gl_FragCoord.xy;
+          float g1 = skHash(floor(sc * 0.5));                    // 屏幕细颗粒（2 px）
+          float g4 = skNoise(vec2(sc.x * 0.16, sc.y * 0.75));      // 横向纤维
+          float g2 = skNoise(gp / 22.0);
+          float g3 = skNoise(gp / 90.0);
+          col *= 1.0 + (g1 - 0.5) * 0.085 + (g4 - 0.5) * 0.075 + (g2 - 0.5) * 0.110 + (g3 - 0.5) * 0.130;
+          col = mix(col, col * vec3(1.06, 0.99, 0.88), clamp((g3 - 0.5) * 1.3 + 0.35, 0.0, 1.0));
+          // 深墨线等高线：100 m 细线加宽到 2.2 px、500 m 粗线 3.4 px
+          float hw = h + (skNoise(gp / 34.0) - 0.5) * uContour * 0.30;   // 手绘抖动
+          float cMs = contourBandW(hw, uContour, 3.0);
+          float cXs = contourBandW(hw, uContour * 5.0, 4.6);
+          float ink = smoothstep(0.20, 0.85, cMs) * 0.70 + smoothstep(0.20, 0.85, cXs) * 1.0;
+          col = mix(col, vec3(0.27, 0.16, 0.08), clamp(ink * SK_INK, 0.0, 0.92));
+        }
         // 2026-12-16 需求 5（海 → 内陆河流的过渡色带）：
         //   uSea.r = 海域闸门（开放水域核心 ∪ 核心周围 D_SEA_KM 内的水面；
         //            太湖 / 巢湖 / 鄱阳湖 / 洪泽湖 / 长江上游拿不到闸门 ⇒ 保持底图水色）。
@@ -404,10 +534,19 @@ ${HYPO_GLSL}
         // N22：全国图（uSeaGate=1）内陆河湖用底图水色（与 atlas_clean / z9 底图一致，高清水系更清晰）；
         // 单省图保持原内陆蓝（0.160,0.360,0.470）。
         vec3 wcol = mix(vec3(0.070,0.190,0.278), mix(vec3(0.160,0.360,0.470), vec3(0.667,0.827,0.875), uSeaGate), fade);
+        // N30：手绘模式的海域改成青绿手绘色，内陆河湖也从蓝改成青绿（与参考图一致）
+        if (uSketch > 0.5) wcol = mix(vec3(0.070, 0.190, 0.215), vec3(SK_SEA_R, SK_SEA_G, SK_SEA_B), fade);
         col = mix(col, mix(col*0.8 + wcol*0.35, wcol, 0.5), wat2*0.9);
         // 岸线仍由**全分辨率**底图水色判据 wat 决定（1 texel ≈ 0.12 km），
         // 1/4 降采样的闸门只负责「是不是海」，不再负责岸线 ⇒ 海岸线是底图原始精度，不渗色。
         float seaAmt = wat * gateMix * (1.0 - fade);   // wat 已含 (1.0 - uSat)：卫星模式不做水色处理
+        // N30：手绘海岸线描边 —— 用全分辨率底图水色判据的屏幕空间导数，在海岸线处画 1–2 px 深棕墨线。
+        // 只在遮罩内、非海域处生效；不改变 alpha（岸线透明度仍由 wat 决定），所以不会在边界外留痕。
+        if (uSketch > 0.5) {
+          float coastD = fwidth(wat);
+          float coast = smoothstep(0.02, 0.16, coastD);
+          col = mix(col, vec3(0.16, 0.11, 0.06), coast * 0.62);
+        }
         if (!gl_FrontFacing) col = mix(col, vec3(0.045,0.085,0.135), 0.88);  // 板底压暗，不透光
         float mPrev = smoothstep(0.47, 0.53, texture2D(uMaskPrev, vUv).r);
         float mCur = smoothstep(0.47, 0.53, texture2D(uMask, vUv).r);
@@ -422,7 +561,14 @@ ${HYPO_GLSL}
         float m = mix(mPrev, mCur, uMaskMix) * uMaskOn;
         float d = length(vW - cameraPosition);
         float fog = 1.0 - exp(-uFogDensity * d);
-        col = mix(col, uFog, clamp(fog, 0.0, 0.55));
+        if (uSketch > 0.5) {
+          // N30 四轮：手绘是「纸面」，不做深蓝空气透视 —— 全国总览雾量约 0.5，
+          // 深蓝雾会把羊皮纸陆地压成灰青（round3 实测陆地亮部仅 60/69/69）。
+          // 远景只做极轻的暖纸色统一，保留一点纵深；地图 / 卫星模式口径不变。
+          col = mix(col, vec3(0.86, 0.78, 0.62), clamp(fog * 0.22, 0.0, 0.22));
+        } else {
+          col = mix(col, uFog, clamp(fog, 0.0, 0.55));
+        }
         // 2026-12-16：alpha = 圈外遮罩 × 非海域。
         //   · 圈外（m=1）⇒ 0：范围外一律不显示，边界外的湖 / 河流自然消失（需求 3）；
         //   · 海域（seaAmt=1）⇒ 0：与遮罩区同色（需求 1）；
@@ -469,15 +615,16 @@ ${HYPO_GLSL}
   sg.setAttribute('uv', new THREE.Float32BufferAttribute(suv, 2));
   sg.setIndex(si);
   skirt = new THREE.Mesh(sg, new THREE.ShaderMaterial({
-    uniforms: { uMask: uni.uMask, uMaskPrev: uni.uMaskPrev, uMaskMix: uni.uMaskMix, uMaskOn: uni.uMaskOn, uColor: { value: new THREE.Color(0x0d2333) } },
+    uniforms: { uMask: uni.uMask, uMaskPrev: uni.uMaskPrev, uMaskMix: uni.uMaskMix, uMaskOn: uni.uMaskOn, uSketch: uni.uSketch,
+                uColor: { value: new THREE.Color(0x0d2333) }, uColorSk: { value: new THREE.Color(0x4a3520) } },
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `uniform sampler2D uMask; uniform sampler2D uMaskPrev; uniform float uMaskMix; uniform float uMaskOn; uniform vec3 uColor; varying vec2 vUv;
+    fragmentShader: `uniform sampler2D uMask; uniform sampler2D uMaskPrev; uniform float uMaskMix; uniform float uMaskOn; uniform float uSketch; uniform vec3 uColor; uniform vec3 uColorSk; varying vec2 vUv;
       void main(){
         float mPrev = smoothstep(0.47, 0.53, texture2D(uMaskPrev, vUv).r);
         float mCur = smoothstep(0.47, 0.53, texture2D(uMask, vUv).r);
         float m = mix(mPrev, mCur, uMaskMix) * uMaskOn;
         if (m > 0.999) discard;                       // 完全在范围外：不写深度、不留任何墨迹
-        gl_FragColor = vec4(uColor, 1.0 - m);
+        gl_FragColor = vec4(mix(uColor, uColorSk, uSketch), 1.0 - m);
       }`,
     transparent: true, depthWrite: true, side: THREE.DoubleSide,
     polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2
@@ -1058,7 +1205,7 @@ function drawProvinces(w, h) {
     if (sx < -40 || sx > w + 40 || sy < 40 || sy > h - 40) return;
     const isH = x === hov;
     const fs = isH ? 15.5 : 13.5;
-    gctx.font = (isH ? '700 ' : '600 ') + fs + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+    gctx.font = skFont((isH ? '700 ' : '600 ') + fs + 'px "PingFang SC","Microsoft YaHei",sans-serif');
     const tw = gctx.measureText(txt).width;
     const bx = moving ? sx : Math.round(sx), by = moving ? sy : Math.round(sy);
     const hw = tw / 2 + 3, hh = fs / 2 + 2;
@@ -1365,7 +1512,7 @@ function drawCities(w, h) {
       if (dup) return;
     }
     const fs = isH ? 15 : (isA ? 15.5 : 12.5);
-    gctx.font = (isH || isA ? '700 ' : '600 ') + fs + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+    gctx.font = skFont((isH || isA ? '700 ' : '600 ') + fs + 'px "PingFang SC","Microsoft YaHei",sans-serif');
     const tw = gctx.measureText(txt).width;
     const bx = moving ? sx : Math.round(sx), by = moving ? sy : Math.round(sy);
     const hw = tw / 2 + 3, hh = fs / 2 + 2;
@@ -1506,7 +1653,7 @@ function drawSouthSea(w, h) {
     const boxes = [];
     const put = (txt, x, y, fs, wt, color, halo, dot) => {
       if (x < 6 || x > w - 6 || y < 64 || y > h - 40) return false;
-      gctx.font = wt + ' ' + fs + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+      gctx.font = skFont(wt + ' ' + fs + 'px "PingFang SC","Microsoft YaHei",sans-serif');
       gctx.textAlign = 'center'; gctx.textBaseline = 'middle';
       const tw = gctx.measureText(txt).width, hw = tw / 2 + (dot ? 9 : 3), hh = fs / 2 + 2.5;
       const X = moving ? x : Math.round(x), Y = moving ? y : Math.round(y);
@@ -1550,7 +1697,7 @@ function drawSouthSeaInset() {
   if (insetShown !== show) { insetCv.style.display = show ? 'block' : 'none'; insetShown = show; }
   southSeaStats.inset = show;
   if (!show) return;
-  if (!insetCtx) insetCtx = insetCv.getContext('2d');
+  if (!insetCtx) { insetCtx = insetCv.getContext('2d'); skPatchTextCtx(insetCtx); }
   const g = insetCtx, W = 178, H = 226, dpr = Math.min(window.devicePixelRatio || 1, 2);
   if (insetCv.width !== Math.round(W * dpr) || insetCv.height !== Math.round(H * dpr)) {
     insetCv.width = Math.round(W * dpr); insetCv.height = Math.round(H * dpr);
@@ -1565,7 +1712,7 @@ function drawSouthSeaInset() {
   const ox = padL, oy = padT;
   const px = lon => ox + (lon - INSET_BB[0]) * sx, py = lat => oy + (m1 - mercY(lat)) * sy;
   // 标题 + 底部提示
-  g.font = '600 11px "PingFang SC","Microsoft YaHei",sans-serif';
+  g.font = skFont('600 11px "PingFang SC","Microsoft YaHei",sans-serif');
   g.textAlign = 'left'; g.textBaseline = 'middle';
   g.fillStyle = 'rgba(191,230,255,0.92)'; g.fillText('南海诸岛', 8, 11);
   g.font = '500 9px "PingFang SC","Microsoft YaHei",sans-serif'; g.textAlign = 'right';
@@ -1604,7 +1751,7 @@ function drawSouthSeaInset() {
   });
   // 注记：南海 / 群岛 / 要点小点
   const lbl = (t, lon, lat, fs, col, wt) => {
-    g.font = (wt || 600) + ' ' + fs + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+    g.font = skFont((wt || 600) + ' ' + fs + 'px "PingFang SC","Microsoft YaHei",sans-serif');
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.lineWidth = 2.6; g.strokeStyle = 'rgba(6,20,34,0.9)'; g.strokeText(t, px(lon), py(lat));
     g.fillStyle = col; g.fillText(t, px(lon), py(lat));
@@ -1632,6 +1779,18 @@ const ROAD_STYLE = {
   hsr:       { color: '#c0248f', color2: '#fdeef8', w: 2.3, double: true },    // N13 高速铁路：品红边线 + 浅色芯（与公路红/普速蓝都区分，图例分行）
   trail:     { color: '#0b6b3a', color2: '#8dffb4', w: 2.0, double: true }     // N20 徒步路线：深绿边线 + 亮绿芯（麦理浩径；独立图层，不进公路图例）
 };
+const SKETCH_ROAD_STYLE = {             // N30：手绘视图路网配色（奶油色描边 + 深棕墨芯；rail/hsr/trail 沿用原色）
+  motorway:  { color: '#4a2c10', color2: '#fff3d4', w: 2.6, double: true },
+  trunk:     { color: '#6b4420', w: 1.45 },
+  primary:   { color: '#2e1d0e', w: 1.1 },
+  secondary: { color: '#a07a52', w: 0.8 },
+  tertiary:  { color: '#8c6b48', w: 0.62 },
+  minor:     { color: '#7a5c3c', w: 0.5 },
+  rail:      { color: '#8a5a2b', color2: '#f3e6c8', w: 1.9, double: true },
+  hsr:       { color: '#a83a2a', color2: '#f8e7c8', w: 2.3, double: true },
+  trail:     { color: '#1f5a34', color2: '#9be8ae', w: 2.0, double: true }
+};
+const roadMatList = [];                  // N30：所有 roadMaterial 实例（切底图模式时统一改色）
 const roadGroup = new THREE.Group(); scene.add(roadGroup);
 const roadMeshes = [];
 // N19：港澳局部详细路网（z14）独立分组：仅在 xianggang/aomen 视图显示，替代全国概览路网（无缩放分级）
@@ -1690,7 +1849,7 @@ const roadUni = {
 
 function roadMaterial(cls) {
   const st = ROAD_STYLE[cls] || { color: '#ffffff', w: 1 };
-  return new THREE.ShaderMaterial({
+  const mat = new THREE.ShaderMaterial({
     uniforms: {
       uVex: uni.uVex, uMask: uni.uMask, uMaskPrev: uni.uMaskPrev, uMaskMix: uni.uMaskMix, uMaskOn: uni.uMaskOn,
       uRoadMask: roadUni.uRoadMask, uRoadMaskOn: roadUni.uRoadMaskOn,
@@ -1758,6 +1917,18 @@ function roadMaterial(cls) {
       }`,
     transparent: true, depthWrite: false, side: THREE.DoubleSide,   // 屏幕空间挤出后绕序不定，不做背面剔除
     polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4
+  });
+  mat.userData.cls = cls;
+  roadMatList.push(mat);
+  return mat;
+}
+function applyRoadPalette(sketchOn) {
+  roadMatList.forEach(m => {
+    const cls = m.userData.cls;
+    const st = sketchOn ? (SKETCH_ROAD_STYLE[cls] || ROAD_STYLE[cls]) : ROAD_STYLE[cls];
+    if (!st) return;
+    m.uniforms.uColor.value.set(st.color);
+    m.uniforms.uColor2.value.set(st.color2 || st.color);
   });
 }
 
@@ -1957,6 +2128,7 @@ function setTrail(on) {
 /* ---------- 地名图层（Canvas 2D 叠加：省 / 市 / 县 / 镇，可选显示到哪一级） ---------- */
 const geoCanvas = document.getElementById('geo');
 const gctx = geoCanvas ? geoCanvas.getContext('2d') : null;
+skPatchTextCtx(gctx);
 let placeDpr = 1;
 const PLACE_STYLE = {
   1: { size: 17, weight: 700, color: '#ffe9a8', halo: 'rgba(6,16,28,.92)', pad: 4 },
@@ -2036,7 +2208,7 @@ function drawPlaces(w, h) {
   });
   for (let i = 0; i < cand.length; i++) {
     const p = cand[i], st = PLACE_STYLE[p.lv];
-    if (!p.tw) { gctx.font = placeFont(st); p.tw = gctx.measureText(p.name).width; }
+    if (!p.tw) { gctx.font = skFont(placeFont(st)); p.tw = gctx.measureText(p.name).width; }
     const bx = moving ? p.sx : Math.round(p.sx), by = moving ? p.sy : Math.round(p.sy);
     const hw = p.tw / 2 + st.pad;
     const tries = p.lv <= 2 ? PLACE_OFFS : PLACE_OFFS0;
@@ -2075,7 +2247,7 @@ function drawPlaces(w, h) {
         if (x + hw > b[0] && x - hw < b[2] && bot > b[1] && top < b[3]) pb.el.style.display = 'none';
       }
     }
-    gctx.font = placeFont(st);
+    gctx.font = skFont(placeFont(st));
     gctx.lineWidth = 3;
     gctx.strokeStyle = st.halo;
     gctx.strokeText(p.name, x, y);
@@ -2145,7 +2317,7 @@ function drawRoadLabels(w, h) {
   roadLabelStats.cand = cand.length;
   for (let i = 0; i < cand.length; i++) {
     const r = cand[i], st = ROADLABEL_STYLE[r.cls] || ROADLABEL_STYLE.secondary;
-    gctx.font = roadLabelFont(st);
+    gctx.font = skFont(roadLabelFont(st));
     if (!r.tw) r.tw = gctx.measureText(r.text).width;
     const hw = r.tw / 2 + 4;
     const x = moving ? r.sx : Math.round(r.sx), y = moving ? r.sy : Math.round(r.sy);
@@ -2217,7 +2389,7 @@ function drawRailLabels(w, h) {
   railLabelStats.cand = cand.length;
   for (let i = 0; i < cand.length; i++) {
     const r = cand[i], st = RAILLABEL_STYLE[r.cls] || RAILLABEL_STYLE.hsr_station;
-    gctx.font = railLabelFont(st);
+    gctx.font = skFont(railLabelFont(st));
     if (!r.tw) r.tw = gctx.measureText(r.text).width;
     const hw = r.tw / 2 + 4;
     const x = moving ? r.sx : Math.round(r.sx), y = moving ? r.sy : Math.round(r.sy);
@@ -2500,10 +2672,54 @@ function makeBaseTexture(img) {
   tex.needsUpdate = true;
   return tex;
 }
+/* N30：手绘底图合成 —— 以 clean 底图为底（若提供 __ATLAS_SKETCH 则直接用），
+   在运行时用 Canvas 染成暖调羊皮纸：降饱和 + 暖色乘色 + 轻微纸纹 + 低频色晕（hand-painted 感）。
+   一次生成缓存，切回 sketch 不再重复合成。 */
+let sketchTex = null;
+function makeSketchTexture(img) {
+  const c = document.createElement('canvas');
+  c.width = img.width; c.height = img.height;
+  const g = c.getContext('2d');
+  g.drawImage(img, 0, 0);
+  try {
+    const id = g.getImageData(0, 0, c.width, c.height);
+    const d = id.data, n = d.length / 4;
+    const W = c.width;
+    // 预热低频噪声表（256 格，双线性插值），避免每个像素重复算三角函数
+    const NT = 64, tbl = new Float32Array(NT * NT);
+    let seed = 1234567;
+    const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+    for (let i = 0; i < tbl.length; i++) tbl[i] = rnd() - 0.5;
+    for (let p = 0, i = 0; p < n; p++, i += 4) {
+      const x = p % W, y = (p / W) | 0;
+      const r = d[i], gr = d[i + 1], b = d[i + 2];
+      const lum = 0.299 * r + 0.587 * gr + 0.114 * b;
+      // 纸纹：极低频的色晕（双线性查表）+ 轻微纤维颗粒
+      const u = (x / W) * NT, v = (y / W) * NT;
+      const ix = u | 0, iy = v | 0, fu = u - ix, fv = v - iy;
+      const n00 = tbl[(iy & (NT - 1)) * NT + (ix & (NT - 1))];
+      const n10 = tbl[(iy & (NT - 1)) * NT + ((ix + 1) & (NT - 1))];
+      const n01 = tbl[((iy + 1) & (NT - 1)) * NT + (ix & (NT - 1))];
+      const n11 = tbl[((iy + 1) & (NT - 1)) * NT + ((ix + 1) & (NT - 1))];
+      const wash = ((n00 + (n10 - n00) * fu) + ((n01 + (n11 - n01) * fu) - (n00 + (n10 - n00) * fu)) * fv) * 0.12;
+      const grain = (((x * 7 + y * 13) % 11) - 5) * 0.0035;
+      // 降饱和 30% + 暖色乘色（羊皮纸：R 1.22 / G 1.10 / B 0.86）
+      const sr = lum + (r - lum) * 0.70, sg = lum + (gr - lum) * 0.70, sb = lum + (b - lum) * 0.70;
+      const k = 1.16 + wash + grain;
+      d[i]     = Math.max(0, Math.min(255, sr * 1.06 * k));
+      d[i + 1] = Math.max(0, Math.min(255, sg * 0.97 * k));
+      d[i + 2] = Math.max(0, Math.min(255, sb * 0.78 * k));
+    }
+    g.putImageData(id, 0, 0);
+  } catch (e) { /* 合成失败时退回原图，后面着色器仍会做暖调 */ }
+  return c;
+}
+
 // 当前应该用哪张底图：底图本身不含任何道路 / 文字，所以与公路网开关无关 —— 开关公路网只控制矢量公路图层：
-//   地图 → clean（矢量渲染的无路无字底图）   卫星 → sat（卫星影像）
+//   地图 → clean（矢量渲染的无路无字底图）   卫星 → sat（卫星影像）   手绘 → 运行时合成暖调纸感底图
 function desiredBaseKind() {
   if (state.mapMode === 'sat' && SAT_URL) return 'sat';
+  if (state.mapMode === 'sketch') return 'sketch';
   return CLEAN_URL ? 'clean' : 'map';
 }
 async function applyBaseTexture(force) {
@@ -2511,9 +2727,15 @@ async function applyBaseTexture(force) {
   if (!force && baseTex.kind === kind) return kind;
   if (baseTex.loading === kind) return kind;
   baseTex.loading = kind;
-  const url = { clean: CLEAN_URL, map: ATLAS_URL, sat: SAT_URL }[kind] || ATLAS_URL;
+  const url = { clean: CLEAN_URL, map: ATLAS_URL, sat: SAT_URL, sketch: SKETCH_URL || CLEAN_URL || ATLAS_URL }[kind] || ATLAS_URL;
   const img = await loadImage(url);
-  const tex = makeBaseTexture(img);
+  let tex;
+  if (kind === 'sketch') {
+    if (!sketchTex) sketchTex = makeSketchTexture(img);
+    tex = makeBaseTexture(sketchTex);
+  } else {
+    tex = makeBaseTexture(img);
+  }
   if (baseTex.tex) baseTex.tex.dispose();          // 同一时刻只驻留一张底图
   baseTex.tex = tex; baseTex.kind = kind; baseTex.loading = null;
   uni.uMap.value = tex;
@@ -2589,9 +2811,20 @@ function applyDetail(code) {
 
 /* ---------- 图层开关 ---------- */
 function setBaseMode(mode) {
-  mode = mode === 'sat' && SAT_URL ? 'sat' : 'map';
+  // N30：三种底图模式 —— map（矢量地图）/ sat（卫星，需 SAT_URL）/ sketch（手绘，运行时合成）
+  if (mode === 'sat' && !SAT_URL) mode = 'map';
+  if (mode === 'sketch' && !(CLEAN_URL || ATLAS_URL)) mode = 'map';
+  if (mode !== 'map' && mode !== 'sat' && mode !== 'sketch') mode = 'map';
   state.mapMode = mode;
   uni.uSat.value = mode === 'sat' ? 1 : 0;
+  uni.uSketch.value = mode === 'sketch' ? 1 : 0;
+  applyRoadPalette(mode === 'sketch');
+  applyPinSketchStyle(mode === 'sketch');
+  // 图例会按当前模式重画（手绘视图的色标条同步换成奶油墨芯）
+  try { if (typeof buildRoadLegend === 'function' && document.getElementById('roadCls')) { buildRoadLegend(); bindRoadClassUI(); } } catch (_) {}
+  // 页面整体观感：手绘模式把夜空换成更深的墨青（海面 + 夜空），顶栏与面板自动适配
+  document.body.classList.toggle('sketch-mode', mode === 'sketch');
+  document.body.classList.toggle('sat-mode', mode === 'sat');
   document.querySelectorAll('#baseSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
   applyBaseTexture(false);
 }
@@ -2728,7 +2961,8 @@ function buildRoadLegend() {
   if (!rm) return;
   const labels = rm.labels || {}, counts = rm.counts || {};
   host.innerHTML = (rm.classes || []).slice().reverse().map(cls => {
-    const st = ROAD_STYLE[cls] || { color: '#fff' };
+    const baseSt = ROAD_STYLE[cls] || { color: '#fff' };
+    const st = (state.mapMode === 'sketch' && SKETCH_ROAD_STYLE[cls]) ? Object.assign({}, baseSt, SKETCH_ROAD_STYLE[cls]) : baseSt;
     const bar = st.double
       ? 'height:7px;background:linear-gradient(to bottom,transparent 0,' + st.color + ' 9%,' + st.color + ' 32%,' +
         st.color2 + ' 32%,' + st.color2 + ' 68%,' + st.color + ' 68%,' + st.color + ' 91%,transparent 100%)'
@@ -2755,7 +2989,8 @@ function buildRailLegend() {
   const hasHsr = classes.indexOf('hsr') >= 0;
   const total = rm.segments || Object.values(rm.counts || {}).reduce((a, b) => a + b, 0);
   const barOf = (cls) => {
-    const st = ROAD_STYLE[cls] || ROAD_STYLE.rail;
+    const baseSt = ROAD_STYLE[cls] || ROAD_STYLE.rail;
+    const st = (state.mapMode === 'sketch' && SKETCH_ROAD_STYLE[cls]) ? Object.assign({}, baseSt, SKETCH_ROAD_STYLE[cls]) : baseSt;
     return st.double
       ? 'height:7px;background:linear-gradient(to bottom,transparent 0,' + st.color + ' 9%,' + st.color + ' 32%,' +
         st.color2 + ' 32%,' + st.color2 + ' 68%,' + st.color + ' 68%,' + st.color + ' 91%,transparent 100%)'
@@ -4622,7 +4857,10 @@ async function boot() {
         set: setRoad, setClass: setRoadClass,
         lod: on => { roadLodOn = !!on; }, lodOn: () => roadLodOn,
         fade: () => Object.assign({}, roadFadeNow),
-        lodTable: () => JSON.parse(JSON.stringify(ROAD_LOD))
+        lodTable: () => JSON.parse(JSON.stringify(ROAD_LOD)),
+        // N30：当前底图模式下的公路配色（手绘视图为奶油墨芯）
+        palette: cls => (state.mapMode === 'sketch' && SKETCH_ROAD_STYLE[cls]) ? Object.assign({}, SKETCH_ROAD_STYLE[cls])
+          : (ROAD_STYLE[cls] ? Object.assign({}, ROAD_STYLE[cls]) : null)
       },
       rail: {
         get present() { return !!(RAIL && RAIL.data); },
@@ -4716,6 +4954,7 @@ async function boot() {
         mode: () => state.mapMode, setMode: setBaseMode,
         kind: () => baseTex.kind, want: desiredBaseKind,
         sat: () => uni.uSat.value,
+        sketch: () => uni.uSketch.value, pinSketch: () => (pins && pins[0] && pins[0].head && pins[0].head.material && pins[0].head.material.color ? pins[0].head.material.color.getHexString() : null), sketchAsset: () => !!(CLEAN_URL || ATLAS_URL),
         clean: () => !!CLEAN_URL, satAsset: () => !!SAT_URL,
         settle: async () => { await applyBaseTexture(false); return baseTex.kind; }
       },

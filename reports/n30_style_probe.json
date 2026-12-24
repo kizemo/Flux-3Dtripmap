@@ -1,0 +1,162 @@
+{
+  "pass": 21,
+  "total": 21,
+  "results": [
+    {
+      "name": "P0 地图模式基线可读（含可见 .lbl）",
+      "ok": true,
+      "extra": "{\"mode\":\"map\",\"lblVis\":63,\"text\":\"5A恐龙遗迹园\"}"
+    },
+    {
+      "name": "P1 基线标签未套楷体（地图模式零改动前提）",
+      "ok": true,
+      "extra": "\"PingFang SC\", \"Microsoft YaHei\", \"Hiragino Sans GB\", \"Source Han Sans SC\", system-ui, sans-serif"
+    },
+    {
+      "name": "S1 手绘模式生效",
+      "ok": true,
+      "extra": "{\"mode\":\"sketch\",\"sketch\":1,\"cls\":\"sketch-mode\"}"
+    },
+    {
+      "name": "S2 标签字体切到楷体栈",
+      "ok": true,
+      "extra": "STKaiti, KaiTi, 楷体, FangSong, 仿宋, \"Songti SC\", serif"
+    },
+    {
+      "name": "S3 标签文字墨色 #3a2412",
+      "ok": true,
+      "extra": "rgb(58, 36, 18)"
+    },
+    {
+      "name": "S4 标签羊皮纸底 rgba(247,238,212,.93)",
+      "ok": true,
+      "extra": "rgba(247, 238, 212, 0.93)"
+    },
+    {
+      "name": "S5 标签墨线描边 #5b3a1e",
+      "ok": true,
+      "extra": "rgb(91, 58, 30)"
+    },
+    {
+      "name": "S6 等级徽标 .lv 同步楷体",
+      "ok": true,
+      "extra": "STKaiti, KaiTi, 楷体, serif"
+    },
+    {
+      "name": "S7 图钉头色 = 8a3f1c（赭石）",
+      "ok": true,
+      "extra": "8a3f1c"
+    },
+    {
+      "name": "S8 图钉头色与地图模式不同",
+      "ok": true,
+      "extra": "4d8fce -> 8a3f1c"
+    },
+    {
+      "name": "S9 canvas 注记补丁已安装",
+      "ok": true,
+      "extra": "patched=2"
+    },
+    {
+      "name": "S10 免责弹层含「手绘视图为风格化示意图」",
+      "ok": true,
+      "extra": "true"
+    },
+    {
+      "name": "S11 同一标签区域手绘前后像素确有变化（色差 > 12）",
+      "ok": true,
+      "extra": "dist=12.2 clip"
+    },
+    {
+      "name": "R1 切回地图：模式与 body 类还原",
+      "ok": true,
+      "extra": "{\"mode\":\"map\",\"sketch\":0,\"cls\":\"\"}"
+    },
+    {
+      "name": "R2 切回地图：标签字体还原",
+      "ok": true,
+      "extra": "\"PingFang SC\", \"Microsoft YaHei\", \"Hiragino Sans GB\", \"Source Han Sans SC\", system-ui, sans-serif / \"PingFang SC\", \"Microsoft YaHei\", \"Hiragino Sans GB\", \"Source Han Sans SC\", system-ui, sans-serif"
+    },
+    {
+      "name": "R3 切回地图：标签底色还原",
+      "ok": true,
+      "extra": "rgba(9, 20, 32, 0.74) / rgba(9, 20, 32, 0.74)"
+    },
+    {
+      "name": "R4 切回地图：标签文字色还原",
+      "ok": true,
+      "extra": "rgb(232, 241, 248) / rgb(232, 241, 248)"
+    },
+    {
+      "name": "R5 切回地图：图钉头色还原",
+      "ok": true,
+      "extra": "4d8fce / 4d8fce"
+    },
+    {
+      "name": "R6 切回地图：等级徽标字体还原",
+      "ok": true,
+      "extra": "\"PingFang SC\", \"Microsoft YaHei\", \"Hiragino Sans GB\", \"Source Han Sans SC\", system-ui, sans-serif / \"PingFang SC\", \"Microsoft YaHei\", \"Hiragino Sans GB\", \"Source Han Sans SC\", system-ui, sans-serif"
+    },
+    {
+      "name": "R7 切回地图：标签区域像素与基线一致（色差 < 3）",
+      "ok": true,
+      "extra": "dist=0.00"
+    },
+    {
+      "name": "X1 console error = 0",
+      "ok": true,
+      "extra": "[]"
+    }
+  ],
+  "base": {
+    "mode": "map",
+    "kind": "clean",
+    "sketch": 0,
+    "cls": "",
+    "lblTotal": 8916,
+    "lblVis": 63,
+    "lblText": "5A恐龙遗迹园",
+    "font": "\"PingFang SC\", \"Microsoft YaHei\", \"Hiragino Sans GB\", \"Source Han Sans SC\", system-ui, sans-serif",
+    "color": "rgb(232, 241, 248)",
+    "bg": "rgba(9, 20, 32, 0.74)",
+    "border": "rgba(255, 255, 255, 0.2)",
+    "lvFont": "\"PingFang SC\", \"Microsoft YaHei\", \"Hiragino Sans GB\", \"Source Han Sans SC\", system-ui, sans-serif",
+    "pin": "4d8fce",
+    "patched": 2,
+    "disclaimer": true
+  },
+  "sketch": {
+    "mode": "sketch",
+    "kind": "sketch",
+    "sketch": 1,
+    "cls": "sketch-mode",
+    "lblTotal": 8916,
+    "lblVis": 63,
+    "lblText": "5A恐龙遗迹园",
+    "font": "STKaiti, KaiTi, 楷体, FangSong, 仿宋, \"Songti SC\", serif",
+    "color": "rgb(58, 36, 18)",
+    "bg": "rgba(247, 238, 212, 0.93)",
+    "border": "rgb(91, 58, 30)",
+    "lvFont": "STKaiti, KaiTi, 楷体, serif",
+    "pin": "8a3f1c",
+    "patched": 2,
+    "disclaimer": true
+  },
+  "back": {
+    "mode": "map",
+    "kind": "clean",
+    "sketch": 0,
+    "cls": "",
+    "lblTotal": 8916,
+    "lblVis": 63,
+    "lblText": "5A恐龙遗迹园",
+    "font": "\"PingFang SC\", \"Microsoft YaHei\", \"Hiragino Sans GB\", \"Source Han Sans SC\", system-ui, sans-serif",
+    "color": "rgb(232, 241, 248)",
+    "bg": "rgba(9, 20, 32, 0.74)",
+    "border": "rgba(255, 255, 255, 0.2)",
+    "lvFont": "\"PingFang SC\", \"Microsoft YaHei\", \"Hiragino Sans GB\", \"Source Han Sans SC\", system-ui, sans-serif",
+    "pin": "4d8fce",
+    "patched": 2,
+    "disclaimer": true
+  }
+}
