@@ -1,9 +1,9 @@
 {
   "meta": {
-    "target": "file:///F:/soft/00selfmade/Flux_3Dtripmap/dist/cn/index.html?cb=1798169369033",
+    "target": "file:///F:/soft/00selfmade/Flux_3Dtripmap/dist/cn/index.html?cb=1798175934557",
     "edge": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
     "baseline": false,
-    "startedAt": "2026-12-25T03:29:29.033Z",
+    "startedAt": "2026-12-25T05:18:54.557Z",
     "thresholds": {
       "contourDiffMin": 0.008,
       "contourDiffPlainMax": 0.006,
@@ -31,9 +31,9 @@
     },
     "plainDiff": {
       "n": 25600,
-      "changedFrac": 0.00016,
-      "meanAbs": 0.008,
-      "darkerFrac": 0.00004
+      "changedFrac": 0,
+      "meanAbs": 0,
+      "darkerFrac": 0
     },
     "mapStable": true,
     "mapDiff": {
@@ -715,14 +715,14 @@
       },
       "n": 25600,
       "meanRGB": [
-        198.2,
+        198.3,
         184.7,
         121.8
       ],
       "meanLuma": 181.6,
       "cells": 484,
       "topFrac": 0.9959,
-      "darkFrac": 0.0231
+      "darkFrac": 0.023
     },
     "mtnPoint": {
       "lon": 111.8193,
@@ -734,7 +734,7 @@
       "lat": 33.3364,
       "h": 32
     },
-    "colorDist": 45.9
+    "colorDist": 45.8
   },
   "f": {
     "cityPick": {
@@ -748,7 +748,7 @@
       {
         "total": 4,
         "visible": 3,
-        "minGap": 82.9,
+        "minGap": 83,
         "overlaps": 0,
         "overlapSamples": [],
         "fiveA": 359,
@@ -764,7 +764,7 @@
       {
         "total": 5,
         "visible": 4,
-        "minGap": 86.4,
+        "minGap": 86.3,
         "overlaps": 1,
         "overlapSamples": [
           {
@@ -788,9 +788,17 @@
       {
         "total": 5,
         "visible": 5,
-        "minGap": 105.3,
-        "overlaps": 0,
-        "overlapSamples": [],
+        "minGap": 105.6,
+        "overlaps": 1,
+        "overlapSamples": [
+          {
+            "icon": [
+              1176,
+              736
+            ],
+            "lbl": "5A周庄古镇"
+          }
+        ],
         "fiveA": 359,
         "iconFiveA": 5,
         "suppressed": 354,
@@ -821,7 +829,7 @@
     {
       "name": "D3 平原：开启等高线墨线 ⇒ 几乎无变化",
       "ok": true,
-      "extra": "变化像素占比 0.00016（取样点海拔 32 m）"
+      "extra": "变化像素占比 0（取样点海拔 32 m）"
     },
     {
       "name": "D4 普通地图模式：等高线开关无像素影响（map/sat 口径不变）",
@@ -831,12 +839,12 @@
     {
       "name": "H1 山区与平原着色差异显著（颜色深度区分地区）",
       "ok": true,
-      "extra": "色差 45.9（山 [226.4,171,88.3] / 平 [198.2,184.7,121.8]）"
+      "extra": "色差 45.8（山 [226.4,171,88.3] / 平 [198.3,184.7,121.8]）"
     },
     {
       "name": "H2 山区细暗线（山区纹理）显著多于平原",
       "ok": true,
-      "extra": "暗像素占比 山区 0.2084 vs 平原 0.0231（倍数 9.02，旧单元指标 1/0.9959）"
+      "extra": "暗像素占比 山区 0.2084 vs 平原 0.023（倍数 9.06，旧单元指标 1/0.9959）"
     },
     {
       "name": "E1 湖面仍按面填充（存在大面积水体域）",
@@ -886,12 +894,12 @@
     {
       "name": "F3 任意两个图标中心间距 ≥ 74",
       "ok": true,
-      "extra": "各档最小间距 [82.9,86.4,105.3]"
+      "extra": "各档最小间距 [83,86.3,105.6]"
     },
     {
       "name": "F4 压住标签的图标数受控（≤ 4）",
       "ok": true,
-      "extra": "各档压标签数 [0,1,0] 例 [{\"icon\":[1107,688],\"lbl\":\"5A同里古镇\"}]"
+      "extra": "各档压标签数 [0,1,1] 例 [{\"icon\":[1107,688],\"lbl\":\"5A同里古镇\"}]"
     },
     {
       "name": "F5 被抑制的 5A 图钉回退成普通图钉（信息不丢）",

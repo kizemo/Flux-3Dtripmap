@@ -352,3 +352,11 @@ body.sketch-mode .lv1{background:#d8ccb2;color:#3a2412}
 .lbl.hascr .lv{display:none}                    /* 已有手绘图标 ⇒ 不再重复等级徽标 */
 .lbl.icononly{padding:2px}                     /* 放不下完整标签时的降级：只留图标 */
 .lbl.icononly .nm,.lbl.icononly .lv{display:none}
+/* N35：图标标签「文字在左」变体 —— 用 flex-direction:row-reverse 实现：
+   图标在 DOM 里仍是首子元素（n34 I3 判据不破），而文字改往左展开；
+   密集区右边被占时仍能放下「图标+名称」完整芯片（少降级成只留图标）。 */
+.lbl.hascr.flip{flex-direction:row-reverse}
+/* N35：降级成「只留图标」的标签，悬停 / 点击即展开名称 —— 信息不丢。
+   内边距保持 2px 不变：改了内边距图标会横向挪动、脱离景点地面点。 */
+.lbl.icononly:hover .nm,.lbl.icononly.open .nm{display:inline!important}
+.lbl.icononly:hover,.lbl.icononly.open{padding:2px}

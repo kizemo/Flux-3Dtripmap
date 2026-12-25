@@ -4011,13 +4011,22 @@ function buildLabels() {
       e.preventDefault();
       // 只有「左键抬手」才算点中标签⇒选中该景点；右键拖动是转水平角，不能被误判成点击。
       dragStartLabel = e.button === 0 ? p.spot.id : null;
+      // N35：降级成「只留图标」的标签，左键按下即固定展开名称（悬停只是临时展开）。
+      //   为什么放在 pointerdown 而不是 click：本标签的 pointerdown 里调了 e.preventDefault()，
+      //   浏览器派生的 click 会被吃掉 ⇒ 挂在 click 上的展开逻辑永远不触发；
+      //   应用自己的「点中标签选中景点」也是 pointerdown/pointerup（endDrag）这一对，与 click 无关。
+      if (e.button === 0 && d.classList.contains('icononly')) d.classList.toggle('open');
       dragStartOnLabel = true;                 // N27：点中景点标签 ⇒ 不触发地市跳转
       onCanvasPointerDown(e);
     });
     // 2026-12-18 r91d：画布上早已 preventDefault 掉 contextmenu，标签上原先没有 ⇒
     //   在图钉标签上右键会弹浏览器原生菜单，与「右键拖动转角」互相打架。
     d.addEventListener('contextmenu', e => e.preventDefault());
-    d.addEventListener('click', e => e.stopPropagation());
+    d.addEventListener('click', e => {
+      // N35：展开动作已移到 pointerdown（见上）。这里只保留原有的「点击不冒泡到地图」；
+      //   不要在这里再 toggle —— 某些浏览器仍会派发 click，会与 pointerdown 互相抵消（开→关）。
+      e.stopPropagation();
+    });
     labelHost.appendChild(d);
     p.label = d;
   });
@@ -4820,14 +4829,17 @@ function skLabelVars(el) {
   el.style.setProperty('--sk-r', r1 + 'px ' + r2 + 'px ' + r3 + 'px ' + r4 + 'px / ' + r4 + 'px ' + r3 + 'px ' + r2 + 'px ' + r1 + 'px');
 }
 function skRot(el) { return state.mapMode === 'sketch' ? (skLabelVars(el), el.__skRot) : ''; }
-// 图钉标签的四个候选方位：up=图钉上方（默认）down=下方 right=右侧 left=左侧
+// 图钉标签的候选方位：up=图钉上方（默认）down=下方 right=右侧 left=左侧（带 2 后缀 = 远一档）
 function placeLabelMode(el, x, y, mode) {
   const moving = isCamMoving();
   const lw = el._w, lh = el._h;
-  let ax = x, ay = y - 14, ox = Math.round(lw / 2), oy = lh;
-  if (mode === 'down') { ay = y + 14; oy = 0; }
-  else if (mode === 'right') { ax = x + 12; ox = 0; oy = Math.round(lh / 2); }
-  else if (mode === 'left') { ax = x - 12; ox = lw; oy = Math.round(lh / 2); }
+  const far = mode.length > 1 && mode.charAt(1) === '2';
+  const dir = mode.charAt(0);
+  const gap = far ? 34 : (dir === 'r' || dir === 'l' ? 12 : 14);
+  let ax = x, ay = y - gap, ox = Math.round(lw / 2), oy = lh;
+  if (dir === 'd') { ay = y + gap; oy = 0; }
+  else if (dir === 'r') { ax = x + gap; ox = 0; oy = Math.round(lh / 2); }
+  else if (dir === 'l') { ax = x - gap; ox = lw; oy = Math.round(lh / 2); }
   const tx = moving ? ax : Math.round(ax), ty = moving ? ay : Math.round(ay);
   el.style.transform = `translate3d(${tx - ox}px,${ty - oy}px,0)` + skRot(el);
 }
@@ -5017,6 +5029,8 @@ function tick() {
     el.classList.toggle('tiny', !act && dist > 300);
     el.classList.toggle('lvlonly', !nameOn && !!p.lv);
     el.classList.remove('icononly');                    // N34：先恢复成完整标签再量尺寸（降级态是上一帧留下的）
+    // N35：没有手绘图标的标签不保留「文字在左」的翻转态（翻转只对图标芯片有意义）
+    if (!p.iconOn && el.classList.contains('flip')) { el.classList.remove('flip'); el._dirty = true; }
     el.style.zIndex = act ? 900 : LV_Z[lvRank(p.spot)];   // 需求 5；悬停由 CSS !important 压过本行（需求 6）
     p.hideLbl = !nameOn && !p.lv;      // 无等级徽标 + 名称隐藏 = 空标签，直接不显示
     if (p.hideLbl) { hideLabel(el); return; }
@@ -5041,7 +5055,11 @@ function tick() {
   // N34：图标标签（图标 + 文字合成一体）只避让「已放好的标签 + 山名 / 水系注记」，
   //   不避让 3D 图钉的占位圆 —— 否则密集地市视图里图标标签永远放不下、只剩裸图标。
   const boxes = isoBoxes.slice();
-  const boxesI = isoBoxes.slice();
+  // N35：景点图标标签（图标 + 名称）不再避让山名 / 边界注记 ——
+  //   密集地市里注记框会把景点名整块挤没、景点名直接看不见（N34 §7-1 的真实根因）。
+  //   景点名是用户主动找的核心信息，优先级高于辅助注记；
+  //   普通地名标签仍然避让注记（boxes 不变），注记框的其它行为一律不动。
+  const boxesI = [];
   pinBoxes.forEach(b => {
     if (b[3] && b[3].iconOn) return;                    // 带图标的景点：3D 图钉已隐藏，占位圆作废
     boxes.push([b[0] - b[2], b[1] - b[2], b[0] + b[2], b[1] + b[2]]);
@@ -5057,22 +5075,44 @@ function tick() {
     }
     return false;
   };
+  // N35：第二轮名单 —— 第一轮（近档四个方位）放不下的普通标签
+  const retry = [];
   cand.forEach(p => {
     if (p.hideLbl) return;
-    const el = p.label, lw = el._w, lh = el._h;
+    const el = p.label;
+    let lw = el._w, lh = el._h;
     const iconOn = !!(p.iconOn && p.iconAnchor);
     // N34：带图标的标签锚在「景点地面点」而不是图钉顶 ⇒ 图标不会随缩放上下漂移
     const x = iconOn ? p.iconAnchor.x : p.screen.x;
     const y = iconOn ? p.iconAnchor.y : p.screen.y;
     // N34：用实测的「图标圆心在芯片内的偏移」把图标圆心钉在地面点上（而不是钉芯片中心）——
     //   芯片形态变化（完整 ↔ 只留图标）时偏移才不会跳。
-    let idx = iconOn ? (p.iconDx !== undefined ? p.iconDx : iconOffX()) : 0;
-    let idy = iconOn ? (p.iconDy !== undefined ? p.iconDy : (lh || 0) / 2) : 0;
+    let idx = 0, idy = 0;
     let hit = null;
     if (iconOn) {
-      // 图标在左、文字在右：图标中心正好落在景点地面点上
-      const b = ['icon', x - idx, y - idy, x - idx + lw, y - idy + lh];
-      if (!clashOf(b, boxesI)) hit = b;
+      // N35：图标标签有两个候选方位 —— 「文字在右」与「文字在左」。两种情况图标圆心都钉在景点地面点上，
+      //   区别只是文字往哪边展开；密集区右边被占时往左展开 ⇒ 更多「图标+名称」完整芯片、更少降级成 icononly。
+      //   翻转用 CSS flex-direction:row-reverse 实现 ⇒ 图标在 DOM 里仍是首子元素（n34 I3 判据不破）；
+      //   两种方位下图标圆心都落在地面点上 ⇒ 缩放漂移判据（I6）也不受影响。
+      for (let vi = 0; vi < 2 && !hit; vi++) {
+        const flip = vi === 1;
+        if (el.classList.contains('flip') !== flip) { el.classList.toggle('flip', flip); el._dirty = true; }
+        if (el._dirty || el._cls !== el.className) {
+          el._cls = el.className; el._dirty = false;
+          el._w = el.offsetWidth; el._h = el.offsetHeight;
+          const ic = el.querySelector('img.spoticon');
+          if (ic && ic.offsetWidth > 0) {
+            const cs = getComputedStyle(el);
+            p.iconDx = parseFloat(cs.borderLeftWidth) + ic.offsetLeft + ic.offsetWidth / 2;
+            p.iconDy = parseFloat(cs.borderTopWidth) + ic.offsetTop + ic.offsetHeight / 2;
+          } else { p.iconDx = iconOffX(); p.iconDy = (el._h || 0) / 2; }
+        }
+        lw = el._w; lh = el._h;
+        idx = p.iconDx !== undefined ? p.iconDx : iconOffX();
+        idy = p.iconDy !== undefined ? p.iconDy : (lh || 0) / 2;
+        const b = ['icon' + (flip ? 'L' : 'R'), x - idx, y - idy, x - idx + lw, y - idy + lh];
+        if (!clashOf(b, boxesI)) hit = b;
+      }
     } else {
       const tries = [
         ['up',    x - lw / 2,  y - 14 - lh, x + lw / 2,  y - 14],
@@ -5088,6 +5128,7 @@ function tick() {
     if (!hit) {
       // N34：带图标的标签放不下 ⇒ 降级成「只留图标」（图标仍钉在景点地面点上，信息不丢）
       if (iconOn) {
+        el.classList.remove('flip');        // N35：只留图标时方向无意义 ⇒ 复位，避免残留翻转态
         el.classList.add('icononly');
         el._cls = el.className; el._dirty = false;
         el._w = el.offsetWidth; el._h = el.offsetHeight;
@@ -5104,17 +5145,64 @@ function tick() {
         boxes.push(p.lbox); boxesI.push(p.lbox);
         el.style.display = '';
         el.style.opacity = p.spot.id === state.active ? '1' : '0.92';
+        // N35：降级芯片的旋转中心同样钉在图标圆心 ⇒ 手绘随机小角度倾斜不再把图标带偏
+        el.style.transformOrigin = idx + 'px ' + idy + 'px';
         placeLabelBox(el, b[0], b[1]);
         return;
       }
+      // N35：近档四个方位全被占 ⇒ 收进「第二轮」名单（远一档再试一次），第二轮仍失败才隐藏
+      retry.push(p);
       hideLabel(el); p.lbox = null; p.lmode = null; return;
     }
     p.lbox = [hit[1], hit[2], hit[3], hit[4]]; p.lmode = hit[0];
     boxes.push(p.lbox); boxesI.push(p.lbox);
     el.style.display = '';
     el.style.opacity = p.spot.id === state.active ? '1' : '0.92';
-    if (iconOn) placeLabelBox(el, hit[1], hit[2]);
-    else placeLabelMode(el, x, y, hit[0]);
+    if (iconOn) {
+      // N35：手绘模式标签带随机小角度倾斜，旋转中心原本在芯片中心 ⇒ 会把离心的图标甩出去约 1px。
+      //   把 transform-origin 钉在图标圆心上 ⇒ 倾斜只发生在文字上，图标圆心严丝合缝钉在地面点。
+      el.style.transformOrigin = idx + 'px ' + idy + 'px';
+      placeLabelBox(el, hit[1], hit[2]);
+    }
+    else { el.style.transformOrigin = ''; placeLabelMode(el, x, y, hit[0]); }
+  });
+  // N35：第二轮 —— 第一轮（近档四个方位）放不下的普通标签再试「远一档」四个方位，
+  //   密集区因此能多放下几个地名标签（缓解 N34 修好标签避让后「可读标签变稀」）。
+  //   远档标签不许压住手绘景点图标（图标优先于普通地名 ⇒ 同屏图标数量不受影响）。
+  const iconBoxes = [];
+  pins.forEach(p => {
+    if (!p.iconOn || !p.iconAnchor) return;
+    iconBoxes.push([p.iconAnchor.x - SPOT_ICON_PX / 2, p.iconAnchor.y - SPOT_ICON_PX / 2,
+                    p.iconAnchor.x + SPOT_ICON_PX / 2, p.iconAnchor.y + SPOT_ICON_PX / 2]);
+  });
+  const clashIcon = (b) => {
+    for (let i = 0; i < iconBoxes.length; i++) {
+      const o = iconBoxes[i];
+      if (b[3] > o[0] && b[1] < o[2] && b[4] > o[1] && b[2] < o[3]) return true;
+    }
+    return false;
+  };
+  retry.forEach(p => {
+    const el = p.label, lw = el._w, lh = el._h;
+    const x = p.screen.x, y = p.screen.y;
+    const tries = [
+      ['up2',    x - lw / 2,  y - 34 - lh, x + lw / 2,  y - 34],
+      ['down2',  x - lw / 2,  y + 34,      x + lw / 2,  y + 34 + lh],
+      ['right2', x + 34,      y - lh / 2,  x + 34 + lw, y + lh / 2],
+      ['left2',  x - 34 - lw, y - lh / 2,  x - 34,      y + lh / 2]
+    ];
+    let hit = null;
+    for (let i = 0; i < tries.length && !hit; i++) {
+      const b = tries[i];
+      if (!clashOf(b, boxes) && !clashIcon(b)) hit = b;
+    }
+    if (!hit) { hideLabel(el); p.lbox = null; p.lmode = null; return; }
+    p.lbox = [hit[1], hit[2], hit[3], hit[4]]; p.lmode = hit[0];
+    boxes.push(p.lbox); boxesI.push(p.lbox);
+    el.style.display = '';
+    el.style.opacity = p.spot.id === state.active ? '1' : '0.92';
+    el.style.transformOrigin = '';           // N35：远档标签没有图标 ⇒ 复位旋转中心（否则会绕着上一帧的图标圆心转）
+    placeLabelMode(el, x, y, hit[0]);
   });
   // 3) 高亮：仅当前站发光（全国全景图钉组已隐藏，跳过整表遍历）
   const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 380);

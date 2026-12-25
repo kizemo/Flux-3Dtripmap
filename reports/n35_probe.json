@@ -1,0 +1,790 @@
+{
+  "pass": 22,
+  "fail": 0,
+  "total": 22,
+  "city": "jiangsu/jiangsu-suzhou",
+  "base": [
+    {
+      "zf": 1,
+      "dist": 255,
+      "mode": "sketch",
+      "icons": 3,
+      "icononly": 2,
+      "fullChip": 1,
+      "names": 1,
+      "offMax": 0.6262515126503241,
+      "shownLbl": 38,
+      "nameLbl": 23,
+      "icononlyLbl": 2,
+      "clash": 0,
+      "clashDepth": 0,
+      "clashSamples": [],
+      "farCount": 0,
+      "farOverIcon": 0,
+      "farSamples": [],
+      "detail": [
+        {
+          "spot": "sb4967920",
+          "icononly": false,
+          "flip": false,
+          "txt": "5A同里古镇"
+        },
+        {
+          "spot": "s72d3ef2a",
+          "icononly": true,
+          "flip": false,
+          "txt": "5A金鸡湖"
+        },
+        {
+          "spot": "sec28f3bc",
+          "icononly": true,
+          "flip": false,
+          "txt": "5A太湖"
+        }
+      ],
+      "iconList": [
+        {
+          "spot": "sb4967920",
+          "cx": 994.0000305175781,
+          "cy": 622.9472045898438,
+          "ax": 993.6085155030032,
+          "ay": 623.4359856762815,
+          "inLabel": true,
+          "hascr": true,
+          "first": true
+        },
+        {
+          "spot": "s72d3ef2a",
+          "cx": 976,
+          "cy": 542,
+          "ax": 976.0331397489649,
+          "ay": 542.4408307162328,
+          "inLabel": true,
+          "hascr": true,
+          "first": true
+        },
+        {
+          "spot": "sec28f3bc",
+          "cx": 810,
+          "cy": 513,
+          "ax": 809.9463736949,
+          "ay": 512.9763543908698,
+          "inLabel": true,
+          "hascr": true,
+          "first": true
+        }
+      ],
+      "hov": {
+        "chips": 2,
+        "ok": 0,
+        "bad": [
+          "5A金鸡湖",
+          "5A太湖"
+        ]
+      },
+      "clk": {
+        "chips": 2,
+        "ok": 0,
+        "bad": [
+          "5A金鸡湖",
+          "5A太湖"
+        ]
+      }
+    },
+    {
+      "zf": 0.8,
+      "dist": 204,
+      "mode": "sketch",
+      "icons": 5,
+      "icononly": 2,
+      "fullChip": 3,
+      "names": 3,
+      "offMax": 0.7437799490088761,
+      "shownLbl": 52,
+      "nameLbl": 35,
+      "icononlyLbl": 2,
+      "clash": 1,
+      "clashDepth": 2.7013671304227955,
+      "clashSamples": [
+        "icon/icononly@2.7"
+      ],
+      "farCount": 0,
+      "farOverIcon": 0,
+      "farSamples": [],
+      "detail": [
+        {
+          "spot": "sb4967920",
+          "icononly": false,
+          "flip": false,
+          "txt": "5A同里古镇"
+        },
+        {
+          "spot": "sf6ba331d",
+          "icononly": false,
+          "flip": false,
+          "txt": "5A沙家浜·虞山尚湖"
+        },
+        {
+          "spot": "s72d3ef2a",
+          "icononly": false,
+          "flip": false,
+          "txt": "5A金鸡湖"
+        },
+        {
+          "spot": "zhouzhuang",
+          "icononly": true,
+          "flip": false,
+          "txt": "5A周庄古镇"
+        },
+        {
+          "spot": "sec28f3bc",
+          "icononly": true,
+          "flip": false,
+          "txt": "5A太湖"
+        }
+      ],
+      "iconList": [
+        {
+          "spot": "sb4967920",
+          "cx": 1044.0000610351562,
+          "cy": 661.9472045898438,
+          "ax": 1044.2402293884456,
+          "ay": 662.2543632622413,
+          "inLabel": true,
+          "hascr": true,
+          "first": true
+        },
+        {
+          "spot": "sf6ba331d",
+          "cx": 1054.0003051757812,
+          "cy": 429.8167419433594,
+          "ax": 1053.7822236655486,
+          "ay": 430.0235776619929,
+          "inLabel": true,
+          "hascr": true,
+          "first": true
+        },
+        {
+          "spot": "s72d3ef2a",
+          "cx": 1020.0052490234375,
+          "cy": 558.5289916992188,
+          "ax": 1019.5391443483134,
+          "ay": 559.1086079898586,
+          "inLabel": true,
+          "hascr": true,
+          "first": true
+        },
+        {
+          "spot": "zhouzhuang",
+          "cx": 1127,
+          "cy": 702,
+          "ax": 1126.7881029865182,
+          "ay": 701.5529961318185,
+          "inLabel": true,
+          "hascr": true,
+          "first": true
+        },
+        {
+          "spot": "sec28f3bc",
+          "cx": 812,
+          "cy": 523,
+          "ax": 812.4985738644659,
+          "ay": 522.7209379290003,
+          "inLabel": true,
+          "hascr": true,
+          "first": true
+        }
+      ],
+      "hov": {
+        "chips": 2,
+        "ok": 0,
+        "bad": [
+          "5A周庄古镇",
+          "5A太湖"
+        ]
+      },
+      "clk": {
+        "chips": 2,
+        "ok": 0,
+        "bad": [
+          "5A周庄古镇",
+          "5A太湖"
+        ]
+      }
+    },
+    {
+      "zf": 0.62,
+      "dist": 158.1,
+      "mode": "sketch",
+      "icons": 6,
+      "icononly": 2,
+      "fullChip": 4,
+      "names": 4,
+      "offMax": 1.1179893764739195,
+      "shownLbl": 63,
+      "nameLbl": 45,
+      "icononlyLbl": 2,
+      "clash": 0,
+      "clashDepth": 0,
+      "clashSamples": [],
+      "farCount": 0,
+      "farOverIcon": 0,
+      "farSamples": [],
+      "detail": [
+        {
+          "spot": "sb4967920",
+          "icononly": false,
+          "flip": false,
+          "txt": "5A同里古镇"
+        },
+        {
+          "spot": "sf6ba331d",
+          "icononly": false,
+          "flip": false,
+          "txt": "5A沙家浜·虞山尚湖"
+        },
+        {
+          "spot": "s72d3ef2a",
+          "icononly": false,
+          "flip": false,
+          "txt": "5A金鸡湖"
+        },
+        {
+          "spot": "zhouzhuang",
+          "icononly": false,
+          "flip": false,
+          "txt": "5A周庄古镇"
+        },
+        {
+          "spot": "s7a478b5d",
+          "icononly": true,
+          "flip": false,
+          "txt": "5A园林"
+        },
+        {
+          "spot": "sec28f3bc",
+          "icononly": true,
+          "flip": false,
+          "txt": "5A太湖"
+        }
+      ],
+      "iconList": [
+        {
+          "spot": "sb4967920",
+          "cx": 1119.0000610351562,
+          "cy": 719.9472045898438,
+          "ax": 1119.4204059211168,
+          "ay": 719.893582689985,
+          "inLabel": true,
+          "hascr": true,
+          "first": true
+        },
+        {
+          "spot": "sf6ba331d",
+          "cx": 1118.0003051757812,
+          "cy": 418.8167419433594,
+          "ax": 1118.0078452771984,
+          "ay": 418.6412255239831,
+          "inLabel": true,
+          "hascr": true,
+          "first": true
+        },
+        {
+          "spot": "s72d3ef2a",
+          "cx": 1082.0052490234375,
+          "cy": 582.5289916992188,
+          "ax": 1082.3407673462664,
+          "ay": 583.1688145089878,
+          "inLabel": true,
+          "hascr": true,
+          "first": true
+        },
+        {
+          "spot": "zhouzhuang",
+          "cx": 1227.0087890625,
+          "cy": 770.3041381835938,
+          "ax": 1227.4431415460124,
+          "ay": 771.3343023287547,
+          "inLabel": true,
+          "hascr": true,
+          "first": true
+        },
+        {
+          "spot": "s7a478b5d",
+          "cx": 999,
+          "cy": 567,
+          "ax": 999.0798993429612,
+          "ay": 566.7675153389551,
+          "inLabel": true,
+          "hascr": true,
+          "first": true
+        },
+        {
+          "spot": "sec28f3bc",
+          "cx": 816,
+          "cy": 537,
+          "ax": 816.2516789733422,
+          "ay": 537.0507092903836,
+          "inLabel": true,
+          "hascr": true,
+          "first": true
+        }
+      ],
+      "hov": {
+        "chips": 2,
+        "ok": 0,
+        "bad": [
+          "5A园林",
+          "5A太湖"
+        ]
+      },
+      "clk": {
+        "chips": 2,
+        "ok": 0,
+        "bad": [
+          "5A园林",
+          "5A太湖"
+        ]
+      }
+    }
+  ],
+  "cand": [
+    {
+      "zf": 1,
+      "dist": 255,
+      "mode": "sketch",
+      "icons": 3,
+      "icononly": 0,
+      "fullChip": 3,
+      "names": 3,
+      "offMax": 0.5859561949621455,
+      "shownLbl": 46,
+      "nameLbl": 30,
+      "icononlyLbl": 0,
+      "clash": 0,
+      "clashDepth": 0,
+      "clashSamples": [],
+      "farCount": 5,
+      "farOverIcon": 0,
+      "farSamples": [],
+      "detail": [
+        {
+          "spot": "sb4967920",
+          "icononly": false,
+          "flip": false,
+          "txt": "5A同里古镇"
+        },
+        {
+          "spot": "s7a478b5d",
+          "icononly": false,
+          "flip": false,
+          "txt": "5A园林"
+        },
+        {
+          "spot": "sec28f3bc",
+          "icononly": false,
+          "flip": false,
+          "txt": "5A太湖"
+        }
+      ],
+      "iconList": [
+        {
+          "spot": "sb4967920",
+          "cx": 994,
+          "cy": 623,
+          "ax": 993.6085151074122,
+          "ay": 623.4359865150324,
+          "inLabel": true,
+          "hascr": true,
+          "first": true
+        },
+        {
+          "spot": "s7a478b5d",
+          "cx": 923,
+          "cy": 532,
+          "ax": 923.459059582866,
+          "ay": 531.90946837032,
+          "inLabel": true,
+          "hascr": true,
+          "first": true
+        },
+        {
+          "spot": "sec28f3bc",
+          "cx": 810,
+          "cy": 513,
+          "ax": 809.9463733197116,
+          "ay": 512.9763551789258,
+          "inLabel": true,
+          "hascr": true,
+          "first": true
+        }
+      ],
+      "hov": {
+        "chips": 0,
+        "ok": 0,
+        "bad": []
+      },
+      "clk": {
+        "chips": 0,
+        "ok": 0,
+        "bad": []
+      }
+    },
+    {
+      "zf": 0.8,
+      "dist": 204,
+      "mode": "sketch",
+      "icons": 5,
+      "icononly": 1,
+      "fullChip": 4,
+      "names": 4,
+      "offMax": 0.5713585924431945,
+      "shownLbl": 58,
+      "nameLbl": 42,
+      "icononlyLbl": 1,
+      "clash": 1,
+      "clashDepth": 2.7013671211811925,
+      "clashSamples": [
+        "iconR/icononly@2.7"
+      ],
+      "farCount": 6,
+      "farOverIcon": 0,
+      "farSamples": [],
+      "detail": [
+        {
+          "spot": "sb4967920",
+          "icononly": false,
+          "flip": false,
+          "txt": "5A同里古镇"
+        },
+        {
+          "spot": "sf6ba331d",
+          "icononly": false,
+          "flip": false,
+          "txt": "5A沙家浜·虞山尚湖"
+        },
+        {
+          "spot": "s72d3ef2a",
+          "icononly": false,
+          "flip": false,
+          "txt": "5A金鸡湖"
+        },
+        {
+          "spot": "zhouzhuang",
+          "icononly": true,
+          "flip": false,
+          "txt": "5A周庄古镇"
+        },
+        {
+          "spot": "sec28f3bc",
+          "icononly": false,
+          "flip": false,
+          "txt": "5A太湖"
+        }
+      ],
+      "iconList": [
+        {
+          "spot": "sb4967920",
+          "cx": 1044,
+          "cy": 662,
+          "ax": 1044.2402288606563,
+          "ay": 662.2543641667811,
+          "inLabel": true,
+          "hascr": true,
+          "first": true
+        },
+        {
+          "spot": "sf6ba331d",
+          "cx": 1054,
+          "cy": 430,
+          "ax": 1053.7822231597938,
+          "ay": 430.0235786768199,
+          "inLabel": true,
+          "hascr": true,
+          "first": true
+        },
+        {
+          "spot": "s72d3ef2a",
+          "cx": 1020,
+          "cy": 559,
+          "ax": 1019.5391438453056,
+          "ay": 559.1086089279169,
+          "inLabel": true,
+          "hascr": true,
+          "first": true
+        },
+        {
+          "spot": "zhouzhuang",
+          "cx": 1127,
+          "cy": 702,
+          "ax": 1126.7881024159753,
+          "ay": 701.5529970455999,
+          "inLabel": true,
+          "hascr": true,
+          "first": true
+        },
+        {
+          "spot": "sec28f3bc",
+          "cx": 812,
+          "cy": 523,
+          "ax": 812.498573463923,
+          "ay": 522.7209388199149,
+          "inLabel": true,
+          "hascr": true,
+          "first": true
+        }
+      ],
+      "hov": {
+        "chips": 1,
+        "ok": 1,
+        "bad": []
+      },
+      "clk": {
+        "chips": 1,
+        "ok": 1,
+        "bad": []
+      }
+    },
+    {
+      "zf": 0.62,
+      "dist": 158.1,
+      "mode": "sketch",
+      "icons": 6,
+      "icononly": 0,
+      "fullChip": 6,
+      "names": 6,
+      "offMax": 0.555096782379704,
+      "shownLbl": 65,
+      "nameLbl": 49,
+      "icononlyLbl": 0,
+      "clash": 0,
+      "clashDepth": 0,
+      "clashSamples": [],
+      "farCount": 2,
+      "farOverIcon": 0,
+      "farSamples": [],
+      "detail": [
+        {
+          "spot": "sb4967920",
+          "icononly": false,
+          "flip": false,
+          "txt": "5A同里古镇"
+        },
+        {
+          "spot": "sf6ba331d",
+          "icononly": false,
+          "flip": false,
+          "txt": "5A沙家浜·虞山尚湖"
+        },
+        {
+          "spot": "s72d3ef2a",
+          "icononly": false,
+          "flip": false,
+          "txt": "5A金鸡湖"
+        },
+        {
+          "spot": "zhouzhuang",
+          "icononly": false,
+          "flip": false,
+          "txt": "5A周庄古镇"
+        },
+        {
+          "spot": "s7a478b5d",
+          "icononly": false,
+          "flip": true,
+          "txt": "5A园林"
+        },
+        {
+          "spot": "sec28f3bc",
+          "icononly": false,
+          "flip": false,
+          "txt": "5A太湖"
+        }
+      ],
+      "iconList": [
+        {
+          "spot": "sb4967920",
+          "cx": 1119,
+          "cy": 720,
+          "ax": 1119.4204059700915,
+          "ay": 719.8935825685769,
+          "inLabel": true,
+          "hascr": true,
+          "first": true
+        },
+        {
+          "spot": "sf6ba331d",
+          "cx": 1118,
+          "cy": 419,
+          "ax": 1118.0078453264332,
+          "ay": 418.64122540037044,
+          "inLabel": true,
+          "hascr": true,
+          "first": true
+        },
+        {
+          "spot": "s72d3ef2a",
+          "cx": 1082,
+          "cy": 583,
+          "ax": 1082.3407673944657,
+          "ay": 583.1688143896797,
+          "inLabel": true,
+          "hascr": true,
+          "first": true
+        },
+        {
+          "spot": "zhouzhuang",
+          "cx": 1227,
+          "cy": 771,
+          "ax": 1227.4431415964941,
+          "ay": 771.3343022035,
+          "inLabel": true,
+          "hascr": true,
+          "first": true
+        },
+        {
+          "spot": "s7a478b5d",
+          "cx": 999,
+          "cy": 567,
+          "ax": 999.0798993893469,
+          "ay": 566.7675152223088,
+          "inLabel": true,
+          "hascr": true,
+          "first": true
+        },
+        {
+          "spot": "sec28f3bc",
+          "cx": 816,
+          "cy": 537,
+          "ax": 816.2516790170223,
+          "ay": 537.0507091798124,
+          "inLabel": true,
+          "hascr": true,
+          "first": true
+        }
+      ],
+      "hov": {
+        "chips": 0,
+        "ok": 0,
+        "bad": []
+      },
+      "clk": {
+        "chips": 0,
+        "ok": 0,
+        "bad": []
+      }
+    }
+  ],
+  "rows": [
+    {
+      "id": "G1-z1 降级芯片数不增且 ≤1",
+      "ok": true,
+      "msg": "cand=0 base=2 icons=3 downgraded=[]"
+    },
+    {
+      "id": "G1-z2 降级芯片数不增且 ≤1",
+      "ok": true,
+      "msg": "cand=1 base=2 icons=5 downgraded=[\"5A周庄古镇\"]"
+    },
+    {
+      "id": "G1-z3 降级芯片数不增且 ≤1",
+      "ok": true,
+      "msg": "cand=0 base=2 icons=6 downgraded=[]"
+    },
+    {
+      "id": "G2-z1 完整芯片（图标+名称）数不降",
+      "ok": true,
+      "msg": "cand=3 base=1 names=3"
+    },
+    {
+      "id": "G2-z2 完整芯片（图标+名称）数不降",
+      "ok": true,
+      "msg": "cand=4 base=3 names=4"
+    },
+    {
+      "id": "G2-z3 完整芯片（图标+名称）数不降",
+      "ok": true,
+      "msg": "cand=6 base=4 names=6"
+    },
+    {
+      "id": "G3-z1 可见地名标签数不降",
+      "ok": true,
+      "msg": "cand=30 base=23 shown=46/38"
+    },
+    {
+      "id": "G3-z2 可见地名标签数不降",
+      "ok": true,
+      "msg": "cand=42 base=35 shown=58/52"
+    },
+    {
+      "id": "G3-z3 可见地名标签数不降",
+      "ok": true,
+      "msg": "cand=49 base=45 shown=65/63"
+    },
+    {
+      "id": "G6-z1 可见标签重叠不劣于基线",
+      "ok": true,
+      "msg": "cand clash=0 depth=0.0 | base clash=0 depth=0.0 sample=[]"
+    },
+    {
+      "id": "G6-z2 可见标签重叠不劣于基线",
+      "ok": true,
+      "msg": "cand clash=1 depth=2.7 | base clash=1 depth=2.7 sample=[\"iconR/icononly@2.7\"]"
+    },
+    {
+      "id": "G6-z3 可见标签重叠不劣于基线",
+      "ok": true,
+      "msg": "cand clash=0 depth=0.0 | base clash=0 depth=0.0 sample=[]"
+    },
+    {
+      "id": "G7 远一档标签不压住手绘景点图标",
+      "ok": true,
+      "msg": "farLabels=5/6/2 over=0 sample=[]"
+    },
+    {
+      "id": "G8 图标圆心仍钉在景点地面点（偏移 ≤ 6px）",
+      "ok": true,
+      "msg": "max=0.59px"
+    },
+    {
+      "id": "G9 图标不随页面放大漂移（三档缩放偏移恒定 ≤ 2px）",
+      "ok": true,
+      "msg": "worst=0.81px spots=6"
+    },
+    {
+      "id": "G10a 图标全部并入景点文字标签",
+      "ok": true,
+      "msg": "icons=14"
+    },
+    {
+      "id": "G10b 并入图标的标签带 hascr",
+      "ok": true,
+      "msg": "bad=0"
+    },
+    {
+      "id": "G10c 图标仍是标签首子元素（翻转用 CSS 实现）",
+      "ok": true,
+      "msg": "bad=0"
+    },
+    {
+      "id": "G4 降级芯片悬停即展开名称",
+      "ok": true,
+      "msg": "chips=1 ok=1 bad=[]"
+    },
+    {
+      "id": "G5 降级芯片点击即固定展开名称",
+      "ok": true,
+      "msg": "chips=1 ok=1 bad=[]"
+    },
+    {
+      "id": "G11 map 模式公路配色未变（#fff0ea）",
+      "ok": true,
+      "msg": "{\"color\":\"#ff4b3e\",\"color2\":\"#fff0ea\",\"w\":2.6,\"double\":true}"
+    },
+    {
+      "id": "G12 页面无 JS 报错",
+      "ok": true,
+      "msg": ""
+    }
+  ]
+}
