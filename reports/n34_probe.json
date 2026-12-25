@@ -13,32 +13,32 @@
     {
       "id": "T1-map 文字元素无 text-shadow",
       "ok": true,
-      "msg": "checked=669 bad=[]"
+      "msg": "checked=668 bad=[]"
     },
     {
       "id": "T2-map 文字元素无 box-shadow",
       "ok": true,
-      "msg": "checked=669 bad=[]"
+      "msg": "checked=668 bad=[]"
     },
     {
       "id": "T3-map 实底文字对比度 ≥ WCAG AA",
       "ok": true,
-      "msg": "chips=669 low=[] worst={\"tag\":\"DIV.sb-sub\",\"txt\":\"全国统一地图 · 区域 = 视图\",\"cr\":4.72,\"need\":4.5,\"size\":11}"
+      "msg": "chips=668 low=[] worst={\"tag\":\"BUTTON.tbtn primary\",\"txt\":\"导览\",\"cr\":5.1,\"need\":4.5,\"size\":12.5}"
     },
     {
       "id": "T1-sketch 文字元素无 text-shadow",
       "ok": true,
-      "msg": "checked=668 bad=[]"
+      "msg": "checked=666 bad=[]"
     },
     {
       "id": "T2-sketch 文字元素无 box-shadow",
       "ok": true,
-      "msg": "checked=668 bad=[]"
+      "msg": "checked=666 bad=[]"
     },
     {
       "id": "T3-sketch 实底文字对比度 ≥ WCAG AA",
       "ok": true,
-      "msg": "chips=668 low=[] worst={\"tag\":\"DIV.sb-sub\",\"txt\":\"全国统一地图 · 区域 = 视图\",\"cr\":4.72,\"need\":4.5,\"size\":11}"
+      "msg": "chips=666 low=[] worst={\"tag\":\"I.lv lv5\",\"txt\":\"5A\",\"cr\":5.03,\"need\":4.5,\"size\":10}"
     },
     {
       "id": "R1 手绘公路为暖褐墨系配色",
@@ -48,7 +48,7 @@
     {
       "id": "R2 手绘 motorway 芯色保持 #fff3d4（n30 D1 兼容）",
       "ok": true,
-      "msg": "{\"color\":\"#3f2611\",\"color2\":\"#fff3d4\",\"w\":2.3,\"double\":true}"
+      "msg": "{\"color\":\"#4d3320\",\"color2\":\"#fff3d4\",\"w\":2.3,\"double\":true}"
     },
     {
       "id": "R3 map 模式公路配色未变（motorway 芯色 #fff0ea）",
@@ -58,7 +58,7 @@
     {
       "id": "R4 手绘截图出现暖褐墨线像素（map 模式没有）",
       "ok": true,
-      "msg": "sketch n=30845 ratio=0.0685 | map n=3458 ratio=0.0077"
+      "msg": "sketch n=29364 ratio=0.0653 | map n=3390 ratio=0.0075"
     },
     {
       "id": "I1 手绘景点图标全部并入景点文字标签",
@@ -88,7 +88,7 @@
     {
       "id": "I6 图标不随页面放大漂移（三档缩放偏移量恒定 ≤ 2px）",
       "ok": true,
-      "msg": "worst=0.81px spots=5 sample=[{\"spot\":\"sb4967920\",\"name\":\"苏州市同里古镇景区\",\"n\":3,\"spread\":0.8118905145253166},{\"spot\":\"s72d3ef2a\",\"name\":\"苏州市金鸡湖旅游区\",\"n\":3,\"spread\":0.8016230257505867},{\"spot\":\"sec28f3bc\",\"name\":\"苏州市太湖旅游区\",\"n\":3,\"spread\":0.5522002458839097}]"
+      "msg": "worst=0.81px spots=5 sample=[{\"spot\":\"sb4967920\",\"name\":\"苏州市同里古镇景区\",\"n\":3,\"spread\":0.8118904526023698},{\"spot\":\"s72d3ef2a\",\"name\":\"苏州市金鸡湖旅游区\",\"n\":3,\"spread\":0.8016230219847102},{\"spot\":\"sec28f3bc\",\"name\":\"苏州市太湖旅游区\",\"n\":3,\"spread\":0.552200200377797}]"
     },
     {
       "id": "I7 不再残留 3D Sprite 图标层",

@@ -152,6 +152,23 @@ const NATIONAL = CFG.mode === 'national';         // 全国统一图（regions/c
 const VIEWS = NATIONAL && Array.isArray(window.__VIEWS) ? window.__VIEWS : [];
 let currentView = null;                           // 当前区域视图（{code,name,title,view,maskUnits,filter}）
 let camTween = null, maskTween = null;            // R3 平滑切换：相机补间 / 遮罩交叉淡入
+/* N37：结构图标统一为内联 SVG（线稿风，跟随 currentColor）—— 不再用 emoji 当图标。
+   线宽 / 尺寸在 app.css 的 .ico 里统一控制。 */
+const SVG_ICO = {
+  play:  '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.2 18 12 8.5 18.8z"/></svg>',
+  pause: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 5v14"/><path d="M14.8 5v14"/></svg>',
+  prev:  '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5.2 6.5 12l9 6.8z"/></svg>',
+  next:  '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.2 17.5 12l-9 6.8z"/><path d="M18.4 5.2v13.6"/></svg>',
+  top:   '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v8.5"/><path d="M8.6 8.6 12 12l3.4-3.4"/><path d="M4 17h16"/></svg>',
+  restore:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12.5V4"/><path d="M8.6 7.4 12 4l3.4 3.4"/><path d="M4 19h16"/></svg>',
+  focus: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.6v3M12 18.4v3M2.6 12h3M18.4 12h3"/></svg>',
+  compass:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M15.2 8.8 13.4 13.4 8.8 15.2 10.6 10.6z"/></svg>'
+};
+/* N37：系统「减弱动效」偏好（prefers-reduced-motion）—— 相机飞行改为瞬时（1ms），CSS 侧另有一份媒体查询 */
+function prefersReducedMotion() {
+  try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  catch (e) { return false; }
+}
 const WATER_MAX = 1.5;                   // 高程 ≤ 该值视为水面（仅用于山峰标注时排除水面）
 // N23：省级视图等级渐进显示。全景（dist≈viewDist）只显示 5A；推近到各档比例后依次显示
 // 4A → 3A → 2A → 1A → 未评级，直到全部出现。港澳台景点无 A 级评定，不受该规则约束。
@@ -1156,7 +1173,7 @@ function applyView(code, opts) {
     camTween = null;
   } else {
     // R3 平滑切换：从当前画面位置起 1.1s easeInOutCubic 飞向目标视图
-    camTween = { t0: performance.now(), dur: 1100,
+    camTween = { t0: performance.now(), dur: prefersReducedMotion() ? 1 : 1100,
       from: { lon: state.cur.lon, lat: state.cur.lat, dist: state.cur.dist,
               pitch: state.cur.pitch, bearing: state.cur.bearing } };
   }
@@ -1590,7 +1607,7 @@ function applyCityView(city, opts) {
     state.cur.pitch = cam.pitch; state.cur.bearing = cam.bearing;
     camTween = null;
   } else {
-    camTween = { t0: performance.now(), dur: 1100,
+    camTween = { t0: performance.now(), dur: prefersReducedMotion() ? 1 : 1100,
       from: { lon: state.cur.lon, lat: state.cur.lat, dist: state.cur.dist,
               pitch: state.cur.pitch, bearing: state.cur.bearing } };
   }
@@ -1999,17 +2016,21 @@ const ROAD_STYLE = {
 //   现在全部换成棕 / 砖红 / 墨绿的墨色，靠「墨线 + 纸色晕圈」的手绘质感区分层级。
 const SKETCH_ROAD_STYLE = {
   // N30 五轮：线宽整体收细（手绘路网只留骨干，不抢纸面）
-  motorway:  { color: '#3f2611', color2: '#fff3d4', w: 2.3, double: true },   // 门禁 D1 锁定芯色 #fff3d4
-  trunk:     { color: '#5c3a1c', w: 1.25 },
-  primary:   { color: '#4a3018', w: 0.95 },
-  secondary: { color: '#a07a52', w: 0.8 },
-  tertiary:  { color: '#8c6b48', w: 0.62 },
-  minor:     { color: '#7a5c3c', w: 0.5 },
+  // N37：手绘路网整体降饱和（HSL S 由 29~58% 降到 14~43%），颜色更接近「淡墨 + 羊皮纸」，
+  //   不再是「彩色塑料线」；暖褐墨线的特征保留（r-b ≥ 30、r-g ≥ 15，n34 R4 的暖褐像素判据仍成立）。
+  //   门禁 D1 / n34 R2 锁定 motorway 芯色 #fff3d4 —— 不动。
+  motorway:  { color: '#4d3320', color2: '#fff3d4', w: 2.3, double: true },   // 门禁 D1 锁定芯色 #fff3d4
+  trunk:     { color: '#6b4a2b', w: 1.25 },
+  primary:   { color: '#584033', w: 0.95 },
+  secondary: { color: '#9c8768', w: 0.8 },
+  tertiary:  { color: '#8a7659', w: 0.62 },
+  minor:     { color: '#756045', w: 0.5 },
   // N36：手绘铁路 —— 保留斑马纹，但配色换成羊皮纸 + 墨线的暖褐 / 砖红（不再用品红等与手绘不协调的颜色）；
   //   条纹相位再叠一层手绘抖动 ⇒ 黑白块边界微微起伏，像手画的。
-  rail:      { color: '#5c3c1b', color2: '#f0e2c2', w: 1.9, stripe: true },
-  hsr:       { color: '#8c3327', color2: '#f6e0c6', w: 2.3, stripe: true },
-  trail:     { color: '#2f5232', color2: '#cfe0c2', w: 2.0, double: true }
+  //   N37：这两条也一起降饱和（墨褐 → 淡墨褐，砖红 → 灰砖红）。
+  rail:      { color: '#6a5440', color2: '#efe6d4', w: 1.9, stripe: true },
+  hsr:       { color: '#8a5546', color2: '#f2e3d6', w: 2.3, stripe: true },
+  trail:     { color: '#4a6350', color2: '#d9e3d1', w: 2.0, double: true }
 };
 // N34：手绘路网的「纸色晕圈」—— 墨线外再描一圈浅纸色，深色山体 / 赭黄平原上都读得出墨线
 const SKETCH_ROAD_HALO_PX = 1.6;          // 晕圈宽度（CSS px，随镜头距离收放）
@@ -4112,7 +4133,7 @@ function syncTopBtn() {
   if (b._on === on) return;
   b._on = on;
   b.classList.toggle('on', on);
-  b.textContent = on ? '⤒ 恢复视角' : '⤓ 俯视';
+  b.innerHTML = on ? SVG_ICO.restore + ' 恢复视角' : SVG_ICO.top + ' 俯视';
 }
 function setTopDown(on) {
   if (on) {
@@ -4546,15 +4567,15 @@ function renderDetail(s) {
         ${s.level ? `<span>🏞 ${s.level} 级景区${s.area ? ' · ' + s.area : ''}</span>` : (s.area ? `<span>🏞 ${s.area}</span>` : '')}${s.lvConf === 'low' ? '<span>⚠ 等级口径存疑（非官方名录来源）</span>' : ''}
       </div>
       <div class="d-links"><a class="d-link" href="${ctripUrl(s)}" target="_blank" rel="noopener"
-        style="display:inline-block;margin:10px 0 2px;padding:7px 12px;border-radius:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#7fd4ff;text-decoration:none;font-size:13px">🧭 携程旅行 · 攻略·景点 ↗</a></div>
+        style="display:inline-block;margin:10px 0 2px;padding:7px 12px;border-radius:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#7fd4ff;text-decoration:none;font-size:13px">${SVG_ICO.compass} 携程旅行 · 攻略·景点 ↗</a></div>
       <div class="d-sec"><h4>● 主要看点</h4><p>${s.spot}</p></div>
       <div class="d-sec tips"><h4>● 游玩 tips</h4><p>${s.tips}</p></div>
       ${trHtml}
       <div class="d-sec"><h4>● 周边还有（直线距离最近 5 处）</h4><div class="d-nears">${near}</div></div>
       <div class="d-acts">
-        <button class="tbtn" data-act="prev">◀ 上一站</button>
-        <button class="tbtn" data-act="focus">◎ 定位</button>
-        <button class="tbtn" data-act="next">下一站 ▶</button>
+        <button class="tbtn" data-act="prev">${SVG_ICO.prev} 上一站</button>
+        <button class="tbtn" data-act="focus">${SVG_ICO.focus} 定位</button>
+        <button class="tbtn" data-act="next">下一站 ${SVG_ICO.next}</button>
       </div>
       <div class="d-src">底图 © OpenStreetMap contributors（经本地缓存）· 高程 © AWS terrain-tiles / Mapzen（CC-BY）· 照片版权归原作者与来源站点所有，本页仅作个人旅行规划参考。</div>
     </div>`;
@@ -4624,7 +4645,7 @@ function pauseTour() { state.playing = false; updateTourUI(); }
 function toggleTour() { state.playing ? pauseTour() : playTour(); }
 function updateTourUI() {
   const btn = document.getElementById('playBtn');
-  if (btn) { btn.textContent = state.playing ? '⏸ 暂停' : '▶ 导览'; btn.title = state.playing ? '暂停自动导览' : '开始自动导览'; btn.classList.toggle('on', state.playing); }
+  if (btn) { btn.innerHTML = (state.playing ? SVG_ICO.pause + ' 暂停' : SVG_ICO.play + ' 导览'); btn.title = state.playing ? '暂停自动导览' : '开始自动导览'; btn.classList.toggle('on', state.playing); }
   const idx = state.order.indexOf(state.active);
   const s = SPOTS.find(x => x.id === state.active);
   const now = document.getElementById('tourNow');

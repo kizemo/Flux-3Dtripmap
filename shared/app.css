@@ -369,3 +369,46 @@ body.sketch-mode .lv1{background:#d8ccb2;color:#3a2412}
    内边距保持 2px 不变：改了内边距图标会横向挪动、脱离景点地面点。 */
 .lbl.icononly:hover .nm,.lbl.icononly.open .nm{display:inline!important}
 .lbl.icononly:hover,.lbl.icononly.open{padding:2px}
+/* ================= N37：手绘配色降饱和 + 5A 徽标去重 + UI/UX 审计落地 ================= */
+/* ① token：--txt3 由 #6f879b 提到 #8fa5ba（面板底上 4.7:1 → 6.9:1，救回 .grp / .item .nm span / #legend .hint / .lg-scale / .sb-rank-hint / .d-near .km 六处低对比文本）；新增焦点色与三档过渡时长 */
+:root{--txt3:#8fa5ba;--focus:#f4a261;--dur-fast:.15s;--dur:.18s;--dur-slow:.32s}
+/* ② 结构图标改内联 SVG（顶栏 6 处 + 导览条 3 处 + 播放/暂停）：线稿风、跟随 currentColor */
+.ico{width:14px;height:14px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tbtn,.seg button{display:inline-flex;align-items:center;gap:5px}
+/* ③ 键盘焦点环：此前 .sb-tools select / .sb-rank select 用 outline:none 把环去掉了 */
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.sb-tools select:focus-visible,.sb-rank select:focus-visible,.sb-tools input:focus-visible,.region-sel:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+/* ④ 命中区：复选框 13→16px，按钮 / chip / 滑杆行 ≥ 24px */
+.ly-row input[type=checkbox],.lg-row input[type=checkbox]{width:16px;height:16px;margin:0 3px 0 0;cursor:pointer}
+.ctl input[type=range]{height:20px;cursor:pointer}
+#legend .ctl input[type=range]{height:20px;cursor:pointer}
+.seg button,#lgBtns button,.chip,.lvchip,#mapNote{min-height:24px;display:inline-flex;align-items:center;gap:5px}
+/* ⑤ 关掉态不再整块 opacity（此前文字对比度只剩 1.8~2.1:1）—— 只压色点 / 徽标，文字保持可读 */
+.chip.off{opacity:1;color:var(--txt3)}
+.chip.off i:not(.lv){opacity:.35}
+.chip.off .lv{opacity:.6}
+.lvrow.off{opacity:1;color:var(--txt3)}
+.lvrow.off .lv{opacity:.55}
+.lg-row.lvrow.off{opacity:1;color:var(--txt3)}
+.lg-row.lvrow.off .lv{opacity:.55}
+.lg-row.lvrow.off input{opacity:.5}
+/* ⑥ 过渡时长归一（此前 .13 / .15 / .18 / .2 / .25 / .3 / .5 七档混用） */
+.tbtn{transition:background var(--dur),border-color var(--dur),color var(--dur)}
+#sidebar{transition:transform var(--dur-slow) cubic-bezier(.4,0,.2,1)}
+#sideToggle{transition:left var(--dur-slow) cubic-bezier(.4,0,.2,1)}
+.fold-btn{transition:background var(--dur),transform var(--dur),border-color var(--dur)}
+.d-near,.chip,.lvrow,.seg button,#southSeaInset,#mapNote{transition:all var(--dur-fast)}
+.item{transition:background var(--dur-fast),border-color var(--dur-fast)}
+#prog i{transition:width var(--dur)}
+#loading{transition:opacity var(--dur-slow)}
+#detail{transition:opacity var(--dur-slow),transform var(--dur-slow)}
+/* ⑦ 尊重系统「减弱动效」偏好（CSS 侧；JS 侧相机飞行同步降为 1ms） */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .spin{animation:none!important;border-top-color:rgba(255,255,255,.5)}
+}
+/* ⑧ 5A 徽标去重：图标右下角本身带一枚干红印章，徽标再画成实心方块就成了「两块方记」并排（用户报的现象）。
+      改为「无底色 + 等级色文字 + 细描边」：等级信息保留，视觉上不再与图标印章重复；
+      DOM 顺序（图标 → 徽标 → 名称）、同行垂直居中、间距 2~12px 全部不变 ⇒ n36 的 C1~C5 判据不破。 */
+.lbl.hascr .lv{background:transparent;color:#f5c451;border:1px solid rgba(245,196,81,.45)}
+body.sketch-mode .lbl.hascr .lv{color:#8a4a12;border-color:rgba(138,74,18,.45)}

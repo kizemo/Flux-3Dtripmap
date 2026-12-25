@@ -22,11 +22,11 @@
     <div class="sep"></div>
     <button class="tbtn" id="viewAll" title="回到当前区域 / 省份视图的全景视角（相机飞回该视图默认取景；全国视图下为全国总览）">全景</button>
     <button class="tbtn" id="viewSH" title="{{VIEW_CITY_TITLE}}">{{VIEW_CITY_LABEL}}</button>
-    <button class="tbtn" id="topBtn" title="正俯视（垂直向下看，去掉看图角度）/ 再点一次恢复原视角">⤓ 俯视</button>
-    <button class="tbtn" id="roadBtn" title="显示 / 隐藏公路网图层（高速 / 国道 / 省道 / 县道）">🛣 公路网</button>
-    <button class="tbtn" id="railBtn" title="显示 / 隐藏铁路网图层（普速铁路 / 高速铁路）">🚄 铁路网</button>
+    <button class="tbtn" id="topBtn" title="正俯视（垂直向下看，去掉看图角度）/ 再点一次恢复原视角"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v8.5"/><path d="M8.6 8.6 12 12l3.4-3.4"/><path d="M4 17h16"/></svg>俯视</button>
+    <button class="tbtn" id="roadBtn" title="显示 / 隐藏公路网图层（高速 / 国道 / 省道 / 县道）"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 20 9.5 4"/><path d="M14.5 20 19.5 4"/><path d="M2.5 12.5h19"/></svg>公路网</button>
+    <button class="tbtn" id="railBtn" title="显示 / 隐藏铁路网图层（普速铁路 / 高速铁路）"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16"/><path d="M17 4v16"/><path d="M7 9h10"/><path d="M7 15h10"/></svg>铁路网</button>
     <div class="seg topseg" id="baseSeg" title="底图模式：地图（矢量渲染的无路无字底图）/ 卫星（Esri 卫星影像）/ 手绘（暖色羊皮纸地形 · 墨线描边 · 手绘风路网）">
-      <button data-mode="sketch" class="on" title="手绘视图（N30/N31）：暖色地形晕渲 + 复古墨线 + 手绘路网 + 地市视图 5A 手绘景点图标">🖌 手绘</button><button data-mode="map">🗺 地图</button><button data-mode="sat">🛰 卫星</button>
+      <button data-mode="sketch" class="on" title="手绘视图（N30/N31）：暖色地形晕渲 + 复古墨线 + 手绘路网 + 地市视图 5A 手绘景点图标"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l1.2-4.2L15.4 5.6l3 3L9.2 17.8 5 19z"/><path d="M14.2 6.8l3 3"/></svg>手绘</button><button data-mode="map"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.6v13.4L9 17.4l6 2.6 6-2.6V4l-6 2.6L9 4z"/><path d="M9 4v13.4"/><path d="M15 6.6V20"/></svg>地图</button><button data-mode="sat"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.6"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4"/><path d="M16.2 16.2a6 6 0 0 0 0-8.4"/><path d="M5.2 5.2a9.6 9.6 0 0 0 0 13.6"/><path d="M18.8 18.8a9.6 9.6 0 0 0 0-13.6"/></svg>卫星</button>
     </div>
     <div class="ctl">地形夸张<input type="range" id="vex" min="1" max="60" step="0.5" value="{{VEX}}"><span id="vexv">{{VEX_TEXT}}</span></div>
     <div class="ctl">日照<input type="range" id="sunaz" min="0" max="360" step="1" value="315"></div>
@@ -99,15 +99,15 @@
       <b>操作：</b>左键长按拖动=平移 · Ctrl+左键 / 右键长按拖动=转水平角度（上下调俯仰）· 滚轮=缩放 · 点击图钉=详情 · 全国视图点击省份=进入该区域地图（全国视图只显示省级名称）· 省级视图悬停地市看高亮、点击地市空白=进入该地市地图（点景点 / 山 / 水标签不跳转）· 地市视图只显示该地市并默认显示全部景点，点遮罩空白或「← 返回全省」=回到全省 ·
       顶栏「缩放」=地图放大倍数（1× 为默认视角，点击逐级放大）<br>
       <b>景区标签：</b>镜头没放大时只显示等级徽标（4A/3A…），推近后逐级显示景区名称<br>
-      <b>快捷键：</b>空格=导览开/关 · ←/→=上一站/下一站 · 顶栏「⤓ 俯视」= 正俯视 / 恢复原视角<br>
-      <b>俯视模式：</b>按下「⤓ 俯视」后镜头锁定正上方 —— 拖动、点图钉、导览换站都<b>不会</b>切回有角度的视图；点「⤒ 恢复视角」才还原原角度
+      <b>快捷键：</b>空格=导览开/关 · ←/→=上一站/下一站 · 顶栏「俯视」= 正俯视 / 恢复原视角<br>
+      <b>俯视模式：</b>按下顶栏「俯视」后镜头锁定正上方 —— 拖动、点图钉、导览换站都<b>不会</b>切回有角度的视图；再点一次「俯视」才还原原角度
     </div>
   </div>
 
   <div id="tourbar">
-    <button class="tbtn" id="prevBtn" title="上一站">◀</button>
-    <button class="tbtn primary" id="playBtn" title="开始 / 暂停自动导览">▶ 导览</button>
-    <button class="tbtn" id="nextBtn" title="下一站">⏭</button>
+    <button class="tbtn" id="prevBtn" title="上一站"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5.2 6.5 12l9 6.8z"/></svg></button>
+    <button class="tbtn primary" id="playBtn" title="开始 / 暂停自动导览"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.2 18 12 8.5 18.8z"/></svg>导览</button>
+    <button class="tbtn" id="nextBtn" title="下一站"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.2 17.5 12l-9 6.8z"/><path d="M18.4 5.2v13.6"/></svg></button>
     <button class="tbtn" id="speedBtn" title="自动导览播放速度（1× / 2× / 0.5×）">导览 1×</button>
     <div id="tourNow">共 0 站</div>
     <div id="prog"><i></i></div>

@@ -1,6 +1,6 @@
 {
- "at": "2026-12-25T08:48:52.292Z",
- "readyMs": 8499,
+ "at": "2026-12-25T08:52:41.031Z",
+ "readyMs": 11309,
  "total": 32,
  "pass": 32,
  "fail": 0,
@@ -134,7 +134,7 @@
   {
    "name": "下拉切上海：平滑切换进行中",
    "ok": true,
-   "extra": "{\"view\":\"sh\",\"camTweening\":true,\"maskTweening\":true,\"maskMix\":0.016045031550068586}"
+   "extra": "{\"view\":\"sh\",\"camTweening\":true,\"maskTweening\":true,\"maskMix\":0.0071449694815180435}"
   },
   {
    "name": "上海视图自动遮罩区域外（上海=0 / 郑州=1 / 北京=1，仍无 isoBtn）",
@@ -159,7 +159,7 @@
   {
    "name": "首屏 __READY ≤ 20000ms",
    "ok": true,
-   "extra": "8499ms"
+   "extra": "11309ms"
   },
   {
    "name": "console error=0",
@@ -274,7 +274,7 @@
   "view": "sh",
   "camTweening": true,
   "maskTweening": true,
-  "maskMix": 0.016045031550068586
+  "maskMix": 0.0071449694815180435
  },
  "shS": {
   "maskOn": true,

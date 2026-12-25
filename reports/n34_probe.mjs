@@ -323,7 +323,8 @@ async function iconFacts(page) {
   });
   console.log('PAL_SKETCH | ' + JSON.stringify(pal));
   console.log('PAL_MAP    | ' + JSON.stringify(mapPal));
-  const warm = { motorway: '#3f2611', trunk: '#5c3a1c', primary: '#4a3018', hsr: '#8c3327', trail: '#2f5232' };
+  // N37：手绘路网整体降饱和（淡墨风）—— 门禁字面量同步为新色值
+  const warm = { motorway: '#4d3320', trunk: '#6b4a2b', primary: '#584033', hsr: '#8a5546', trail: '#4a6350' };
   const warmBad = Object.keys(warm).filter(k => !pal[k] || String(pal[k].color).toLowerCase() !== warm[k]);
   chk('R1 手绘公路为暖褐墨系配色', warmBad.length === 0,
     'bad=' + JSON.stringify(warmBad.map(k => k + ':' + (pal[k] && pal[k].color))));
