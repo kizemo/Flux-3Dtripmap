@@ -1,0 +1,108 @@
+{
+  "at": "2026-12-25T08:13:25.320Z",
+  "pass": 20,
+  "fail": 0,
+  "total": 20,
+  "rows": [
+    {
+      "id": "A1 顶栏存在「铁路网」按钮，且排在「公路网」右侧",
+      "ok": true,
+      "msg": "{\"text\":\"🚄 铁路网\",\"afterRoad\":true,\"tbs\":[\"cityBack\",\"zoomBtn\",\"viewAll\",\"viewSH\",\"topBtn\",\"roadBtn\",\"railBtn\",\"aboutBtn\"]}"
+    },
+    {
+      "id": "A2 按钮 on 状态与 state.railOn 一致（概览态两者皆关）",
+      "ok": true,
+      "msg": "on=false railOn=false"
+    },
+    {
+      "id": "A3 河南省级：铁路默认开启，按钮亮起、图例复选框同步",
+      "ok": true,
+      "msg": "{\"view\":\"henan\",\"railOn\":true,\"meshes\":[{\"cls\":\"rail\",\"visible\":true,\"tris\":108448},{\"cls\":\"hsr\",\"visible\":true,\"tris\":34256}],\"btnOn\":true,\"legendCb\":true,\"roadOn\":true}"
+    },
+    {
+      "id": "A4 点击「铁路网」按钮 → 铁路隐藏（状态 / 网格 / 图例 / 按钮四同步），公路网不受影响",
+      "ok": true,
+      "msg": "{\"railOn\":false,\"fade\":0,\"visible\":false,\"btnOn\":false,\"legendCb\":false,\"roadOn\":true}"
+    },
+    {
+      "id": "A5 再点一次 → 铁路恢复显示（不重复加载 rail.js）",
+      "ok": true,
+      "msg": "{\"railOn\":true,\"fade\":1,\"visible\":true,\"btnOn\":true,\"legendCb\":true,\"roadOn\":true}"
+    },
+    {
+      "id": "B1 map 模式：普速=深蓝斑马纹 / 高铁=品红斑马纹（两类铁路配色不同），且都开斑马纹",
+      "ok": true,
+      "msg": "{\"rail\":{\"color\":\"#2f5fd0\",\"color2\":\"#eaf2ff\",\"w\":1.9,\"stripe\":true},\"hsr\":{\"color\":\"#c0248f\",\"color2\":\"#fdeef8\",\"w\":2.3,\"stripe\":true}}"
+    },
+    {
+      "id": "B2 公路网配色零改动（map 模式 motorway 芯色仍 #fff0ea）",
+      "ok": true,
+      "msg": "{\"color\":\"#ff4b3e\",\"color2\":\"#fff0ea\",\"w\":2.6,\"double\":true}"
+    },
+    {
+      "id": "B3 材质层：铁路 uStripe=1 且几何带 aDist（斑马纹相位），公路 uStripe=0（像素零改动）",
+      "ok": true,
+      "msg": "{\"rail\":[{\"cls\":\"rail\",\"uStripe\":1,\"uStripePx\":9,\"hasDist\":true,\"verts\":133040},{\"cls\":\"hsr\",\"uStripe\":1,\"uStripePx\":9,\"hasDist\":true,\"verts\":45304}],\"road\":[{\"cls\":\"motorway\",\"uStripe\":0,\"uStripePx\":9,\"hasDist\":true,\"verts\":155538},{\"cls\":\"trunk\",\"uStripe\":0,\"uStripePx\":9,\"hasDist\":true,\"verts\":378088},{\"cls\":\"primary\",\"uStripe\":0,\"uStripePx\":9,\"hasDist\":true,\"verts\":582094}]}"
+    },
+    {
+      "id": "B4 像素级：铁路线上真的出现深浅相间的斑马纹（uStripe 开/关 两帧差异显著，且沿线跨过 ≥2 条色带）",
+      "ok": true,
+      "msg": "diff=10986 picks=9 跨色带采样点=2 明细=[{\"x\":174,\"y\":666,\"trans\":0,\"dark\":0,\"light\":0},{\"x\":363,\"y\":168,\"trans\":0,\"dark\":0,\"light\":0},{\"x\":549,\"y\":138,\"trans\":0,\"dark\":1,\"light\":0},{\"x\":499,\"y\":852,\"trans\":0,\"dark\":6,\"light\":0},{\"x\":720,\"y\":238,\"trans\":6,\"dark\":8,\"light\":9},{\"x\":759,\"y\":824,\"trans\":0,\"dark\":0,\"light\":0}]"
+    },
+    {
+      "id": "B5 铁路图例色条为斑马纹（repeating-linear-gradient），公路图例色条不受影响",
+      "ok": true,
+      "msg": "{\"rail\":[\"height:7px;background:repeating-linear-gradient(90deg,#5c3c1b 0 4px,#f0e2c2 4px 8px)\",\"height:7px;background:repeating-linear-gradient(90deg,#8c3327 0 4px,#f6e0c6 4px 8px)\",\"height:7px;background:repeating-linear-gradient(90deg,#5c3c1b 0 4px,#f0e2c2 4px 8px)\"],\"road\":[\"height:4px;background:#f2f6fa\",\"height:4px;background:#ffe066\"]}"
+    },
+    {
+      "id": "B6 手绘模式：铁路保留斑马纹（uStripe 仍为 1），配色换成墨褐 #5c3c1b / 砖红 #8c3327（去品红）",
+      "ok": true,
+      "msg": "{\"styles\":{\"rail\":{\"color\":\"#5c3c1b\",\"color2\":\"#f0e2c2\",\"w\":1.9,\"stripe\":true},\"hsr\":{\"color\":\"#8c3327\",\"color2\":\"#f6e0c6\",\"w\":2.3,\"stripe\":true}},\"mat\":[{\"cls\":\"rail\",\"uStripe\":1,\"color\":\"#5c3c1b\"},{\"cls\":\"hsr\",\"uStripe\":1,\"color\":\"#8c3327\"}]}"
+    },
+    {
+      "id": "C1 带手绘图标的景点标签上，5A 徽标重新可见（原来被 .hascr .lv{display:none} 隐藏）",
+      "ok": true,
+      "msg": "hascr=4 5A=4 样本=[\"5A/同里古镇\",\"5A/沙家浜·虞山尚湖\",\"5A/金鸡湖\"]"
+    },
+    {
+      "id": "C2 5A 徽标排在景点名称前面（正常朝向 + 「文字在左」朝向都成立）",
+      "ok": true,
+      "msg": "样本=[{\"t\":\"同里古镇\",\"lv\":1017,\"nm\":1044,\"flip\":false},{\"t\":\"沙家浜·虞山尚湖\",\"lv\":1057,\"nm\":1084,\"flip\":false},{\"t\":\"金鸡湖\",\"lv\":1007,\"nm\":1034,\"flip\":false},{\"t\":\"太湖\",\"lv\":833,\"nm\":860,\"flip\":false}]"
+    },
+    {
+      "id": "C3 图标仍是标签 DOM 首子元素（n34 I3 门禁不破）",
+      "ok": true,
+      "msg": "bad=0"
+    },
+    {
+      "id": "C4 徽标与名称垂直居中对齐（中心差 ≤ 3px），图标与文字同轴",
+      "ok": true,
+      "msg": "maxCenterDiff=0.8px"
+    },
+    {
+      "id": "C5 徽标与名称之间留白协调（2~12px）",
+      "ok": true,
+      "msg": "gap=[5,4.9,4.6,4.7]"
+    },
+    {
+      "id": "D1 省级视图（河南）：一条路名都不画（含 N31 的「高速」泛称）",
+      "ok": true,
+      "msg": "{\"view\":\"henan\",\"cityView\":false,\"active\":true,\"on\":true,\"cand\":0,\"drawn\":0,\"names\":[],\"roadOn\":true,\"roadNameOn\":true}"
+    },
+    {
+      "id": "D2 地市视图（郑州）：真实路名照常绘制（未被省级口径误伤）",
+      "ok": true,
+      "msg": "{\"view\":\"henan\",\"cityView\":true,\"active\":true,\"cand\":2,\"drawn\":2,\"names\":[\"京港澳高速\",\"郑少高速\"]}"
+    },
+    {
+      "id": "D3 全国概览：路名仍随公路网隐藏（口径未变）",
+      "ok": true,
+      "msg": "{\"view\":\"all\",\"active\":false,\"drawn\":0}"
+    },
+    {
+      "id": "E1 页面无 JS 报错",
+      "ok": true,
+      "msg": "none"
+    }
+  ]
+}

@@ -13,32 +13,32 @@
     {
       "id": "T1-map 文字元素无 text-shadow",
       "ok": true,
-      "msg": "checked=660 bad=[]"
+      "msg": "checked=669 bad=[]"
     },
     {
       "id": "T2-map 文字元素无 box-shadow",
       "ok": true,
-      "msg": "checked=660 bad=[]"
+      "msg": "checked=669 bad=[]"
     },
     {
       "id": "T3-map 实底文字对比度 ≥ WCAG AA",
       "ok": true,
-      "msg": "chips=660 low=[] worst={\"tag\":\"DIV.sb-sub\",\"txt\":\"全国统一地图 · 区域 = 视图\",\"cr\":4.72,\"need\":4.5,\"size\":11}"
+      "msg": "chips=669 low=[] worst={\"tag\":\"DIV.sb-sub\",\"txt\":\"全国统一地图 · 区域 = 视图\",\"cr\":4.72,\"need\":4.5,\"size\":11}"
     },
     {
       "id": "T1-sketch 文字元素无 text-shadow",
       "ok": true,
-      "msg": "checked=658 bad=[]"
+      "msg": "checked=668 bad=[]"
     },
     {
       "id": "T2-sketch 文字元素无 box-shadow",
       "ok": true,
-      "msg": "checked=658 bad=[]"
+      "msg": "checked=668 bad=[]"
     },
     {
       "id": "T3-sketch 实底文字对比度 ≥ WCAG AA",
       "ok": true,
-      "msg": "chips=658 low=[] worst={\"tag\":\"DIV.sb-sub\",\"txt\":\"全国统一地图 · 区域 = 视图\",\"cr\":4.72,\"need\":4.5,\"size\":11}"
+      "msg": "chips=668 low=[] worst={\"tag\":\"DIV.sb-sub\",\"txt\":\"全国统一地图 · 区域 = 视图\",\"cr\":4.72,\"need\":4.5,\"size\":11}"
     },
     {
       "id": "R1 手绘公路为暖褐墨系配色",
@@ -58,7 +58,7 @@
     {
       "id": "R4 手绘截图出现暖褐墨线像素（map 模式没有）",
       "ok": true,
-      "msg": "sketch n=29949 ratio=0.0666 | map n=2821 ratio=0.0063"
+      "msg": "sketch n=30845 ratio=0.0685 | map n=3458 ratio=0.0077"
     },
     {
       "id": "I1 手绘景点图标全部并入景点文字标签",
@@ -88,7 +88,7 @@
     {
       "id": "I6 图标不随页面放大漂移（三档缩放偏移量恒定 ≤ 2px）",
       "ok": true,
-      "msg": "worst=0.81px spots=5 sample=[{\"spot\":\"sb4967920\",\"name\":\"苏州市同里古镇景区\",\"n\":3,\"spread\":0.8118903286418799},{\"spot\":\"s72d3ef2a\",\"name\":\"苏州市金鸡湖旅游区\",\"n\":3,\"spread\":0.8016229897024232},{\"spot\":\"sec28f3bc\",\"name\":\"苏州市太湖旅游区\",\"n\":3,\"spread\":0.5522001962681315}]"
+      "msg": "worst=0.81px spots=5 sample=[{\"spot\":\"sb4967920\",\"name\":\"苏州市同里古镇景区\",\"n\":3,\"spread\":0.8118905145253166},{\"spot\":\"s72d3ef2a\",\"name\":\"苏州市金鸡湖旅游区\",\"n\":3,\"spread\":0.8016230257505867},{\"spot\":\"sec28f3bc\",\"name\":\"苏州市太湖旅游区\",\"n\":3,\"spread\":0.5522002458839097}]"
     },
     {
       "id": "I7 不再残留 3D Sprite 图标层",
@@ -98,7 +98,7 @@
     {
       "id": "I8 图标标签同时含图标与文字（芯片宽度 > 图标宽度）",
       "ok": true,
-      "msg": "labelW=[109,97,85,159,43,110]"
+      "msg": "labelW=[136,124,112,186,43,137]"
     },
     {
       "id": "Z1 页面无 JS 报错",

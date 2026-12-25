@@ -1,0 +1,325 @@
+{
+ "at": "2026-12-25T08:48:52.292Z",
+ "readyMs": 8499,
+ "total": 32,
+ "pass": 32,
+ "fail": 0,
+ "failures": [],
+ "details": [
+  {
+   "name": "首屏=全国视图 all",
+   "ok": true,
+   "extra": "{\"v\":\"all\",\"h\":\"#/region=all\",\"s\":\"all\"}"
+  },
+  {
+   "name": "默认 overview=true + maskOn=true",
+   "ok": true,
+   "extra": "{\"o\":true,\"m\":true}"
+  },
+  {
+   "name": "#isoBtn 已从 DOM 移除",
+   "ok": true,
+   "extra": "false"
+  },
+  {
+   "name": "默认隐藏公路/路名/水系名/山系名",
+   "ok": true,
+   "extra": "{\"r\":false,\"rn\":false,\"wn\":false,\"pn\":false}"
+  },
+  {
+   "name": "默认不显示水系/山系标签与图钉",
+   "ok": true,
+   "extra": "{\"wl\":0,\"rg\":0,\"pv\":0,\"pe\":0}"
+  },
+  {
+   "name": "公路懒加载：首屏未加载 roads.js",
+   "ok": true,
+   "extra": "{\"p\":false,\"s\":0,\"u\":\"data/roads.js?v=af59318d\"}"
+  },
+  {
+   "name": "35 个省级单元边界全部绘制",
+   "ok": true,
+   "extra": "35/35"
+  },
+  {
+   "name": "省名标注绘制 ≥ 30",
+   "ok": true,
+   "extra": "34"
+  },
+  {
+   "name": "atGeo 命中：河南/上海/北京；境外=null（N24 上海点击归属独立 shanghai 视图）",
+   "ok": true,
+   "extra": "{\"hn\":\"410000\",\"sh\":\"310000\",\"bj\":\"110000\",\"tk\":null}"
+  },
+  {
+   "name": "上饶(361100) 落入江西视图回退",
+   "ok": true,
+   "extra": "{\"adcode\":\"360000\",\"name\":\"江西省\",\"short\":\"江西\",\"view\":\"jiangxi\"}"
+  },
+  {
+   "name": "省级视图映射覆盖 34 省 + 上海",
+   "ok": true,
+   "extra": "35"
+  },
+  {
+   "name": "悬停河南：hoverUnit=410000 + 高亮记录",
+   "ok": true,
+   "extra": "{\"h\":\"410000\",\"at\":\"410000\",\"sh\":\"410000\"}"
+  },
+  {
+   "name": "悬停时鼠标指针变 pointer",
+   "ok": true,
+   "extra": "pointer"
+  },
+  {
+   "name": "点击河南 → 视图/哈希/下拉/标题",
+   "ok": true,
+   "extra": "{\"v\":\"henan\",\"h\":\"#/region=henan\",\"s\":\"henan\",\"t\":\"河南 · 3D 旅行地图\"}"
+  },
+  {
+   "name": "点击后退出 overview",
+   "ok": true,
+   "extra": "false"
+  },
+  {
+   "name": "平滑切换已启动：camTween + maskTween 同时挂起（maskMix<1）",
+   "ok": true,
+   "extra": "{\"ct\":true,\"mt\":true,\"mix\":0}"
+  },
+  {
+   "name": "相机补间：目标已切到河南、当前画面仍停在起点（非瞬移）",
+   "ok": true,
+   "extra": "{\"from\":7400,\"now\":7400,\"to\":870}"
+  },
+  {
+   "name": "过渡收敛：tween 结束 + maskMix=1",
+   "ok": true,
+   "extra": "{\"ct\":false,\"mt\":false,\"mix\":1}"
+  },
+  {
+   "name": "河南聚焦相机目标（lon≈113.65 / dist 单省）",
+   "ok": true,
+   "extra": "{\"lon\":113.502,\"lat\":33.91,\"dist\":870}"
+  },
+  {
+   "name": "进入河南后图层恢复：公路/路名/水系/山系 开",
+   "ok": true,
+   "extra": "{\"r\":true,\"rn\":true,\"w\":true,\"p\":true}"
+  },
+  {
+   "name": "非概览视图不画省界",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "自动遮罩：河南内=0 / 北京=1 / maskOn=true",
+   "ok": true,
+   "extra": "{\"i\":0,\"o\":1,\"m\":true}"
+  },
+  {
+   "name": "roads.js 懒加载成功：present + segments>0 + 仅 1 个脚本标签",
+   "ok": true,
+   "extra": "{\"p\":true,\"seg\":357203,\"s\":1}"
+  },
+  {
+   "name": "高速路网点数/容差入元数据",
+   "ok": true,
+   "extra": "{\"pts\":1313808,\"tol\":0.004}"
+  },
+  {
+   "name": "公路网格已构建（motorway）",
+   "ok": true,
+   "extra": "[{\"c\":\"motorway\",\"t\":128458},{\"c\":\"trunk\",\"t\":336676},{\"c\":\"primary\",\"t\":457858}]"
+  },
+  {
+   "name": "下拉切上海：平滑切换进行中",
+   "ok": true,
+   "extra": "{\"view\":\"sh\",\"camTweening\":true,\"maskTweening\":true,\"maskMix\":0.016045031550068586}"
+  },
+  {
+   "name": "上海视图自动遮罩区域外（上海=0 / 郑州=1 / 北京=1，仍无 isoBtn）",
+   "ok": true,
+   "extra": "{\"maskOn\":true,\"inSh\":0,\"outZz\":1,\"outBj\":1,\"isoBtn\":false}"
+  },
+  {
+   "name": "上海周边点「全景」：留在 sh + 平滑回位（不再跳回 all）",
+   "ok": true,
+   "extra": "{\"view\":\"sh\",\"overview\":false,\"camTweening\":false,\"maskTweening\":false,\"roadOn\":true,\"waterNameOn\":true,\"cam\":{\"lon\":118.8595,\"lat\":31.2177,\"dist\":1354},\"cur\":{\"lon\":118.8595,\"lat\":31.2177,\"dist\":1354},\"want\":{\"lon\":118.8595,\"lat\":31.2177,\"dist\":1354,\"pitch\":1.5707963267948966}}"
+  },
+  {
+   "name": "下拉回全国：overview + 平滑 + 默认隐藏公路/水系",
+   "ok": true,
+   "extra": "{\"view\":\"all\",\"overview\":true,\"camTweening\":true,\"maskTweening\":true,\"roadOn\":false,\"waterNameOn\":false}"
+  },
+  {
+   "name": "全国收口：省界重绘 35 + 图钉隐藏 + maskOn",
+   "ok": true,
+   "extra": "{\"view\":\"all\",\"overview\":true,\"provDrawn\":35,\"pinsVis\":0,\"maskOn\":true}"
+  },
+  {
+   "name": "首屏 __READY ≤ 20000ms",
+   "ok": true,
+   "extra": "8499ms"
+  },
+  {
+   "name": "console error=0",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "boot": {
+  "view": "all",
+  "hash": "#/region=all",
+  "sel": "all",
+  "overview": true,
+  "provOverview": true,
+  "maskOn": true,
+  "isoBtn": false,
+  "roadOn": false,
+  "roadNameOn": false,
+  "waterNameOn": false,
+  "peakNameOn": false,
+  "roadsPresent": false,
+  "roadsScripts": 0,
+  "roadsUrl": "data/roads.js?v=af59318d",
+  "wlVis": 0,
+  "rgVis": 0,
+  "pinsVis": 0,
+  "pinElsShown": 0
+ },
+ "prov": {
+  "total": 35,
+  "drawn": 35,
+  "names": 34
+ },
+ "hover": {
+  "hover": "410000",
+  "statHover": "410000",
+  "cursor": "pointer",
+  "at": {
+   "adcode": "410000",
+   "name": "河南省",
+   "short": "河南",
+   "view": "henan"
+  }
+ },
+ "clickMid": {
+  "view": "henan",
+  "hash": "#/region=henan",
+  "sel": "henan",
+  "title": "河南 · 3D 旅行地图",
+  "regionTitle": "河南 · 3D 旅行地图",
+  "overview": false,
+  "camTweening": true,
+  "maskTweening": true,
+  "maskMix": 0,
+  "cur": {
+   "lon": 95.1925,
+   "lat": 37.21,
+   "dist": 7400
+  },
+  "cam": {
+   "lon": 113.5021,
+   "lat": 33.9098,
+   "dist": 870
+  },
+  "ctx": 870
+ },
+ "settle": {
+  "camTweening": false,
+  "maskTweening": false,
+  "maskMix": 1,
+  "cur": {
+   "lon": 113.502,
+   "lat": 33.91,
+   "dist": 870
+  },
+  "lat": 33.9098,
+  "roadOn": true,
+  "roadNameOn": true,
+  "waterNameOn": true,
+  "peakNameOn": true,
+  "provDrawn": 0,
+  "maskIn": 0,
+  "maskOut": 1,
+  "maskOn": true
+ },
+ "roads": {
+  "present": true,
+  "segments": 357203,
+  "points": 1313808,
+  "tol": 0.004,
+  "scripts": 1,
+  "meshes": [
+   {
+    "cls": "motorway",
+    "visible": true,
+    "tris": 128458
+   },
+   {
+    "cls": "trunk",
+    "visible": false,
+    "tris": 336676
+   },
+   {
+    "cls": "primary",
+    "visible": false,
+    "tris": 457858
+   }
+  ],
+  "legend": "",
+  "loading": false
+ },
+ "shMid": {
+  "view": "sh",
+  "camTweening": true,
+  "maskTweening": true,
+  "maskMix": 0.016045031550068586
+ },
+ "shS": {
+  "maskOn": true,
+  "inSh": 0,
+  "outZz": 1,
+  "outBj": 1,
+  "isoBtn": false
+ },
+ "backMid": {
+  "view": "sh",
+  "overview": false,
+  "camTweening": false,
+  "maskTweening": false,
+  "roadOn": true,
+  "waterNameOn": true,
+  "cam": {
+   "lon": 118.8595,
+   "lat": 31.2177,
+   "dist": 1354
+  },
+  "cur": {
+   "lon": 118.8595,
+   "lat": 31.2177,
+   "dist": 1354
+  },
+  "want": {
+   "lon": 118.8595,
+   "lat": 31.2177,
+   "dist": 1354,
+   "pitch": 1.5707963267948966
+  }
+ },
+ "allMid": {
+  "view": "all",
+  "overview": true,
+  "camTweening": true,
+  "maskTweening": true,
+  "roadOn": false,
+  "waterNameOn": false
+ },
+ "backS": {
+  "view": "all",
+  "overview": true,
+  "provDrawn": 35,
+  "pinsVis": 0,
+  "maskOn": true
+ }
+}

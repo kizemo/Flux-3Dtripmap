@@ -1,0 +1,368 @@
+{
+ "at": "2026-12-25T08:37:08.814Z",
+ "readyMs": 16213,
+ "total": 18,
+ "pass": 18,
+ "fail": 0,
+ "failures": [],
+ "details": [
+  {
+   "name": "首屏未加载 roads.js / roads_low.js（全国概览，两个 URL 均带内容哈希）",
+   "ok": true,
+   "extra": "{\"present\":false,\"lowPresent\":false,\"scripts\":0,\"lowScripts\":0,\"url\":\"data/roads.js?v=af59318d\",\"lowUrl\":\"data/roads_low.js?v=4805a35d\",\"metaClasses\":[\"motorway\",\"trunk\",\"primary\",\"secondary\"],\"view\":\"all\"}"
+  },
+  {
+   "name": "roads.js 懒加载成功：present + 仅 1 个 roads.js 脚本标签，县道分片未加载",
+   "ok": true,
+   "extra": "{\"p\":true,\"s\":1,\"lp\":false,\"ls\":0}"
+  },
+  {
+   "name": "合并路网元数据：13540+20706+62118+260839 段 / 357203 段 1313808 点 / tol=0.004 / 四类计数",
+   "ok": true,
+   "extra": "{\"seg\":357203,\"pts\":1313808,\"tol\":0.004,\"highMeta\":{\"motorway\":13540,\"trunk\":20706,\"primary\":62118},\"full\":{\"motorway\":13540,\"trunk\":20706,\"primary\":62118,\"secondary\":260839},\"cls\":[\"motorway\",\"trunk\",\"primary\",\"secondary\"]}"
+  },
+  {
+   "name": "高速 + 国道 + 省道三类网格已构建（tris > 0），县道网格尚未构建",
+   "ok": true,
+   "extra": "[{\"c\":\"motorway\",\"t\":128458,\"v\":true},{\"c\":\"trunk\",\"t\":336676,\"v\":false},{\"c\":\"primary\",\"t\":457858,\"v\":false}]"
+  },
+  {
+   "name": "图例 4 行：县道 260839 段 / 省道 62118 段 / 国道 20706 段 / 高速 13540 段",
+   "ok": true,
+   "extra": "{\"rows\":4,\"text\":\"县道260839 段省道62118 段国道20706 段高速13540 段默认只画高速；放大后依次显示国道 / 省道 / 县道\"}"
+  },
+  {
+   "name": "全国模式 LOD：河南默认视角（dist=870）只画高速，国道/省道/县道隐藏",
+   "ok": true,
+   "extra": "{\"vd\":870,\"fade\":{\"motorway\":1,\"trunk\":0,\"primary\":0,\"secondary\":0},\"tv\":false,\"pv\":false,\"mv\":true}"
+  },
+  {
+   "name": "推近到 720：国道部分淡入，省道/县道仍隐藏",
+   "ok": true,
+   "extra": "{\"fade\":{\"motorway\":1,\"trunk\":0.38793103448275695,\"primary\":0,\"secondary\":0},\"pv\":false,\"low\":false,\"cur\":720.0000000000001}"
+  },
+  {
+   "name": "推近到 620：国道完全显示，省道/县道仍隐藏",
+   "ok": true,
+   "extra": "{\"fade\":{\"motorway\":1,\"trunk\":1,\"primary\":0,\"secondary\":0},\"tv\":true,\"pv\":false,\"low\":false}"
+  },
+  {
+   "name": "推近到 500（省道 near/far 之间）省道部分淡入，县道仍隐藏且分片未加载",
+   "ok": true,
+   "extra": "{\"fade\":{\"motorway\":1,\"trunk\":1,\"primary\":0.4745484400656831,\"secondary\":0},\"low\":false,\"cur\":499.99999999999983}"
+  },
+  {
+   "name": "推近到 440：省道完全显示，县道仍隐藏且分片未加载",
+   "ok": true,
+   "extra": "{\"fade\":{\"motorway\":1,\"trunk\":1,\"primary\":1,\"secondary\":0},\"pv\":true,\"low\":false}"
+  },
+  {
+   "name": "推近到 370：roads_low.js 按需懒加载（1 个脚本标签）并构建县道网格",
+   "ok": true,
+   "extra": "{\"lp\":true,\"ls\":1,\"url\":\"data/roads_low.js?v=4805a35d\",\"ms\":3938,\"tris\":[{\"c\":\"motorway\",\"t\":128458},{\"c\":\"trunk\",\"t\":336676},{\"c\":\"primary\",\"t\":457858},{\"c\":\"secondary\",\"t\":990218}]}"
+  },
+  {
+   "name": "推近到 370：县道部分淡入（fade 在 0.05..0.95）且 mesh 可见",
+   "ok": true,
+   "extra": "{\"fade\":{\"motorway\":1,\"trunk\":1,\"primary\":1,\"secondary\":0.10433244916003663},\"vis\":[{\"c\":\"motorway\",\"v\":true},{\"c\":\"trunk\",\"v\":true},{\"c\":\"primary\",\"v\":true},{\"c\":\"secondary\",\"v\":true}]}"
+  },
+  {
+   "name": "推近到 330：县道淡入更深（0.5..0.8），省道/国道保持完全显示",
+   "ok": true,
+   "extra": "{\"fade\":{\"motorway\":1,\"trunk\":1,\"primary\":1,\"secondary\":0.6419098143236079},\"sv\":true}"
+  },
+  {
+   "name": "推近到 300：县道完全显示（fade=1 + mesh visible）",
+   "ok": true,
+   "extra": "{\"fade\":{\"motorway\":1,\"trunk\":1,\"primary\":1,\"secondary\":1},\"sv\":true}"
+  },
+  {
+   "name": "取消勾选县道：fade=0 且 mesh 不提交绘制，省道不受影响",
+   "ok": true,
+   "extra": "{\"fade\":{\"motorway\":1,\"trunk\":1,\"primary\":1,\"secondary\":0},\"visible\":false,\"primaryVisible\":true}"
+  },
+  {
+   "name": "重新勾选县道：fade=1 且 mesh 可见",
+   "ok": true,
+   "extra": "{\"fade\":{\"motorway\":1,\"trunk\":1,\"primary\":1,\"secondary\":1},\"visible\":true}"
+  },
+  {
+   "name": "首屏 __READY ≤ 20000ms",
+   "ok": true,
+   "extra": "16213ms"
+  },
+  {
+   "name": "console error=0",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "boot": {
+  "present": false,
+  "lowPresent": false,
+  "scripts": 0,
+  "lowScripts": 0,
+  "url": "data/roads.js?v=af59318d",
+  "lowUrl": "data/roads_low.js?v=4805a35d",
+  "metaClasses": [
+   "motorway",
+   "trunk",
+   "primary",
+   "secondary"
+  ],
+  "view": "all"
+ },
+ "roads": {
+  "present": true,
+  "lowPresent": false,
+  "segments": 357203,
+  "points": 1313808,
+  "tol": 0.004,
+  "scripts": 1,
+  "lowScripts": 0,
+  "meshes": [
+   {
+    "cls": "motorway",
+    "visible": true,
+    "tris": 128458
+   },
+   {
+    "cls": "trunk",
+    "visible": false,
+    "tris": 336676
+   },
+   {
+    "cls": "primary",
+    "visible": false,
+    "tris": 457858
+   }
+  ],
+  "meta": {
+   "source": "OpenFreeMap 矢量瓦片（OpenMapTiles transportation 层，z6，仅 motorway 概览级） + OpenFreeMap 矢量瓦片（OpenMapTiles transportation 层，z6，仅 trunk 概览级） + OpenFreeMap 矢量瓦片（OpenMapTiles transportation 层，z7，仅 primary 概览级） + OpenFreeMap 矢量瓦片（OpenMapTiles transportation 层，z9，仅 secondary 概览级）",
+   "classes": [
+    "motorway",
+    "trunk",
+    "primary"
+   ],
+   "labels": {
+    "motorway": "高速",
+    "trunk": "国道",
+    "primary": "省道"
+   },
+   "quant": 10000,
+   "tol": 0.004,
+   "segments": 96364,
+   "points": 557860,
+   "counts": {
+    "motorway": 13540,
+    "trunk": 20706,
+    "primary": 62118
+   }
+  },
+  "fullMeta": {
+   "source": "OpenFreeMap 矢量瓦片（OpenMapTiles transportation 层，z6，仅 motorway 概览级） + OpenFreeMap 矢量瓦片（OpenMapTiles transportation 层，z6，仅 trunk 概览级） + OpenFreeMap 矢量瓦片（OpenMapTiles transportation 层，z7，仅 primary 概览级） + OpenFreeMap 矢量瓦片（OpenMapTiles transportation 层，z9，仅 secondary 概览级）",
+   "classes": [
+    "motorway",
+    "trunk",
+    "primary",
+    "secondary"
+   ],
+   "labels": {
+    "motorway": "高速",
+    "trunk": "国道",
+    "primary": "省道",
+    "secondary": "县道"
+   },
+   "quant": 10000,
+   "tol": 0.004,
+   "segments": 357203,
+   "points": 1313808,
+   "counts": {
+    "motorway": 13540,
+    "trunk": 20706,
+    "primary": 62118,
+    "secondary": 260839
+   }
+  },
+  "legend": "县道260839 段省道62118 段国道20706 段高速13540 段默认只画高速；放大后依次显示国道 / 省道 / 县道",
+  "legendRows": 4,
+  "viewDist": 870,
+  "curDist": 870.0000000000002,
+  "fade": {
+   "motorway": 1,
+   "trunk": 0,
+   "primary": 0,
+   "secondary": 0
+  },
+  "lodOn": true,
+  "roadOn": true
+ },
+ "low": {
+  "lowPresent": true,
+  "lowScripts": 1,
+  "lowUrl": "data/roads_low.js?v=4805a35d",
+  "meshes": [
+   {
+    "cls": "motorway",
+    "visible": true,
+    "tris": 128458
+   },
+   {
+    "cls": "trunk",
+    "visible": true,
+    "tris": 336676
+   },
+   {
+    "cls": "primary",
+    "visible": true,
+    "tris": 457858
+   },
+   {
+    "cls": "secondary",
+    "visible": true,
+    "tris": 990218
+   }
+  ],
+  "fade": {
+   "motorway": 1,
+   "trunk": 1,
+   "primary": 1,
+   "secondary": 0.10433244916003663
+  },
+  "cur": 369.9999999999999,
+  "lowMs": 3938
+ },
+ "lod": {
+  "l0": {
+   "dist": 870,
+   "fade": {
+    "motorway": 1,
+    "trunk": 0,
+    "primary": 0,
+    "secondary": 0
+   },
+   "trunkVisible": false,
+   "motorwayVisible": true,
+   "primaryVisible": false,
+   "secondaryVisible": false,
+   "lowPresent": false,
+   "lowLoading": false,
+   "cur": 870.0000000000002
+  },
+  "l1": {
+   "dist": 720,
+   "fade": {
+    "motorway": 1,
+    "trunk": 0.38793103448275695,
+    "primary": 0,
+    "secondary": 0
+   },
+   "trunkVisible": true,
+   "motorwayVisible": true,
+   "primaryVisible": false,
+   "secondaryVisible": false,
+   "lowPresent": false,
+   "lowLoading": false,
+   "cur": 720.0000000000001
+  },
+  "l2": {
+   "dist": 620,
+   "fade": {
+    "motorway": 1,
+    "trunk": 1,
+    "primary": 0,
+    "secondary": 0
+   },
+   "trunkVisible": true,
+   "motorwayVisible": true,
+   "primaryVisible": false,
+   "secondaryVisible": false,
+   "lowPresent": false,
+   "lowLoading": false,
+   "cur": 620.0000000000002
+  },
+  "l3": {
+   "dist": 500,
+   "fade": {
+    "motorway": 1,
+    "trunk": 1,
+    "primary": 0.4745484400656831,
+    "secondary": 0
+   },
+   "trunkVisible": true,
+   "motorwayVisible": true,
+   "primaryVisible": true,
+   "secondaryVisible": false,
+   "lowPresent": false,
+   "lowLoading": false,
+   "cur": 499.99999999999983
+  },
+  "l4": {
+   "dist": 440,
+   "fade": {
+    "motorway": 1,
+    "trunk": 1,
+    "primary": 1,
+    "secondary": 0
+   },
+   "trunkVisible": true,
+   "motorwayVisible": true,
+   "primaryVisible": true,
+   "secondaryVisible": false,
+   "lowPresent": false,
+   "lowLoading": false,
+   "cur": 439.99999999999983
+  },
+  "l5": {
+   "dist": 330,
+   "fade": {
+    "motorway": 1,
+    "trunk": 1,
+    "primary": 1,
+    "secondary": 0.6419098143236079
+   },
+   "trunkVisible": true,
+   "motorwayVisible": true,
+   "primaryVisible": true,
+   "secondaryVisible": true,
+   "lowPresent": true,
+   "lowLoading": false,
+   "cur": 329.99999999999994
+  },
+  "l6": {
+   "dist": 300,
+   "fade": {
+    "motorway": 1,
+    "trunk": 1,
+    "primary": 1,
+    "secondary": 1
+   },
+   "trunkVisible": true,
+   "motorwayVisible": true,
+   "primaryVisible": true,
+   "secondaryVisible": true,
+   "lowPresent": true,
+   "lowLoading": false,
+   "cur": 299.99999999999994
+  },
+  "off": {
+   "fade": {
+    "motorway": 1,
+    "trunk": 1,
+    "primary": 1,
+    "secondary": 0
+   },
+   "visible": false,
+   "primaryVisible": true
+  },
+  "on": {
+   "fade": {
+    "motorway": 1,
+    "trunk": 1,
+    "primary": 1,
+    "secondary": 1
+   },
+   "visible": true
+  }
+ }
+}

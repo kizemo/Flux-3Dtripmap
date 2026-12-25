@@ -1,0 +1,57 @@
+{
+  "pass": 9,
+  "total": 9,
+  "readyMs": 13278,
+  "results": [
+    {
+      "name": "首屏加载 roadlabels.js（首屏分片，带版本）且路名 API 就绪",
+      "ok": true,
+      "extra": "{\"p\":true,\"total\":1439,\"scripts\":[\"data/roadlabels.js?v=f0f07068\"]}"
+    },
+    {
+      "name": "路名元数据：classes [trunk,motorway]、高速 801 / 国道 638、唯一名 852",
+      "ok": true,
+      "extra": "{\"source\":\"OpenFreeMap 矢量瓦片（OpenMapTiles transportation_name 层，z6 高速 / z8 国道，© OpenStreetMap contributors，ODbL-1.0）\",\"classes\":[\"trunk\",\"motorway\"],\"spacing_deg\":{\"motorway\":0.9,\"trunk\":0.75},\"same_min_deg\":2,\"any_min_deg\":0.35,\"counts\":{\"motorway\":801,\"trunk\":638},\"unique_names\":852}"
+    },
+    {
+      "name": "首屏全国概览：公路/路名默认关闭（roadOn=false, roadNameOn=false ⇒ active=false，drawn=0）",
+      "ok": true,
+      "extra": "{\"v\":\"all\",\"ov\":true,\"cb\":false,\"roadOn\":false,\"rn\":false,\"active\":false,\"drawn\":0}"
+    },
+    {
+      "name": "进入河南（省级视图）：路名图层已激活，但**一条路名都不画**（N36：省级不显示路名与「高速」泛称）",
+      "ok": true,
+      "extra": "{\"v\":\"henan\",\"active\":true,\"cand\":0,\"drawn\":0,\"names\":[]}"
+    },
+    {
+      "name": "地市视图（郑州）：真实路名照常绘制（N36 省级口径不误伤地市视图）",
+      "ok": true,
+      "extra": "{\"v\":\"henan\",\"cv\":true,\"cand\":2,\"drawn\":2,\"names\":[\"京港澳高速\",\"郑少高速\"]}"
+    },
+    {
+      "name": "关闭 #lyRoadName 后路名隐藏（on=false, drawn=0, 复选框同步）",
+      "ok": true,
+      "extra": "{\"on\":false,\"active\":false,\"drawn\":0,\"cb\":false}"
+    },
+    {
+      "name": "重新打开后路名图层恢复激活（省级视图按 N36 口径仍不画路名 ⇒ drawn=0）",
+      "ok": true,
+      "extra": "{\"on\":true,\"active\":true,\"drawn\":0}"
+    },
+    {
+      "name": "切回全国概览：路名随公路隐藏（active=false, drawn=0）",
+      "ok": true,
+      "extra": "{\"view\":\"all\",\"active\":false,\"drawn\":0,\"roadOn\":false}"
+    },
+    {
+      "name": "console error = 0",
+      "ok": true,
+      "extra": "none"
+    }
+  ],
+  "hn": {
+    "cand": 0,
+    "drawn": 0,
+    "names": []
+  }
+}

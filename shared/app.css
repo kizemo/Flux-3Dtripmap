@@ -348,8 +348,17 @@ body.sketch-mode .lv1{background:#d8ccb2;color:#3a2412}
    两套定位逻辑各走各的 ⇒ 缩放时图标与文字分离（用户报的「位置漂移」）。
    现在图标直接放进 .lbl 内部：DOM 上就是同一个元素，位置由标签统一决定，不可能再分离。 */
 .lbl img.spoticon{display:block;width:36px;height:36px;flex:0 0 auto;border-radius:6px;margin:0}
+/* N36：5A 景点标签排版 —— 图标 + 等级徽标 + 景点名称：
+   ① 徽标不再被隐藏（原来 .hascr .lv{display:none}），并且**永远排在景点名称前面**；
+   ② 「文字在左」变体（.flip）里徽标仍在名称之前（用 CSS order 实现；DOM 首子元素仍是图标，不破 n34 I3）；
+   ③ 对齐：图标 36px 垂直居中，徽标与名称同一行高（18px）居中对齐。 */
 .lbl.hascr{display:flex;align-items:center;gap:5px;padding:2px 8px}
-.lbl.hascr .lv{display:none}                    /* 已有手绘图标 ⇒ 不再重复等级徽标 */
+.lbl.hascr .lv{order:1;flex:0 0 auto;margin:0;line-height:18px;align-self:center}
+.lbl.hascr .nm{order:2;line-height:18px;align-self:center}
+.lbl.hascr img.spoticon{order:0}
+.lbl.hascr.flip .lv{order:2}
+.lbl.hascr.flip .nm{order:1}
+.lbl.hascr.flip img.spoticon{order:0}
 .lbl.icononly{padding:2px}                     /* 放不下完整标签时的降级：只留图标 */
 .lbl.icononly .nm,.lbl.icononly .lv{display:none}
 /* N35：图标标签「文字在左」变体 —— 用 flex-direction:row-reverse 实现：

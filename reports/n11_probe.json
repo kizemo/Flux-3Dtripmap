@@ -1,0 +1,194 @@
+{
+ "at": "2026-12-25T08:28:21.406Z",
+ "readyMs": 16411,
+ "total": 12,
+ "pass": 12,
+ "fail": 0,
+ "failures": [],
+ "details": [
+  {
+   "name": "首屏未加载 rail.js（全国概览）；__RAIL_URL 带内容哈希；__RAIL_META 含 rail 元数据",
+   "ok": true,
+   "extra": "{\"p\":false,\"s\":0,\"url\":\"data/rail.js?v=8c74c53e\",\"meta\":{\"source\":\"OpenFreeMap/OSM 瓦片（ODbL）+ 高铁掩膜 CoMuNeLab/中国高铁网络（派生自 OSM，ODbL）\",\"classes\":[\"rail\",\"hsr\"],\"labels\":{\"rail\":\"普速铁路\",\"hsr\":\"高速铁路\"},\"quant\":10000,\"tol\":0.004,\"segments\":17820,\"points\":89172,\"counts\":{\"rail\":12296,\"hsr\":5524},\"hsr_method\":\"highspeed=yes 站点连线走廊，buffer_km=6.0 min_frac=0.5\"}}"
+  },
+  {
+   "name": "首屏全国概览：铁路默认关闭（railOn=false），铁路图例行已渲染且未勾选（铁路 17820 段）",
+   "ok": true,
+   "extra": "{\"on\":false,\"rows\":1,\"checked\":false,\"legend\":\"铁路17820 段高速铁路5524 段普速铁路12296 段全国铁路网（斑马纹符号：品红高铁 / 蓝色普速，OpenStreetMap 矢量瓦片 + 中国高铁网络，区域视图默认显示）\"}"
+  },
+  {
+   "name": "进入河南：rail.js 懒加载成功（仅 1 个 rail.js 标签）并构建铁路网格（tris > 0），公路分片 roads.js 照常加载",
+   "ok": true,
+   "extra": "{\"p\":true,\"rs\":1,\"roads\":1,\"ms\":26658,\"meshes\":[{\"cls\":\"rail\",\"visible\":true,\"tris\":108448},{\"cls\":\"hsr\",\"visible\":true,\"tris\":34256}]}"
+  },
+  {
+   "name": "铁路元数据：17820 段 / 89172 点 / tol 0.004 / 图例行「铁路 17820 段」已勾选 / 公路图例行数与底图模式一致",
+   "ok": true,
+   "extra": "{\"seg\":17820,\"pts\":89172,\"tol\":0.004,\"checked\":true,\"legend\":\"铁路17820 段高速铁路5524 段普速铁路12296 段全国铁路网（斑马纹符号：品红高铁 / 蓝色普速，OpenStreetMap 矢量瓦片 + 中国高铁网络，区域视图默认显示）\",\"roadRows\":3}"
+  },
+  {
+   "name": "区域视图：铁路默认打开（railOn=true, fade=1, mesh 可见），且无 LOD 分级（河南默认 dist=870 也显示）",
+   "ok": true,
+   "extra": "{\"vd\":870,\"on\":true,\"fade\":1,\"meshes\":[{\"cls\":\"rail\",\"visible\":true,\"tris\":108448},{\"cls\":\"hsr\",\"visible\":true,\"tris\":34256}],\"rf\":{\"motorway\":1,\"trunk\":0,\"primary\":0,\"secondary\":0}}"
+  },
+  {
+   "name": "取消勾选铁路：fade=0 且铁路 mesh 不提交绘制，公路网（高速）不受影响",
+   "ok": true,
+   "extra": "{\"fade\":0,\"railVisible\":false,\"roadOn\":true,\"motorwayVisible\":true,\"checked\":false}"
+  },
+  {
+   "name": "重新勾选铁路：fade=1 且铁路 mesh 可见（不重复加载 rail.js）",
+   "ok": true,
+   "extra": "{\"fade\":1,\"railVisible\":true,\"checked\":true}"
+  },
+  {
+   "name": "关闭公路网：铁路图层仍可见（两图层分组与开关互相独立）",
+   "ok": true,
+   "extra": "{\"roadOn\":false,\"railVisible\":true,\"railFade\":1}"
+  },
+  {
+   "name": "切回全国概览：铁路自动关闭（railOn=false, fade=0, 不可见），分片保留不再重复加载",
+   "ok": true,
+   "extra": "{\"view\":\"all\",\"railOn\":false,\"fade\":0,\"railVisible\":false,\"present\":true,\"scripts\":1}"
+  },
+  {
+   "name": "切到四川视图：铁路恢复可见（railOn=true, fade=1），仍只有 1 个 rail.js 标签",
+   "ok": true,
+   "extra": "{\"view\":\"sichuan\",\"railOn\":true,\"fade\":1,\"railVisible\":true,\"scripts\":1}"
+  },
+  {
+   "name": "首屏 __READY ≤ 20000ms",
+   "ok": true,
+   "extra": "16411ms"
+  },
+  {
+   "name": "console error=0",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "boot": {
+  "present": false,
+  "scripts": 0,
+  "url": "data/rail.js?v=8c74c53e",
+  "meta": {
+   "source": "OpenFreeMap/OSM 瓦片（ODbL）+ 高铁掩膜 CoMuNeLab/中国高铁网络（派生自 OSM，ODbL）",
+   "classes": [
+    "rail",
+    "hsr"
+   ],
+   "labels": {
+    "rail": "普速铁路",
+    "hsr": "高速铁路"
+   },
+   "quant": 10000,
+   "tol": 0.004,
+   "segments": 17820,
+   "points": 89172,
+   "counts": {
+    "rail": 12296,
+    "hsr": 5524
+   },
+   "hsr_method": "highspeed=yes 站点连线走廊，buffer_km=6.0 min_frac=0.5"
+  },
+  "railOn": false,
+  "view": "all",
+  "legend": "铁路17820 段高速铁路5524 段普速铁路12296 段全国铁路网（斑马纹符号：品红高铁 / 蓝色普速，OpenStreetMap 矢量瓦片 + 中国高铁网络，区域视图默认显示）",
+  "legendRows": 1,
+  "checked": false,
+  "roadRows": 3
+ },
+ "rail": {
+  "present": true,
+  "scripts": 1,
+  "railScripts": 1,
+  "roadScripts": 1,
+  "segments": 17820,
+  "points": 89172,
+  "tol": 0.004,
+  "meshes": [
+   {
+    "cls": "rail",
+    "visible": true,
+    "tris": 108448
+   },
+   {
+    "cls": "hsr",
+    "visible": true,
+    "tris": 34256
+   }
+  ],
+  "fade": 1,
+  "railOn": true,
+  "checked": true,
+  "legend": "铁路17820 段高速铁路5524 段普速铁路12296 段全国铁路网（斑马纹符号：品红高铁 / 蓝色普速，OpenStreetMap 矢量瓦片 + 中国高铁网络，区域视图默认显示）",
+  "roadRows": 3,
+  "mapMode": "sketch",
+  "roadsPresent": true,
+  "viewDist": 870,
+  "curDist": 870.0000000000002,
+  "roadFade": {
+   "motorway": 1,
+   "trunk": 0,
+   "primary": 0,
+   "secondary": 0
+  },
+  "roadMeshes": [
+   {
+    "c": "motorway",
+    "v": true,
+    "t": 128458
+   },
+   {
+    "c": "trunk",
+    "v": false,
+    "t": 336676
+   },
+   {
+    "c": "primary",
+    "v": false,
+    "t": 457858
+   }
+  ],
+  "railUrl": "data/rail.js?v=8c74c53e",
+  "style": {
+   "color": "#2f5fd0",
+   "color2": "#eaf2ff",
+   "w": 1.9,
+   "stripe": true
+  },
+  "railMs": 26658
+ },
+ "off": {
+  "fade": 0,
+  "railVisible": false,
+  "roadOn": true,
+  "motorwayVisible": true,
+  "checked": false
+ },
+ "on": {
+  "fade": 1,
+  "railVisible": true,
+  "checked": true
+ },
+ "indep": {
+  "roadOn": false,
+  "railVisible": true,
+  "railFade": 1
+ },
+ "ov": {
+  "view": "all",
+  "railOn": false,
+  "fade": 0,
+  "railVisible": false,
+  "present": true,
+  "scripts": 1
+ },
+ "back": {
+  "view": "sichuan",
+  "railOn": true,
+  "fade": 1,
+  "railVisible": true,
+  "scripts": 1
+ }
+}

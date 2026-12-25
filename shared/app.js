@@ -1988,8 +1988,10 @@ const ROAD_STYLE = {
   secondary: { color: '#f2f6fa', w: 0.8 },                                     // 县道：细单线
   tertiary:  { color: '#c9d6e6', w: 0.62 },                                    // N19 港澳支路：更细单线（仅港澳详细路网）
   minor:     { color: '#a9bacd', w: 0.5 },                                     // N19 港澳街巷：最细单线（仅港澳详细路网）
-  rail:      { color: '#2f5fd0', color2: '#eaf2ff', w: 1.9, double: true },    // N11 普速铁路：深蓝边线 + 浅色芯（独立图层，不进公路图例）
-  hsr:       { color: '#c0248f', color2: '#fdeef8', w: 2.3, double: true },    // N13 高速铁路：品红边线 + 浅色芯（与公路红/普速蓝都区分，图例分行）
+  // N36：铁路改成「斑马纹」—— 沿线方向深浅相间的短块（经典铁路符号），高铁 / 普速各一套配色：
+  //   普速 = 深蓝 ↔ 浅蓝，高铁 = 品红 ↔ 浅粉（两者一眼可分）；原来的「边线 + 浅色芯」双线改单带斑马纹。
+  rail:      { color: '#2f5fd0', color2: '#eaf2ff', w: 1.9, stripe: true },    // N36 普速铁路：深蓝/浅蓝斑马纹（独立图层，不进公路图例）
+  hsr:       { color: '#c0248f', color2: '#fdeef8', w: 2.3, stripe: true },    // N36 高速铁路：品红/浅粉斑马纹（与普速蓝区分，图例分行）
   trail:     { color: '#0b6b3a', color2: '#8dffb4', w: 2.0, double: true }     // N20 徒步路线：深绿边线 + 亮绿芯（麦理浩径；独立图层，不进公路图例）
 };
 // N34：手绘视图路网配色 —— 统一收进「暖褐墨系」，并给每条路加一圈纸色晕圈（SKETCH_ROAD_HALO_*）。
@@ -2003,13 +2005,17 @@ const SKETCH_ROAD_STYLE = {
   secondary: { color: '#a07a52', w: 0.8 },
   tertiary:  { color: '#8c6b48', w: 0.62 },
   minor:     { color: '#7a5c3c', w: 0.5 },
-  rail:      { color: '#5c3c1c', color2: '#f0e2c2', w: 1.9, double: true },
-  hsr:       { color: '#8c3327', color2: '#f6e0c6', w: 2.3, double: true },
+  // N36：手绘铁路 —— 保留斑马纹，但配色换成羊皮纸 + 墨线的暖褐 / 砖红（不再用品红等与手绘不协调的颜色）；
+  //   条纹相位再叠一层手绘抖动 ⇒ 黑白块边界微微起伏，像手画的。
+  rail:      { color: '#5c3c1b', color2: '#f0e2c2', w: 1.9, stripe: true },
+  hsr:       { color: '#8c3327', color2: '#f6e0c6', w: 2.3, stripe: true },
   trail:     { color: '#2f5232', color2: '#cfe0c2', w: 2.0, double: true }
 };
 // N34：手绘路网的「纸色晕圈」—— 墨线外再描一圈浅纸色，深色山体 / 赭黄平原上都读得出墨线
 const SKETCH_ROAD_HALO_PX = 1.6;          // 晕圈宽度（CSS px，随镜头距离收放）
 const SKETCH_ROAD_HALO_COLOR = '#f7eed4'; // 晕圈颜色 = 羊皮纸色
+// N36：铁路斑马纹的条纹周期（设备像素）—— 经典铁路符号：沿线方向深浅相间的短块
+const RAIL_STRIPE_PX = 9;
 const roadMatList = [];                  // N30：所有 roadMaterial 实例（切底图模式时统一改色）
 const roadGroup = new THREE.Group(); scene.add(roadGroup);
 const roadMeshes = [];
@@ -2090,6 +2096,8 @@ function roadMaterial(cls) {
       uRoadPx: { value: ROAD_MIN_HALF_PX }, uPxScale: roadUni.uPxScale, uViewport: roadUni.uViewport,
       uColor: { value: new THREE.Color(st.color) }, uColor2: { value: new THREE.Color(st.color2 || st.color) },
       uDouble: { value: 0 }, uW: { value: st.w }, uOpacity: { value: 0.96 }, uFade: { value: 1 },
+      // N36：铁路「斑马纹」—— 沿线方向深浅相间（uStripe=0 ⇒ 与旧版像素完全一致；公路恒为 0）
+      uStripe: { value: st.stripe ? 1 : 0 }, uStripePx: { value: RAIL_STRIPE_PX },
       // N34：手绘路网的纸色晕圈（uHalo=0 ⇒ 与旧版像素完全一致；地图 / 卫星模式恒为 0）
       uHalo: { value: state.mapMode === 'sketch' ? 1 : 0 }, uHaloPx: { value: 0 },
       uHaloColor: { value: new THREE.Color(SKETCH_ROAD_HALO_COLOR) },
@@ -2102,7 +2110,8 @@ function roadMaterial(cls) {
       uniform float uRoadPx; uniform float uPxScale; uniform vec2 uViewport;
       uniform float uSketch; uniform float uWobblePx; uniform float uWobbleLenPx;
       uniform float uHalo; uniform float uHaloPx;
-      varying vec2 vUv; varying float vEdge; varying float vInkR;
+      attribute float aDist;                              // N36：沿线累计长度（世界单位）—— 斑马纹相位
+      varying vec2 vUv; varying float vEdge; varying float vInkR; varying float vDistPx;
       // N31：手绘墨线值噪声（波长按屏幕像素折算 ⇒ 任何缩放下抖动观感一致）
       float skHash21(vec2 p){ p = fract(p * vec2(127.1, 311.7)); p += dot(p, p + 34.23); return fract(p.x * p.y); }
       float skVNoise(vec2 p){
@@ -2124,15 +2133,19 @@ function roadMaterial(cls) {
         vec2 nUnit = aOff.xy / miter;
         // N31：手绘墨线抖动 —— 沿路法向低频起伏 + 线宽起伏（幅度按屏幕像素折算）
         float wVar = 1.0;
+        float ze0 = max(-(viewMatrix * vec4(p, 1.0)).z, 1.0);
+        float px0 = ze0 / (projectionMatrix[1][1] * uViewport.y * 0.5);   // 每个设备像素对应多少世界单位
+        // N36：斑马纹相位 = 沿线累计长度（换算成设备像素）：平移时条纹跟着地面走，缩放时随比例变
+        vDistPx = aDist / max(px0, 1e-7);
         if (uSketch > 0.5) {
-          float ze0 = max(-(viewMatrix * vec4(p, 1.0)).z, 1.0);
-          float px0 = ze0 / (projectionMatrix[1][1] * uViewport.y * 0.5);   // 每个设备像素对应多少世界单位
           float wl = max(uWobbleLenPx * px0, 1e-7);
           float amp = uWobblePx * px0;
           vec2 np = p.xy / wl;
           float n1 = skVNoise(np), n2 = skVNoise(np * 2.37 + 19.3);
           p.xy += nUnit * ((n1 - 0.5) * amp);
           wVar = 0.78 + 0.44 * n2;
+          // N36：手绘斑马纹 —— 条纹相位叠一层低频起伏，黑白块边界不像机器画得那么直
+          vDistPx += (skVNoise(np * 0.53 + 7.7) - 0.5) * 7.0;
         }
         vec3 tW = vec3(nUnit.y, -nUnit.x, 0.0);
         mat4 mvp = projectionMatrix * viewMatrix * modelMatrix;
@@ -2167,7 +2180,8 @@ function roadMaterial(cls) {
       uniform sampler2D uRoadMask; uniform float uRoadMaskOn;
       uniform float uOpacity; uniform float uDouble; uniform float uFade;
       uniform float uHalo; uniform vec3 uHaloColor;
-      varying vec2 vUv; varying float vEdge; varying float vInkR;
+      uniform float uStripe; uniform float uStripePx;     // N36：铁路斑马纹
+      varying vec2 vUv; varying float vEdge; varying float vInkR; varying float vDistPx;
       void main(){
         float mMaskP = smoothstep(0.47, 0.53, texture2D(uMaskPrev, vUv).r);
         float mMaskC = smoothstep(0.47, 0.53, texture2D(uMask, vUv).r);
@@ -2178,6 +2192,8 @@ function roadMaterial(cls) {
         // N34：eInk = 以「墨芯半宽」为单位的归一距离 —— 加了晕圈之后墨芯本身的观感不变
         float eInk = e / max(vInkR, 1e-4);
         // 单线：外缘 0.62→1.0 羽化；双线（uDouble=1）：外缘更硬，中间 0.36 以内换成浅色芯。
+        // N36：斑马纹 —— 沿线方向深浅相间（uStripe=0 ⇒ stripe 恒为 0，公路像素零改动）
+        float stripe = uStripe * step(fract(vDistPx / max(uStripePx, 1.0)), 0.5);
         float core = 1.0 - smoothstep(mix(0.62, 0.82, uDouble), 1.0, eInk);
         float inner = uDouble * (1.0 - smoothstep(0.26, 0.36, eInk));
         float inkA = uOpacity * uFade * core * (1.0 - m);
@@ -2186,7 +2202,8 @@ function roadMaterial(cls) {
         float haloA = uHalo * uOpacity * uFade * band * 0.62 * (1.0 - m);
         float a = inkA + haloA * (1.0 - inkA);
         if (a < 0.02) discard;
-        vec3 col = (mix(uColor, uColor2, inner) * inkA + uHaloColor * haloA * (1.0 - inkA)) / max(a, 1e-4);
+        vec3 inkCol = mix(uColor, uColor2, max(inner, stripe));   // N36：斑马纹 —— 深浅两色沿线交替
+        vec3 col = (inkCol * inkA + uHaloColor * haloA * (1.0 - inkA)) / max(a, 1e-4);
         gl_FragColor = vec4(col, a);
       }`,
     transparent: true, depthWrite: false, side: THREE.DoubleSide,   // 屏幕空间挤出后绕序不定，不做背面剔除
@@ -2236,7 +2253,7 @@ function decodeRoadBlob(SRC) {
 
 // N11：把同一等级的全部折线建成屏幕空间挤出 ribbon（公路 / 铁路共用；几何数学与 N7–N10 完全一致）
 function roadRibbonGeometry(list, samples) {
-  const pos = [], off = [], idx = [];
+  const pos = [], off = [], idx = [], dst = [];
   let base = 0;
   list.forEach((pts, li) => {
     const m = pts.length >> 1;
@@ -2259,6 +2276,13 @@ function roadRibbonGeometry(list, samples) {
       if (L > 1e-9) { pdx = dx / L; pdy = dy / L; }
       sx[i] = pdx; sy[i] = pdy;
     }
+    // N36：沿线累计长度（世界单位）—— 斑马纹算相位用
+    const ds = new Float32Array(m);
+    let acc = 0;
+    for (let i = 0; i < m; i++) {
+      if (i > 0) acc += Math.hypot(wx[i] - wx[i - 1], wy[i] - wy[i - 1]);
+      ds[i] = acc;
+    }
     for (let i = 0; i < m; i++) {
       let nx, ny;
       if (i === 0) { nx = -sy[0]; ny = sx[0]; }
@@ -2273,6 +2297,7 @@ function roadRibbonGeometry(list, samples) {
       }
       pos.push(wx[i], wy[i], wz[i], wx[i], wy[i], wz[i]);
       off.push(nx, ny, -1, nx, ny, 1);
+      dst.push(ds[i], ds[i]);          // N36：两侧顶点共用同一条累计长度
     }
     for (let i = 0; i < m - 1; i++) {
       const a = base + i * 2;
@@ -2284,6 +2309,7 @@ function roadRibbonGeometry(list, samples) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('aOff', new THREE.Float32BufferAttribute(off, 3));
+  g.setAttribute('aDist', new THREE.Float32BufferAttribute(dst, 1));   // N36：沿线累计长度（斑马纹相位）
   g.setIndex(idx);
   return g;
 }
@@ -2560,9 +2586,9 @@ const ROADLABEL_STYLE = {
 const ROADLABEL_HALO_W = 3.8;   // 描边线宽：3.2 -> 3.8，亮底图（城区/水面反光）上字形不再被纹理吃掉
 const roadLabelFont = st => st.weight + ' ' + st.size + 'px "PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif';
 
-// N31：省级地图不显示高速公路的具体名称（省级尺度上太密、辨识度低），统一显示「高速」；
-//      地市视图与全国总览仍显示真实路名。
-function roadLabelGenericMode() {
+// N36：省级地图**完全不显示路名**（N31 时代的「高速」泛称与真实路名一并去掉）——
+//      省级尺度上路名太密、辨识度低，反而压住景点与地名；地市视图与全国总览仍显示真实路名。
+function roadLabelsHiddenInProvinceView() {
   if (!NATIONAL || !currentView) return false;
   if (state.cityView) return false;
   return currentView.code !== 'all';
@@ -2573,6 +2599,8 @@ function drawRoadLabels(w, h) {
   // 底图里不再烘焙任何路名（无路无字），两种模式都靠这个文本图层标路名；
   // 公路网图层关掉时一并隐藏
   if (!state.roadOn || !state.roadNameOn) return;
+  // N36：省级地图不显示任何路名（「高速」泛称也一并去掉）⇒ 直接不画
+  if (roadLabelsHiddenInProvinceView()) return;
   gctx.setTransform(placeDpr, 0, 0, placeDpr, 0, 0);
   gctx.textAlign = 'center';
   gctx.textBaseline = 'alphabetic';
@@ -2600,10 +2628,9 @@ function drawRoadLabels(w, h) {
     cand.push(r);
   }
   roadLabelStats.cand = cand.length;
-  const generic = roadLabelGenericMode();
   for (let i = 0; i < cand.length; i++) {
     const r = cand[i], st = ROADLABEL_STYLE[r.cls] || ROADLABEL_STYLE.secondary;
-    const txt = (generic && r.cls === 'motorway') ? '高速' : r.text;   // N31：省级高速只写「高速」
+    const txt = r.text;
     gctx.font = skFont(roadLabelFont(st));
     if (!r.tw || r._twTxt !== txt) { r.tw = gctx.measureText(txt).width; r._twTxt = txt; }
     const hw = r.tw / 2 + 4;
@@ -3195,6 +3222,9 @@ function setRail(on) {
   railGroup.visible = state.railOn;
   const cb = document.getElementById('lyRail');
   if (cb) cb.checked = state.railOn;
+  // N36：顶栏「铁路网」按钮同步亮灭（与图例里的总开关是同一条路径）
+  const rb = document.getElementById('railBtn');
+  if (rb) rb.classList.toggle('on', state.railOn);
   if (state.railOn) ensureRail();
 }
 function ensureRail(cb) {
@@ -3244,6 +3274,15 @@ function setBase(on) {
   const cb = document.getElementById('lyBase');
   if (cb) cb.checked = state.baseOn;
 }
+// N36：图例色条 —— 双线走「边线 + 浅芯」渐变；斑马纹（铁路）走深浅交替的重复渐变
+function styleBarCss(st) {
+  if (!st) return 'height:4px;background:#fff';
+  if (st.stripe) return 'height:7px;background:repeating-linear-gradient(90deg,' + st.color + ' 0 4px,' + st.color2 + ' 4px 8px)';
+  return st.double
+    ? 'height:7px;background:linear-gradient(to bottom,transparent 0,' + st.color + ' 9%,' + st.color + ' 32%,' +
+      st.color2 + ' 32%,' + st.color2 + ' 68%,' + st.color + ' 68%,' + st.color + ' 91%,transparent 100%)'
+    : 'height:4px;background:' + st.color;
+}
 function buildRoadLegend() {
   const host = document.getElementById('roadCls');
   if (!host) return;
@@ -3257,10 +3296,7 @@ function buildRoadLegend() {
   host.innerHTML = (rm.classes || []).slice().reverse().filter(cls => !(skHide && skHide[cls])).map(cls => {
     const baseSt = ROAD_STYLE[cls] || { color: '#fff' };
     const st = (state.mapMode === 'sketch' && SKETCH_ROAD_STYLE[cls]) ? Object.assign({}, baseSt, SKETCH_ROAD_STYLE[cls]) : baseSt;
-    const bar = st.double
-      ? 'height:7px;background:linear-gradient(to bottom,transparent 0,' + st.color + ' 9%,' + st.color + ' 32%,' +
-        st.color2 + ' 32%,' + st.color2 + ' 68%,' + st.color + ' 68%,' + st.color + ' 91%,transparent 100%)'
-      : 'height:4px;background:' + st.color;
+    const bar = styleBarCss(st);
     return '<label class="ly-row"><input type="checkbox" data-cls="' + cls + '"' +
            (roadClassOn[cls] === false ? '' : ' checked') + '>' +
            '<i class="lg-bar" style="' + bar + '"></i>' +
@@ -3287,10 +3323,7 @@ function buildRailLegend() {
   const barOf = (cls) => {
     const baseSt = ROAD_STYLE[cls] || ROAD_STYLE.rail;
     const st = (state.mapMode === 'sketch' && SKETCH_ROAD_STYLE[cls]) ? Object.assign({}, baseSt, SKETCH_ROAD_STYLE[cls]) : baseSt;
-    return st.double
-      ? 'height:7px;background:linear-gradient(to bottom,transparent 0,' + st.color + ' 9%,' + st.color + ' 32%,' +
-        st.color2 + ' 32%,' + st.color2 + ' 68%,' + st.color + ' 68%,' + st.color + ' 91%,transparent 100%)'
-      : 'height:4px;background:' + st.color;
+    return styleBarCss(st);
   };
   let html = '<label class="ly-row"><input type="checkbox" id="lyRail"' + (state.railOn ? ' checked' : '') + '>' +
     '<i class="lg-bar" style="' + barOf('rail') + '"></i>' +
@@ -3305,8 +3338,8 @@ function buildRailLegend() {
   }
   html += '<div style="font-size:11px;opacity:.72;margin-top:5px;line-height:1.35">' +
     (hasHsr
-      ? '全国铁路网（品红高铁 / 蓝色普速，OpenStreetMap 矢量瓦片 + 中国高铁网络，区域视图默认显示）'
-      : '全国铁路网（OpenStreetMap 矢量瓦片，区域视图默认显示）') + '</div>';
+      ? '全国铁路网（斑马纹符号：品红高铁 / 蓝色普速，OpenStreetMap 矢量瓦片 + 中国高铁网络，区域视图默认显示）'
+      : '全国铁路网（斑马纹符号，OpenStreetMap 矢量瓦片，区域视图默认显示）') + '</div>';
   host.innerHTML = html;
   const cb = document.getElementById('lyRail');
   if (cb) cb.addEventListener('change', () => setRail(cb.checked));
@@ -4713,6 +4746,12 @@ function bindUI() {
     roadBtn.classList.toggle('on', state.roadOn);
     roadBtn.addEventListener('click', () => setRoad(!state.roadOn));
   }
+  // N36：顶栏「铁路网」按钮（与图例里的铁路总开关同一条路径 setRail）
+  const railBtn = document.getElementById('railBtn');
+  if (railBtn) {
+    railBtn.classList.toggle('on', state.railOn);
+    railBtn.addEventListener('click', () => setRail(!state.railOn));
+  }
   bindRoadClassUI();
   document.querySelectorAll('#placeSeg button').forEach(b => {
     b.addEventListener('click', () => setPlaceLv(parseInt(b.dataset.lv, 10)));
@@ -5251,7 +5290,7 @@ function tick() {
   // N11：铁路图层（独立分组，无 LOD 分级；线宽与公路同一套屏幕空间参数）
   railFadeNow = state.railOn ? 1 : 0;
   railMeshes.forEach(r => {
-    const u = r.mesh.material.uniforms, st = ROAD_STYLE[r.cls] || { w: 1 };
+    const u = r.mesh.material.uniforms, st = roadStyleOf(r.cls) || { w: 1 };
     r.mesh.visible = railFadeNow > 0.004;
     u.uFade.value = railFadeNow;
     const w = Math.max(st.w, hwFloor / roadPx);
@@ -5597,7 +5636,9 @@ async function boot() {
         meshes: () => railMeshes.map(r => ({ cls: r.cls, visible: r.mesh.visible, tris: r.mesh.geometry.index.count / 3 })),
         samples: cls => railSamples[cls] || [],
         fade: () => railFadeNow,
-        style: () => Object.assign({}, ROAD_STYLE.rail)
+        style: () => Object.assign({}, ROAD_STYLE.rail),
+        // N36：当前底图模式下的铁路配色（手绘视图为暖褐墨系）+ 斑马纹开关
+        styles: () => ({ rail: Object.assign({}, roadStyleOf('rail')), hsr: Object.assign({}, roadStyleOf('hsr')) })
       },
       // N20：徒步路线图层（麦理浩径）
       trails: {
@@ -5833,7 +5874,9 @@ boot().catch(err => {
   try {
     window.__n31 = {
       mapMode: () => state.mapMode,
-      roadLabelGeneric: () => roadLabelGenericMode(),
+      // N36：省级已改口径（原 roadLabelGenericMode 已移除）——给探针的新口径
+      roadLabelGeneric: () => false,
+      roadLabelsHiddenInProvince: () => roadLabelsHiddenInProvinceView(),
       sketchRoads: () => roadMatList.map(m => (m.uniforms.uSketch ? m.uniforms.uSketch.value : -1)),
       wobblePx: () => (roadMatList[0] && roadMatList[0].uniforms.uWobblePx ? roadMatList[0].uniforms.uWobblePx.value : -1)
     };

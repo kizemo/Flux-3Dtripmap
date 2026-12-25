@@ -166,12 +166,16 @@ async function landStats(page, buf) {
     const st = rl.stats ? rl.stats() : null;
     const names = (st && st.names) || [];
     const mw = names.filter(n => n[0] === 'motorway');
-    return { generic: window.__n31 ? window.__n31.roadLabelGeneric() : null,
-             drawn: names.length, mwCount: mw.length,
+    return { hiddenInProvince: window.__n31 ? window.__n31.roadLabelsHiddenInProvince() : null,
+             generic: window.__n31 ? window.__n31.roadLabelGeneric() : null,
+             cand: st ? st.cand : null, drawn: names.length, mwCount: mw.length,
              mwTexts: Array.from(new Set(mw.map(n => n[3]))).slice(0, 8),
              trunkTexts: names.filter(n => n[0] === 'trunk').map(n => n[3]).slice(0, 4) };
   });
-  check('L2 省级视图高速路名统一显示「高速」', l2.generic === true && l2.mwCount > 0 && l2.mwTexts.length > 0 && l2.mwTexts.every(t => t === '高速'), JSON.stringify(l2));
+  // N36 口径变更（round11 用户第 4 条意见）：省级地图不再显示任何路名，N31 的「高速」泛称一并去掉
+  check('L2 省级视图不再显示任何路名（含 N31 的「高速」泛称）',
+    l2.hiddenInProvince === true && l2.generic === false && l2.cand === 0 && l2.drawn === 0 &&
+    l2.mwTexts.length === 0, JSON.stringify(l2));
 
   // 卫星模式
   await page.evaluate(() => window.__app.layers.base.setMode('sat'));
