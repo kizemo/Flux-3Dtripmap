@@ -313,6 +313,10 @@ const uni = {
   uSketch: { value: 0 },                 // N30：1 = 手绘视图（暖色晕渲 + 墨线等高线 + 浅色海域 + 深色海岸线；0 = 原观感，保证 map/sat 像素不变）
   uHachure: { value: 1 },                // N32：山区手绘排线开关（1 = 画山形纹理；0 = 关闭，供探针做同机位差分取证；map/sat 模式本就不画排线）
   uProj: { value: new THREE.Matrix4() }, // N32：相机投影矩阵（three.js 片元着色器只注入 viewMatrix，不注入 projectionMatrix；排线方向需要完整投影）
+  uMapTexel: { value: new THREE.Vector2(1 / 5632, 1 / 5888) },   // N33：当前底图栅格的 UV 纹素尺寸（河道单线化按栅格空间量水体厚度）
+  uDetailTexel: { value: new THREE.Vector2(1 / 2048, 1 / 2048) },  // N33：省级 detail 栅格（vdetail PNG）的 UV 纹素尺寸
+  uPixRatio: { value: 1 },                // N33：设备像素比（河道线宽按 CSS px 定，高分屏不糊）
+  uSketchContour: { value: 0 },           // N33：手绘等高线墨线开关（默认 0 = 去掉等高线；供探针同机位对照取证）
   uMaskPrev: { value: null }, uMaskMix: { value: 1 },  // R3：区域切换遮罩交叉淡入（prev → cur）
   // N17：港澳局部高细节底图。uDetailRect = (u0,v0,u1,v1) 全国 UV 范围，uDetailOn=1 时在该范围内替换 uMap 采样。
   uDetail: { value: null }, uDetailRect: { value: new THREE.Vector4(0, 0, 0, 0) }, uDetailOn: { value: 0 },
@@ -374,6 +378,7 @@ function buildTerrain() {
       uniform vec3 uSun; uniform float uTint; uniform float uShade; uniform float uVex;
       uniform vec3 uFog; uniform float uFogDensity; uniform float uMaskOn; uniform float uContour;
       uniform float uBias; uniform float uBase; uniform float uSat; uniform float uSketch; uniform float uHachure; uniform float uSeaGate; uniform float uSeaFadeLo;
+      uniform vec2 uMapTexel; uniform vec2 uDetailTexel; uniform float uPixRatio; uniform float uSketchContour;   // N33：河道单线化 + 手绘等高线开关
       uniform mat4 uProj;                  // N32：相机投影矩阵（片元着色器没有内建 projectionMatrix，由 onBeforeRender 每帧灌入）
       varying vec2 vUv; varying vec3 vW;
       // ---- N30 手绘视图观感参数（uSketch=1 时生效；全部按 uSketch 加权混合，uSketch=0 时像素与原版一致）----
@@ -384,6 +389,10 @@ function buildTerrain() {
       const float SK_INK    = 0.78;                        // 等高线墨线强度
       // N32：手绘水系改浅蓝 —— 内陆河湖用浅青蓝（与手绘纸面一致），海域用稍深的蓝作区分
       const float SK_SEA_R  = 0.550, SK_SEA_G = 0.750, SK_SEA_B = 0.880;
+      // N33：水体分「面 / 线」—— 横向厚度（栅格纹素）> SK_THICK ⇒ 湖泊/海（面填充）；否则是河道 ⇒ 只画一条单线
+      const float SK_THICK   = 7.0;     // 面 / 线 的分界（栅格纹素）
+      const float SK_RIVER_W = 1.9;     // 河道中线宽度（CSS px；设备像素再乘 uPixRatio）
+      const float SK_WAT_THR = 0.18;    // 「算在水里」的掩膜阈值
       const float SK_LAND_R = 1.04, SK_LAND_G = 1.00, SK_LAND_B = 0.93;   // 受光面暖色偏移
       // 屏幕空间导数：让手绘墨线 / 海岸线按像素而非按 UV 取宽（近看不出糊、远看不断）
       float skLine(float v, float w){ return 1.0 - smoothstep(0.0, w, abs(v)); }
@@ -431,20 +440,60 @@ function buildTerrain() {
       }
 ${HYPO_GLSL}
 ${HYPO_SKETCH_GLSL}
-      void main(){
-        vec3 base = texture2D(uMap, vUv, uBias).rgb;            // 负 LOD 偏置：缩小时仍保持锐利
-        // N17：港澳视图推近后，全国底图在该区域仅约 25×20 px。切到对应视图时改采样 z14 局部底图。
-        // uDetailRect 用全国 UV 表达 bbox；纹理 flipY=false，图像顶部(北)对应 v=0，与全国 v 同向。
+      // ---- N33：栅格局部取样（河道单线化要在任意 UV 重算水体掩膜） ----
+      vec3 rawBase(vec2 uv){
+        vec3 c = texture2D(uMap, uv, uBias).rgb;     // 负 LOD 偏置：缩小时仍保持锐利
+        // N17/N22：港澳与省级视图推近后改用局部高清水系底图（uDetailRect 用全国 UV 表达 bbox）
         if (uDetailOn > 0.5) {
-          vec2 dv = (vUv - uDetailRect.xy) / max(uDetailRect.zw - uDetailRect.xy, vec2(1e-6));
+          vec2 dv = (uv - uDetailRect.xy) / max(uDetailRect.zw - uDetailRect.xy, vec2(1e-6));
           if (dv.x >= 0.0 && dv.x <= 1.0 && dv.y >= 0.0 && dv.y <= 1.0) {
             vec3 dc = texture2D(uDetail, dv).rgb;
-            // N22：省级视图 detail 边缘按 uDetailFade 与全国底图平滑混合（港澳台 uDetailFade=0 ⇒ 直接替换）
             float ex = min(min(dv.x, 1.0 - dv.x), min(dv.y, 1.0 - dv.y));
             float ef = uDetailFade > 0.0 ? smoothstep(0.0, uDetailFade, ex) : 1.0;
-            base = mix(base, dc, ef);
+            c = mix(c, dc, ef);
           }
         }
+        return c;
+      }
+      // N33：任意 UV 处的水体掩膜（与主流程 wat 同判据）
+      float watAt(vec2 uv){
+        vec3 b = rawBase(uv);
+        float blue = (b.b - b.r) * 255.0;
+        return smoothstep(6.0, 26.0, blue) * smoothstep(0.50, 0.66, b.b) * (1.0 - uSat);
+      }
+      // N33：沿 dir 量水体横向区间（单位 = 栅格纹素）。
+      //   返回 vec4(左交点 dL, 右交点 dR, 左侧是否找到, 右侧是否找到)；
+      //   交点位置用线性插值做亚纹素精度 ⇒ 河道中线在放大后不会跳动。
+      vec4 waterSpan(vec2 uv, vec2 dir, vec2 texel, float w0){
+        float dL = 0.0, dR = 0.0;
+        bool fL = false, fR = false;
+        float prev = w0;
+        for (int k = 1; k <= 6; k++) {
+          float fk = float(k);
+          float a = watAt(uv - dir * texel * fk);
+          if (!fL) {
+            if (prev >= SK_WAT_THR && a < SK_WAT_THR) { dL = (fk - 1.0) + (prev - SK_WAT_THR) / max(prev - a, 1e-5); fL = true; }
+            else if (fk == 1.0 && w0 < SK_WAT_THR && a >= SK_WAT_THR) { dL = -((a - SK_WAT_THR) / max(a - w0, 1e-5)); fL = true; }
+          }
+          prev = a;
+          if (fL) break;
+        }
+        prev = w0;
+        for (int k = 1; k <= 6; k++) {
+          float fk = float(k);
+          float b = watAt(uv + dir * texel * fk);
+          if (!fR) {
+            if (prev >= SK_WAT_THR && b < SK_WAT_THR) { dR = (fk - 1.0) + (prev - SK_WAT_THR) / max(prev - b, 1e-5); fR = true; }
+            else if (fk == 1.0 && w0 < SK_WAT_THR && b >= SK_WAT_THR) { dR = (b - SK_WAT_THR) / max(b - w0, 1e-5); fR = true; }
+          }
+          prev = b;
+          if (fR) break;
+        }
+        return vec4(dL, dR, fL ? 1.0 : 0.0, fR ? 1.0 : 0.0);
+      }
+      void main(){
+        // N33：底图取样统一走 rawBase（河道单线化共用同一套栅格与判据）
+        vec3 base = rawBase(vUv);
         float h = elev(vUv);
         float lum = dot(base, vec3(0.299, 0.587, 0.114));
         // 卫星影像模式：提亮暗部、提饱和度，让地表纹理（植被 / 裸岩 / 城镇）更鲜明
@@ -513,7 +562,8 @@ ${HYPO_SKETCH_GLSL}
         // 等高线：100 m 细线 + 500 m 粗线，直接体现海拔差异（卫星模式下减淡，避免盖住影像纹理）
         float cM = contourBand(h, uContour);
         float cX = contourBand(h, uContour * 5.0);
-        float cw = smoothstep(5.0, 45.0, h) * mix(1.0, SAT_CONTOUR, uSat);
+        // N33：手绘模式去掉等高线（用户要求）⇒ 由「海拔色带 + 山区纹理」承担区分地区的职责
+        float cw = smoothstep(5.0, 45.0, h) * mix(1.0, SAT_CONTOUR, uSat) * (1.0 - uSketch);
         col *= 1.0 - 0.20 * cM * cw;
         col *= 1.0 - 0.38 * cX * cw;
         // N30：手绘模式把等高线画成深棕墨线（细线 100 m / 粗线 500 m），并叠加一层细碎纸纹
@@ -542,12 +592,14 @@ ${HYPO_SKETCH_GLSL}
           // 渍痕：低频场的等值线画成极淡的深边，像旧纸的水渍边
           float stn = s2 * 0.62 + s1 * 0.38;
           col *= 1.0 - 0.045 * (1.0 - smoothstep(0.0, 0.030, abs(stn - 0.50)));
-          // 深墨线等高线：100 m 细线加宽到 2.2 px、500 m 粗线 3.4 px
-          float hw = h + (skNoise(gp / 34.0) - 0.5) * uContour * 0.30;   // 手绘抖动
-          float cMs = contourBandW(hw, uContour, 3.0);
-          float cXs = contourBandW(hw, uContour * 5.0, 4.6);
-          float ink = smoothstep(0.20, 0.85, cMs) * 0.70 + smoothstep(0.20, 0.85, cXs) * 1.0;
-          col = mix(col, vec3(0.27, 0.16, 0.08), clamp(ink * SK_INK, 0.0, 0.92));
+          // N33：手绘模式默认不画等高线墨线（用户要求「去除等高线」）——保留开关供探针同机位对照取证
+          if (uSketchContour > 0.5) {
+            float hw = h + (skNoise(gp / 34.0) - 0.5) * uContour * 0.30;   // 手绘抖动
+            float cMs = contourBandW(hw, uContour, 3.0);
+            float cXs = contourBandW(hw, uContour * 5.0, 4.6);
+            float ink = smoothstep(0.20, 0.85, cMs) * 0.70 + smoothstep(0.20, 0.85, cXs) * 1.0;
+            col = mix(col, vec3(0.27, 0.16, 0.08), clamp(ink * SK_INK, 0.0, 0.92));
+          }
           // N32：山区手绘排线（山形纹理）—— 沿屏幕上的坡向画短墨线，
           //   只出现在「有海拔 + 有坡度」的山区；排线间距与线宽按屏幕像素给 ⇒ 任何缩放下观感一致。
           //   相位与抖动都用屏幕锚定（与纸纹同一套手法），推近后不会退化成平涂。
@@ -598,7 +650,7 @@ ${HYPO_SKETCH_GLSL}
                   float dense = smoothstep(700.0, 1600.0, h) * 0.30;   // 更高处排线加密
                   // 远景淡出：全国总览保留一点纹理，但不喧宾夺主
                   float far = smoothstep(1200.0, 5000.0, length(vW - cameraPosition));
-                  float amt = clamp(stroke * mtn * (0.36 + dense), 0.0, 0.62) * (1.0 - 0.5 * far);
+                  float amt = clamp(stroke * mtn * (0.42 + dense), 0.0, 0.70) * (1.0 - 0.5 * far);   // N33：去等高线后山区纹理略加强
                   col = mix(col, vec3(0.30, 0.18, 0.09), amt * uHachure);
                 }
               }
@@ -628,9 +680,63 @@ ${HYPO_SKETCH_GLSL}
         // N30：手绘模式的海域改成青绿手绘色，内陆河湖也从蓝改成青绿（与参考图一致）
         // N32：按用户要求改为「浅蓝」—— 内陆河湖 = SK_SEA（浅青蓝），海域 = 稍深的蓝作区分
         if (uSketch > 0.5) wcol = mix(vec3(0.180, 0.370, 0.470), vec3(SK_SEA_R, SK_SEA_G, SK_SEA_B), fade);
+        // N33：手绘水系 —— 湖泊/海按「面」填充；河道只画一条单线（屏幕恒定宽度）
+        float skThick = 0.0;      // 1 = 面状水体（湖/海），0 = 线状水体（河）
+        float riverLine = 0.0;    // 河道中线的落笔强度
         if (uSketch > 0.5) {
-          // N32：手绘水系直接用「浅蓝」着色（不再被底图暗色稀释）⇒ 河湖呈浅蓝、与纸面风格一致
-          col = mix(col, wcol, wat2 * 0.92);
+          // 有效栅格纹素：detail 区（省级高清水系底图）用 detail 栅格，其余用底图栅格
+          vec2 skTexel = uMapTexel;
+          if (uDetailOn > 0.5) {
+            vec2 dv = (vUv - uDetailRect.xy) / max(uDetailRect.zw - uDetailRect.xy, vec2(1e-6));
+            if (dv.x >= 0.0 && dv.x <= 1.0 && dv.y >= 0.0 && dv.y <= 1.0) skTexel = uDetailTexel;
+          }
+          // 每个设备像素等于多少纹素（导数必须在统一控制流里取 ⇒ 放在分支之外）
+          float skTexPerPx = max(length(dFdx(vUv) / skTexel), length(dFdy(vUv) / skTexel));
+          if (wat2 > SK_WAT_THR) {
+            // 方向：优先用水掩膜的栅格梯度（指向水面深处 ⇒ 垂直于河道走向）
+            float wl = watAt(vUv - vec2(skTexel.x, 0.0));
+            float wr = watAt(vUv + vec2(skTexel.x, 0.0));
+            float wd = watAt(vUv - vec2(0.0, skTexel.y));
+            float wu = watAt(vUv + vec2(0.0, skTexel.y));
+            vec2 gv = vec2(wr - wl, wu - wd);
+            float gl = length(gv);
+            float dL = 0.0, dR = 0.0;
+            bool ok = false;
+            if (gl > 0.05) {
+              vec4 sp = waterSpan(vUv, gv / gl, skTexel, wat2);
+              if (sp.z > 0.5 && sp.w > 0.5) { dL = sp.x; dR = sp.y; ok = true; }
+            }
+            if (!ok) {
+              // 梯度失效：可能是「湖心平台」（四周都是水）也可能是「1 纹素宽的河道」
+              float far = 0.0;
+              far = max(far, watAt(vUv + vec2(2.0 * skTexel.x, 0.0)));
+              far = max(far, watAt(vUv - vec2(2.0 * skTexel.x, 0.0)));
+              far = max(far, watAt(vUv + vec2(0.0, 2.0 * skTexel.y)));
+              far = max(far, watAt(vUv - vec2(0.0, 2.0 * skTexel.y)));
+              if (far >= SK_WAT_THR) {
+                skThick = 1.0;                       // 湖心平台 ⇒ 面
+              } else {
+                dL = 0.5; dR = 0.5; ok = true;       // 细带：当前像素即中线
+              }
+            }
+            if (ok) {
+              float thick = dL + dR;                 // 水体横向厚度（栅格纹素）
+              if (thick > SK_THICK) {
+                skThick = 1.0;                      // 湖泊/海 ⇒ 面填充
+              } else {
+                float off = (dR - dL) * 0.5;         // 到中线的有向偏移（纹素）
+                float offPx = abs(off) / max(skTexPerPx, 1e-6);   // → 设备像素
+                float halfW = SK_RIVER_W * 0.5 * uPixRatio;
+                riverLine = 1.0 - smoothstep(halfW * 0.5, halfW, offPx);
+              }
+            } else {
+              skThick = 1.0;                        // 量不出区间 ⇒ 按面处理
+            }
+          }
+          // N32：手绘水系用「浅蓝」着色（不再被底图暗色稀释）⇒ 河湖呈浅蓝、与纸面风格一致
+          col = mix(col, wcol, wat2 * 0.92 * skThick);
+          // N33：河道中线 —— 一条手绘蓝线（比湖面略深，压住纸纹）
+          col = mix(col, vec3(0.28, 0.50, 0.70), riverLine * 0.92);
         } else {
           col = mix(col, mix(col*0.8 + wcol*0.35, wcol, 0.5), wat2*0.9);
         }
@@ -640,7 +746,9 @@ ${HYPO_SKETCH_GLSL}
         // N30：手绘海岸线描边 —— 用全分辨率底图水色判据的屏幕空间导数，在海岸线处画 1–2 px 深棕墨线。
         // 只在遮罩内、非海域处生效；不改变 alpha（岸线透明度仍由 wat 决定），所以不会在边界外留痕。
         if (uSketch > 0.5) {
-          float coastD = fwidth(wat);
+          // N33：海岸墨线只描「面状水体」（湖/海）；河道是单线，不再套一圈黑边
+          float thickW = wat * skThick;
+          float coastD = fwidth(thickW);
           float coast = smoothstep(0.02, 0.16, coastD);
           col = mix(col, vec3(0.16, 0.11, 0.06), coast * 0.62);
         }
@@ -2815,6 +2923,7 @@ function makeBaseTexture(img) {
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
     src = c;
   }
+  uni.uMapTexel.value.set(1 / Math.max(src.width, 1), 1 / Math.max(src.height, 1));   // N33：底图栅格纹素尺寸（河道单线化按栅格空间量厚度）
   const tex = new THREE.Texture(src);
   tex.flipY = false;
   tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
@@ -2956,6 +3065,10 @@ function applyDetail(code) {
     tex.needsUpdate = true;
     detailTex[code] = tex;
     uni.uDetail.value = tex;
+    // N33：detail 栅格的 UV 纹素尺寸（省级高清水系底图，河道单线化要用）
+    uni.uDetailTexel.value.set(
+      Math.max((rc.u1 - rc.u0) / Math.max(img.width, 1), 1e-9),
+      Math.max((rc.v1 - rc.v0) / Math.max(img.height, 1), 1e-9));
     uni.uDetailOn.value = 1;
   };
   img.onerror = () => { if (state.detailCode === code) uni.uDetailOn.value = 0; };
@@ -3613,6 +3726,15 @@ function buildPins() {
 /* ---------- N31：地市视图 5A 手绘景点图标（data/spoticons.js 懒加载分片） ---------- */
 const SPOT_ICON_PX = 54;                     // 图标屏幕高度（CSS px）：任何缩放下大小一致（画布 72px 内有效绘制约 60%）
 const SPOT_ICON_DY = 12;                    // 图标相对锚点下移（避开上方的文字标签）
+// N33：手绘图标的「渐进显示 + 密度控制」参数
+const ICON_MIN_GAP = 74;      // 图标之间的最小屏幕间距（px）—— 防止图标互相压叠
+const ICON_MAX_ON = 16;       // 推近到最近时同屏最多几个图标
+const ICON_MIN_ON = 4;        // 镜头最远时保留几个（只留最重点的）
+const ICON_LABEL_BUDGET = 4;  // 允许压住别的景点标签的图标数上限（随推近放开，但不超过 4）
+const ICON_ZOOM_NEAR = 80;    // 镜头距离 ≤ 此值 ⇒ 图标全开
+const ICON_ZOOM_FAR = 320;    // 镜头距离 ≥ 此值 ⇒ 图标最少（没有视图适配距离时的兜底口径）
+// N33：图标渐进状态（供探针观测）
+const ICON_STATE = { cap: 0, zoomT: 0, fit: 0, shown: 0 };
 const tmpIconVec = new THREE.Vector3();      // 图标尺寸换算用的临时向量
 const SPOTICONS = { icons: {}, meta: null };  // 运行时已加载的图标表 { spotId: dataURI }
 let spotIconsLoading = null;
@@ -3719,6 +3841,26 @@ function updateSpotIcons() {
   }
   spotIconsHidden = false;
   const k2 = 2 * Math.tan(camera.fov * Math.PI / 360) / Math.max(vh, 1);
+  // ---- N33：图标渐进显示 + 密度控制 ----
+  //   ① 镜头越近放得越多（远景只留最重点的几个）；② 同屏数量有上限；
+  //   ③ 图标之间保持最小间距（不互相压叠）；④ 不压住别的景点标签。
+  //   被抑制的 5A 图钉回退成普通图钉 —— 信息不丢，只是换成小图钉。
+  const lvRankI = s => (s.level === '5A' ? 0 : s.level === '4A' ? 1 : s.level === '3A' ? 2 : s.level === '2A' ? 3 : s.level === '1A' ? 4 : 5);
+  const tierRankI = t => (t === 'A' ? 0 : t === 'B' ? 1 : t === 'C' ? 2 : t === 'D' ? 3 : 9);
+  const rankOf = {};
+  try {
+    orderedPins(lvRankI, tierRankI).forEach((p, i) => { if (p && p.spot) rankOf[p.spot.id] = i; });
+  } catch (e) { /* orderedPins 不可用时按原顺序 */ }
+  // N33：渐进阈值按「当前视图的适配距离」归一 —— 视图刚铺满时只放 ICON_MIN_ON 个图标，
+  //   越推近放得越多（最多 ICON_MAX_ON）；全国 / 省 / 地市任何尺度手感一致。
+  const dNow = state.cur.dist || 0;
+  const fitD = state.viewDist || 0;
+  const zoomT = fitD > 0
+    ? Math.max(0, Math.min(1, (fitD - dNow) / (fitD * 0.72)))
+    : Math.max(0, Math.min(1, (ICON_ZOOM_FAR - dNow) / (ICON_ZOOM_FAR - ICON_ZOOM_NEAR)));
+  const cap = Math.max(ICON_MIN_ON, Math.round(ICON_MIN_ON + zoomT * (ICON_MAX_ON - ICON_MIN_ON)));
+  ICON_STATE.cap = cap; ICON_STATE.zoomT = zoomT; ICON_STATE.fit = fitD; ICON_STATE.shown = 0;
+  const cands = [];
   for (const id in spotIconSprites) {
     const s = spotIconSprites[id], w = spotIconWorld[id];
     if (!w) continue;
@@ -3728,25 +3870,95 @@ function updateSpotIcons() {
     const pin = w.pin;
     const inRegion = pin ? (viewHit(pin.spot) && !pin.hidden) : true;
     const on = inRegion && scr.z < 1 && scr.x > -60 && scr.x < vw + 60 && scr.y > -60 && scr.y < vh + 60;
-    s.visible = on;
-    const el = spotIconEls[id];
-    if (el) {
-      if (on) {
-        el.style.display = 'block';
-        el.style.transform = 'translate(' + (scr.x - SPOT_ICON_PX / 2) + 'px,' + (scr.y - SPOT_ICON_PX / 2 + SPOT_ICON_DY) + 'px)';
-      } else el.style.display = 'none';
+    cands.push({ id: id, s: s, w: w, scr: scr, pin: pin, on: on, pr: (rankOf[id] !== undefined ? rankOf[id] : 9999) });
+  }
+  cands.sort((a, b) => a.pr - b.pr);
+  const placed = [];
+  let shown = 0;
+  // N33：摆位判据 —— ① 同屏数量上限（随放大放宽）② 图标之间最小间距 ③ 不压住别的景点标签
+  //   dyOf：自己的标签在下方 ⇒ 图标改放到上方；否则压在锚点略下方
+  const dyOf = c => (c.pin && c.pin.lmode === 'down') ? -(SPOT_ICON_PX / 2 + 16) : SPOT_ICON_DY;
+  // 标签重叠数（用于「放宽时优先挑最不压标签的那个」）
+  const labelHits = (c) => {
+    if (!c.pin) return 0;
+    const dy0 = dyOf(c);
+    const bx = c.scr.x - SPOT_ICON_PX / 2, by = c.scr.y - SPOT_ICON_PX / 2 + dy0;
+    let n = 0;
+    for (let i = 0; i < pins.length; i++) {
+      const q = pins[i];
+      if (q === c.pin || !q.lbox) continue;
+      if (q.label && q.label.style.display === 'none') continue;
+      const L = q.lbox;
+      if (bx < L[2] && bx + SPOT_ICON_PX > L[0] && by < L[3] && by + SPOT_ICON_PX > L[1]) n++;
     }
-    if (on) {
-      const dv = camera.position.distanceTo(tmpIconVec.set(w.x, w.y, w.z));
-      const si = SPOT_ICON_PX * k2 * dv;
-      s.scale.set(si, si, 1);
+    return n;
+  };
+  const fits = (c, relaxLabel) => {
+    if (shown >= cap) return false;
+    for (let i = 0; i < placed.length; i++) {
+      const q = placed[i], dx = c.scr.x - q.x, dy = c.scr.y - q.y;
+      if (dx * dx + dy * dy < ICON_MIN_GAP * ICON_MIN_GAP) return false;
+    }
+    if (!relaxLabel && c.pin && labelHits(c) > 0) return false;
+    return true;
+  };
+  const place = (c) => {
+    const dy0 = dyOf(c);
+    c.s.visible = true;
+    const el = spotIconEls[c.id];
+    if (el) {
+      el.style.display = 'block';
+      el.style.transform = 'translate(' + (c.scr.x - SPOT_ICON_PX / 2) + 'px,' + (c.scr.y - SPOT_ICON_PX / 2 + dy0) + 'px)';
+    }
+    const dv = camera.position.distanceTo(tmpIconVec.set(c.w.x, c.w.y, c.w.z));
+    const si = SPOT_ICON_PX * k2 * dv;
+    c.s.scale.set(si, si, 1);
+    placed.push({ x: c.scr.x, y: c.scr.y });
+    shown++;
+    ICON_STATE.shown = shown;
+  };
+  // 先把所有候选清零，再分两轮摆位
+  for (const c of cands) {
+    c.s.visible = false;
+    const el = spotIconEls[c.id];
+    if (el) el.style.display = 'none';
+  }
+  const pending = [];
+  for (const c of cands) {
+    if (!c.on) continue;
+    if (fits(c, false)) place(c);
+    else pending.push(c);
+  }
+  // N33d：渐进补位 —— 严格档（一个都不压标签）放不满时，按同屏上限 cap 逐步放宽「不压标签」：
+  //   ① 补位档：允许少量图标压住别的景点标签（数量上限 ICON_LABEL_BUDGET=4，且不超过 cap - shown）
+  //      ⇒ 镜头推近后 cap 放开时能真的多出图标（用户诉求：图标随放大逐渐显示）；
+  //   ② 兜底档：无论如何保证至少 ICON_MIN_ON 个图标可见（否则地市视图可能一个图标都没有）。
+  //   两档都仍受同屏上限 cap 与图标最小间距约束 ⇒ 密度不会被放大；压标签的图标数始终 ≤ 4。
+  if (shown < cap && pending.length) {
+    const budget = Math.min(ICON_LABEL_BUDGET, Math.max(0, cap - shown));
+    let labelUsed = 0;
+    pending.sort((a, b) => (labelHits(a) - labelHits(b)) || (a.pr - b.pr));
+    for (const c of pending) {
+      if (shown >= cap) break;
+      const lh = labelHits(c);
+      if (lh === 0) { if (fits(c, true)) place(c); continue; }
+      if (labelUsed < budget && fits(c, true)) { place(c); labelUsed++; }
     }
   }
+  if (shown < ICON_MIN_ON && pending.length) {
+    for (const c of pending) {
+      if (shown >= ICON_MIN_ON) break;
+      if (fits(c, true)) place(c);
+    }
+  }
+  // N33：没画成图标的 5A 图钉回退成普通图钉（信息不丢）
   for (const p of fiveAPins) {
-    if (p.head) p.head.visible = false;
-    if (p.cone) p.cone.visible = false;
-    if (p.headInk) p.headInk.visible = false;
-    if (p.coneInk) p.coneInk.visible = false;
+    const el = p.spot ? spotIconEls[p.spot.id] : null;
+    const byIcon = !!(el && el.style.display === 'block');
+    if (p.head) p.head.visible = !byIcon;
+    if (p.cone) p.cone.visible = !byIcon;
+    if (p.headInk) p.headInk.visible = !byIcon && state.mapMode === 'sketch';
+    if (p.coneInk) p.coneInk.visible = !byIcon && state.mapMode === 'sketch';
   }
 }
 
@@ -4833,6 +5045,7 @@ function tick() {
   roadUni.uRoadW.value = 0.0012 * dist;          // 旧公式，已不参与着色，仅留作探针新旧对照
   roadUni.uLift.value = 0.0015 * dist;
   roadUni.uPxScale.value = renderer.domElement.height / (2 * Math.tan(camera.fov * Math.PI / 360));
+  uni.uPixRatio.value = renderer.getPixelRatio();   // N33：河道线宽按 CSS px 定，高分屏不糊
   // 屏幕空间挤出需要绘图缓冲尺寸（设备像素）
   roadUni.uViewport.value.set(renderer.domElement.width, renderer.domElement.height);
   // 线宽：按 CSS 像素定（乘像素比，高分屏不变细），并随镜头距离收放 —— 全景用细线，避免把底图盖成一张网；
@@ -5281,7 +5494,9 @@ async function boot() {
         kind: () => baseTex.kind, want: desiredBaseKind,
         hachure: () => uni.uHachure.value, setHachure: (v) => { uni.uHachure.value = v ? 1 : 0; return uni.uHachure.value; },
         sat: () => uni.uSat.value,
-        sketch: () => uni.uSketch.value, pinSketch: () => (pins && pins[0] && pins[0].head && pins[0].head.material && pins[0].head.material.color ? pins[0].head.material.color.getHexString() : null), sketchAsset: () => !!(CLEAN_URL || ATLAS_URL),
+        sketch: () => uni.uSketch.value,
+    // N33：手绘等高线墨线开关（探针同机位对照取证用；默认 0 = 手绘态不画等高线）
+    sketchContour: (v) => { if (v === undefined) return uni.uSketchContour.value; uni.uSketchContour.value = v ? 1 : 0; return uni.uSketchContour.value; }, pinSketch: () => (pins && pins[0] && pins[0].head && pins[0].head.material && pins[0].head.material.color ? pins[0].head.material.color.getHexString() : null), sketchAsset: () => !!(CLEAN_URL || ATLAS_URL),
         clean: () => !!CLEAN_URL, satAsset: () => !!SAT_URL,
         settle: async () => { await applyBaseTexture(false); return baseTex.kind; }
       },
@@ -5405,6 +5620,11 @@ boot().catch(err => {
         ensure: (cb) => ensureSpotIcons(cb),
         cityActive: () => !!state.cityView,
         visible: () => Object.keys(spotIconEls).filter(id => spotIconEls[id].style.display === 'block').length,
+        // N33：渐进显示 / 密度控制的实时口径（供探针观测）
+        cap: () => ICON_STATE.cap,
+        zoomT: () => ICON_STATE.zoomT,
+        fit: () => ICON_STATE.fit,
+        shown: () => ICON_STATE.shown,
         spriteVisible: () => pins.filter(p => p.iconSpr && p.iconSpr.visible && p.g.visible && p.screen.vis).length,
         debug: () => {
           const out = { total: pins.length, withIcon: 0, onScreen: [], screenIcons: 0, fiveAOnScreen: 0 };
