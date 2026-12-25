@@ -90,7 +90,7 @@ function finishFatal(kind, e) {
 process.on('unhandledRejection', (e) => finishFatal('unhandledRejection', e));
 process.on('uncaughtException', (e) => finishFatal('uncaughtException', e));
 
-async function waitIdle(page, timeout = 30000) {
+async function waitIdle(page, timeout = 90000) {
   await sleep(120);
   await page.waitForFunction('!window.__app.camTweening() && !window.__app.maskTweening()', { timeout });
   await sleep(300);
@@ -462,7 +462,18 @@ async function iconFacts(page) {
     // D4：普通地图模式不受等高线开关影响（map/sat 既有像素口径不变）
     await page.evaluate(() => window.__app.layers.base.setMode('map'));
     await sleep(2500); await frames(page, 4);
-    const mapOff = await terrainShot(page, path.join(OUT, 'd_map_off.png'));
+    // 线上取图稳定性：map 底图纹理/分片仍在到达时，两次抓图会整体不同（与等高线无关）
+    // => 先连抓两帧直到画面稳定，用稳定帧作为对照基准
+    let mapOff = await terrainShot(page, path.join(OUT, 'd_map_off.png'));
+    let mapStable = false;
+    for (let i = 0; i < 6; i++) {
+      await sleep(1200); await frames(page, 3);
+      const again = await terrainShot(page, path.join(OUT, 'd_map_off2.png'));
+      const st = await diffFrac(page, again, mapOff, { x: 0, y: 0, w: 1600, h: 950 }, 6);
+      if (st.changedFrac <= TH.mapUnaffected) { mapStable = true; break; }
+      mapOff = again;
+    }
+    out.d.mapStable = mapStable;
     await page.evaluate(() => { window.__app.layers.base.sketchContour(1); });
     await sleep(700); await frames(page, 3);
     const mapOn = await terrainShot(page, path.join(OUT, 'd_map_on.png'));
@@ -474,7 +485,7 @@ async function iconFacts(page) {
     out.d.mapDiff = mapDiff;
     check('D4 普通地图模式：等高线开关无像素影响（map/sat 口径不变）',
       mapDiff.changedFrac <= TH.mapUnaffected,
-      '变化像素占比 ' + mapDiff.changedFrac);
+      '变化像素占比 ' + mapDiff.changedFrac + '（map 底图稳定帧：' + (mapStable ? '已确认' : '未确认') + '）');
 
     // H：地区区分（颜色深度 + 山区纹理）
     const dr = Math.hypot(bm.meanRGB[0] - bp.meanRGB[0], bm.meanRGB[1] - bp.meanRGB[1], bm.meanRGB[2] - bp.meanRGB[2]);

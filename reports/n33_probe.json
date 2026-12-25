@@ -1,9 +1,9 @@
 {
   "meta": {
-    "target": "file:///F:/soft/00selfmade/Flux_3Dtripmap/dist/cn/index.html?cb=1798161677793",
+    "target": "file:///F:/soft/00selfmade/Flux_3Dtripmap/dist/cn/index.html?cb=1798162896382",
     "edge": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
     "baseline": false,
-    "startedAt": "2026-12-25T01:21:17.793Z",
+    "startedAt": "2026-12-25T01:41:36.383Z",
     "thresholds": {
       "contourDiffMin": 0.008,
       "contourDiffPlainMax": 0.006,
@@ -31,10 +31,11 @@
     },
     "plainDiff": {
       "n": 25600,
-      "changedFrac": 0,
-      "meanAbs": 0,
-      "darkerFrac": 0
+      "changedFrac": 0.00016,
+      "meanAbs": 0.01,
+      "darkerFrac": 0.00004
     },
+    "mapStable": true,
     "mapDiff": {
       "n": 1520000,
       "changedFrac": 0,
@@ -47,7 +48,7 @@
     "bodies": {
       "W": 1600,
       "H": 950,
-      "waterPx": 244382,
+      "waterPx": 244378,
       "waterFrac": 0.1608,
       "nBodies": 1865,
       "bodies": [
@@ -305,17 +306,6 @@
           "h": 31
         },
         {
-          "id": 151,
-          "area": 477,
-          "r": 6,
-          "hSpan": 42,
-          "vSpan": 22,
-          "x": 1206,
-          "y": 36,
-          "w": 42,
-          "h": 22
-        },
-        {
           "id": 1303,
           "area": 474,
           "r": 5,
@@ -325,6 +315,17 @@
           "y": 605,
           "w": 80,
           "h": 35
+        },
+        {
+          "id": 151,
+          "area": 473,
+          "r": 6,
+          "hSpan": 42,
+          "vSpan": 22,
+          "x": 1206,
+          "y": 36,
+          "w": 42,
+          "h": 22
         },
         {
           "id": 1298,
@@ -714,14 +715,14 @@
       },
       "n": 25600,
       "meanRGB": [
-        198.1,
+        198,
         184.5,
         121.3
       ],
-      "meanLuma": 181.4,
+      "meanLuma": 181.3,
       "cells": 484,
       "topFrac": 0.9959,
-      "darkFrac": 0.0227
+      "darkFrac": 0.0229
     },
     "mtnPoint": {
       "lon": 111.8193,
@@ -733,7 +734,7 @@
       "lat": 33.3364,
       "h": 32
     },
-    "colorDist": 45.5
+    "colorDist": 45.6
   },
   "f": {
     "cityPick": {
@@ -827,7 +828,7 @@
         "fiveA": 359,
         "iconFiveA": 5,
         "suppressed": 354,
-        "pinFiveA": 351,
+        "pinFiveA": 353,
         "dist": 216.8,
         "city": "320500",
         "want": 216.75,
@@ -892,27 +893,27 @@
     {
       "name": "D3 平原：开启等高线墨线 ⇒ 几乎无变化",
       "ok": true,
-      "extra": "变化像素占比 0（取样点海拔 32 m）"
+      "extra": "变化像素占比 0.00016（取样点海拔 32 m）"
     },
     {
       "name": "D4 普通地图模式：等高线开关无像素影响（map/sat 口径不变）",
       "ok": true,
-      "extra": "变化像素占比 0"
+      "extra": "变化像素占比 0（map 底图稳定帧：已确认）"
     },
     {
       "name": "H1 山区与平原着色差异显著（颜色深度区分地区）",
       "ok": true,
-      "extra": "色差 45.5（山 [226.4,171,88.3] / 平 [198.1,184.5,121.3]）"
+      "extra": "色差 45.6（山 [226.4,171,88.3] / 平 [198,184.5,121.3]）"
     },
     {
       "name": "H2 山区细暗线（山区纹理）显著多于平原",
       "ok": true,
-      "extra": "暗像素占比 山区 0.2084 vs 平原 0.0227（倍数 9.18，旧单元指标 1/0.9959）"
+      "extra": "暗像素占比 山区 0.2084 vs 平原 0.0229（倍数 9.10，旧单元指标 1/0.9959）"
     },
     {
       "name": "E1 湖面仍按面填充（存在大面积水体域）",
       "ok": true,
-      "extra": "水色像素 244382（16.1%），连通域 1865，湖面域 13（r=90.8 area=145590 宽≈4.7 km）"
+      "extra": "水色像素 244378（16.1%），连通域 1865，湖面域 13（r=90.8 area=145590 宽≈4.7 km）"
     },
     {
       "name": "E2 河道被画成单线（细长水体域存在）",
