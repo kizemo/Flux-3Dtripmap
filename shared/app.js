@@ -1992,18 +1992,24 @@ const ROAD_STYLE = {
   hsr:       { color: '#c0248f', color2: '#fdeef8', w: 2.3, double: true },    // N13 高速铁路：品红边线 + 浅色芯（与公路红/普速蓝都区分，图例分行）
   trail:     { color: '#0b6b3a', color2: '#8dffb4', w: 2.0, double: true }     // N20 徒步路线：深绿边线 + 亮绿芯（麦理浩径；独立图层，不进公路图例）
 };
-const SKETCH_ROAD_STYLE = {             // N30：手绘视图路网配色（奶油色描边 + 深棕墨芯；rail/hsr/trail 沿用原色）
+// N34：手绘视图路网配色 —— 统一收进「暖褐墨系」，并给每条路加一圈纸色晕圈（SKETCH_ROAD_HALO_*）。
+//   背景：N33 的手绘路网里高铁是亮红、徒步线是荧光绿，与羊皮纸 + 墨线的整体观感不匹配；
+//   现在全部换成棕 / 砖红 / 墨绿的墨色，靠「墨线 + 纸色晕圈」的手绘质感区分层级。
+const SKETCH_ROAD_STYLE = {
   // N30 五轮：线宽整体收细（手绘路网只留骨干，不抢纸面）
-  motorway:  { color: '#4a2c10', color2: '#fff3d4', w: 2.3, double: true },
-  trunk:     { color: '#6b4420', w: 1.25 },
-  primary:   { color: '#2e1d0e', w: 0.95 },
+  motorway:  { color: '#3f2611', color2: '#fff3d4', w: 2.3, double: true },   // 门禁 D1 锁定芯色 #fff3d4
+  trunk:     { color: '#5c3a1c', w: 1.25 },
+  primary:   { color: '#4a3018', w: 0.95 },
   secondary: { color: '#a07a52', w: 0.8 },
   tertiary:  { color: '#8c6b48', w: 0.62 },
   minor:     { color: '#7a5c3c', w: 0.5 },
-  rail:      { color: '#8a5a2b', color2: '#f3e6c8', w: 1.9, double: true },
-  hsr:       { color: '#a83a2a', color2: '#f8e7c8', w: 2.3, double: true },
-  trail:     { color: '#1f5a34', color2: '#9be8ae', w: 2.0, double: true }
+  rail:      { color: '#5c3c1c', color2: '#f0e2c2', w: 1.9, double: true },
+  hsr:       { color: '#8c3327', color2: '#f6e0c6', w: 2.3, double: true },
+  trail:     { color: '#2f5232', color2: '#cfe0c2', w: 2.0, double: true }
 };
+// N34：手绘路网的「纸色晕圈」—— 墨线外再描一圈浅纸色，深色山体 / 赭黄平原上都读得出墨线
+const SKETCH_ROAD_HALO_PX = 1.6;          // 晕圈宽度（CSS px，随镜头距离收放）
+const SKETCH_ROAD_HALO_COLOR = '#f7eed4'; // 晕圈颜色 = 羊皮纸色
 const roadMatList = [];                  // N30：所有 roadMaterial 实例（切底图模式时统一改色）
 const roadGroup = new THREE.Group(); scene.add(roadGroup);
 const roadMeshes = [];
@@ -2084,6 +2090,9 @@ function roadMaterial(cls) {
       uRoadPx: { value: ROAD_MIN_HALF_PX }, uPxScale: roadUni.uPxScale, uViewport: roadUni.uViewport,
       uColor: { value: new THREE.Color(st.color) }, uColor2: { value: new THREE.Color(st.color2 || st.color) },
       uDouble: { value: 0 }, uW: { value: st.w }, uOpacity: { value: 0.96 }, uFade: { value: 1 },
+      // N34：手绘路网的纸色晕圈（uHalo=0 ⇒ 与旧版像素完全一致；地图 / 卫星模式恒为 0）
+      uHalo: { value: state.mapMode === 'sketch' ? 1 : 0 }, uHaloPx: { value: 0 },
+      uHaloColor: { value: new THREE.Color(SKETCH_ROAD_HALO_COLOR) },
       // N31：手绘墨线抖动（uSketch>0.5 生效；地图 / 卫星模式 uSketch=0 ⇒ 像素零改动）
       uSketch: { value: state.mapMode === 'sketch' ? 1 : 0 }, uWobblePx: { value: 1.15 }, uWobbleLenPx: { value: 78 }
     },
@@ -2092,7 +2101,8 @@ function roadMaterial(cls) {
       uniform float uVex; uniform float uRoadW; uniform float uLift; uniform float uW; uniform vec2 uSize;
       uniform float uRoadPx; uniform float uPxScale; uniform vec2 uViewport;
       uniform float uSketch; uniform float uWobblePx; uniform float uWobbleLenPx;
-      varying vec2 vUv; varying float vEdge;
+      uniform float uHalo; uniform float uHaloPx;
+      varying vec2 vUv; varying float vEdge; varying float vInkR;
       // N31：手绘墨线值噪声（波长按屏幕像素折算 ⇒ 任何缩放下抖动观感一致）
       float skHash21(vec2 p){ p = fract(p * vec2(127.1, 311.7)); p += dot(p, p + 34.23); return fract(p.x * p.y); }
       float skVNoise(vec2 p){
@@ -2134,7 +2144,12 @@ function roadMaterial(cls) {
         float len = length(d);
         vec2 dir = len > 1e-3 ? d / len : vec2(1.0, 0.0);             // 屏幕切向
         vec2 nrm = vec2(-dir.y, dir.x);                               // 屏幕法向
-        vec2 offPx = nrm * (aOff.z * uW * uRoadPx * miter * wVar);      // 半宽（设备像素；N31 手绘模式线宽起伏）
+        // N34：墨芯半宽 + 纸色晕圈（uHalo=0 ⇒ 全宽 = 墨芯宽 ⇒ 像素与旧版完全一致）
+        float inkHalf = abs(aOff.z) * uW * uRoadPx * miter * wVar;     // 墨芯半宽（设备像素）
+        float haloPx = uHalo * uHaloPx;                                 // 晕圈宽度（设备像素）
+        float fullHalf = inkHalf + haloPx;
+        vInkR = inkHalf / max(fullHalf, 1e-4);                          // 墨芯边缘在全宽中的归一位置
+        vec2 offPx = nrm * (aOff.z * fullHalf);
         c0.xy += offPx / (uViewport * 0.5) * c0.w;
         // 深度预偏置：ribbon 两个边缘共用中心线深度，俯视时近侧半边会落到地形后面。
         // 按「屏幕半宽对应的地面深度差」把片元往相机方向拉（只动深度，不动屏幕位置）。
@@ -2143,7 +2158,7 @@ function roadMaterial(cls) {
         float cotP = sqrt(1.0 - sinP * sinP) / sinP;
         float ze = max(-(viewMatrix * vec4(p, 1.0)).z, 1.0);
         float pxSize = ze / (projectionMatrix[1][1] * uViewport.y * 0.5);
-        float pullW = pxSize * cotP * (uW * uRoadPx) * 1.3 + 0.0006 * ze;
+        float pullW = pxSize * cotP * (uW * uRoadPx + haloPx) * 1.3 + 0.0006 * ze;
         c0.z -= pullW * (-projectionMatrix[3][2]) / (ze * ze) * c0.w;
         gl_Position = c0;
       }`,
@@ -2151,7 +2166,8 @@ function roadMaterial(cls) {
       uniform sampler2D uMask; uniform sampler2D uMaskPrev; uniform float uMaskMix; uniform float uMaskOn; uniform vec3 uColor; uniform vec3 uColor2;
       uniform sampler2D uRoadMask; uniform float uRoadMaskOn;
       uniform float uOpacity; uniform float uDouble; uniform float uFade;
-      varying vec2 vUv; varying float vEdge;
+      uniform float uHalo; uniform vec3 uHaloColor;
+      varying vec2 vUv; varying float vEdge; varying float vInkR;
       void main(){
         float mMaskP = smoothstep(0.47, 0.53, texture2D(uMaskPrev, vUv).r);
         float mMaskC = smoothstep(0.47, 0.53, texture2D(uMask, vUv).r);
@@ -2159,12 +2175,19 @@ function roadMaterial(cls) {
         float mRoad = smoothstep(0.47, 0.53, texture2D(uRoadMask, vUv).r);
         float m = mix(mMask, mRoad, uRoadMaskOn) * uMaskOn;
         float e = abs(vEdge);
+        // N34：eInk = 以「墨芯半宽」为单位的归一距离 —— 加了晕圈之后墨芯本身的观感不变
+        float eInk = e / max(vInkR, 1e-4);
         // 单线：外缘 0.62→1.0 羽化；双线（uDouble=1）：外缘更硬，中间 0.36 以内换成浅色芯。
-        float core = 1.0 - smoothstep(mix(0.62, 0.82, uDouble), 1.0, e);
-        float inner = uDouble * (1.0 - smoothstep(0.26, 0.36, e));
-        float a = uOpacity * uFade * core * (1.0 - m);
+        float core = 1.0 - smoothstep(mix(0.62, 0.82, uDouble), 1.0, eInk);
+        float inner = uDouble * (1.0 - smoothstep(0.26, 0.36, eInk));
+        float inkA = uOpacity * uFade * core * (1.0 - m);
+        // N34：纸色晕圈 —— 墨芯之外的一圈浅纸底（深色山体上把墨线衬出来；uHalo=0 ⇒ 恒为 0）
+        float band = step(vInkR, e) * (1.0 - smoothstep(0.88, 1.0, e));
+        float haloA = uHalo * uOpacity * uFade * band * 0.62 * (1.0 - m);
+        float a = inkA + haloA * (1.0 - inkA);
         if (a < 0.02) discard;
-        gl_FragColor = vec4(mix(uColor, uColor2, inner), a);
+        vec3 col = (mix(uColor, uColor2, inner) * inkA + uHaloColor * haloA * (1.0 - inkA)) / max(a, 1e-4);
+        gl_FragColor = vec4(col, a);
       }`,
     transparent: true, depthWrite: false, side: THREE.DoubleSide,   // 屏幕空间挤出后绕序不定，不做背面剔除
     polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4
@@ -2181,6 +2204,9 @@ function applyRoadPalette(sketchOn) {
     m.uniforms.uColor.value.set(st.color);
     m.uniforms.uColor2.value.set(st.color2 || st.color);
     if (m.uniforms.uSketch) m.uniforms.uSketch.value = sketchOn ? 1 : 0;   // N31：手绘墨线抖动开关
+    // N34：纸色晕圈开关（地图 / 卫星模式 uHalo=0 ⇒ 像素与旧版完全一致）
+    if (m.uniforms.uHalo) m.uniforms.uHalo.value = sketchOn ? 1 : 0;
+    if (m.uniforms.uHaloColor) m.uniforms.uHaloColor.value.set(SKETCH_ROAD_HALO_COLOR);
   });
 }
 
@@ -3724,10 +3750,12 @@ function buildPins() {
 }
 
 /* ---------- N31：地市视图 5A 手绘景点图标（data/spoticons.js 懒加载分片） ---------- */
-const SPOT_ICON_PX = 54;                     // 图标屏幕高度（CSS px）：任何缩放下大小一致（画布 72px 内有效绘制约 60%）
-const SPOT_ICON_DY = 12;                    // 图标相对锚点下移（避开上方的文字标签）
+const SPOT_ICON_PX = 36;                     // N34：并入标签后图标尺寸收细（原 54）；任何缩放下大小一致
+// N34：图标不再独立定位 —— 放进景点标签 DOM 内，位置由标签统一决定 ⇒ 缩放时不会漂移
+//   iconOffX()：标签左边框 → 图标中心的水平距离（边框 1px / 手绘 1.5px + 内边距 8px + 图标半宽 18px）
+function iconOffX() { return 8 + SPOT_ICON_PX / 2 + (state.mapMode === 'sketch' ? 1.5 : 1); }
 // N33：手绘图标的「渐进显示 + 密度控制」参数
-const ICON_MIN_GAP = 74;      // 图标之间的最小屏幕间距（px）—— 防止图标互相压叠
+const ICON_MIN_GAP = 78;      // 图标之间的最小屏幕间距（px）—— 防止图标互相压叠（N34：74 → 78，给标签取整留余量）
 const ICON_MAX_ON = 16;       // 推近到最近时同屏最多几个图标
 const ICON_MIN_ON = 4;        // 镜头最远时保留几个（只留最重点的）
 const ICON_LABEL_BUDGET = 4;  // 允许压住别的景点标签的图标数上限（随推近放开，但不超过 4）
@@ -3738,11 +3766,9 @@ const ICON_STATE = { cap: 0, zoomT: 0, fit: 0, shown: 0 };
 const tmpIconVec = new THREE.Vector3();      // 图标尺寸换算用的临时向量
 const SPOTICONS = { icons: {}, meta: null };  // 运行时已加载的图标表 { spotId: dataURI }
 let spotIconsLoading = null;
-const spotIconSprites = {};                   // spotId -> THREE.Sprite
-const spotIconWorld = {};                     // spotId -> {x,y,z} 世界坐标
+const spotIconWorld = {};                     // spotId -> {x,y,z} 世界坐标（N34：并入标签后仍用它算屏幕落点）
 const fiveAPins = [];                         // 5A 图钉（地市视图内用图标替代原图钉）
-const spotIconGroup = new THREE.Group(); scene.add(spotIconGroup);   // 图标独立图层（不随图钉组隐藏）
-const spotIconEls = {};                     // spotId -> DOM <img>（与标签同一套定位逻辑，最可靠）
+const spotIconEls = {};                     // spotId -> DOM <img>（N34：直接放进对应景点的标签 DOM 内）
 const spotIconHost = (function () {
   const h = document.createElement('div');
   h.id = 'spotIcons';
@@ -3783,21 +3809,17 @@ function buildSpotIcons() {
   if (!fiveAPins.length) pins.forEach(p => { if (p.spot && p.spot.level === '5A') fiveAPins.push(p); });
   pins.forEach(p => {
     if (!p || !p.spot || p.spot.level !== '5A') return;
-    if (spotIconSprites[p.spot.id]) return;
+    if (spotIconEls[p.spot.id]) return;
     const uri = icons[p.spot.id];
     if (!uri) return;
     const img = new Image();
     img.onload = () => {
       try {
-        const tex = new THREE.Texture(img);
-        tex.needsUpdate = true;
-        const spr = new THREE.Sprite(new THREE.SpriteMaterial({
-          map: tex, transparent: true, depthWrite: false, depthTest: false
-        }));
         const wp = p.world || { x: 0, y: 0, z: 0 };
-        spr.position.set(wp.x, wp.y, wp.z + 0.28);      // 贴地摆放（单位 = km；z = 高程轴）
         // N32：连同 pin 一起记下来 —— 图标层要按 pin 的区域过滤决定显隐
         spotIconWorld[p.spot.id] = { x: wp.x, y: wp.y, z: wp.z, pin: p };
+        // N34：图标不再做成独立的 3D 精灵（会和 DOM 图标重影），也不再独立定位 ——
+        //   直接放进该景点的标签 DOM，由标签统一摆位 ⇒ 图标与文字是同一个整体，缩放时不可能漂移。
         const el = document.createElement('img');
         el.className = 'spoticon';
         el.width = SPOT_ICON_PX; el.height = SPOT_ICON_PX;
@@ -3805,16 +3827,9 @@ function buildSpotIcons() {
         el.alt = '';
         el.src = uri;
         el.style.display = 'none';
-        el.style.position = 'absolute';
-        el.style.left = '0'; el.style.top = '0';
         el.style.pointerEvents = 'none';
-        spotIconHost.appendChild(el);
+        el.dataset.spot = p.spot.id;
         spotIconEls[p.spot.id] = el;
-        spotIconGroup.add(spr);
-        spr.renderOrder = 940;
-        spr.visible = false;
-        p.iconSpr = spr;
-        spotIconSprites[p.spot.id] = spr;
       } catch (_) {}
     };
     img.onerror = () => {};
@@ -3822,14 +3837,24 @@ function buildSpotIcons() {
   });
 }
 
-/* N31：图标图层逐帧更新（可见性 / 屏幕恒定尺寸 / 地市视图内隐藏 5A 原图钉） */
+/* N31：图标图层逐帧更新（可见性 / 屏幕恒定尺寸 / 地市视图内隐藏 5A 原图钉）
+   N34：图标与文字标签合并成一个 DOM 整体 —— 本函数只决定「选哪几个图标」，
+        落位交给标签避让算法（tick()）⇒ 图标不再单独定位，缩放时不会漂移。 */
 function updateSpotIcons() {
   const cityOn = !!state.cityView;
   const vh = VIEW_H || window.innerHeight, vw = VIEW_W || window.innerWidth;
+  // N34：图标归位（隐藏 + 从标签里摘掉）
+  const clearIcon = (id) => {
+    const el = spotIconEls[id], pin = spotIconWorld[id] && spotIconWorld[id].pin;
+    if (el) el.style.display = 'none';
+    if (pin) {
+      pin.iconOn = false; pin.iconAnchor = null;
+      if (pin.label) { pin.label.classList.remove('hascr'); pin.label._dirty = true; }
+    }
+  };
   if (!cityOn) {
     if (spotIconsHidden) return;
-    for (const id in spotIconSprites) spotIconSprites[id].visible = false;
-    for (const id in spotIconEls) spotIconEls[id].style.display = 'none';
+    for (const id in spotIconEls) clearIcon(id);
     for (const p of fiveAPins) {
       if (p.head) p.head.visible = true;
       if (p.cone) p.cone.visible = true;
@@ -3840,7 +3865,6 @@ function updateSpotIcons() {
     return;
   }
   spotIconsHidden = false;
-  const k2 = 2 * Math.tan(camera.fov * Math.PI / 360) / Math.max(vh, 1);
   // ---- N33：图标渐进显示 + 密度控制 ----
   //   ① 镜头越近放得越多（远景只留最重点的几个）；② 同屏数量有上限；
   //   ③ 图标之间保持最小间距（不互相压叠）；④ 不压住别的景点标签。
@@ -3861,28 +3885,27 @@ function updateSpotIcons() {
   const cap = Math.max(ICON_MIN_ON, Math.round(ICON_MIN_ON + zoomT * (ICON_MAX_ON - ICON_MIN_ON)));
   ICON_STATE.cap = cap; ICON_STATE.zoomT = zoomT; ICON_STATE.fit = fitD; ICON_STATE.shown = 0;
   const cands = [];
-  for (const id in spotIconSprites) {
-    const s = spotIconSprites[id], w = spotIconWorld[id];
+  for (const id in spotIconEls) {
+    const w = spotIconWorld[id];
     if (!w) continue;
     const scr = screenOf({ x: w.x, y: w.y, z: w.z });
     // N32：手绘图标层同样服从区域过滤 —— 超出当前省 / 地市的 5A 图标不画
     //   （p.hidden 由 applyFilters 统一算，viewHit 判省 / 地市归属）
     const pin = w.pin;
     const inRegion = pin ? (viewHit(pin.spot) && !pin.hidden) : true;
-    const on = inRegion && scr.z < 1 && scr.x > -60 && scr.x < vw + 60 && scr.y > -60 && scr.y < vh + 60;
-    cands.push({ id: id, s: s, w: w, scr: scr, pin: pin, on: on, pr: (rankOf[id] !== undefined ? rankOf[id] : 9999) });
+    // N34：只在图钉确实可见（过了等级闸门、在屏内）时才配图标 —— 否则景点会「图钉没了图标也没了」
+    const on = inRegion && (!pin || pin.screen.vis) && scr.z < 1 &&
+      scr.x > -60 && scr.x < vw + 60 && scr.y > -60 && scr.y < vh + 60;
+    cands.push({ id: id, w: w, scr: scr, pin: pin, on: on, pr: (rankOf[id] !== undefined ? rankOf[id] : 9999) });
   }
   cands.sort((a, b) => a.pr - b.pr);
   const placed = [];
   let shown = 0;
   // N33：摆位判据 —— ① 同屏数量上限（随放大放宽）② 图标之间最小间距 ③ 不压住别的景点标签
-  //   dyOf：自己的标签在下方 ⇒ 图标改放到上方；否则压在锚点略下方
-  const dyOf = c => (c.pin && c.pin.lmode === 'down') ? -(SPOT_ICON_PX / 2 + 16) : SPOT_ICON_DY;
-  // 标签重叠数（用于「放宽时优先挑最不压标签的那个」）
+  //   N34：图标已并进标签，判据改为「图标所在位置会不会压到别的景点标签」
   const labelHits = (c) => {
     if (!c.pin) return 0;
-    const dy0 = dyOf(c);
-    const bx = c.scr.x - SPOT_ICON_PX / 2, by = c.scr.y - SPOT_ICON_PX / 2 + dy0;
+    const bx = c.scr.x - SPOT_ICON_PX / 2, by = c.scr.y - SPOT_ICON_PX / 2;
     let n = 0;
     for (let i = 0; i < pins.length; i++) {
       const q = pins[i];
@@ -3902,27 +3925,23 @@ function updateSpotIcons() {
     if (!relaxLabel && c.pin && labelHits(c) > 0) return false;
     return true;
   };
+  // N34：选中图标 ⇒ 把它塞进对应景点的标签 DOM（图标成为标签的一部分，落位由标签算法接管）
   const place = (c) => {
-    const dy0 = dyOf(c);
-    c.s.visible = true;
-    const el = spotIconEls[c.id];
-    if (el) {
+    const el = spotIconEls[c.id], pin = c.pin;
+    if (el && pin && pin.label) {
+      if (el.parentNode !== pin.label) pin.label.insertBefore(el, pin.label.firstChild);
       el.style.display = 'block';
-      el.style.transform = 'translate(' + (c.scr.x - SPOT_ICON_PX / 2) + 'px,' + (c.scr.y - SPOT_ICON_PX / 2 + dy0) + 'px)';
+      pin.iconOn = true;
+      pin.iconAnchor = { x: c.scr.x, y: c.scr.y };   // 锚在景点地面点 ⇒ 缩放时不漂
+      pin.label.classList.add('hascr');
+      pin.label._dirty = true;
     }
-    const dv = camera.position.distanceTo(tmpIconVec.set(c.w.x, c.w.y, c.w.z));
-    const si = SPOT_ICON_PX * k2 * dv;
-    c.s.scale.set(si, si, 1);
     placed.push({ x: c.scr.x, y: c.scr.y });
     shown++;
     ICON_STATE.shown = shown;
   };
   // 先把所有候选清零，再分两轮摆位
-  for (const c of cands) {
-    c.s.visible = false;
-    const el = spotIconEls[c.id];
-    if (el) el.style.display = 'none';
-  }
+  for (const c of cands) clearIcon(c.id);
   const pending = [];
   for (const c of cands) {
     if (!c.on) continue;
@@ -3954,7 +3973,7 @@ function updateSpotIcons() {
   // N33：没画成图标的 5A 图钉回退成普通图钉（信息不丢）
   for (const p of fiveAPins) {
     const el = p.spot ? spotIconEls[p.spot.id] : null;
-    const byIcon = !!(el && el.style.display === 'block');
+    const byIcon = !!(el && el.style.display !== 'none');
     if (p.head) p.head.visible = !byIcon;
     if (p.cone) p.cone.visible = !byIcon;
     if (p.headInk) p.headInk.visible = !byIcon && state.mapMode === 'sketch';
@@ -4812,6 +4831,12 @@ function placeLabelMode(el, x, y, mode) {
   const tx = moving ? ax : Math.round(ax), ty = moving ? ay : Math.round(ay);
   el.style.transform = `translate3d(${tx - ox}px,${ty - oy}px,0)` + skRot(el);
 }
+// N34：带图标标签的落位 —— 直接给标签左边框的左上角（图标中心钉在景点地面点上）
+function placeLabelBox(el, left, top) {
+  const moving = isCamMoving();
+  const lx = moving ? left : Math.round(left), ty = moving ? top : Math.round(top);
+  el.style.transform = `translate3d(${lx}px,${ty}px,0)` + skRot(el);
+}
 let lastTickT = 0;
 function tick() {
   raf = requestAnimationFrame(tick);
@@ -4976,7 +5001,7 @@ function tick() {
       }
     }
       // N31：地市视图下 5A 景点用手绘图标替代原图钉（head/cone 隐藏，地面环保留）
-    pinBoxes.push([s.x, s.y, r]);
+    pinBoxes.push([s.x, s.y, r, p]);   // N34：带上 pin 引用 —— 带图标的景点 3D 图钉已隐藏，占位圆作废
       p.g.visible = true; p.screen.vis = true;
       cand.push(p);
     });
@@ -4991,42 +5016,105 @@ function tick() {
     el.classList.toggle('act', act);
     el.classList.toggle('tiny', !act && dist > 300);
     el.classList.toggle('lvlonly', !nameOn && !!p.lv);
+    el.classList.remove('icononly');                    // N34：先恢复成完整标签再量尺寸（降级态是上一帧留下的）
     el.style.zIndex = act ? 900 : LV_Z[lvRank(p.spot)];   // 需求 5；悬停由 CSS !important 压过本行（需求 6）
     p.hideLbl = !nameOn && !p.lv;      // 无等级徽标 + 名称隐藏 = 空标签，直接不显示
     if (p.hideLbl) { hideLabel(el); return; }
-    if (el.style.display === 'none') el.style.display = 'block';
+    // N34：显示态清掉内联 display，交给 CSS 决定布局 —— 内联 block 会压过 .lbl.hascr{display:flex}，
+    //   图标与文字就会上下堆叠（芯片变高、图标圆心偏高 ⇒ 放大时看起来在漂）。
+    el.style.display = '';
     if (el._dirty || el._cls !== el.className) {
       el._cls = el.className; el._dirty = false;
       el._w = el.offsetWidth; el._h = el.offsetHeight;
     }
+    // N34：量出图标在芯片内的真实偏移 —— 有了它，落位时钉住的是「图标圆心」而不是「芯片中心」，
+    //   图标就精确落在景点地面点上，缩放时既不漂、也不会因芯片形态变化而跳。
+    if (p.iconOn) {
+      const ic = el.querySelector('img.spoticon');
+      if (ic && ic.offsetWidth > 0) {
+        const cs = getComputedStyle(el);
+        p.iconDx = parseFloat(cs.borderLeftWidth) + ic.offsetLeft + ic.offsetWidth / 2;
+        p.iconDy = parseFloat(cs.borderTopWidth) + ic.offsetTop + ic.offsetHeight / 2;
+      } else { p.iconDx = iconOffX(); p.iconDy = (el._h || 0) / 2; }
+    }
   });
-  const boxes = isoBoxes.slice().concat(pinBoxes.map(b => [b[0] - b[2], b[1] - b[2], b[0] + b[2], b[1] + b[2]]));
+  // N34：图标标签（图标 + 文字合成一体）只避让「已放好的标签 + 山名 / 水系注记」，
+  //   不避让 3D 图钉的占位圆 —— 否则密集地市视图里图标标签永远放不下、只剩裸图标。
+  const boxes = isoBoxes.slice();
+  const boxesI = isoBoxes.slice();
+  pinBoxes.forEach(b => {
+    if (b[3] && b[3].iconOn) return;                    // 带图标的景点：3D 图钉已隐藏，占位圆作废
+    boxes.push([b[0] - b[2], b[1] - b[2], b[0] + b[2], b[1] + b[2]]);
+  });
   const LBL_GAP = 2;
+  const clashOf = (b, list) => {
+    // N34：修正轴向错配 —— 旧代码拿候选框的 x 去比别的框的 y、拿 y 去比 x，
+    //   导致避让基本失效（密集地市里一堆标签互相叠着，图标也会被压住）。
+    //   现在四个框统一是 [x1, y1, x2, y2]，按同轴比较。
+    for (let k = 0; k < list.length; k++) {
+      const o = list[k];
+      if (b[3] + LBL_GAP > o[0] && b[1] - LBL_GAP < o[2] && b[4] + LBL_GAP > o[1] && b[2] - LBL_GAP < o[3]) return true;
+    }
+    return false;
+  };
   cand.forEach(p => {
     if (p.hideLbl) return;
-    const el = p.label, lw = el._w, lh = el._h, x = p.screen.x, y = p.screen.y;
-    const tries = [
-      ['up',    x - lw / 2,  y - 14 - lh, x + lw / 2,  y - 14],
-      ['down',  x - lw / 2,  y + 14,      x + lw / 2,  y + 14 + lh],
-      ['right', x + 12,      y - lh / 2,  x + 12 + lw, y + lh / 2],
-      ['left',  x - 12 - lw, y - lh / 2,  x - 12,      y + lh / 2]
-    ];
+    const el = p.label, lw = el._w, lh = el._h;
+    const iconOn = !!(p.iconOn && p.iconAnchor);
+    // N34：带图标的标签锚在「景点地面点」而不是图钉顶 ⇒ 图标不会随缩放上下漂移
+    const x = iconOn ? p.iconAnchor.x : p.screen.x;
+    const y = iconOn ? p.iconAnchor.y : p.screen.y;
+    // N34：用实测的「图标圆心在芯片内的偏移」把图标圆心钉在地面点上（而不是钉芯片中心）——
+    //   芯片形态变化（完整 ↔ 只留图标）时偏移才不会跳。
+    let idx = iconOn ? (p.iconDx !== undefined ? p.iconDx : iconOffX()) : 0;
+    let idy = iconOn ? (p.iconDy !== undefined ? p.iconDy : (lh || 0) / 2) : 0;
     let hit = null;
-    for (let i = 0; i < tries.length && !hit; i++) {
-      const b = tries[i];
-      let clash = false;
-      for (let k = 0; k < boxes.length && !clash; k++) {
-        const o = boxes[k];
-        if (b[3] + LBL_GAP > o[1] && b[1] - LBL_GAP < o[3] && b[4] + LBL_GAP > o[2] && b[2] - LBL_GAP < o[0]) clash = true;
+    if (iconOn) {
+      // 图标在左、文字在右：图标中心正好落在景点地面点上
+      const b = ['icon', x - idx, y - idy, x - idx + lw, y - idy + lh];
+      if (!clashOf(b, boxesI)) hit = b;
+    } else {
+      const tries = [
+        ['up',    x - lw / 2,  y - 14 - lh, x + lw / 2,  y - 14],
+        ['down',  x - lw / 2,  y + 14,      x + lw / 2,  y + 14 + lh],
+        ['right', x + 12,      y - lh / 2,  x + 12 + lw, y + lh / 2],
+        ['left',  x - 12 - lw, y - lh / 2,  x - 12,      y + lh / 2]
+      ];
+      for (let i = 0; i < tries.length && !hit; i++) {
+        const b = tries[i];
+        if (!clashOf(b, boxes)) hit = b;
       }
-      if (!clash) hit = b;
     }
-    if (!hit) { hideLabel(el); p.lbox = null; p.lmode = null; return; }
+    if (!hit) {
+      // N34：带图标的标签放不下 ⇒ 降级成「只留图标」（图标仍钉在景点地面点上，信息不丢）
+      if (iconOn) {
+        el.classList.add('icononly');
+        el._cls = el.className; el._dirty = false;
+        el._w = el.offsetWidth; el._h = el.offsetHeight;
+        const bw = el._w, bh = el._h;
+        // 降级成「只留图标」后内边距变了 ⇒ 图标偏移重新量一次，圆心仍钉在地面点上
+        const ic2 = el.querySelector('img.spoticon');
+        if (ic2 && ic2.offsetWidth > 0) {
+          const cs2 = getComputedStyle(el);
+          idx = parseFloat(cs2.borderLeftWidth) + ic2.offsetLeft + ic2.offsetWidth / 2;
+          idy = parseFloat(cs2.borderTopWidth) + ic2.offsetTop + ic2.offsetHeight / 2;
+        }
+        const b = [x - idx, y - idy, x - idx + bw, y - idy + bh];
+        p.lbox = [b[0], b[1], b[2], b[3]]; p.lmode = 'icononly';
+        boxes.push(p.lbox); boxesI.push(p.lbox);
+        el.style.display = '';
+        el.style.opacity = p.spot.id === state.active ? '1' : '0.92';
+        placeLabelBox(el, b[0], b[1]);
+        return;
+      }
+      hideLabel(el); p.lbox = null; p.lmode = null; return;
+    }
     p.lbox = [hit[1], hit[2], hit[3], hit[4]]; p.lmode = hit[0];
-    boxes.push(p.lbox);
-    el.style.display = 'block';
+    boxes.push(p.lbox); boxesI.push(p.lbox);
+    el.style.display = '';
     el.style.opacity = p.spot.id === state.active ? '1' : '0.92';
-    placeLabelMode(el, x, y, hit[0]);
+    if (iconOn) placeLabelBox(el, hit[1], hit[2]);
+    else placeLabelMode(el, x, y, hit[0]);
   });
   // 3) 高亮：仅当前站发光（全国全景图钉组已隐藏，跳过整表遍历）
   const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 380);
@@ -5054,6 +5142,13 @@ function tick() {
                          ROAD_ZOOM_MIN, 1);
   const roadPx = ROAD_MIN_HALF_PX * renderer.getPixelRatio() * roadZoom;
   const hwFloor = ROAD_MIN_HALF_PX_FLOOR * renderer.getPixelRatio();
+  // N34：手绘路网的纸色晕圈宽度（设备像素）—— 只在手绘模式开启；其余模式 uHalo=0 ⇒ 像素零改动
+  const haloPx = state.mapMode === 'sketch'
+    ? Math.max(0.7, SKETCH_ROAD_HALO_PX * roadZoom) * renderer.getPixelRatio() : 0;
+  roadMatList.forEach(m => {
+    const u = m.uniforms;
+    if (u.uHaloPx) { u.uHaloPx.value = haloPx; u.uHalo.value = haloPx > 0 ? 1 : 0; }
+  });
   roadMeshes.forEach(r => {
     const u = r.mesh.material.uniforms, st = roadStyleOf(r.cls);
     const fade = (roadClassOn[r.cls] === false ? 0 : 1) * roadLodFade(r.cls, dist);
@@ -5616,27 +5711,30 @@ boot().catch(err => {
         present: !!(window.__SPOTICONS && window.__SPOTICONS.icons),
         meta: () => (SPOTICONS.meta || null),
         count: () => Object.keys(SPOTICONS.icons || {}).length,
-        sprites: () => Object.keys(spotIconSprites).length,
+        sprites: () => Object.keys(spotIconEls).length,      // N34：图标改为 DOM（并入标签），此处统计已登记的图标数
         ensure: (cb) => ensureSpotIcons(cb),
         cityActive: () => !!state.cityView,
-        visible: () => Object.keys(spotIconEls).filter(id => spotIconEls[id].style.display === 'block').length,
+        visible: () => Object.keys(spotIconEls).filter(id => {
+          const e = spotIconEls[id];
+          return e.style.display !== 'none' && (!e.parentNode || e.parentNode.style.display !== 'none');
+        }).length,
         // N33：渐进显示 / 密度控制的实时口径（供探针观测）
         cap: () => ICON_STATE.cap,
         zoomT: () => ICON_STATE.zoomT,
         fit: () => ICON_STATE.fit,
         shown: () => ICON_STATE.shown,
-        spriteVisible: () => pins.filter(p => p.iconSpr && p.iconSpr.visible && p.g.visible && p.screen.vis).length,
+        spriteVisible: () => pins.filter(p => p.iconOn && p.g.visible && p.screen.vis).length,
         debug: () => {
           const out = { total: pins.length, withIcon: 0, onScreen: [], screenIcons: 0, fiveAOnScreen: 0 };
           pins.forEach(p => {
-            if (!p.iconSpr) return;
+            if (!p.spot || p.spot.level !== '5A' || !spotIconEls[p.spot.id]) return;
             out.withIcon++;
             if (p.screen.vis) {
               out.screenIcons++;
               if (p.spot.level === '5A') out.fiveAOnScreen++;
               if (out.onScreen.length < 12) out.onScreen.push({
                 id: p.spot.id, name: p.spot.name, level: p.spot.level, gvis: p.g.visible,
-                svis: p.screen.vis, iconVis: p.iconSpr.visible, scale: p.iconSpr.scale.x,
+                svis: p.screen.vis, iconVis: !!p.iconOn,
                 sx: p.screen.x, sy: p.screen.y
               });
             }

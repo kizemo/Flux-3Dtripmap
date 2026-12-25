@@ -166,11 +166,11 @@ canvas#gl,#labels,#labels .lbl,#labels .lbl *{user-select:none;-webkit-user-sele
 .d-src{font-size:10px;color:var(--txt3);margin-top:12px;line-height:1.6;border-top:1px dashed var(--line);padding-top:9px}
 
 /* ---------- 图钉标签 ---------- */
+/* N34：文字不再用投影（text-shadow）—— 改成「实底 + 强描边」，靠底色/字色的对比度提可读性 */
 .lbl{position:absolute;left:0;top:0;transform:translate3d(-50%,-50%,0);white-space:nowrap;
-  font-size:12px;padding:2px 8px;border-radius:20px;background:rgba(9,20,32,.74);border:1px solid rgba(255,255,255,.2);
+  font-size:12px;padding:2px 8px;border-radius:20px;background:rgba(9,20,32,.88);border:1px solid rgba(255,255,255,.28);
   color:#e8f1f8;pointer-events:auto;cursor:pointer;transform-origin:center;will-change:transform,opacity;
-  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
-  text-shadow:0 1px 3px rgba(0,0,0,.85)}
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 
 /* 2026-12-18 r91d：装饰性标签（山名 / 海拔 / 水系 / 边缘名）不再吞指针事件。
    根因同 2026-12-15 的 wheel 兜底：DOM 标签层在画布之上，pointerdown 落在标签上时
@@ -193,7 +193,7 @@ canvas#gl,#labels,#labels .lbl,#labels .lbl *{user-select:none;-webkit-user-sele
 .lbl.lvlonly:hover .lv{margin-right:4px}
 .lbl.lvlonly:hover{padding:2px 8px;font-size:12px}
 .lbl.act{font-size:12.5px;font-weight:700;background:rgba(244,162,97,.95);color:#1a1005;
-  border-color:#ffd9ae;box-shadow:0 0 16px rgba(244,162,97,.75);z-index:5}
+  border-color:#ffd9ae;border-width:2px;z-index:5}
 
 /* ---------- 图例 / 提示 ---------- */
 /* 图例原本在 left:14px / z-index:24，被左侧栏（width:326px / z-index:25）整块盖住，
@@ -232,22 +232,22 @@ canvas#gl,#labels,#labels .lbl,#labels .lbl *{user-select:none;-webkit-user-sele
 #legend .ctl{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--txt2);margin:1px 0 7px}
 #legend .ctl input{flex:1;min-width:0;height:14px}
 .lg-scale{display:flex;justify-content:space-between;font-size:9px;color:var(--txt3);margin-bottom:7px}
-.lbl.peak{font-size:10px;color:#ffd9ae;background:rgba(26,16,6,.74);border-color:rgba(255,200,140,.45);padding:1px 6px}
-.lbl.peakname{font-size:12px;font-weight:700;color:#eaffd8;background:rgba(6,26,14,.92);border-color:rgba(150,220,140,.62);padding:2px 8px;letter-spacing:.5px;box-shadow:0 0 10px rgba(18,58,28,.45);pointer-events:auto;cursor:default}
+.lbl.peak{font-size:10px;color:#ffd9ae;background:rgba(26,16,6,.92);border-color:rgba(255,200,140,.6);padding:1px 6px}
+.lbl.peakname{font-size:12px;font-weight:700;color:#eaffd8;background:rgba(6,26,14,.95);border-color:rgba(150,220,140,.75);padding:2px 8px;letter-spacing:.5px;pointer-events:auto;cursor:default}
 /* 2026-12-19 河南版：山系标签（嵩山 / 太行山 / 伏牛山 等，data_hn/ranges.json）——比名山景区标签略大更醒目 */
-.lbl.peakname.range{font-size:13px;letter-spacing:2px;padding:3px 10px;background:rgba(10,38,22,.94);border-color:rgba(190,236,150,.8);box-shadow:0 0 12px rgba(18,58,28,.55)}
+.lbl.peakname.range{font-size:13px;letter-spacing:2px;padding:3px 10px;background:rgba(10,38,22,.96);border-color:rgba(190,236,150,.9)}
 /* r92 需求 2：鼠标悬停山系标签 ⇒ 提到标签层最前（z-index:999，压过 tick() 每帧写的 inline z-index）。
    底色保持「深绿系」身份，只提亮描边与光晕，避免和普通悬停（深蓝底）混淆。 */
-.lbl.peakname:hover{background:rgba(12,48,24,.96);border-color:rgba(196,255,180,.92);box-shadow:0 0 18px rgba(120,220,130,.6);z-index:999!important}
+.lbl.peakname:hover{background:rgba(12,48,24,.96);border-color:rgba(196,255,180,.92);z-index:999!important}
 /* r92 需求2 补丁：被别的标签压住时收不到 :hover ⇒ 由 JS 几何判定打 .pkhover（样式同上，只是提层） */
-.lbl.peakname.pkhover{background:rgba(12,48,24,.96);border-color:rgba(196,255,180,.92);box-shadow:0 0 18px rgba(120,220,130,.6);z-index:999!important}
+.lbl.peakname.pkhover{background:rgba(12,48,24,.96);border-color:rgba(196,255,180,.92);z-index:999!important}
 /* 2026-12-18 需求 3：水系名称与「河山（山峰）名称」同一级别 ——
    同属 DOM 标签层、同样式规格（描边深底 + 圆角），不再是文本画布上的斜体字 */
 .lbl.watername{font-size:12px;font-weight:700;letter-spacing:.5px;padding:2px 8px;
   pointer-events:none;cursor:default}
 /* 2026-12-18 需求 5（r91）：水系标签改**亮青蓝 + 蓝色柔光**，与山名标签的深绿彻底拉开色相 */
-.lbl.watername.lake{color:#eaf9ff;background:rgba(16,104,152,.9);border-color:rgba(150,228,255,.8);box-shadow:0 0 12px rgba(56,189,248,.5)}
-.lbl.watername.river{color:#d8f2ff;background:rgba(12,74,130,.86);border-color:rgba(118,205,255,.66);box-shadow:0 0 9px rgba(56,189,248,.34)}
+.lbl.watername.lake{color:#eaf9ff;background:rgba(8,86,134,.95);border-color:rgba(150,228,255,.85)}
+.lbl.watername.river{color:#d8f2ff;background:rgba(8,62,112,.93);border-color:rgba(118,205,255,.75)}
 /* 2026-12-18 需求 1：水系标签前的**水滴图标**（内联 SVG，颜色随标签 currentColor） */
 .lbl.watername .wicon{display:inline-block;width:11px;height:11px;margin-right:4px;vertical-align:-1px}
 /* 2026-12-18 需求 2：山标签图标 = **圆角三角形**的山形（内联 SVG，不再用 ⛰ 字符） */
@@ -256,7 +256,7 @@ canvas#gl,#labels,#labels .lbl,#labels .lbl *{user-select:none;-webkit-user-sele
 /* 详情面板里的海拔行：与地图上海拔标签同一枚圆角三角形 */
 .d-meta svg.micon{width:12px;height:12px;vertical-align:-2px;margin-right:3px}
 .lbl.edge{font-size:10.5px;font-weight:700;color:#241505;background:rgba(255,179,71,.95);
-  border-color:#ffd9ae;box-shadow:0 0 14px rgba(255,179,71,.65);z-index:4}
+  border-color:#ffd9ae;z-index:4}
 /* 2026-12-17：侧栏收起按钮与图层栏 / 详情统一成圆形 .fold-btn；
    收起后回到左边缘（原来的 `#sidebar.collapsed #sideToggle` 是后代选择器，按钮其实是兄弟节点，规则从未生效）。 */
 #sideToggle{position:absolute;left:338px;top:66px;z-index:27;
@@ -285,10 +285,9 @@ canvas#gl,#labels,#labels .lbl,#labels .lbl *{user-select:none;-webkit-user-sele
 
 /* ---------- 景区等级徽标（A 级旅游景区） ---------- */
 .lv{display:inline-block;font-style:normal;font-weight:700;font-size:10px;line-height:14px;
-  padding:0 4px;margin-right:4px;border-radius:3px;letter-spacing:.3px;vertical-align:1px;
-  box-shadow:0 1px 2px rgba(0,0,0,.45)}
+  padding:0 4px;margin-right:4px;border-radius:3px;letter-spacing:.3px;vertical-align:1px}
 .lv5{background:#ffd23f;color:#3a2a00}
-.lv4{background:#ff6b5e;color:#fff}
+.lv4{background:#c0392b;color:#fff}
 .lv3{background:#4cc9f0;color:#05222e}
 .lv2{background:#9fb3c8;color:#0d1520}
 .lv1{background:#7d8b99;color:#0d1520}
@@ -315,32 +314,41 @@ canvas#geo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #southSeaInset:hover{border-color:rgba(255,210,130,.85);background:rgba(10,28,46,.92)}
 
 /* ---------- 地图内容说明（常驻右下角；说明本图为个人旅行规划示意图、列明公开数据源，点击展开详情） ---------- */
-#mapNote{position:absolute;right:14px;bottom:5px;z-index:9;font-size:10px;line-height:1.25;color:rgba(214,228,242,.58);
+#mapNote{position:absolute;right:14px;bottom:5px;z-index:9;font-size:10px;line-height:1.25;color:rgba(228,238,250,.95);
   text-decoration:none;cursor:pointer;padding:2px 6px;border-radius:6px;white-space:nowrap;transition:.15s;
-  text-shadow:0 1px 2px rgba(0,0,0,.75)}
-#mapNote:hover{color:rgba(255,224,178,.92);background:rgba(8,22,36,.72)}
+  background:rgba(8,22,36,.78);border:1px solid rgba(140,180,220,.28)}
+#mapNote:hover{color:rgba(255,224,178,.98);background:rgba(8,22,36,.92)}
 
 /* ---------- N30 手绘视图：DOM 标签换成羊皮纸 + 墨线风格（仅 sketch 模式；地图 / 卫星零改动） ---------- */
 body.sketch-mode .lbl{font-family:"STKaiti","KaiTi","楷体","FangSong","仿宋","Songti SC",serif;
   background-color:rgba(247,238,212,.93);
   background-image:linear-gradient(172deg,rgba(255,251,236,.6) 0%,rgba(247,238,212,0) 48%,rgba(198,170,122,.32) 100%);
   color:#3a2412;border:1.5px solid #5b3a1e;border-radius:var(--sk-r,4px);
-  box-shadow:2px 3px 0 rgba(58,36,18,.6),inset 0 0 0 1px rgba(255,250,232,.45);letter-spacing:.5px;
-  text-shadow:0 0 .8px rgba(58,36,18,.32)}
+  outline:1px solid rgba(255,250,232,.45);outline-offset:-1px;letter-spacing:.5px}
 body.sketch-mode .lbl:hover{background:#fdf6e2;border-color:#2a1606}
 body.sketch-mode .lbl.tiny{opacity:.92}
-body.sketch-mode .lbl.act{background:#b5651d;color:#fff7e6;border-color:#2a1606;box-shadow:2px 2px 0 rgba(42,22,6,.7)}
+body.sketch-mode .lbl.act{background:#a2571a;color:#fff7e6;border-color:#2a1606}
 body.sketch-mode .lbl.peak{background:rgba(236,222,188,.92);color:#4a2c14;border-color:#6b4423}
-body.sketch-mode .lbl.peakname{background:rgba(122,84,44,.95);color:#fdf3d8;border-color:#2a1606;box-shadow:1px 1px 0 rgba(42,22,6,.6)}
+body.sketch-mode .lbl.peakname{background:rgba(96,64,32,.96);color:#fdf3d8;border-color:#2a1606}
 body.sketch-mode .lbl.peakname.range{background:rgba(104,68,32,.96);border-color:#221204}
 body.sketch-mode .lbl.peakname:hover,body.sketch-mode .lbl.peakname.pkhover{background:#8a5a2c;border-color:#221204}
-body.sketch-mode .lbl.watername.lake{background:rgba(46,104,146,.9);color:#eef7ff;border-color:#123a5c;box-shadow:1px 1px 0 rgba(18,58,92,.6)}
-body.sketch-mode .lbl.watername.river{background:rgba(58,118,158,.88);color:#e8f4ff;border-color:#1b466e;box-shadow:1px 1px 0 rgba(27,70,110,.55)}
+body.sketch-mode .lbl.watername.lake{background:rgba(30,84,124,.95);color:#eef7ff;border-color:#123a5c}
+body.sketch-mode .lbl.watername.river{background:rgba(38,96,134,.93);color:#e8f4ff;border-color:#1b466e}
 body.sketch-mode .lbl.edge{background:#c9802b;color:#2a1606;border-color:#2a1606}
 body.sketch-mode .lv{box-shadow:none;border:1px solid rgba(58,36,18,.55);font-family:"STKaiti","KaiTi","楷体",serif;
   border-radius:6px 3px 7px 3px / 3px 7px 3px 6px;text-shadow:none}
-body.sketch-mode .lv5{background:#b5651d;color:#fff7e6}
+body.sketch-mode .lv5{background:#a2571a;color:#fff7e6}
 body.sketch-mode .lv4{background:#9c4a2a;color:#fff2e0}
-body.sketch-mode .lv3{background:#3f7f82;color:#f2fbfa}
+body.sketch-mode .lv3{background:#2f6a6d;color:#f2fbfa}
 body.sketch-mode .lv2{background:#b9a98a;color:#2a1606}
 body.sketch-mode .lv1{background:#d8ccb2;color:#3a2412}
+
+/* ---------- N34：景点手绘图标并入文字标签（图标 + 文字 = 一个整体） ----------
+   原来图标是独立定位的 <img>（锚在景点地面点），文字标签锚在图钉顶（随缩放上下移动），
+   两套定位逻辑各走各的 ⇒ 缩放时图标与文字分离（用户报的「位置漂移」）。
+   现在图标直接放进 .lbl 内部：DOM 上就是同一个元素，位置由标签统一决定，不可能再分离。 */
+.lbl img.spoticon{display:block;width:36px;height:36px;flex:0 0 auto;border-radius:6px;margin:0}
+.lbl.hascr{display:flex;align-items:center;gap:5px;padding:2px 8px}
+.lbl.hascr .lv{display:none}                    /* 已有手绘图标 ⇒ 不再重复等级徽标 */
+.lbl.icononly{padding:2px}                     /* 放不下完整标签时的降级：只留图标 */
+.lbl.icononly .nm,.lbl.icononly .lv{display:none}

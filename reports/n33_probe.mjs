@@ -301,9 +301,9 @@ async function centerBlockInside(page, size) {
 async function iconFacts(page) {
   return page.evaluate(() => {
     const a = window.__app;
-    const host = document.getElementById('spotIcons');
-    const imgs = host ? Array.from(host.querySelectorAll('img')) : [];
-    const vis = imgs.filter(e => e.style.display !== 'none');
+    // N34：图标已并入景点标签 DOM（图标 + 文字 = 一个整体）⇒ 两个容器都要查
+    const imgs = Array.from(document.querySelectorAll('#spotIcons img, .lbl img.spoticon'));
+    const vis = imgs.filter(e => e.style.display !== 'none' && (!e.parentNode || e.parentNode.style.display !== 'none'));
     const rects = vis.map(e => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, cx: r.left + r.width / 2, cy: r.top + r.height / 2 }; });
     let minGap = Infinity;
     for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) {

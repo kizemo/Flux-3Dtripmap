@@ -466,13 +466,13 @@ async function collectFacts(page) {
     });
 
     // 4) DOM 图标层 #spotIcons
-    const host = document.getElementById('spotIcons');
-    const imgs = host ? Array.from(host.querySelectorAll('img')) : [];
-    const icons = imgs.filter(e => e.style.display !== 'none').map(e => {
-      const m = /translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(e.style.transform || '');
-      const tx = m ? parseFloat(m[1]) : null, ty = m ? parseFloat(m[2]) : null;
-      const sx = tx === null ? null : tx + 27;   // SPOT_ICON_PX/2 = 27
-      const sy = ty === null ? null : ty - 15;   // -(SPOT_ICON_PX/2 - SPOT_ICON_DY) = -15
+    // N34：图标已并入景点标签 DOM —— 位置改用 getBoundingClientRect（页面坐标）
+    const imgs = Array.from(document.querySelectorAll('#spotIcons img, .lbl img.spoticon'));
+    const icons = imgs.filter(e => e.style.display !== 'none' && (!e.parentNode || e.parentNode.style.display !== 'none')).map(e => {
+      const r = e.getBoundingClientRect();
+      // 页面坐标 → 画布局部坐标（与 pins 的 p.screen.x/y 同一基准，才能就近匹配）
+      const sx = r.width ? r.left + r.width / 2 - cr.left : null;   // 图标中心
+      const sy = r.height ? r.top + r.height / 2 - cr.top : null;
       let best = null, bd = 1e9;
       for (const p of pins) {
         if (sx === null) break;
