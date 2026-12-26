@@ -8,17 +8,24 @@
       N40 已修 shared/build_index.py（分片回退 + 体积口径 = 壳 + data/ 全部分片），
       本门禁守住修好的口径，并防止「只改 json 没改 html」「两处数字不同步」等回归。
 
+N41 起（目录页与统一全国图对齐）本门禁同步更新，判据精神不变：
+      - 卡片结构从 `<a class="card">` 改成 `<div class="card"><a class="cardmain">`
+        （卡片里多了一条次级链接，不能再嵌套 <a>）；
+      - summary 口径从 available/spots 改成 maps/provinces/views/spots；
+      - 多了「省视图卡片」：href 形如 ./cn/index.html#/region=<code>，没有 sizeMB
+        （体积属于全国图整体，不属于单个视图）。
+
 判据（C1~C10）：
   C1  dist/regions.json 与 dist/index.html 内嵌 window.__REGIONS 完全一致
   C2  cn 卡片景点数 == dist/cn/data/spots.js 现场解析出的景点数（不硬编码）
   C3  cn 卡片城市数 == spots 里 distinct city 数
   C4  cn 卡片 sizeMB == (壳 + data/ 全部分片) / 1e6 保留一位小数
   C5  cn 卡片 spots/cities 非 null 且 > 0（守住「不再退回 0 景点 / 0 城市」）
-  C6  summary.spots == 各卡片 spots 之和；summary.available == 有 href 的卡片数
-  C7  所有 href 指向的产物文件确实存在
+  C6  summary.maps / views / provinces / spots 与卡片自洽
+  C7  所有 href 指向的产物文件确实存在（省视图卡片的 # 之后段是视图码，不算路径）
   C8  generated 日期 >= 最新产物 mtime 日期（目录页不能比产物旧）
   C9  dist/index.html 的可见文案里 cn 卡片确实写着「7,809 景点」「390 城市」
-  C10 所有 online/ready 卡片都解析出数字（无 null / 0 退化）
+  C10 所有可点击卡片都解析出非零数字（省视图卡片不要求 sizeMB）
 
 用法：py -3 -X utf8 reports/check_n40_catalog.py
 退出码：0 = 全过；1 = 有 FAIL。
@@ -129,21 +136,26 @@ def main():
         bool(cn) and (cn.get("spots") or 0) > 0 and (cn.get("cities") or 0) > 0,
         "spots=%s cities=%s" % (cn.get("spots") if cn else None, cn.get("cities") if cn else None))
 
-    # C6 summary 与卡片自洽
-    card_spots = sum((r.get("spots") or 0) for r in rows.values())
-    avail = sum(1 for r in rows.values() if r.get("href"))
+    # C6 summary 与卡片自洽（N41 新口径）
+    map_cards = [r for r in rows.values() if r.get("kind") == "map"]
+    view_cards = [r for r in rows.values() if r.get("kind") == "view"]
     s = payload.get("summary", {})
-    chk("C6 summary.spots / available 与卡片自洽",
-        s.get("spots") == card_spots and s.get("available") == avail,
-        "summary=%s 实际 spots=%d available=%d" % (s, card_spots, avail))
+    want6 = (s.get("maps") == len(map_cards)
+             and s.get("views") == len(view_cards)
+             and s.get("provinces") == len([c for c in rows if c != "cn"])
+             and (arr is None or s.get("spots") == len(arr)))
+    chk("C6 summary.maps / views / provinces / spots 与卡片自洽", want6,
+        "summary=%s | map 卡片=%d view 卡片=%d | 全国库=%s"
+        % (s, len(map_cards), len(view_cards), len(arr) if arr is not None else "None"))
 
-    # C7 所有 href 指向的产物存在
+    # C7 所有 href 指向的产物存在（省视图卡片的 # 之后是视图码，不是路径）
     missing = []
     for r in rows.values():
         href = r.get("href")
         if not href:
             continue
-        target = (DIST / href.replace("./", "")).resolve()
+        rel = href.split("#")[0].replace("./", "")
+        target = (DIST / rel).resolve()
         if not target.is_file():
             missing.append("%s -> %s" % (r["code"], href))
     chk("C7 所有 href 指向的产物文件存在", not missing,
@@ -153,7 +165,7 @@ def main():
     newest = 0.0
     for r in rows.values():
         if r.get("href"):
-            f = DIST / r["href"].replace("./", "").replace("/", "/")
+            f = DIST / r["href"].split("#")[0].replace("./", "")
             if f.is_file():
                 newest = max(newest, f.stat().st_mtime)
     gen = payload.get("generated", "")
@@ -172,14 +184,20 @@ def main():
         chk("C9 index.html 可见文案里的 cn 数字与 json 一致", ok,
             "应含「%s」与「%s」" % (want, want_c))
 
-    # C10 所有 online/ready 卡片都解析出数字
+    # C10 所有可点击卡片都解析出非零数字（省视图卡片没有 sizeMB）
     bad = []
     for r in rows.values():
-        if r.get("status") in ("online", "ready") and r.get("href"):
+        if not r.get("href"):
+            continue
+        if r.get("kind") == "map":
             if not r.get("spots") or not r.get("cities") or not r.get("sizeMB"):
                 bad.append("%s(spots=%s,cities=%s,sizeMB=%s)" % (
                     r["code"], r.get("spots"), r.get("cities"), r.get("sizeMB")))
-    chk("C10 所有 online/ready 卡片均有非零数字", not bad,
+        else:
+            if not r.get("spots") or not r.get("cities"):
+                bad.append("%s(spots=%s,cities=%s)" % (
+                    r["code"], r.get("spots"), r.get("cities")))
+    chk("C10 所有可点击卡片均有非零数字", not bad,
         "退化卡片=%s" % (bad if bad else "无"))
 
     print("TOTAL=%d PASS=%d FAIL=%d" % (PASS + FAIL, PASS, FAIL))
