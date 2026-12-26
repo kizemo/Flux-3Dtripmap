@@ -43,8 +43,8 @@
     }
   ],
   "regions": {
-    "cn": { "name": "中国 3D 旅行地图集", "province": "全国统一 · 34 个省级行政区", "status": "online", "date": "2026-12-23" },
-    "sh": { "name": "上海周边", "province": "上海市 · 周边 5 小时自驾圈", "status": "online", "date": "2026-12-20" },
+    "cn": { "name": "中国 3D 旅行地图集", "province": "全国统一 · 34 个省级行政区", "status": "online", "date": "2026-12-26" },
+    "sh": { "name": "上海周边", "province": "上海市 · 周边 5 小时自驾圈", "status": "online", "date": "2026-12-26" },
     "jiangsu": { "name": "江苏", "province": "江苏省", "status": "planned" },
     "zhejiang": { "name": "浙江", "province": "浙江省", "status": "planned" },
     "anhui": { "name": "安徽", "province": "安徽省", "status": "planned" },
@@ -53,7 +53,7 @@
     "shandong": { "name": "山东", "province": "山东省", "status": "planned" },
     "taiwan": { "name": "台湾", "province": "台湾省", "status": "planned" },
 
-    "henan": { "name": "河南", "province": "河南省", "status": "ready", "date": "2026-12-19" },
+    "henan": { "name": "河南", "province": "河南省", "status": "ready", "date": "2026-12-26" },
     "hubei": { "name": "湖北", "province": "湖北省", "status": "planned" },
     "hunan": { "name": "湖南", "province": "湖南省", "status": "planned" },
 

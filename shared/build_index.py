@@ -7,6 +7,10 @@
     regions/catalog.json   34 个省级行政区的分组、展示名、状态、版本日期
     dist/<code>/index.html 各区域产物（存在才可点击；景点数/城市数/体积从产物解析）
 
+N40 起（全国版 cn 为多文件产物）：
+    - 壳 dist/cn/index.html 里没有 window.__SPOTS，景点数改从 data/spots.js 分片解析
+    - 体积口径 = 壳 + data/ 全部分片之和（单文件产物仍=壳体积）
+
 契约：
     - 所有卡片链接一律相对路径 ./<code>/index.html（file://、exe、aiec.fun 三处通用）
     - 目录页不依赖外网资源；数据同时内联到 window.__REGIONS（file:// 下也能读）
@@ -37,21 +41,70 @@ def load_json(path):
         return json.load(f)
 
 
+def _parse_spots_array(text):
+    """从文本里解析 window.__SPOTS=[...] 数组；找不到或解析失败返回 None。"""
+    key = "window.__SPOTS="
+    i = text.find(key)
+    if i < 0:
+        return None
+    try:
+        arr, _ = json.JSONDecoder().raw_decode(text, i + len(key))
+    except ValueError:
+        return None
+    return arr
+
+
+def _spots_stats(arr):
+    """景点数 / 有景点的城市数（口径与旧单文件产物一致）。"""
+    return len(arr), len({s.get("city") for s in arr if s.get("city")})
+
+
 def stats_from_html(path):
     """从单文件产物解析 window.__SPOTS 的景点数与城市数（与地图实际载入一致）。"""
     with open(path, encoding="utf-8") as f:
         html = f.read()
-    key = "window.__SPOTS="
-    i = html.find(key)
-    if i < 0:
+    arr = _parse_spots_array(html)
+    if arr is None:
         return None
-    try:
-        arr, _ = json.JSONDecoder().raw_decode(html, i + len(key))
-    except ValueError:
+    return _spots_stats(arr)
+
+
+def stats_from_shard(code):
+    """多文件产物（全国版 cn）：壳里没有 __SPOTS，景点在 data/spots.js 懒加载分片。"""
+    shard = os.path.join(DIST, code, "data", "spots.js")
+    if not os.path.isfile(shard):
         return None
-    spots = len(arr)
-    cities = len({s.get("city") for s in arr if s.get("city")})
-    return spots, cities
+    with open(shard, encoding="utf-8") as f:
+        text = f.read()
+    arr = _parse_spots_array(text)
+    if arr is None:
+        return None
+    return _spots_stats(arr)
+
+
+def stats_for_code(code):
+    """区域的景点数/城市数：先看单文件壳里的 __SPOTS，没有再看 data/spots.js 分片。"""
+    html_path = os.path.join(DIST, code, "index.html")
+    st = stats_from_html(html_path) if os.path.isfile(html_path) else None
+    if st is None:
+        st = stats_from_shard(code)
+    return st
+
+
+def payload_size_mb(code):
+    """区域总体积（MB）：单文件产物=壳体积；多文件产物=壳 + data/ 全部分片。"""
+    total = 0
+    base = os.path.join(DIST, code)
+    shell = os.path.join(base, "index.html")
+    if os.path.isfile(shell):
+        total += os.path.getsize(shell)
+    data_dir = os.path.join(base, "data")
+    if os.path.isdir(data_dir):
+        for name in sorted(os.listdir(data_dir)):
+            fp = os.path.join(data_dir, name)
+            if os.path.isfile(fp):
+                total += os.path.getsize(fp)
+    return round(total / 1e6, 1)
 
 
 def fmt_int(n):
@@ -93,10 +146,10 @@ def build_catalog():
             spots = cities = size_mb = None
             href = None
             if has_artifact:
-                st = stats_from_html(html_path)
+                st = stats_for_code(code)
                 if st:
                     spots, cities = st
-                size_mb = round(os.path.getsize(html_path) / 1e6, 1)
+                size_mb = payload_size_mb(code)
                 if status in NEED_ARTIFACT:
                     href = "./%s/index.html" % code
                     total_spots += spots or 0

@@ -1,9 +1,9 @@
 {
-  "generated": "2026-12-23",
+  "generated": "2026-12-26",
   "summary": {
     "available": 3,
     "provinces": 35,
-    "spots": 2823,
+    "spots": 10632,
     "groups": 8
   },
   "groups": [
@@ -17,10 +17,10 @@
           "province": "全国统一 · 34 个省级行政区",
           "status": "online",
           "statusLabel": "已上线",
-          "date": "2026-12-23",
-          "spots": null,
-          "cities": null,
-          "sizeMB": 1.0,
+          "date": "2026-12-26",
+          "spots": 7809,
+          "cities": 390,
+          "sizeMB": 35.0,
           "href": "./cn/index.html"
         }
       ]
@@ -35,10 +35,10 @@
           "province": "上海市 · 周边 5 小时自驾圈",
           "status": "online",
           "statusLabel": "已上线",
-          "date": "2026-12-20",
+          "date": "2026-12-26",
           "spots": 2578,
           "cities": 31,
-          "sizeMB": 28.4,
+          "sizeMB": 28.5,
           "href": "./sh/index.html"
         },
         {
@@ -137,10 +137,10 @@
           "province": "河南省",
           "status": "ready",
           "statusLabel": "待上线",
-          "date": "2026-12-19",
+          "date": "2026-12-26",
           "spots": 245,
           "cities": 18,
-          "sizeMB": 12.1,
+          "sizeMB": 12.2,
           "href": "./henan/index.html"
         },
         {
