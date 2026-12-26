@@ -1531,15 +1531,25 @@ def rounded_square(cx, cy, half, radius=4.0, n=4):
 
 
 def draw_seal(c: Ctx, font, char):
-    """Dry red seal in the lower right corner carrying one character."""
-    cx, cy, half = 55.5, 56.5, 12.0
-    outline = rounded_square(cx, cy, half, 4.0)
-    c.wash(outline, DRYRED, 225, blobs=2, blob_r=(1.2, 2.4), factor=0.85)
-    c.poly(outline, 2, DRYRED)
+    """Dry red seal in the lower right corner carrying one character.
+
+    N38：原为「实心方印（白文，half=12，(55.5,56.5)）」—— 它是整张图标里唯一
+    的实心色块，和名称前的 5A 方形徽标并排时观感上是「两块方记」
+    （N37 取证：reports/_n37/n37_badge_crop.png）。改为**朱文圆印**：
+      ① 空心红圈 + 红字，不再是实心块 ⇒ 视觉重量大幅下降，与图标其余
+         线描风格一致；
+      ② 形制从方改圆 ⇒ 与方形等级徽标不再互相呼应 ⇒ 消除「重复标志」观感；
+      ③ 尺寸收小（半宽 12 → 半径 9）并挪进右下角 ⇒ 角标化，不与徽标抢位。
+    """
+    cx, cy, r = 57.0, 56.5, 9.0
+    # 极淡的干红底纹：保留手作水彩肌理，但不再是实心色块
+    c.wash_ellipse(cx, cy, r - 1.2, r - 1.2, DRYRED, alpha=46, blobs=1)
+    # 空心红圈（朱文）
+    c.circle(cx, cy, r, width=2.0, color=DRYRED, passes=2, n=30)
     if font is not None and char:
         draw = ImageDraw.Draw(c.img)
         draw.text((cx * c.k, cy * c.k + 0.5 * c.k), char, font=font,
-                  fill=(255, 255, 255, 255), anchor="mm")
+                  fill=DRYRED + (255,), anchor="mm")
 
 
 def render_icon(spot, photo=None):
@@ -1564,7 +1574,7 @@ def render_icon(spot, photo=None):
         ARCHETYPES[arch](c)
 
     # seal
-    font = load_font(15 * SUPERSAMPLE)
+    font = load_font(12 * SUPERSAMPLE)
     draw_seal(c, font, pick_char(spot.get("name"), arch))
 
     img = big.resize((SIZE, SIZE), Image.LANCZOS)
