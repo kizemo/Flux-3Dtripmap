@@ -258,10 +258,17 @@ def build_catalog():
                     st = view_stats(nat_spots, views[code])
                     if st:
                         spots, cities = st
+            py = ""
+            vw = views.get(code)
+            if vw and vw.get("py"):
+                py = vw["py"]
+            elif code == NATIONAL_CODE and views.get("all"):
+                py = (views.get("all") or {}).get("py") or ""
             rows.append({
                 "code": code,
                 "name": meta.get("name", code),
                 "province": meta.get("province", ""),
+                "py": py,
                 "status": status,
                 "statusLabel": STATUS_LABEL[status],
                 "date": (nat_date if kind == "view" else (meta.get("date") or "")),
@@ -279,6 +286,29 @@ def build_catalog():
             r.pop("_idx", None)
         out_groups.append({"id": g["id"], "name": g["name"], "regions": rows})
 
+    # 脚注：把「省级视图卡片数字」「独立地图卡片数字」「全国图内同名视图」三个口径一次说清
+    footnote = ""
+    if nat_spots:
+        by_code = {r["code"]: r for gg in out_groups for r in gg["regions"]}
+        nat_st = view_stats(nat_spots, views.get("all") or {})
+        he_v = views.get("henan") or {}
+        sh_v = views.get("sh") or {}
+        he_sp = view_stats(nat_spots, he_v)[0] if he_v else 0
+        sh_sp = view_stats(nat_spots, sh_v)[0] if sh_v else 0
+        sh_filt = sh_v.get("filter") or {}
+        sh_provs = set(sh_filt.get("provinces") or [])
+        sh_pc = sh_filt.get("provCities") or {}
+        sh_narrow = len([s for s in nat_spots if s.get("prov") in sh_provs
+                         and (not sh_pc.get(s.get("prov")) or s.get("city") in sh_pc.get(s.get("prov")))])
+        sh_card = (by_code.get("sh") or {}).get("spots")
+        he_card = (by_code.get("henan") or {}).get("spots")
+        if nat_st and he_sp and sh_sp and sh_narrow and sh_card and he_card:
+            footnote = ("口径说明：省级视图卡片（%d 张）的数字来自全国景点库（%s 站 / %s 城市），按该视图的省份范围现场统计，"
+                        "点「进入全国图」看到的就是同一范围；「上海周边」（%s 站）与「河南」（%s 站）两张独立地图卡的数字来自各自单独打包的数据集，"
+                        "全国图内的同名视图分别为 %s 站（河南）与 5 省合计 %s 站（上海周边，界面再按 5 小时自驾圈收窄后 %s 站）。"
+                        % (view_count, fmt_int(nat_st[0]), fmt_int(nat_st[1]),
+                           fmt_int(sh_card), fmt_int(he_card), fmt_int(he_sp), fmt_int(sh_sp), fmt_int(sh_narrow)))
+
     payload = {
         "generated": datetime.date.today().isoformat(),
         "summary": {
@@ -288,6 +318,7 @@ def build_catalog():
             "spots": nat_total or fallback_spots,
             "groups": len(out_groups),
         },
+        "footnote": footnote,
         "groups": out_groups,
     }
     return payload
@@ -315,19 +346,20 @@ def card_html(r):
         alt = ""
         if r.get("viewHref"):
             alt = ('<a class="altlink" href="%s">在全国图中查看 →</a>' % escape(r["viewHref"]))
-        return ('<div class="card avail st-%s" data-code="%s" data-status="%s" data-kind="%s">'
+        return ('<div class="card avail st-%s" data-code="%s" data-status="%s" data-kind="%s" data-py="%s">'
                 '<a class="cardmain" href="%s">'
                 '<div class="top"><h3 class="pname">%s</h3><span class="badge %s">%s</span></div>'
                 '<div class="prov">%s</div>'
                 '<div class="nums">%s</div>'
                 '<div class="foot">%s</div></a>%s</div>'
-                % (status, code, status, kind, escape(r["href"]), name, status, label, prov, nums, foot, alt))
-    return ('<div class="card st-%s" data-code="%s" data-status="%s" data-kind="planned">'
+                % (status, code, status, kind, escape(r.get("py") or ""), escape(r["href"]),
+                   name, status, label, prov, nums, foot, alt))
+    return ('<div class="card st-%s" data-code="%s" data-status="%s" data-kind="planned" data-py="%s">'
             '<div class="top"><h3 class="pname">%s</h3><span class="badge %s">%s</span></div>'
             '<div class="prov">%s</div>'
             '<div class="nums"><span>暂未收录</span></div>'
             '<div class="foot"><span>规划中</span></div></div>'
-            % (status, code, status, name, status, label, prov))
+            % (status, code, status, escape(r.get("py") or ""), name, status, label, prov))
 
 
 def escape(s):
@@ -342,6 +374,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Flux-3Dtripmap · 3D 旅行地图集</title>
 <meta name="description" content="中国各区域 A 级景区 3D 旅行地图目录：全国一张图，每个省都是图内的一个视图，真实地形，离线可用。">
+<script>document.documentElement.classList.add('js');</script>
 <style>
 :root{
   --bg0:#081420; --bg1:#0b1a2b; --bg2:#123047;
@@ -369,6 +402,21 @@ h1{margin:10px 0 8px;font-size:clamp(26px,4vw,40px);line-height:1.15;letter-spac
 .stat{display:flex;align-items:baseline;gap:6px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 .stat b{font-size:18px;color:var(--txt)}
 .stat i{font-style:normal;font-size:12px;color:var(--txt2)}
+.toolbar{display:none}
+html.js .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}
+.q{flex:1 1 240px;min-width:0;max-width:420px;padding:10px 13px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);color:var(--txt);font-size:13px;font-family:inherit;line-height:1.4}
+.q::placeholder{color:var(--txt3)}
+.q:focus{border-color:rgba(244,162,97,.7);background:var(--panel-hi);outline:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--txt2);font-size:12px;font-family:inherit;cursor:pointer;line-height:1}
+.chip i{font-style:normal;color:var(--txt3);font-size:11px}
+.chip:hover{border-color:var(--line2);color:var(--txt)}
+.chip.on{border-color:rgba(244,162,97,.7);color:var(--txt);background:rgba(244,162,97,.14)}
+.chip.on i{color:var(--acc)}
+.chip:focus-visible{outline:1px solid rgba(244,162,97,.8);outline-offset:1px}
+.qcount{font-size:12px;color:var(--txt3);margin-left:auto;white-space:nowrap}
+.qempty{margin:18px 0 0;padding:18px 16px;border:1px dashed var(--line2);border-radius:12px;color:var(--txt2);font-size:13px;text-align:center}
+.grp[hidden],.card[hidden]{display:none!important}
 main{margin-top:26px;display:flex;flex-direction:column;gap:22px}
 .grp-head{display:flex;align-items:baseline;gap:10px;margin:0 0 10px;flex-wrap:wrap}
 .grp-head h2{margin:0;font-size:15px;letter-spacing:.06em;color:var(--txt)}
@@ -407,7 +455,9 @@ main{margin-top:26px;display:flex;flex-direction:column;gap:22px}
   color:var(--acc);font-size:11px;font-weight:600;text-decoration:none;align-self:flex-start;
 }
 .altlink:hover,.altlink:focus-visible{text-decoration:underline;outline:none}
-footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);font-size:11px;color:var(--txt3);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);font-size:11px;color:var(--txt3)}
+.frow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.fnote{margin:10px 0 0;max-width:980px;line-height:1.75;color:var(--txt3)}
 @media (max-width:480px){
   .wrap{padding:22px 12px 34px}
   .grid{grid-template-columns:1fr;gap:10px}
@@ -415,6 +465,8 @@ footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);font-si
   .stats{gap:8px}
   .stat{padding:7px 11px}
   .sub{font-size:13px}
+  .q{flex-basis:100%;max-width:none}
+  .qcount{margin-left:0}
 }
 @media (prefers-reduced-motion:reduce){.card{transition:none}}
 </style>
@@ -430,16 +482,70 @@ footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);font-si
       <span class="stat"><b>%%PROVINCES%%</b><i>个省级行政区</i></span>
       <span class="stat"><b>%%SPOTS%%</b><i>个景点</i></span>
     </div>
+    <div class="toolbar" id="toolbar">
+      <input id="q" class="q" type="search" placeholder="搜索省 / 直辖市 · 支持拼音与代码（如 四川、sichuan）" aria-label="搜索区域" autocomplete="off" spellcheck="false">
+      <div class="chips" id="chips" role="group" aria-label="按类型筛选">
+        <button type="button" class="chip on" data-kind="all" aria-pressed="true">全部 <i>%%NALL%%</i></button>
+        <button type="button" class="chip" data-kind="map" aria-pressed="false">独立地图 <i>%%NMAP%%</i></button>
+        <button type="button" class="chip" data-kind="view" aria-pressed="false">全国图内视图 <i>%%NVIEW%%</i></button>
+      </div>
+      <span class="qcount" id="qcount" aria-live="polite">显示 %%NALL%% / %%NALL%% 个区域</span>
+    </div>
+    <p class="qempty" id="qempty" hidden>没有匹配的区域 —— 换个关键词（省名 / 拼音 / 代码），或把类型切回「全部」。</p>
   </header>
   <main id="groups">
 %%SECTIONS%%
   </main>
   <footer>
-    <span>Flux-3Dtripmap · 离线目录页 · 由 shared/build_index.py 生成</span>
-    <span>更新 %%GENERATED%%</span>
+    <div class="frow">
+      <span>Flux-3Dtripmap · 离线目录页 · 由 shared/build_index.py 生成</span>
+      <span>更新 %%GENERATED%%</span>
+    </div>
+    <p class="fnote" id="calibre-note">%%FOOTNOTE%%</p>
   </footer>
 </div>
 <script>window.__REGIONS=%%DATA%%;</script>
+<script>
+(function(){
+  var q=document.getElementById('q'),cards=[].slice.call(document.querySelectorAll('.card[data-code]')),
+      groups=[].slice.call(document.querySelectorAll('section.grp')),chips=[].slice.call(document.querySelectorAll('.chip')),
+      cnt=document.getElementById('qcount'),empty=document.getElementById('qempty');
+  if(!q||!cards.length)return;
+  var total=cards.length,kind='all',origHead={};
+  function norm(s){return String(s||'').toLowerCase().replace(/\s+/g,'')}
+  cards.forEach(function(c){
+    var nm=c.querySelector('.pname'),pv=c.querySelector('.prov');
+    c.__h=norm([c.dataset.code,c.dataset.py,nm?nm.textContent:'',pv?pv.textContent:''].join(' '));
+  });
+  groups.forEach(function(g){var n=g.querySelector('.grp-n');if(n)origHead[g.dataset.group]=n.textContent;});
+  function apply(){
+    var s=norm(q.value),shown=0;
+    cards.forEach(function(c){
+      var ok=(kind==='all'||c.dataset.kind===kind)&&(!s||c.__h.indexOf(s)>=0);
+      if(ok){c.removeAttribute('hidden');shown++;}else{c.setAttribute('hidden','');}
+    });
+    groups.forEach(function(g){
+      var all=g.querySelectorAll('.card[data-code]'),vis=0,n=g.querySelector('.grp-n');
+      for(var i=0;i<all.length;i++){if(!all[i].hasAttribute('hidden'))vis++;}
+      if(vis===0){g.setAttribute('hidden','');return;}
+      g.removeAttribute('hidden');
+      if(n)n.textContent=(s||kind!=='all')?('显示 '+vis+' / '+all.length+' 个区域'):(origHead[g.dataset.group]||n.textContent);
+    });
+    if(cnt)cnt.textContent='显示 '+shown+' / '+total+' 个区域';
+    if(empty){if(shown===0){empty.removeAttribute('hidden');}else{empty.setAttribute('hidden','');}}
+  }
+  q.addEventListener('input',apply);
+  chips.forEach(function(ch){ch.addEventListener('click',function(){
+    chips.forEach(function(x){var on=(x===ch);x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false');});
+    kind=ch.dataset.kind||'all';apply();
+  });});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='/'&&document.activeElement!==q){e.preventDefault();q.focus();}
+    else if(e.key==='Escape'&&document.activeElement===q&&q.value){q.value='';apply();}
+  });
+  apply();
+})();
+</script>
 </body>
 </html>
 """
@@ -462,11 +568,16 @@ def render(payload):
             % (escape(g["id"]), escape(g["name"]), escape(head), cards))
     s = payload["summary"]
     data_js = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    total_cards = sum(len(g["regions"]) for g in payload["groups"])
     html = (TEMPLATE
             .replace("%%SECTIONS%%", "\n".join(sections))
             .replace("%%MAPS%%", str(s["maps"]))
             .replace("%%PROVINCES%%", str(s["provinces"]))
             .replace("%%SPOTS%%", fmt_int(s["spots"]))
+            .replace("%%NALL%%", str(total_cards))
+            .replace("%%NMAP%%", str(s["maps"]))
+            .replace("%%NVIEW%%", str(s["views"]))
+            .replace("%%FOOTNOTE%%", escape(payload.get("footnote") or ""))
             .replace("%%GENERATED%%", payload["generated"])
             .replace("%%DATA%%", data_js))
     return html
