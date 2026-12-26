@@ -20,6 +20,7 @@ const args = process.argv.slice(2);
 const argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 && args[i + 1] ? args[i + 1] : d; };
 const OUT = argOf('--out', path.join(__dirname, '_n43', 'n43_back_to_catalog.json'));
 const SHOT_DIR = argOf('--shot-dir', path.join(__dirname, '_n43'));
+const PAGE_TIMEOUT = Number(argOf('--timeout', '300000')) || 300000;
 
 const EDGE_CANDIDATES = [
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
@@ -56,12 +57,15 @@ const browser = await chromium.launch({
          '--allow-file-access-from-files', '--hide-scrollbars', '--force-device-scale-factor=1'],
 });
 const ctx = await browser.newContext({ viewport: { width: 1600, height: 950 }, deviceScaleFactor: 1 });
-const page = await ctx.newPage();
-page.setDefaultTimeout(300000);
 const consoleErrors = [];
 const pageErrors = [];
-page.on('console', m => { if (m.type() === 'error') consoleErrors.push(m.text()); });
-page.on('pageerror', e => pageErrors.push(String(e && e.message || e)));
+const attach = (p) => {
+  p.setDefaultTimeout(PAGE_TIMEOUT);
+  p.on('console', m => { if (m.type() === 'error') consoleErrors.push(m.text()); });
+  p.on('pageerror', e => pageErrors.push(String(e && e.message || e)));
+  return p;
+};
+const newPage = async () => attach(await ctx.newPage());
 
 const t0 = Date.now();
 const rows = [];
@@ -69,8 +73,27 @@ const rows = [];
 for (const t of TARGETS) {
   const peBefore = pageErrors.length;
   const ceBefore = consoleErrors.length;
-  await page.goto(t.url, { waitUntil: 'load', timeout: 300000 });
-  await page.waitForFunction('window.__READY === true', null, { timeout: 300000 });
+  // 每个目标页用全新页面（避免上一张大地图占用的内存 / GL 上下文拖累下一张）；
+  // 慢链路下未到 __READY 再试一次（最多 2 次尝试），仍失败则记 FAIL 继续下一页。
+  let page = await newPage();
+  let navErr = null;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      await page.goto(t.url, { waitUntil: 'load', timeout: PAGE_TIMEOUT });
+      await page.waitForFunction('window.__READY === true', null, { timeout: PAGE_TIMEOUT });
+      navErr = null;
+      break;
+    } catch (e) {
+      navErr = String(e && e.message || e).slice(0, 200);
+      if (attempt < 2) { try { await page.close(); } catch (_) {} page = await newPage(); }
+    }
+  }
+  if (navErr) {
+    check(`[${t.code}] 页面加载到 __READY`, false, navErr);
+    rows.push({ code: t.code, url: t.url, navErr });
+    try { await page.close(); } catch (_) {}
+    continue;
+  }
   await page.waitForTimeout(900);
 
   const info = await page.evaluate(() => {
