@@ -20,7 +20,9 @@ const CFG = Object.assign({
   rangeGate: [0, 1e9, 3200, 1500], peakLabelGate: 3000,
   // N3 水系层：waterGate[rank] = 该等级水系名称可见的最大镜头距离（0 地标级常显 / 1 省级 / 2 地方级）
   waterGate: [1e9, 3600, 1500],
-  statSuffix: ''
+  statSuffix: '',
+  // N47：设备定位（当前位置）—— 仅本机计算显示，不上传、不留存；geoEnabled:false 一键回滚
+  geoEnabled: true, geoAccLimit: 300, geoFlyDist: 2.5, geoTimeout: 10000, geoMaxAge: 30000
 }, window.__CFG || {});
 /* 海拔分档设色（GLSL 片段：8 档色带由 CFG.elevBaseColor + CFG.elevBands 生成，阈值与色值按区域配置） */
 const HYPO_GLSL = (function () {
@@ -287,7 +289,12 @@ const state = {
   // 2026-12-17：等级筛选（只看 5A / 只看 4A…）与列表分片加载
   lvFilter: { '5A': true, '4A': true, '3A': true, '2A': true, '1A': true, '无': true },
   viewFilter: null,      // 全国模式：当前区域视图的景点过滤条件（N1 起生效）
-  listLimit: 150
+  listLimit: 150,
+  // N47：设备定位（当前位置）—— 状态机 / 图层开关 / 手动选点
+  geoEnabled: CFG.geoEnabled !== false,
+  geoOn: true,
+  geoPicking: false,
+  geo: { status: 'idle', lon: null, lat: null, acc: null, ts: 0, manual: false }
 };
 state.cur = Object.assign({}, state.cam);
 state.cur.dist = state.cam.dist;
@@ -4214,6 +4221,7 @@ function onCanvasPointerDown(e) {
 canvas.addEventListener('pointerdown', e => { dragStartOnLabel = false; onCanvasPointerDown(e); });
 canvas.addEventListener('pointermove', e => {
   if (!dragging) {
+    if (state.geoPicking) { state.hoverUnit = null; state.hoverCity = null; canvas.style.cursor = 'crosshair'; return; }
     const p = pick(e.clientX, e.clientY);
     let pu = null, hc = null;
     if (!p && NATIONAL) {
@@ -4263,7 +4271,8 @@ function endDrag(e) {
   if (dragging) {
     const p = pick(e.clientX, e.clientY);
     if (moved < 6) {
-      if (dragStartLabel != null) selectSpot(dragStartLabel, true);   // 在标签上单击 ⇒ 选中该景点
+      if (state.geoPicking && e) { pickGeoAtScreen(e.clientX, e.clientY); stopGeoPick(); }   // N47：手动选点
+      else if (dragStartLabel != null) selectSpot(dragStartLabel, true);   // 在标签上单击 ⇒ 选中该景点
       else if (p) selectSpot(p.spot.id, true);
       else if (NATIONAL && state.overview && e) {
         // R1：全国概览点击省份 / 区域 ⇒ 进入该区域地图（相机 + 遮罩 + 标题一起切）
@@ -4783,7 +4792,10 @@ function bindUI() {
     if (e.code === 'Space') { e.preventDefault(); toggleTour(); }
     else if (e.code === 'ArrowRight') step(1);
     else if (e.code === 'ArrowLeft') step(-1);
-    else if (e.code === 'Escape') detail.classList.add('hidden');
+    else if (e.code === 'Escape') {
+      if (state.geoPicking) { stopGeoPick(); return; }      // N47：Esc 先取消手动选点
+      detail.classList.add('hidden');
+    }
   });
   const roadBtn = document.getElementById('roadBtn');
   if (roadBtn) {
@@ -4863,6 +4875,8 @@ function bindUI() {
       if (wcb) { wcb.checked = true; setWaterName(true); }
       const pcb = document.getElementById('lyPeakName');
       if (pcb) { pcb.checked = true; setPeakName(true); }
+      const gcb = document.getElementById('lyGeo');                   // N47：当前位置图层
+      if (gcb) { gcb.checked = true; setGeoOn(true); }
       // N11：铁路图层全开（内部会按需懒加载 rail.js）；N14：铁路名称标注
       setRail(true);
       setRailName(true);
@@ -4877,6 +4891,259 @@ function bindUI() {
     });
   }
   window.addEventListener('resize', onResize);
+  initGeoUI();                          // N47：设备定位（当前位置）控件与初始探测
+}
+
+/* ---------- N47：设备定位（当前位置 · 仅本机 · 不上传、不留存） ---------- */
+const GEO_ICO_SVG = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.2"/><circle cx="12" cy="12" r="1.4"/><path d="M12 2.5v3.3M12 18.2v3.3M2.5 12h3.3M18.2 12h3.3"/></svg>';
+const GEO_TITLE_DEFAULT = '定位当前位置（仅在本机计算与显示，不上传）';
+const GEO_TITLE_MANUAL = '手动选点：点击地图选择当前位置（按 Esc 取消）';
+const GEO_STATUS_TEXT = {
+  idle: '点击「定位」获取当前位置（仅在本机计算与显示，不上传）',
+  asking: '正在请求定位权限…',
+  locating: '正在定位…',
+  ok: '已定位当前位置（仅本机显示）',
+  denied: '定位权限被拒绝 · 点击「手动选点」在地图上选择当前位置',
+  unavailable: '定位不可用 · 点击「手动选点」在地图上选择当前位置',
+  timeout: '定位超时 · 点击「手动选点」在地图上选择当前位置'
+};
+let geoReqId = 0;
+
+function geoEnabled() { return CFG.geoEnabled !== false && state.geoEnabled !== false; }
+function GEO_ACC_LIMIT() { return CFG.geoAccLimit != null ? +CFG.geoAccLimit : 300; }
+function GEO_FLY_DIST() { return clamp(CFG.geoFlyDist != null ? +CFG.geoFlyDist : 2.5, DIST_MIN, DIST_MAX); }
+function geoProbe() {
+  try { return !!(navigator.geolocation && typeof navigator.geolocation.getCurrentPosition === 'function'); }
+  catch (_) { return false; }
+}
+function geoContextOk() {
+  try {
+    if (window.isSecureContext) return true;
+    const p = (location && location.protocol) || '';
+    if (p === 'file:' || p === 'https:') return true;
+    const h = (location && location.hostname) || '';
+    return h === 'localhost' || h === '127.0.0.1' || h === '[::1]';
+  } catch (_) { return false; }
+}
+function geoFail(status, msg) {
+  geoReqId++;
+  state.geo.status = status;
+  state.geo.lon = null; state.geo.lat = null; state.geo.acc = null; state.geo.ts = 0; state.geo.manual = false;
+  syncGeoUI();
+  geoSetToast(msg || GEO_STATUS_TEXT[status] || '定位失败 · 可手动选点');
+}
+function geoSetToast(txt) {
+  const el = document.getElementById('geoToast');
+  if (!el) return;
+  if (txt) { el.textContent = txt; el.classList.add('on'); }
+  else { el.textContent = ''; el.classList.remove('on'); }
+}
+function syncGeoUI() {
+  const b = document.getElementById('geoBtn');
+  if (!b) return;
+  const s = state.geo.status;
+  const busy = (s === 'asking' || s === 'locating');
+  const manual = (s === 'denied' || s === 'unavailable' || s === 'timeout');
+  b.classList.toggle('busy', busy);
+  b.classList.toggle('manual', manual);
+  b.classList.toggle('on', s === 'ok' && state.geoOn !== false);
+  b.setAttribute('aria-busy', busy ? 'true' : 'false');
+  b.innerHTML = GEO_ICO_SVG + (manual ? '手动选点' : (busy ? '定位中…' : '定位'));
+  const title = state.geoPicking ? '当前为手动选点：点击地图选择当前位置（按 Esc 取消）'
+    : manual ? GEO_TITLE_MANUAL : (busy ? '正在定位当前位置…' : GEO_TITLE_DEFAULT);
+  b.title = title; b.setAttribute('aria-label', title);
+}
+function flyToGeo() {
+  const g = state.geo;
+  if (!g || g.status !== 'ok' || g.lon == null || g.lat == null) return false;
+  const cam = state.cam;
+  // 只飞镜头（街道级距离），不切省/市视图；俯仰、水平角、俯视锁保持原样
+  cam.lon = g.lon; cam.lat = g.lat; cam.dist = GEO_FLY_DIST();
+  const dur = prefersReducedMotion() ? 1 : 1100;
+  camTween = { t0: performance.now(), dur,
+    from: { lon: state.cur.lon, lat: state.cur.lat, dist: state.cur.dist,
+            pitch: state.cur.pitch, bearing: state.cur.bearing } };
+  syncTopBtn();
+  return true;
+}
+function geoLocate() {
+  if (!geoEnabled() || state.geoOn === false) return;
+  if (state.geo.status === 'asking' || state.geo.status === 'locating') return;
+  if (!geoProbe()) { geoFail('unavailable', '当前浏览器不支持设备定位 · 点击「手动选点」在地图上选择当前位置'); return; }
+  if (!geoContextOk()) { geoFail('unavailable', '桌面版不提供设备定位 · 点击「手动选点」在地图上选择当前位置'); return; }
+  const id = ++geoReqId;
+  state.geo.status = 'asking';
+  state.geo.manual = false;
+  syncGeoUI();
+  geoSetToast(GEO_STATUS_TEXT.asking);
+  setTimeout(() => {
+    if (id !== geoReqId || state.geo.status !== 'asking') return;
+    state.geo.status = 'locating';
+    syncGeoUI();
+    geoSetToast(GEO_STATUS_TEXT.locating);
+    let done = false;
+    const ok = pos => {
+      if (done || id !== geoReqId) return; done = true;
+      const c = pos && pos.coords;
+      if (!c || !isFinite(c.longitude) || !isFinite(c.latitude)) {
+        geoFail('unavailable', '定位结果无效 · 点击「手动选点」在地图上选择当前位置'); return;
+      }
+      state.geo.status = 'ok';
+      state.geo.lon = +c.longitude; state.geo.lat = +c.latitude;
+      state.geo.acc = (c.accuracy != null && isFinite(c.accuracy)) ? +c.accuracy : null;
+      state.geo.ts = Date.now();
+      state.geo.manual = false;
+      syncGeoUI();
+      geoSetToast('已定位当前位置（仅本机显示）');
+      flyToGeo();
+    };
+    const err = e => {
+      if (done || id !== geoReqId) return; done = true;
+      const code = e && e.code;
+      const st = code === 1 ? 'denied' : (code === 3 ? 'timeout' : 'unavailable');
+      const msg = st === 'denied' ? GEO_STATUS_TEXT.denied
+        : st === 'timeout' ? GEO_STATUS_TEXT.timeout : GEO_STATUS_TEXT.unavailable;
+      geoFail(st, msg);
+    };
+    try {
+      navigator.geolocation.getCurrentPosition(ok, err, {
+        enableHighAccuracy: true,
+        timeout: CFG.geoTimeout != null ? +CFG.geoTimeout : 10000,
+        maximumAge: CFG.geoMaxAge != null ? +CFG.geoMaxAge : 30000
+      });
+    } catch (_) { err({ code: 2 }); }
+  }, 0);
+}
+function startGeoPick() {
+  if (!geoEnabled() || state.geoOn === false) return;
+  if (state.geoPicking) return;
+  state.geoPicking = true;
+  document.body.classList.add('geo-picking');
+  try { canvas.style.cursor = 'crosshair'; } catch (_) {}
+  syncGeoUI();
+  geoSetToast('点击地图选择当前位置 · 按 Esc 取消');
+}
+function stopGeoPick() {
+  if (!state.geoPicking) return;
+  state.geoPicking = false;
+  document.body.classList.remove('geo-picking');
+  try { canvas.style.cursor = ''; } catch (_) {}
+  syncGeoUI();
+  if (state.geo.status !== 'ok') geoSetToast('');
+}
+function setGeoManual(lon, lat) {
+  if (!isFinite(lon) || !isFinite(lat)) return false;
+  geoReqId++;
+  state.geo.status = 'ok';
+  state.geo.lon = +lon; state.geo.lat = +lat;
+  state.geo.acc = null; state.geo.ts = Date.now(); state.geo.manual = true;
+  syncGeoUI();
+  geoSetToast('已手动选点（仅本机显示）');
+  return true;
+}
+function pickGeoAtScreen(cx, cy) {
+  let g = null;
+  try { g = geoAtScreen(cx, cy); } catch (_) {}
+  if (!g || g.lon == null || g.lat == null || !isFinite(g.lon) || !isFinite(g.lat)) {
+    geoSetToast('该位置无法选择，请点击地图范围'); return false;
+  }
+  return setGeoManual(g.lon, g.lat);
+}
+function setGeoOn(on) {
+  state.geoOn = !!on;
+  const cb = document.getElementById('lyGeo');
+  if (cb && cb.checked !== state.geoOn) cb.checked = state.geoOn;
+  if (!state.geoOn) {
+    if (state.geoPicking) stopGeoPick();
+    geoSetToast('');
+    const mark = document.getElementById('geoMark');
+    if (mark) mark.style.display = 'none';
+    const out = document.getElementById('geoOut');
+    if (out) out.classList.remove('on');
+  }
+  syncGeoUI();
+}
+function updateGeoLayer(w, h) {
+  const mark = document.getElementById('geoMark');
+  if (!mark) return;
+  const outEl = document.getElementById('geoOut');
+  const g = state.geo;
+  const show = geoEnabled() && state.geoOn !== false && g.status === 'ok' && g.lon != null && g.lat != null;
+  if (!show) {
+    if (mark.style.display !== 'none') mark.style.display = 'none';
+    if (outEl) outEl.classList.remove('on');
+    return;
+  }
+  const uv = uvOfLonLat(g.lon, g.lat);
+  const wp = worldOfUV(clamp(uv[0], 0, 1), clamp(uv[1], 0, 1));
+  wp.x = (uv[0] - 0.5) * MW; wp.y = (0.5 - uv[1]) * MH;
+  const s = screenOf({ x: wp.x, y: wp.y, z: wp.z * state.vex });
+  let out = false;
+  if (!isFinite(s.x) || !isFinite(s.y) || s.z >= 1 || s.x < 0 || s.y < 0 || s.x > w || s.y > h) out = true;
+  if (!out && (uv[0] < 0 || uv[0] > 1 || uv[1] < 0 || uv[1] > 1)) out = true;
+  if (!out && NATIONAL && state.maskOn) {
+    try { if (maskAt(uv[0], uv[1]) > 0.5) out = true; } catch (_) {}
+  }
+  if (mark.style.display !== 'block') { mark.style.display = 'block'; mark._dirty = true; }
+  mark.classList.toggle('out', out);
+  if (outEl) outEl.classList.toggle('on', out);
+  const lim = GEO_ACC_LIMIT();
+  const ringOn = g.acc != null && isFinite(g.acc) && g.acc <= lim;
+  mark.classList.toggle('has-ring', ringOn);
+  const ring = mark.querySelector('.geo-ring');
+  if (ring) {
+    if (ringOn) {
+      const ppk = h / (2 * Math.max(0.001, state.cur.dist) * Math.tan(45 * Math.PI / 360));
+      const rpx = Math.max(6, (g.acc / 1000) * ppk);
+      ring.style.width = (rpx * 2) + 'px';
+      ring.style.height = (rpx * 2) + 'px';
+      ring.style.display = 'block';
+    } else {
+      ring.style.display = 'none';
+    }
+  }
+  if (!mark.__skInit) { mark.__skInit = true; mark.__skRot = ''; }
+  placeLabel(mark, s.x, s.y);
+}
+function initGeoUI() {
+  const en = geoEnabled();
+  const btn = document.getElementById('geoBtn');
+  const row = document.getElementById('lyGeoRow');
+  const cb = document.getElementById('lyGeo');
+  if (btn) btn.style.display = en ? '' : 'none';
+  if (row) row.style.display = en ? '' : 'none';
+  if (cb) {
+    cb.checked = state.geoOn !== false;
+    cb.addEventListener('change', () => setGeoOn(cb.checked));
+  }
+  if (btn) {
+    btn.addEventListener('click', () => {
+      if (!geoEnabled() || state.geoOn === false) return;
+      const s = state.geo.status;
+      if (s === 'denied' || s === 'unavailable' || s === 'timeout') {
+        if (state.geoPicking) stopGeoPick(); else startGeoPick();
+      } else {
+        if (state.geoPicking) { stopGeoPick(); return; }
+        geoLocate();
+      }
+    });
+  }
+  const mark = document.getElementById('geoMark');
+  if (mark) {
+    mark.__skInit = true; mark.__skRot = '';
+    mark.addEventListener('click', e => { e.stopPropagation(); flyToGeo(); });
+    mark.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flyToGeo(); }
+    });
+  }
+  if (en && (!geoProbe() || !geoContextOk())) {
+    const msg = !geoProbe()
+      ? '当前浏览器不支持设备定位 · 点击「手动选点」在地图上选择当前位置'
+      : '桌面版不提供设备定位 · 点击「手动选点」在地图上选择当前位置';
+    geoFail('unavailable', msg);
+  } else {
+    syncGeoUI();
+  }
 }
 
 /* ---------- 渲染循环 ---------- */
@@ -5384,6 +5651,7 @@ function tick() {
   drawRoadLabels(w, h);
   drawRailLabels(w, h);
   drawSouthSeaInset();                  // N22：右下角南海诸岛插图（全国总览时显示）
+  updateGeoLayer(w, h);                 // N47：设备定位标记（每帧屏幕投影 + 越界变暗）
   renderer.render(scene, camera);
 }
 /* ---------- r92 需求 1：景区重复 —— 同屏同名 / 近名标签只保留一个 ----------
@@ -5809,6 +6077,58 @@ async function boot() {
       insetBox: () => ({ lon0: INSET_BB[0], lat0: INSET_BB[1], lon1: INSET_BB[2], lat1: INSET_BB[3] })
     },
     geoAtScreen,
+    // N47：设备定位（当前位置）—— 探针 / 验收接口
+    geo: {
+      state: () => ({
+        status: state.geo.status, lon: state.geo.lon, lat: state.geo.lat, acc: state.geo.acc,
+        ts: state.geo.ts, manual: !!state.geo.manual, enabled: geoEnabled(),
+        on: state.geoOn !== false, picking: !!state.geoPicking
+      }),
+      enabled: () => geoEnabled(),
+      probe: () => geoProbe(),
+      contextOk: () => geoContextOk(),
+      accLimit: () => GEO_ACC_LIMIT(),
+      flyDist: () => GEO_FLY_DIST(),
+      locate: () => geoLocate(),
+      startPick: () => startGeoPick(),
+      cancel: () => stopGeoPick(),
+      pickAt: (x, y) => pickGeoAtScreen(x, y),
+      on: v => setGeoOn(v),
+      fly: () => flyToGeo(),
+      mark: () => {
+        const m = document.getElementById('geoMark');
+        const out = document.getElementById('geoOut');
+        const toast = document.getElementById('geoToast');
+        const b = document.getElementById('geoBtn');
+        if (!m) return null;
+        const dot = m.querySelector('.geo-dot');
+        const halo = m.querySelector('.geo-halo');
+        const ring = m.querySelector('.geo-ring');
+        const lbl = m.querySelector('.geo-lbl');
+        const r = m.getBoundingClientRect();
+        const rr = ring ? ring.getBoundingClientRect() : null;
+        const cs = dot ? getComputedStyle(dot) : null;
+        const ch = halo ? getComputedStyle(halo) : null;
+        return {
+          shown: m.style.display === 'block',
+          out: m.classList.contains('out'),
+          x: r.left, y: r.top,
+          opacity: getComputedStyle(m).opacity,
+          ringShown: m.classList.contains('has-ring') && !!rr && rr.width > 0,
+          ringW: rr ? rr.width : 0,
+          dotBg: cs ? cs.backgroundColor : '', dotBorder: cs ? cs.borderColor : '',
+          haloBg: ch ? ch.backgroundColor : '',
+          labelText: lbl ? (lbl.textContent || '').trim() : '',
+          outShown: !!(out && out.classList.contains('on')),
+          outText: out ? (out.textContent || '').trim() : '',
+          toastShown: !!(toast && toast.classList.contains('on')),
+          toastText: toast ? (toast.textContent || '').trim() : '',
+          btnText: b ? (b.textContent || '').trim() : '',
+          btnTitle: b ? (b.getAttribute('title') || '') : '',
+          btnShown: !!(b && b.style.display !== 'none')
+        };
+      }
+    },
     isOverview: () => !!state.overview,
     maskMix: () => uni.uMaskMix.value,
     camTweening: () => !!camTween,

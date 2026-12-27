@@ -13,6 +13,13 @@
   <canvas id="geo"></canvas>
   <canvas id="southSeaInset" title="南海诸岛（点击查看海南 / 南海诸岛视图）" style="display:none"></canvas>
   <div id="labels"></div>
+  <div id="geoLayer">
+    <div id="geoMark" role="button" tabindex="0" title="当前位置（点击飞回）" aria-label="当前位置，点击飞回">
+      <span class="geo-halo"></span><span class="geo-ring"></span><span class="geo-dot"></span><span class="geo-lbl">当前位置</span>
+    </div>
+    <div id="geoOut">当前位置不在当前视图范围内</div>
+  </div>
+  <div id="geoToast" role="status" aria-live="polite"></div>
 
   <div id="topbar">
     <div class="brand"><b id="brandTitle">{{BRAND}}</b><select id="regionSel" class="region-sel" title="切换区域视图（相机定位 + 区域遮罩）" style="display:none"></select><span id="stat">加载中…</span></div>
@@ -23,6 +30,7 @@
     <button class="tbtn" id="viewAll" title="回到当前区域 / 省份视图的全景视角（相机飞回该视图默认取景；全国视图下为全国总览）">全景</button>
     <button class="tbtn" id="viewSH" title="{{VIEW_CITY_TITLE}}">{{VIEW_CITY_LABEL}}</button>
     <button class="tbtn" id="topBtn" title="正俯视（垂直向下看，去掉看图角度）/ 再点一次恢复原视角"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v8.5"/><path d="M8.6 8.6 12 12l3.4-3.4"/><path d="M4 17h16"/></svg>俯视</button>
+    <button class="tbtn" id="geoBtn" title="定位当前位置（仅在本机计算与显示，不上传）" aria-label="定位当前位置"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.2"/><circle cx="12" cy="12" r="1.4"/><path d="M12 2.5v3.3M12 18.2v3.3M2.5 12h3.3M18.2 12h3.3"/></svg>定位</button>
     <button class="tbtn" id="roadBtn" title="显示 / 隐藏公路网图层（高速 / 国道 / 省道 / 县道）"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 20 9.5 4"/><path d="M14.5 20 19.5 4"/><path d="M2.5 12.5h19"/></svg>公路网</button>
     <button class="tbtn" id="railBtn" title="显示 / 隐藏铁路网图层（普速铁路 / 高速铁路）"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16"/><path d="M17 4v16"/><path d="M7 9h10"/><path d="M7 15h10"/></svg>铁路网</button>
     <div class="seg topseg" id="baseSeg" title="底图模式：地图（矢量渲染的无路无字底图）/ 卫星（Esri 卫星影像）/ 手绘（暖色羊皮纸地形 · 墨线描边 · 手绘风路网）">
@@ -85,6 +93,7 @@
     <label class="ly-row" id="lyTrailRow" style="display:none"><input type="checkbox" id="lyTrail" checked><i class="lg-bar" style="height:5px;background:linear-gradient(to bottom,#0b6b3a 0,#0b6b3a 30%,#8dffb4 30%,#8dffb4 70%,#0b6b3a 70%,#0b6b3a 100%)"></i><span>徒步路线（麦理浩径 · 10 段 100 km）</span></label>
     <label class="ly-row"><input type="checkbox" id="lyWaterName" checked><span>{{HINTS_WATER}}</span></label>
     <label class="ly-row"><input type="checkbox" id="lyPeakName" checked><span>{{HINTS_PEAK}}</span></label>
+    <label class="ly-row" id="lyGeoRow"><input type="checkbox" id="lyGeo" checked><span>当前位置（仅本机定位，不上传）</span></label>
     <h5 style="margin-top:11px">图钉层级（高度与颜色）</h5>
     {{LEGEND_TIERS}}
     <h5 style="margin-top:11px">景区等级（A 级旅游景区）</h5>
@@ -115,7 +124,7 @@
 
   <div id="loading"><div class="spin"></div><p>正在生成 3D 地形与景点数据…</p></div>
 
-  <div id="mapNote" title="点击查看地图内容说明与数据来源">地图示意图（非测绘地图）· 个人旅行规划参考 · 点击查看来源与免责说明</div>
+  <div id="mapNote" title="点击查看地图内容说明与数据来源">地图示意图（非测绘地图）· 个人旅行规划参考 · 定位仅在本机计算与显示，不上传、不留存 · 点击查看来源与免责说明</div>
 
   <div id="about" style="position:absolute;inset:0;background:rgba(4,10,18,.82);backdrop-filter:blur(8px);z-index:70;display:none;align-items:center;justify-content:center;padding:28px">
     <div style="max-width:720px;width:100%;max-height:86vh;display:flex;flex-direction:column;background:var(--panel2);border:1px solid var(--line);border-radius:16px;line-height:1.8;font-size:13px;box-shadow:0 20px 60px rgba(0,0,0,.55)">
@@ -126,6 +135,9 @@
         {{ABOUT_HTML}}
         <div style="border-top:1px dashed rgba(255,255,255,.14);margin:14px 0;padding-top:12px;color:rgba(255,255,255,.72);font-size:12px;line-height:1.85">
           <b style="color:rgba(255,255,255,.9)">地图内容说明：</b>本页为个人非营利的旅行规划示意地图，基于公开地理数据在浏览器内实时三维渲染，不是测绘成果，也不作为行政、边界或导航依据。底图、行政区划、地名、路网、景区等级等来自 OpenStreetMap / OpenFreeMap、阿里云 DataV GeoAtlas、Esri World Imagery、AWS Terrain Tiles、文化和旅游部公开名录等公开来源，可能存在更新滞后或误差；如与官方发布或实地不符，以官方为准。地图边界为示意简化表示，不作为主权与边界主张的依据。本站未取得测绘资质，本图未报送地图审核、无审图号；如用于出版、新闻传播或经营性用途，请改用自然资源部标准地图服务（bzdt.ch.mnr.gov.cn）发布的经审核标准地图或其审图号版本，并遵守相关地图管理法律法规。手绘视图为风格化示意图（暖色纸感 + 墨线描边），其边界、地名与色带均为示意，不代表任何标准画法或高程数据。
+        </div>
+        <div id="aboutGeo" style="border-top:1px dashed rgba(255,255,255,.14);margin:14px 0 0;padding-top:12px;color:rgba(255,255,255,.72);font-size:12px;line-height:1.85">
+          <b style="color:rgba(255,255,255,.9)">设备定位（当前位置）：</b>点击顶栏「定位」后，浏览器会请求一次定位权限；坐标只在本机浏览器内计算与显示，不上传、不留存、不写入日志或本地存储。定位使用 WGS84 坐标系，与国内在线地图（GCJ-02 等）叠合时可能有数百米偏移；精度圈仅在精度优于 300 m 时绘制。浏览器拒绝授权、超时或不支持定位时，可点击「手动选点」在地图上选择当前位置；桌面版（非安全上下文）不提供设备定位，自动转为手动选点。
         </div>
       </div>
       <div style="padding:14px 28px 18px;border-top:1px solid rgba(255,255,255,.08);flex:none">

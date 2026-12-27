@@ -417,3 +417,30 @@ body.sketch-mode .lv1{background:#d8ccb2;color:#3a2412}
       DOM 顺序（图标 → 徽标 → 名称）、同行垂直居中、间距 2~12px 全部不变 ⇒ n36 的 C1~C5 判据不破。 */
 .lbl.hascr .lv{background:transparent;color:#f5c451;border:1px solid rgba(245,196,81,.45)}
 body.sketch-mode .lbl.hascr .lv{color:#8a4a12;border-color:rgba(138,74,18,.45)}
+/* ================= N47：设备定位（当前位置 · 仅本机 · 不上传、不留存） ================= */
+#geoLayer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:11}
+#geoMark{position:absolute;left:0;top:0;width:0;height:0;display:none;overflow:visible;pointer-events:auto;cursor:pointer;transition:opacity var(--dur)}
+#geoMark .geo-dot,#geoMark .geo-ring,#geoMark .geo-halo,#geoMark .geo-lbl{position:absolute;left:0;top:0;pointer-events:none}
+#geoMark .geo-dot,#geoMark .geo-halo,#geoMark .geo-lbl{pointer-events:auto;cursor:pointer}
+#geoMark .geo-halo{width:34px;height:34px;border-radius:50%;background:rgba(244,162,97,.18);transform:translate(-50%,-50%)}
+#geoMark .geo-ring{width:0;height:0;border-radius:50%;border:1.5px solid rgba(244,162,97,.78);background:rgba(244,162,97,.08);transform:translate(-50%,-50%);display:none}
+#geoMark .geo-dot{width:14px;height:14px;border-radius:50%;background:#f4a261;border:2px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.35),0 1px 4px rgba(0,0,0,.5);transform:translate(-50%,-50%)}
+#geoMark.has-ring .geo-ring{display:block}
+#geoMark .geo-lbl{white-space:nowrap;font-size:12px;line-height:1;padding:3px 6px;border-radius:4px;color:#fff;background:rgba(10,20,32,.78);transform:translate(-50%,calc(-100% - 14px))}
+#geoMark.out{opacity:.38}
+#geoMark.out .geo-lbl{display:none}
+#geoMark:focus-visible .geo-dot{outline:2px solid var(--focus);outline-offset:3px}
+body.sketch-mode #geoMark .geo-dot{background:#3a2412;border-color:rgba(250,240,214,.92)}
+body.sketch-mode #geoMark .geo-halo{background:rgba(250,240,214,.92)}
+body.sketch-mode #geoMark .geo-ring{border-color:rgba(58,36,18,.72);background:rgba(58,36,18,.06)}
+body.sketch-mode #geoMark .geo-lbl{color:#3a2412;background:rgba(250,240,214,.92);border-radius:8px 5px 9px 4px / 5px 8px 4px 7px}
+#geoOut{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:none;padding:5px 12px;border-radius:14px;font-size:12px;line-height:1.2;color:#fff;background:rgba(10,20,32,.84);border:1px solid rgba(255,255,255,.14);pointer-events:none;white-space:nowrap}
+#geoOut.on{display:block}
+#geoToast{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);display:none;z-index:40;padding:7px 14px;border-radius:16px;font-size:12px;line-height:1.2;color:#fff;background:rgba(10,20,32,.9);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 18px rgba(0,0,0,.4);pointer-events:none;white-space:nowrap}
+#geoToast.on{display:block}
+#geoBtn.busy{opacity:.72}
+#geoBtn.manual{border-color:var(--a);color:#ffd7b0}
+body.geo-picking canvas#gl{cursor:crosshair!important}
+body.geo-picking #labels .lbl,body.geo-picking #geoMark,body.geo-picking #geoMark *{pointer-events:none!important}
+body.sketch-mode #geoOut{color:#3a2412;background:rgba(250,240,214,.95);border-color:rgba(58,36,18,.25)}
+body.sketch-mode #geoToast{color:#3a2412;background:rgba(250,240,214,.96);border-color:rgba(58,36,18,.25)}

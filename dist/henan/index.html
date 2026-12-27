@@ -424,6 +424,33 @@ body.sketch-mode .lv1{background:#d8ccb2;color:#3a2412}
       DOM 顺序（图标 → 徽标 → 名称）、同行垂直居中、间距 2~12px 全部不变 ⇒ n36 的 C1~C5 判据不破。 */
 .lbl.hascr .lv{background:transparent;color:#f5c451;border:1px solid rgba(245,196,81,.45)}
 body.sketch-mode .lbl.hascr .lv{color:#8a4a12;border-color:rgba(138,74,18,.45)}
+/* ================= N47：设备定位（当前位置 · 仅本机 · 不上传、不留存） ================= */
+#geoLayer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:11}
+#geoMark{position:absolute;left:0;top:0;width:0;height:0;display:none;overflow:visible;pointer-events:auto;cursor:pointer;transition:opacity var(--dur)}
+#geoMark .geo-dot,#geoMark .geo-ring,#geoMark .geo-halo,#geoMark .geo-lbl{position:absolute;left:0;top:0;pointer-events:none}
+#geoMark .geo-dot,#geoMark .geo-halo,#geoMark .geo-lbl{pointer-events:auto;cursor:pointer}
+#geoMark .geo-halo{width:34px;height:34px;border-radius:50%;background:rgba(244,162,97,.18);transform:translate(-50%,-50%)}
+#geoMark .geo-ring{width:0;height:0;border-radius:50%;border:1.5px solid rgba(244,162,97,.78);background:rgba(244,162,97,.08);transform:translate(-50%,-50%);display:none}
+#geoMark .geo-dot{width:14px;height:14px;border-radius:50%;background:#f4a261;border:2px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.35),0 1px 4px rgba(0,0,0,.5);transform:translate(-50%,-50%)}
+#geoMark.has-ring .geo-ring{display:block}
+#geoMark .geo-lbl{white-space:nowrap;font-size:12px;line-height:1;padding:3px 6px;border-radius:4px;color:#fff;background:rgba(10,20,32,.78);transform:translate(-50%,calc(-100% - 14px))}
+#geoMark.out{opacity:.38}
+#geoMark.out .geo-lbl{display:none}
+#geoMark:focus-visible .geo-dot{outline:2px solid var(--focus);outline-offset:3px}
+body.sketch-mode #geoMark .geo-dot{background:#3a2412;border-color:rgba(250,240,214,.92)}
+body.sketch-mode #geoMark .geo-halo{background:rgba(250,240,214,.92)}
+body.sketch-mode #geoMark .geo-ring{border-color:rgba(58,36,18,.72);background:rgba(58,36,18,.06)}
+body.sketch-mode #geoMark .geo-lbl{color:#3a2412;background:rgba(250,240,214,.92);border-radius:8px 5px 9px 4px / 5px 8px 4px 7px}
+#geoOut{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:none;padding:5px 12px;border-radius:14px;font-size:12px;line-height:1.2;color:#fff;background:rgba(10,20,32,.84);border:1px solid rgba(255,255,255,.14);pointer-events:none;white-space:nowrap}
+#geoOut.on{display:block}
+#geoToast{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);display:none;z-index:40;padding:7px 14px;border-radius:16px;font-size:12px;line-height:1.2;color:#fff;background:rgba(10,20,32,.9);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 18px rgba(0,0,0,.4);pointer-events:none;white-space:nowrap}
+#geoToast.on{display:block}
+#geoBtn.busy{opacity:.72}
+#geoBtn.manual{border-color:var(--a);color:#ffd7b0}
+body.geo-picking canvas#gl{cursor:crosshair!important}
+body.geo-picking #labels .lbl,body.geo-picking #geoMark,body.geo-picking #geoMark *{pointer-events:none!important}
+body.sketch-mode #geoOut{color:#3a2412;background:rgba(250,240,214,.95);border-color:rgba(58,36,18,.25)}
+body.sketch-mode #geoToast{color:#3a2412;background:rgba(250,240,214,.96);border-color:rgba(58,36,18,.25)}
 </style>
 </head>
 <body>
@@ -432,6 +459,13 @@ body.sketch-mode .lbl.hascr .lv{color:#8a4a12;border-color:rgba(138,74,18,.45)}
   <canvas id="geo"></canvas>
   <canvas id="southSeaInset" title="南海诸岛（点击查看海南 / 南海诸岛视图）" style="display:none"></canvas>
   <div id="labels"></div>
+  <div id="geoLayer">
+    <div id="geoMark" role="button" tabindex="0" title="当前位置（点击飞回）" aria-label="当前位置，点击飞回">
+      <span class="geo-halo"></span><span class="geo-ring"></span><span class="geo-dot"></span><span class="geo-lbl">当前位置</span>
+    </div>
+    <div id="geoOut">当前位置不在当前视图范围内</div>
+  </div>
+  <div id="geoToast" role="status" aria-live="polite"></div>
 
   <div id="topbar">
     <div class="brand"><b id="brandTitle">河南 · 3D 旅行地图</b><select id="regionSel" class="region-sel" title="切换区域视图（相机定位 + 区域遮罩）" style="display:none"></select><span id="stat">加载中…</span></div>
@@ -442,6 +476,7 @@ body.sketch-mode .lbl.hascr .lv{color:#8a4a12;border-color:rgba(138,74,18,.45)}
     <button class="tbtn" id="viewAll" title="回到当前区域 / 省份视图的全景视角（相机飞回该视图默认取景；全国视图下为全国总览）">全景</button>
     <button class="tbtn" id="viewSH" title="回到郑州市区全景（相机飞回默认取景）">郑州市区</button>
     <button class="tbtn" id="topBtn" title="正俯视（垂直向下看，去掉看图角度）/ 再点一次恢复原视角"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v8.5"/><path d="M8.6 8.6 12 12l3.4-3.4"/><path d="M4 17h16"/></svg>俯视</button>
+    <button class="tbtn" id="geoBtn" title="定位当前位置（仅在本机计算与显示，不上传）" aria-label="定位当前位置"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.2"/><circle cx="12" cy="12" r="1.4"/><path d="M12 2.5v3.3M12 18.2v3.3M2.5 12h3.3M18.2 12h3.3"/></svg>定位</button>
     <button class="tbtn" id="roadBtn" title="显示 / 隐藏公路网图层（高速 / 国道 / 省道 / 县道）"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 20 9.5 4"/><path d="M14.5 20 19.5 4"/><path d="M2.5 12.5h19"/></svg>公路网</button>
     <button class="tbtn" id="railBtn" title="显示 / 隐藏铁路网图层（普速铁路 / 高速铁路）"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16"/><path d="M17 4v16"/><path d="M7 9h10"/><path d="M7 15h10"/></svg>铁路网</button>
     <div class="seg topseg" id="baseSeg" title="底图模式：地图（矢量渲染的无路无字底图）/ 卫星（Esri 卫星影像）/ 手绘（暖色羊皮纸地形 · 墨线描边 · 手绘风路网）">
@@ -507,6 +542,7 @@ body.sketch-mode .lbl.hascr .lv{color:#8a4a12;border-color:rgba(138,74,18,.45)}
     <label class="ly-row" id="lyTrailRow" style="display:none"><input type="checkbox" id="lyTrail" checked><i class="lg-bar" style="height:5px;background:linear-gradient(to bottom,#0b6b3a 0,#0b6b3a 30%,#8dffb4 30%,#8dffb4 70%,#0b6b3a 70%,#0b6b3a 100%)"></i><span>徒步路线（麦理浩径 · 10 段 100 km）</span></label>
     <label class="ly-row"><input type="checkbox" id="lyWaterName" checked><span>水系名称（标签图层：黄河 / 淮河 等湖泊与河流名称，与山峰名同级）</span></label>
     <label class="ly-row"><input type="checkbox" id="lyPeakName" checked><span>山名标签（标签图层：嵩山 / 太行山 / 伏牛山 等山系，及老君山 / 白云山 等山岳景区名）</span></label>
+    <label class="ly-row" id="lyGeoRow"><input type="checkbox" id="lyGeo" checked><span>当前位置（仅本机定位，不上传）</span></label>
     <h5 style="margin-top:11px">图钉层级（高度与颜色）</h5>
     <div class="lg-row"><span class="lg-bar" style="background:#f4a261"></span>近程 · ≤1h · 图钉最高</div>
     <div class="lg-row"><span class="lg-bar" style="background:#2a9d8f"></span>中程 · 1–2h</div>
@@ -540,7 +576,7 @@ body.sketch-mode .lbl.hascr .lv{color:#8a4a12;border-color:rgba(138,74,18,.45)}
 
   <div id="loading"><div class="spin"></div><p>正在生成 3D 地形与景点数据…</p></div>
 
-  <div id="mapNote" title="点击查看地图内容说明与数据来源">地图示意图（非测绘地图）· 个人旅行规划参考 · 点击查看来源与免责说明</div>
+  <div id="mapNote" title="点击查看地图内容说明与数据来源">地图示意图（非测绘地图）· 个人旅行规划参考 · 定位仅在本机计算与显示，不上传、不留存 · 点击查看来源与免责说明</div>
 
   <div id="about" style="position:absolute;inset:0;background:rgba(4,10,18,.82);backdrop-filter:blur(8px);z-index:70;display:none;align-items:center;justify-content:center;padding:28px">
     <div style="max-width:720px;width:100%;max-height:86vh;display:flex;flex-direction:column;background:var(--panel2);border:1px solid var(--line);border-radius:16px;line-height:1.8;font-size:13px;box-shadow:0 20px 60px rgba(0,0,0,.55)">
@@ -558,6 +594,9 @@ body.sketch-mode .lbl.hascr .lv{color:#8a4a12;border-color:rgba(138,74,18,.45)}
       <p><b>交互</b>：纯前端单文件实现（WebGL 地形 + DOM 标签），无外部依赖，离线可双击打开。</p>
         <div style="border-top:1px dashed rgba(255,255,255,.14);margin:14px 0;padding-top:12px;color:rgba(255,255,255,.72);font-size:12px;line-height:1.85">
           <b style="color:rgba(255,255,255,.9)">地图内容说明：</b>本页为个人非营利的旅行规划示意地图，基于公开地理数据在浏览器内实时三维渲染，不是测绘成果，也不作为行政、边界或导航依据。底图、行政区划、地名、路网、景区等级等来自 OpenStreetMap / OpenFreeMap、阿里云 DataV GeoAtlas、Esri World Imagery、AWS Terrain Tiles、文化和旅游部公开名录等公开来源，可能存在更新滞后或误差；如与官方发布或实地不符，以官方为准。地图边界为示意简化表示，不作为主权与边界主张的依据。本站未取得测绘资质，本图未报送地图审核、无审图号；如用于出版、新闻传播或经营性用途，请改用自然资源部标准地图服务（bzdt.ch.mnr.gov.cn）发布的经审核标准地图或其审图号版本，并遵守相关地图管理法律法规。手绘视图为风格化示意图（暖色纸感 + 墨线描边），其边界、地名与色带均为示意，不代表任何标准画法或高程数据。
+        </div>
+        <div id="aboutGeo" style="border-top:1px dashed rgba(255,255,255,.14);margin:14px 0 0;padding-top:12px;color:rgba(255,255,255,.72);font-size:12px;line-height:1.85">
+          <b style="color:rgba(255,255,255,.9)">设备定位（当前位置）：</b>点击顶栏「定位」后，浏览器会请求一次定位权限；坐标只在本机浏览器内计算与显示，不上传、不留存、不写入日志或本地存储。定位使用 WGS84 坐标系，与国内在线地图（GCJ-02 等）叠合时可能有数百米偏移；精度圈仅在精度优于 300 m 时绘制。浏览器拒绝授权、超时或不支持定位时，可点击「手动选点」在地图上选择当前位置；桌面版（非安全上下文）不提供设备定位，自动转为手动选点。
         </div>
       </div>
       <div style="padding:14px 28px 18px;border-top:1px solid rgba(255,255,255,.08);flex:none">
@@ -617,7 +656,9 @@ const CFG = Object.assign({
   rangeGate: [0, 1e9, 3200, 1500], peakLabelGate: 3000,
   // N3 水系层：waterGate[rank] = 该等级水系名称可见的最大镜头距离（0 地标级常显 / 1 省级 / 2 地方级）
   waterGate: [1e9, 3600, 1500],
-  statSuffix: ''
+  statSuffix: '',
+  // N47：设备定位（当前位置）—— 仅本机计算显示，不上传、不留存；geoEnabled:false 一键回滚
+  geoEnabled: true, geoAccLimit: 300, geoFlyDist: 2.5, geoTimeout: 10000, geoMaxAge: 30000
 }, window.__CFG || {});
 /* 海拔分档设色（GLSL 片段：8 档色带由 CFG.elevBaseColor + CFG.elevBands 生成，阈值与色值按区域配置） */
 const HYPO_GLSL = (function () {
@@ -884,7 +925,12 @@ const state = {
   // 2026-12-17：等级筛选（只看 5A / 只看 4A…）与列表分片加载
   lvFilter: { '5A': true, '4A': true, '3A': true, '2A': true, '1A': true, '无': true },
   viewFilter: null,      // 全国模式：当前区域视图的景点过滤条件（N1 起生效）
-  listLimit: 150
+  listLimit: 150,
+  // N47：设备定位（当前位置）—— 状态机 / 图层开关 / 手动选点
+  geoEnabled: CFG.geoEnabled !== false,
+  geoOn: true,
+  geoPicking: false,
+  geo: { status: 'idle', lon: null, lat: null, acc: null, ts: 0, manual: false }
 };
 state.cur = Object.assign({}, state.cam);
 state.cur.dist = state.cam.dist;
@@ -4811,6 +4857,7 @@ function onCanvasPointerDown(e) {
 canvas.addEventListener('pointerdown', e => { dragStartOnLabel = false; onCanvasPointerDown(e); });
 canvas.addEventListener('pointermove', e => {
   if (!dragging) {
+    if (state.geoPicking) { state.hoverUnit = null; state.hoverCity = null; canvas.style.cursor = 'crosshair'; return; }
     const p = pick(e.clientX, e.clientY);
     let pu = null, hc = null;
     if (!p && NATIONAL) {
@@ -4860,7 +4907,8 @@ function endDrag(e) {
   if (dragging) {
     const p = pick(e.clientX, e.clientY);
     if (moved < 6) {
-      if (dragStartLabel != null) selectSpot(dragStartLabel, true);   // 在标签上单击 ⇒ 选中该景点
+      if (state.geoPicking && e) { pickGeoAtScreen(e.clientX, e.clientY); stopGeoPick(); }   // N47：手动选点
+      else if (dragStartLabel != null) selectSpot(dragStartLabel, true);   // 在标签上单击 ⇒ 选中该景点
       else if (p) selectSpot(p.spot.id, true);
       else if (NATIONAL && state.overview && e) {
         // R1：全国概览点击省份 / 区域 ⇒ 进入该区域地图（相机 + 遮罩 + 标题一起切）
@@ -5380,7 +5428,10 @@ function bindUI() {
     if (e.code === 'Space') { e.preventDefault(); toggleTour(); }
     else if (e.code === 'ArrowRight') step(1);
     else if (e.code === 'ArrowLeft') step(-1);
-    else if (e.code === 'Escape') detail.classList.add('hidden');
+    else if (e.code === 'Escape') {
+      if (state.geoPicking) { stopGeoPick(); return; }      // N47：Esc 先取消手动选点
+      detail.classList.add('hidden');
+    }
   });
   const roadBtn = document.getElementById('roadBtn');
   if (roadBtn) {
@@ -5460,6 +5511,8 @@ function bindUI() {
       if (wcb) { wcb.checked = true; setWaterName(true); }
       const pcb = document.getElementById('lyPeakName');
       if (pcb) { pcb.checked = true; setPeakName(true); }
+      const gcb = document.getElementById('lyGeo');                   // N47：当前位置图层
+      if (gcb) { gcb.checked = true; setGeoOn(true); }
       // N11：铁路图层全开（内部会按需懒加载 rail.js）；N14：铁路名称标注
       setRail(true);
       setRailName(true);
@@ -5474,6 +5527,259 @@ function bindUI() {
     });
   }
   window.addEventListener('resize', onResize);
+  initGeoUI();                          // N47：设备定位（当前位置）控件与初始探测
+}
+
+/* ---------- N47：设备定位（当前位置 · 仅本机 · 不上传、不留存） ---------- */
+const GEO_ICO_SVG = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.2"/><circle cx="12" cy="12" r="1.4"/><path d="M12 2.5v3.3M12 18.2v3.3M2.5 12h3.3M18.2 12h3.3"/></svg>';
+const GEO_TITLE_DEFAULT = '定位当前位置（仅在本机计算与显示，不上传）';
+const GEO_TITLE_MANUAL = '手动选点：点击地图选择当前位置（按 Esc 取消）';
+const GEO_STATUS_TEXT = {
+  idle: '点击「定位」获取当前位置（仅在本机计算与显示，不上传）',
+  asking: '正在请求定位权限…',
+  locating: '正在定位…',
+  ok: '已定位当前位置（仅本机显示）',
+  denied: '定位权限被拒绝 · 点击「手动选点」在地图上选择当前位置',
+  unavailable: '定位不可用 · 点击「手动选点」在地图上选择当前位置',
+  timeout: '定位超时 · 点击「手动选点」在地图上选择当前位置'
+};
+let geoReqId = 0;
+
+function geoEnabled() { return CFG.geoEnabled !== false && state.geoEnabled !== false; }
+function GEO_ACC_LIMIT() { return CFG.geoAccLimit != null ? +CFG.geoAccLimit : 300; }
+function GEO_FLY_DIST() { return clamp(CFG.geoFlyDist != null ? +CFG.geoFlyDist : 2.5, DIST_MIN, DIST_MAX); }
+function geoProbe() {
+  try { return !!(navigator.geolocation && typeof navigator.geolocation.getCurrentPosition === 'function'); }
+  catch (_) { return false; }
+}
+function geoContextOk() {
+  try {
+    if (window.isSecureContext) return true;
+    const p = (location && location.protocol) || '';
+    if (p === 'file:' || p === 'https:') return true;
+    const h = (location && location.hostname) || '';
+    return h === 'localhost' || h === '127.0.0.1' || h === '[::1]';
+  } catch (_) { return false; }
+}
+function geoFail(status, msg) {
+  geoReqId++;
+  state.geo.status = status;
+  state.geo.lon = null; state.geo.lat = null; state.geo.acc = null; state.geo.ts = 0; state.geo.manual = false;
+  syncGeoUI();
+  geoSetToast(msg || GEO_STATUS_TEXT[status] || '定位失败 · 可手动选点');
+}
+function geoSetToast(txt) {
+  const el = document.getElementById('geoToast');
+  if (!el) return;
+  if (txt) { el.textContent = txt; el.classList.add('on'); }
+  else { el.textContent = ''; el.classList.remove('on'); }
+}
+function syncGeoUI() {
+  const b = document.getElementById('geoBtn');
+  if (!b) return;
+  const s = state.geo.status;
+  const busy = (s === 'asking' || s === 'locating');
+  const manual = (s === 'denied' || s === 'unavailable' || s === 'timeout');
+  b.classList.toggle('busy', busy);
+  b.classList.toggle('manual', manual);
+  b.classList.toggle('on', s === 'ok' && state.geoOn !== false);
+  b.setAttribute('aria-busy', busy ? 'true' : 'false');
+  b.innerHTML = GEO_ICO_SVG + (manual ? '手动选点' : (busy ? '定位中…' : '定位'));
+  const title = state.geoPicking ? '当前为手动选点：点击地图选择当前位置（按 Esc 取消）'
+    : manual ? GEO_TITLE_MANUAL : (busy ? '正在定位当前位置…' : GEO_TITLE_DEFAULT);
+  b.title = title; b.setAttribute('aria-label', title);
+}
+function flyToGeo() {
+  const g = state.geo;
+  if (!g || g.status !== 'ok' || g.lon == null || g.lat == null) return false;
+  const cam = state.cam;
+  // 只飞镜头（街道级距离），不切省/市视图；俯仰、水平角、俯视锁保持原样
+  cam.lon = g.lon; cam.lat = g.lat; cam.dist = GEO_FLY_DIST();
+  const dur = prefersReducedMotion() ? 1 : 1100;
+  camTween = { t0: performance.now(), dur,
+    from: { lon: state.cur.lon, lat: state.cur.lat, dist: state.cur.dist,
+            pitch: state.cur.pitch, bearing: state.cur.bearing } };
+  syncTopBtn();
+  return true;
+}
+function geoLocate() {
+  if (!geoEnabled() || state.geoOn === false) return;
+  if (state.geo.status === 'asking' || state.geo.status === 'locating') return;
+  if (!geoProbe()) { geoFail('unavailable', '当前浏览器不支持设备定位 · 点击「手动选点」在地图上选择当前位置'); return; }
+  if (!geoContextOk()) { geoFail('unavailable', '桌面版不提供设备定位 · 点击「手动选点」在地图上选择当前位置'); return; }
+  const id = ++geoReqId;
+  state.geo.status = 'asking';
+  state.geo.manual = false;
+  syncGeoUI();
+  geoSetToast(GEO_STATUS_TEXT.asking);
+  setTimeout(() => {
+    if (id !== geoReqId || state.geo.status !== 'asking') return;
+    state.geo.status = 'locating';
+    syncGeoUI();
+    geoSetToast(GEO_STATUS_TEXT.locating);
+    let done = false;
+    const ok = pos => {
+      if (done || id !== geoReqId) return; done = true;
+      const c = pos && pos.coords;
+      if (!c || !isFinite(c.longitude) || !isFinite(c.latitude)) {
+        geoFail('unavailable', '定位结果无效 · 点击「手动选点」在地图上选择当前位置'); return;
+      }
+      state.geo.status = 'ok';
+      state.geo.lon = +c.longitude; state.geo.lat = +c.latitude;
+      state.geo.acc = (c.accuracy != null && isFinite(c.accuracy)) ? +c.accuracy : null;
+      state.geo.ts = Date.now();
+      state.geo.manual = false;
+      syncGeoUI();
+      geoSetToast('已定位当前位置（仅本机显示）');
+      flyToGeo();
+    };
+    const err = e => {
+      if (done || id !== geoReqId) return; done = true;
+      const code = e && e.code;
+      const st = code === 1 ? 'denied' : (code === 3 ? 'timeout' : 'unavailable');
+      const msg = st === 'denied' ? GEO_STATUS_TEXT.denied
+        : st === 'timeout' ? GEO_STATUS_TEXT.timeout : GEO_STATUS_TEXT.unavailable;
+      geoFail(st, msg);
+    };
+    try {
+      navigator.geolocation.getCurrentPosition(ok, err, {
+        enableHighAccuracy: true,
+        timeout: CFG.geoTimeout != null ? +CFG.geoTimeout : 10000,
+        maximumAge: CFG.geoMaxAge != null ? +CFG.geoMaxAge : 30000
+      });
+    } catch (_) { err({ code: 2 }); }
+  }, 0);
+}
+function startGeoPick() {
+  if (!geoEnabled() || state.geoOn === false) return;
+  if (state.geoPicking) return;
+  state.geoPicking = true;
+  document.body.classList.add('geo-picking');
+  try { canvas.style.cursor = 'crosshair'; } catch (_) {}
+  syncGeoUI();
+  geoSetToast('点击地图选择当前位置 · 按 Esc 取消');
+}
+function stopGeoPick() {
+  if (!state.geoPicking) return;
+  state.geoPicking = false;
+  document.body.classList.remove('geo-picking');
+  try { canvas.style.cursor = ''; } catch (_) {}
+  syncGeoUI();
+  if (state.geo.status !== 'ok') geoSetToast('');
+}
+function setGeoManual(lon, lat) {
+  if (!isFinite(lon) || !isFinite(lat)) return false;
+  geoReqId++;
+  state.geo.status = 'ok';
+  state.geo.lon = +lon; state.geo.lat = +lat;
+  state.geo.acc = null; state.geo.ts = Date.now(); state.geo.manual = true;
+  syncGeoUI();
+  geoSetToast('已手动选点（仅本机显示）');
+  return true;
+}
+function pickGeoAtScreen(cx, cy) {
+  let g = null;
+  try { g = geoAtScreen(cx, cy); } catch (_) {}
+  if (!g || g.lon == null || g.lat == null || !isFinite(g.lon) || !isFinite(g.lat)) {
+    geoSetToast('该位置无法选择，请点击地图范围'); return false;
+  }
+  return setGeoManual(g.lon, g.lat);
+}
+function setGeoOn(on) {
+  state.geoOn = !!on;
+  const cb = document.getElementById('lyGeo');
+  if (cb && cb.checked !== state.geoOn) cb.checked = state.geoOn;
+  if (!state.geoOn) {
+    if (state.geoPicking) stopGeoPick();
+    geoSetToast('');
+    const mark = document.getElementById('geoMark');
+    if (mark) mark.style.display = 'none';
+    const out = document.getElementById('geoOut');
+    if (out) out.classList.remove('on');
+  }
+  syncGeoUI();
+}
+function updateGeoLayer(w, h) {
+  const mark = document.getElementById('geoMark');
+  if (!mark) return;
+  const outEl = document.getElementById('geoOut');
+  const g = state.geo;
+  const show = geoEnabled() && state.geoOn !== false && g.status === 'ok' && g.lon != null && g.lat != null;
+  if (!show) {
+    if (mark.style.display !== 'none') mark.style.display = 'none';
+    if (outEl) outEl.classList.remove('on');
+    return;
+  }
+  const uv = uvOfLonLat(g.lon, g.lat);
+  const wp = worldOfUV(clamp(uv[0], 0, 1), clamp(uv[1], 0, 1));
+  wp.x = (uv[0] - 0.5) * MW; wp.y = (0.5 - uv[1]) * MH;
+  const s = screenOf({ x: wp.x, y: wp.y, z: wp.z * state.vex });
+  let out = false;
+  if (!isFinite(s.x) || !isFinite(s.y) || s.z >= 1 || s.x < 0 || s.y < 0 || s.x > w || s.y > h) out = true;
+  if (!out && (uv[0] < 0 || uv[0] > 1 || uv[1] < 0 || uv[1] > 1)) out = true;
+  if (!out && NATIONAL && state.maskOn) {
+    try { if (maskAt(uv[0], uv[1]) > 0.5) out = true; } catch (_) {}
+  }
+  if (mark.style.display !== 'block') { mark.style.display = 'block'; mark._dirty = true; }
+  mark.classList.toggle('out', out);
+  if (outEl) outEl.classList.toggle('on', out);
+  const lim = GEO_ACC_LIMIT();
+  const ringOn = g.acc != null && isFinite(g.acc) && g.acc <= lim;
+  mark.classList.toggle('has-ring', ringOn);
+  const ring = mark.querySelector('.geo-ring');
+  if (ring) {
+    if (ringOn) {
+      const ppk = h / (2 * Math.max(0.001, state.cur.dist) * Math.tan(45 * Math.PI / 360));
+      const rpx = Math.max(6, (g.acc / 1000) * ppk);
+      ring.style.width = (rpx * 2) + 'px';
+      ring.style.height = (rpx * 2) + 'px';
+      ring.style.display = 'block';
+    } else {
+      ring.style.display = 'none';
+    }
+  }
+  if (!mark.__skInit) { mark.__skInit = true; mark.__skRot = ''; }
+  placeLabel(mark, s.x, s.y);
+}
+function initGeoUI() {
+  const en = geoEnabled();
+  const btn = document.getElementById('geoBtn');
+  const row = document.getElementById('lyGeoRow');
+  const cb = document.getElementById('lyGeo');
+  if (btn) btn.style.display = en ? '' : 'none';
+  if (row) row.style.display = en ? '' : 'none';
+  if (cb) {
+    cb.checked = state.geoOn !== false;
+    cb.addEventListener('change', () => setGeoOn(cb.checked));
+  }
+  if (btn) {
+    btn.addEventListener('click', () => {
+      if (!geoEnabled() || state.geoOn === false) return;
+      const s = state.geo.status;
+      if (s === 'denied' || s === 'unavailable' || s === 'timeout') {
+        if (state.geoPicking) stopGeoPick(); else startGeoPick();
+      } else {
+        if (state.geoPicking) { stopGeoPick(); return; }
+        geoLocate();
+      }
+    });
+  }
+  const mark = document.getElementById('geoMark');
+  if (mark) {
+    mark.__skInit = true; mark.__skRot = '';
+    mark.addEventListener('click', e => { e.stopPropagation(); flyToGeo(); });
+    mark.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flyToGeo(); }
+    });
+  }
+  if (en && (!geoProbe() || !geoContextOk())) {
+    const msg = !geoProbe()
+      ? '当前浏览器不支持设备定位 · 点击「手动选点」在地图上选择当前位置'
+      : '桌面版不提供设备定位 · 点击「手动选点」在地图上选择当前位置';
+    geoFail('unavailable', msg);
+  } else {
+    syncGeoUI();
+  }
 }
 
 /* ---------- 渲染循环 ---------- */
@@ -5981,6 +6287,7 @@ function tick() {
   drawRoadLabels(w, h);
   drawRailLabels(w, h);
   drawSouthSeaInset();                  // N22：右下角南海诸岛插图（全国总览时显示）
+  updateGeoLayer(w, h);                 // N47：设备定位标记（每帧屏幕投影 + 越界变暗）
   renderer.render(scene, camera);
 }
 /* ---------- r92 需求 1：景区重复 —— 同屏同名 / 近名标签只保留一个 ----------
@@ -6406,6 +6713,58 @@ async function boot() {
       insetBox: () => ({ lon0: INSET_BB[0], lat0: INSET_BB[1], lon1: INSET_BB[2], lat1: INSET_BB[3] })
     },
     geoAtScreen,
+    // N47：设备定位（当前位置）—— 探针 / 验收接口
+    geo: {
+      state: () => ({
+        status: state.geo.status, lon: state.geo.lon, lat: state.geo.lat, acc: state.geo.acc,
+        ts: state.geo.ts, manual: !!state.geo.manual, enabled: geoEnabled(),
+        on: state.geoOn !== false, picking: !!state.geoPicking
+      }),
+      enabled: () => geoEnabled(),
+      probe: () => geoProbe(),
+      contextOk: () => geoContextOk(),
+      accLimit: () => GEO_ACC_LIMIT(),
+      flyDist: () => GEO_FLY_DIST(),
+      locate: () => geoLocate(),
+      startPick: () => startGeoPick(),
+      cancel: () => stopGeoPick(),
+      pickAt: (x, y) => pickGeoAtScreen(x, y),
+      on: v => setGeoOn(v),
+      fly: () => flyToGeo(),
+      mark: () => {
+        const m = document.getElementById('geoMark');
+        const out = document.getElementById('geoOut');
+        const toast = document.getElementById('geoToast');
+        const b = document.getElementById('geoBtn');
+        if (!m) return null;
+        const dot = m.querySelector('.geo-dot');
+        const halo = m.querySelector('.geo-halo');
+        const ring = m.querySelector('.geo-ring');
+        const lbl = m.querySelector('.geo-lbl');
+        const r = m.getBoundingClientRect();
+        const rr = ring ? ring.getBoundingClientRect() : null;
+        const cs = dot ? getComputedStyle(dot) : null;
+        const ch = halo ? getComputedStyle(halo) : null;
+        return {
+          shown: m.style.display === 'block',
+          out: m.classList.contains('out'),
+          x: r.left, y: r.top,
+          opacity: getComputedStyle(m).opacity,
+          ringShown: m.classList.contains('has-ring') && !!rr && rr.width > 0,
+          ringW: rr ? rr.width : 0,
+          dotBg: cs ? cs.backgroundColor : '', dotBorder: cs ? cs.borderColor : '',
+          haloBg: ch ? ch.backgroundColor : '',
+          labelText: lbl ? (lbl.textContent || '').trim() : '',
+          outShown: !!(out && out.classList.contains('on')),
+          outText: out ? (out.textContent || '').trim() : '',
+          toastShown: !!(toast && toast.classList.contains('on')),
+          toastText: toast ? (toast.textContent || '').trim() : '',
+          btnText: b ? (b.textContent || '').trim() : '',
+          btnTitle: b ? (b.getAttribute('title') || '') : '',
+          btnShown: !!(b && b.style.display !== 'none')
+        };
+      }
+    },
     isOverview: () => !!state.overview,
     maskMix: () => uni.uMaskMix.value,
     camTweening: () => !!camTween,
