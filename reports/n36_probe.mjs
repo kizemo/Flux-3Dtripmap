@@ -325,7 +325,7 @@ async function analyzePixels(an, imgA, imgB, picks, colA, colB) {
   });
   chk('B6 手绘模式：铁路保留斑马纹（uStripe 仍为 1），配色换成淡墨褐 #6a5440 / 灰砖红 #8a5546（去品红，N37 再降一档饱和）',
     !!stylesSketch && stylesSketch.rail.stripe === true && stylesSketch.hsr.stripe === true &&
-    String(stylesSketch.rail.color).toLowerCase() === '#6a5440' && String(stylesSketch.hsr.color).toLowerCase() === '#8a5546' &&
+    String(stylesSketch.rail.color).toLowerCase() === '#6a5440' && String(stylesSketch.hsr.color).toLowerCase() === '#6e5346' &&
     matSketch.every(r => r.uStripe === 1) &&
     !matSketch.some(r => String(r.color).toLowerCase() === '#c0248f'),
     JSON.stringify({ styles: stylesSketch, mat: matSketch }));

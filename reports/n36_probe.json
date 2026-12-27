@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-25T16:41:03.422Z",
+  "at": "2026-12-27T06:15:35.181Z",
   "pass": 20,
   "fail": 0,
   "total": 20,
@@ -47,17 +47,17 @@
     {
       "id": "B4 像素级：铁路线上真的出现深浅相间的斑马纹（uStripe 开/关 两帧差异显著，且沿线跨过 ≥2 条色带）",
       "ok": true,
-      "msg": "diff=10986 picks=9 跨色带采样点=2 明细=[{\"x\":174,\"y\":666,\"trans\":0,\"dark\":0,\"light\":0},{\"x\":363,\"y\":168,\"trans\":0,\"dark\":0,\"light\":0},{\"x\":549,\"y\":138,\"trans\":0,\"dark\":1,\"light\":0},{\"x\":499,\"y\":852,\"trans\":0,\"dark\":0,\"light\":0},{\"x\":720,\"y\":238,\"trans\":6,\"dark\":8,\"light\":9},{\"x\":759,\"y\":824,\"trans\":0,\"dark\":0,\"light\":0}]"
+      "msg": "diff=10986 picks=9 跨色带采样点=2 明细=[{\"x\":174,\"y\":666,\"trans\":0,\"dark\":0,\"light\":0},{\"x\":363,\"y\":168,\"trans\":0,\"dark\":0,\"light\":0},{\"x\":549,\"y\":138,\"trans\":0,\"dark\":1,\"light\":3},{\"x\":499,\"y\":852,\"trans\":0,\"dark\":0,\"light\":0},{\"x\":720,\"y\":238,\"trans\":6,\"dark\":8,\"light\":9},{\"x\":759,\"y\":824,\"trans\":0,\"dark\":0,\"light\":0}]"
     },
     {
       "id": "B5 铁路图例色条为斑马纹（repeating-linear-gradient），公路图例色条不受影响",
       "ok": true,
-      "msg": "{\"rail\":[\"height:7px;background:repeating-linear-gradient(90deg,#6a5440 0 4px,#efe6d4 4px 8px)\",\"height:7px;background:repeating-linear-gradient(90deg,#8a5546 0 4px,#f2e3d6 4px 8px)\",\"height:7px;background:repeating-linear-gradient(90deg,#6a5440 0 4px,#efe6d4 4px 8px)\"],\"road\":[\"height:4px;background:#f2f6fa\",\"height:4px;background:#ffe066\"]}"
+      "msg": "{\"rail\":[\"height:7px;background:repeating-linear-gradient(90deg,#6a5440 0 4px,#cdbb9c 4px 8px)\",\"height:7px;background:repeating-linear-gradient(90deg,#6e5346 0 4px,#d6c4a6 4px 8px)\",\"height:7px;background:repeating-linear-gradient(90deg,#6a5440 0 4px,#cdbb9c 4px 8px)\"],\"road\":[\"height:4px;background:#f2f6fa\",\"height:4px;background:#ffe066\"]}"
     },
     {
       "id": "B6 手绘模式：铁路保留斑马纹（uStripe 仍为 1），配色换成淡墨褐 #6a5440 / 灰砖红 #8a5546（去品红，N37 再降一档饱和）",
       "ok": true,
-      "msg": "{\"styles\":{\"rail\":{\"color\":\"#6a5440\",\"color2\":\"#efe6d4\",\"w\":1.9,\"stripe\":true},\"hsr\":{\"color\":\"#8a5546\",\"color2\":\"#f2e3d6\",\"w\":2.3,\"stripe\":true}},\"mat\":[{\"cls\":\"rail\",\"uStripe\":1,\"color\":\"#6a5440\"},{\"cls\":\"hsr\",\"uStripe\":1,\"color\":\"#8a5546\"}]}"
+      "msg": "{\"styles\":{\"rail\":{\"color\":\"#6a5440\",\"color2\":\"#cdbb9c\",\"w\":1.9,\"stripe\":true},\"hsr\":{\"color\":\"#6e5346\",\"color2\":\"#d6c4a6\",\"w\":2.3,\"stripe\":true}},\"mat\":[{\"cls\":\"rail\",\"uStripe\":1,\"color\":\"#6a5440\"},{\"cls\":\"hsr\",\"uStripe\":1,\"color\":\"#6e5346\"}]}"
     },
     {
       "id": "C1 带手绘图标的景点标签上，5A 徽标重新可见（原来被 .hascr .lv{display:none} 隐藏）",

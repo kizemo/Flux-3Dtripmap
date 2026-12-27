@@ -70,9 +70,9 @@ function over(fg, bg) {
 }
 /* N37 新配色（手绘路网降饱和） */
 const SKETCH_NEW = {
-  motorway: '#4d3320', trunk: '#6b4a2b', primary: '#584033',
+  motorway: '#5c4838', trunk: '#78604a', primary: '#86705c',
   secondary: '#9c8768', tertiary: '#8a7659', minor: '#756045',
-  rail: '#6a5440', hsr: '#8a5546', trail: '#4a6350'
+  rail: '#6a5440', hsr: '#6e5346', trail: '#4a6350'
 };
 const MAP_KEEP = { motorway: '#ff4b3e', motorway2: '#fff0ea', rail: '#2f5fd0', hsr: '#c0248f' };
 /* emoji / 图标字符检测（排除 ✕ ▴ ▾ ‹ › 等排版符号） */
@@ -105,11 +105,11 @@ const EMOJI_RE = /[\p{Extended_Pictographic}\u{23ED}\u{23F8}\u{25B6}\u{25C0}\u{2
     return g;
   });
   const palBad = Object.keys(SKETCH_NEW).filter(k => !pal[k] || String(pal[k].color).toLowerCase() !== SKETCH_NEW[k]);
-  chk('A1 手绘路网 9 个色值全部落到 N37 降饱和新值', palBad.length === 0,
+  chk('A1 手绘路网 9 个色值全部落到 N45 降饱和新值', palBad.length === 0,
     'bad=' + JSON.stringify(palBad.map(k => k + ':' + (pal[k] && pal[k].color))));
   const sats = Object.keys(SKETCH_NEW).map(k => ({ k, s: pal[k] ? satOf(pal[k].color) : 1 }));
-  const satBad = sats.filter(x => x.s > 0.45);
-  chk('A2 手绘路网饱和度全部 ≤ 45%（HSL S）', satBad.length === 0,
+  const satBad = sats.filter(x => x.s > 0.30);
+  chk('A2 手绘路网饱和度全部 ≤ 30%（HSL S）', satBad.length === 0,
     'S=' + JSON.stringify(sats.map(x => x.k + ':' + (x.s * 100).toFixed(1) + '%')));
   const warmKeys = ['motorway', 'trunk', 'primary', 'hsr'];
   const warmBad = warmKeys.filter(k => {
@@ -287,20 +287,20 @@ const EMOJI_RE = /[\p{Extended_Pictographic}\u{23ED}\u{23F8}\u{25B6}\u{25C0}\u{2
     return el;
   };
   try {
+    // N45 修正：原顺序在算 reducedFast 时 camNormal 还是 -1（对照组在其后才测）⇒ 恒走 <700ms 分支，
+    // 慢链路 / 数据加载耗时下假红。改为「先测对照组 normal，再测 reduced」，判据用真实相对值。
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    camNormal = await camMeasure('normal');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const after = await page.evaluate(() => {
       const tb = document.querySelector('.tbtn');
       const cs = tb ? getComputedStyle(tb) : null;
-      return { mq: window.matchMedia('(prefers-reduced-motion: reduce)').matches, td: cs ? cs.transitionDuration : '' };
+      return { mq: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches, td: cs ? cs.transitionDuration : '' };
     });
     camReduced = await camMeasure('reduced');
-    // N37 修正：浏览器把 .01ms 归一化成 "1e-05s"（原正则只认 "0.00001s" / "0.01ms" ⇒ 假红）；
-    // 相机耗时的判据改为「相对对照组显著更快」而不是绝对毫秒数（applyView 本身含数据加载耗时，抖动大）。
     const reducedFast = camNormal > 0 ? camReduced < camNormal * 0.6 : camReduced < 700;
     reducedOk = after.mq === true && /1e-05s|0\.00001s|0\.01ms/.test(after.td) && reducedFast;
     reducedMsg = 'mq=' + after.mq + ' transitionDuration=' + after.td + ' camMs=' + camReduced;
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-    camNormal = await camMeasure('normal');
   } catch (e) {
     reducedMsg = 'emulateMedia 失败：' + e.message;
   }

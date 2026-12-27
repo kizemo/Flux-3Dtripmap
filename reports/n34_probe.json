@@ -13,32 +13,32 @@
     {
       "id": "T1-map 文字元素无 text-shadow",
       "ok": true,
-      "msg": "checked=668 bad=[]"
+      "msg": "checked=665 bad=[]"
     },
     {
       "id": "T2-map 文字元素无 box-shadow",
       "ok": true,
-      "msg": "checked=668 bad=[]"
+      "msg": "checked=665 bad=[]"
     },
     {
       "id": "T3-map 实底文字对比度 ≥ WCAG AA",
       "ok": true,
-      "msg": "chips=668 low=[] worst={\"tag\":\"BUTTON.tbtn primary\",\"txt\":\"导览\",\"cr\":5.1,\"need\":4.5,\"size\":12.5}"
+      "msg": "chips=665 low=[] worst={\"tag\":\"BUTTON.tbtn primary\",\"txt\":\"导览\",\"cr\":5.1,\"need\":4.5,\"size\":12.5}"
     },
     {
       "id": "T1-sketch 文字元素无 text-shadow",
       "ok": true,
-      "msg": "checked=666 bad=[]"
+      "msg": "checked=663 bad=[]"
     },
     {
       "id": "T2-sketch 文字元素无 box-shadow",
       "ok": true,
-      "msg": "checked=666 bad=[]"
+      "msg": "checked=663 bad=[]"
     },
     {
       "id": "T3-sketch 实底文字对比度 ≥ WCAG AA",
       "ok": true,
-      "msg": "chips=666 low=[] worst={\"tag\":\"I.lv lv5\",\"txt\":\"5A\",\"cr\":5.03,\"need\":4.5,\"size\":10}"
+      "msg": "chips=663 low=[] worst={\"tag\":\"I.lv lv5\",\"txt\":\"5A\",\"cr\":5.03,\"need\":4.5,\"size\":10}"
     },
     {
       "id": "R1 手绘公路为暖褐墨系配色",
@@ -46,9 +46,9 @@
       "msg": "bad=[]"
     },
     {
-      "id": "R2 手绘 motorway 芯色保持 #fff3d4（n30 D1 兼容）",
+      "id": "R2 sketch motorway has no double line (double=false, no cream core)",
       "ok": true,
-      "msg": "{\"color\":\"#4d3320\",\"color2\":\"#fff3d4\",\"w\":2.3,\"double\":true}"
+      "msg": "{\"color\":\"#5c4838\",\"color2\":\"#5c4838\",\"w\":2.3,\"double\":false}"
     },
     {
       "id": "R3 map 模式公路配色未变（motorway 芯色 #fff0ea）",
@@ -58,7 +58,7 @@
     {
       "id": "R4 手绘截图出现暖褐墨线像素（map 模式没有）",
       "ok": true,
-      "msg": "sketch n=29364 ratio=0.0653 | map n=3390 ratio=0.0075"
+      "msg": "sketch n=31451 ratio=0.0699 | map n=2577 ratio=0.0057"
     },
     {
       "id": "I1 手绘景点图标全部并入景点文字标签",

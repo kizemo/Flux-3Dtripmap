@@ -69,7 +69,7 @@ const MARKERS = [
   ['P5 来源说明弹层（N26）', ['id="about"']],
   ['P6 省级隐藏路名（N36）', ['roadLabelsHiddenInProvinceView']],
   ['P7 铁路图例斑马纹（N36）', ['repeating-linear-gradient']],
-  ['P8 手绘路网降饱和锁定色（N37）', ['SKETCH_ROAD_STYLE', '#4d3320', '#fff3d4']],
+  ['P8 手绘路网降饱和锁定色（N37）', ['SKETCH_ROAD_STYLE', '#5c4838', '#6e5346']],
   ['P9 图标并入标签 + 漂移根治（N34/N35）', ['iconAnchor', 'hascr']],
   ['P10 铁路斑马纹 + 高铁分色（N36/N13）', ['RAIL_STRIPE_PX', 'uStripe', 'c0248f']]
 ];

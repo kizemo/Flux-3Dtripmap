@@ -324,12 +324,14 @@ async function iconFacts(page) {
   console.log('PAL_SKETCH | ' + JSON.stringify(pal));
   console.log('PAL_MAP    | ' + JSON.stringify(mapPal));
   // N37：手绘路网整体降饱和（淡墨风）—— 门禁字面量同步为新色值
-  const warm = { motorway: '#4d3320', trunk: '#6b4a2b', primary: '#584033', hsr: '#8a5546', trail: '#4a6350' };
+  const warm = { motorway: '#5c4838', trunk: '#78604a', primary: '#86705c', hsr: '#6e5346', trail: '#4a6350' };
   const warmBad = Object.keys(warm).filter(k => !pal[k] || String(pal[k].color).toLowerCase() !== warm[k]);
   chk('R1 手绘公路为暖褐墨系配色', warmBad.length === 0,
     'bad=' + JSON.stringify(warmBad.map(k => k + ':' + (pal[k] && pal[k].color))));
-  chk('R2 手绘 motorway 芯色保持 #fff3d4（n30 D1 兼容）',
-    !!(pal.motorway && String(pal.motorway.color2).toLowerCase() === '#fff3d4'), JSON.stringify(pal.motorway));
+  chk('R2 sketch motorway has no double line (double=false, no cream core)',
+    !!(pal.motorway && !pal.motorway.double &&
+       String(pal.motorway.color2).toLowerCase() === String(pal.motorway.color).toLowerCase()),
+    JSON.stringify(pal.motorway));
   chk('R3 map 模式公路配色未变（motorway 芯色 #fff0ea）',
     !!(mapPal.motorway && String(mapPal.motorway.color2).toLowerCase() === '#fff0ea'), JSON.stringify(mapPal.motorway));
 

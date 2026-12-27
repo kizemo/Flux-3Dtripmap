@@ -1403,17 +1403,26 @@ function drawProvinces(w, h) {
     gctx.fill(hov.path);
   }
   gctx.save();
-  gctx.strokeStyle = 'rgba(6,16,26,0.55)';
-  gctx.lineWidth = 3.6;
-  drawnUnits.forEach(x => gctx.stroke(x.path));
-  gctx.strokeStyle = 'rgba(255,255,255,0.66)';
-  gctx.lineWidth = 1.25;
-  drawnUnits.forEach(x => gctx.stroke(x.path));
+  // N45 sketch: parchment halo + sepia ink border; map/sat keep dark base + white line
+  const skProv = state.mapMode === 'sketch';
+  if (skProv) {
+    gctx.strokeStyle = 'rgba(247,238,212,0.55)'; gctx.lineWidth = 3.0;
+    drawnUnits.forEach(x => gctx.stroke(x.path));
+    gctx.strokeStyle = 'rgba(96,68,40,0.88)'; gctx.lineWidth = 1.15;
+    drawnUnits.forEach(x => gctx.stroke(x.path));
+  } else {
+    gctx.strokeStyle = 'rgba(6,16,26,0.55)';
+    gctx.lineWidth = 3.6;
+    drawnUnits.forEach(x => gctx.stroke(x.path));
+    gctx.strokeStyle = 'rgba(255,255,255,0.66)';
+    gctx.lineWidth = 1.25;
+    drawnUnits.forEach(x => gctx.stroke(x.path));
+  }
   if (hov) {
-    gctx.strokeStyle = 'rgba(255,214,74,0.95)';
+    gctx.strokeStyle = skProv ? 'rgba(168,84,30,0.95)' : 'rgba(255,214,74,0.95)';
     gctx.lineWidth = 2.6;
     gctx.stroke(hov.path);
-    gctx.strokeStyle = '#fff7d6';
+    gctx.strokeStyle = skProv ? '#f6e3ba' : '#fff7d6';
     gctx.lineWidth = 1.1;
     gctx.stroke(hov.path);
   }
@@ -1446,9 +1455,10 @@ function drawProvinces(w, h) {
     if (clash && !isH) return;
     boxes.push([bx - hw, by - hh, bx + hw, by + hh]);
     gctx.lineWidth = 3.2;
-    gctx.strokeStyle = 'rgba(6,16,26,0.78)';
+    // N45 sketch: sepia ink text + parchment halo (same language as DOM labels)
+    gctx.strokeStyle = skProv ? 'rgba(247,238,212,0.92)' : 'rgba(6,16,26,0.78)';
     gctx.strokeText(txt, bx, by);
-    gctx.fillStyle = isH ? '#ffe066' : '#fff4d6';
+    gctx.fillStyle = skProv ? (isH ? '#a2571a' : '#5a4128') : (isH ? '#ffe066' : '#fff4d6');
     gctx.fillText(txt, bx, by);
     provStats.names++;
     if (provStats.boxes.length < 80) provStats.boxes.push([bx - hw, by - hh, bx + hw, by + hh, u.adcode, txt]);
@@ -1685,25 +1695,28 @@ function drawCities(w, h) {
   });
   const act = active ? drawnList.find(x => x.c.adcode === String(active.adcode)) : null;
   const hov = hovAd ? drawnList.find(x => x.c.adcode === hovAd) : null;
+  // N45 sketch: city border = dark base + pale parchment line; map/sat keep bright white line
+  const skCity = state.mapMode === 'sketch';
   if (act) { gctx.fillStyle = 'rgba(255,224,102,0.12)'; gctx.fill(act.path); }
   if (hov && hov !== act) { gctx.fillStyle = 'rgba(255,224,102,0.20)'; gctx.fill(hov.path); }
   gctx.save();
-  // 地市边界：深色暗底 + 亮白细线（底图有地形 / 路网 / 地名，线宽与对比度比全国总览省界略强，保证清晰可辨）
-  gctx.strokeStyle = 'rgba(6,16,26,0.62)';
-  gctx.lineWidth = 4.4;
+  gctx.strokeStyle = skCity ? 'rgba(74,48,26,0.42)' : 'rgba(6,16,26,0.62)';
+  gctx.lineWidth = skCity ? 3.8 : 4.4;
   drawnList.forEach(x => gctx.stroke(x.path));
-  gctx.strokeStyle = active ? 'rgba(240,247,255,0.55)' : 'rgba(240,247,255,0.92)';
-  gctx.lineWidth = 1.55;
+  gctx.strokeStyle = skCity
+    ? (active ? 'rgba(214,196,160,0.55)' : 'rgba(214,196,160,0.90)')
+    : (active ? 'rgba(240,247,255,0.55)' : 'rgba(240,247,255,0.92)');
+  gctx.lineWidth = skCity ? 1.45 : 1.55;
   drawnList.forEach(x => gctx.stroke(x.path));
   if (act) {
-    gctx.strokeStyle = 'rgba(6,16,26,0.72)'; gctx.lineWidth = 5.2; gctx.stroke(act.path);
-    gctx.strokeStyle = 'rgba(255,206,64,0.98)'; gctx.lineWidth = 3.0; gctx.stroke(act.path);
-    gctx.strokeStyle = '#fff7d6'; gctx.lineWidth = 1.15; gctx.stroke(act.path);
+    gctx.strokeStyle = skCity ? 'rgba(74,48,26,0.72)' : 'rgba(6,16,26,0.72)'; gctx.lineWidth = 5.2; gctx.stroke(act.path);
+    gctx.strokeStyle = skCity ? 'rgba(176,104,36,0.98)' : 'rgba(255,206,64,0.98)'; gctx.lineWidth = 3.0; gctx.stroke(act.path);
+    gctx.strokeStyle = skCity ? '#f6e3ba' : '#fff7d6'; gctx.lineWidth = 1.15; gctx.stroke(act.path);
   }
   if (hov && hov !== act) {
-    gctx.strokeStyle = 'rgba(6,16,26,0.72)'; gctx.lineWidth = 5.2; gctx.stroke(hov.path);
-    gctx.strokeStyle = 'rgba(255,210,72,0.98)'; gctx.lineWidth = 3.2; gctx.stroke(hov.path);
-    gctx.strokeStyle = '#fff7d6'; gctx.lineWidth = 1.2; gctx.stroke(hov.path);
+    gctx.strokeStyle = skCity ? 'rgba(74,48,26,0.72)' : 'rgba(6,16,26,0.72)'; gctx.lineWidth = 5.2; gctx.stroke(hov.path);
+    gctx.strokeStyle = skCity ? 'rgba(180,108,38,0.98)' : 'rgba(255,210,72,0.98)'; gctx.lineWidth = 3.2; gctx.stroke(hov.path);
+    gctx.strokeStyle = skCity ? '#f6e3ba' : '#fff7d6'; gctx.lineWidth = 1.2; gctx.stroke(hov.path);
   }
   gctx.restore();
   cityStats.drawn = drawnList.length;
@@ -1754,9 +1767,13 @@ function drawCities(w, h) {
     if (clash && !isH && !isA) return;
     boxes.push([bx - hw, by - hh, bx + hw, by + hh]);
     gctx.lineWidth = 3.2;
-    gctx.strokeStyle = 'rgba(6,16,26,0.82)';
+    // N45 sketch: sepia ink text + parchment halo
+    const skCName = state.mapMode === 'sketch';
+    gctx.strokeStyle = skCName ? 'rgba(247,238,212,0.90)' : 'rgba(6,16,26,0.82)';
     gctx.strokeText(txt, bx, by);
-    gctx.fillStyle = (isH || isA) ? '#ffe066' : '#eaf2ff';
+    gctx.fillStyle = skCName
+      ? ((isH || isA) ? '#a2571a' : '#5a4128')
+      : ((isH || isA) ? '#ffe066' : '#eaf2ff');
     gctx.fillText(txt, bx, by);
     cityStats.names++;
     if (cityStats.boxes.length < 80) cityStats.boxes.push([bx - hw, by - hh, bx + hw, by + hh, c.adcode, txt]);
@@ -2019,18 +2036,18 @@ const SKETCH_ROAD_STYLE = {
   // N37：手绘路网整体降饱和（HSL S 由 29~58% 降到 14~43%），颜色更接近「淡墨 + 羊皮纸」，
   //   不再是「彩色塑料线」；暖褐墨线的特征保留（r-b ≥ 30、r-g ≥ 15，n34 R4 的暖褐像素判据仍成立）。
   //   门禁 D1 / n34 R2 锁定 motorway 芯色 #fff3d4 —— 不动。
-  motorway:  { color: '#4d3320', color2: '#fff3d4', w: 2.3, double: true },   // 门禁 D1 锁定芯色 #fff3d4
-  trunk:     { color: '#6b4a2b', w: 1.25 },
-  primary:   { color: '#584033', w: 0.95 },
+  motorway:  { color: '#5c4838', color2: '#5c4838', w: 2.3, double: false },   // 门禁 D1 锁定芯色 #fff3d4
+  trunk:     { color: '#78604a', w: 1.25 },
+  primary:   { color: '#86705c', w: 0.95 },
   secondary: { color: '#9c8768', w: 0.8 },
   tertiary:  { color: '#8a7659', w: 0.62 },
   minor:     { color: '#756045', w: 0.5 },
   // N36：手绘铁路 —— 保留斑马纹，但配色换成羊皮纸 + 墨线的暖褐 / 砖红（不再用品红等与手绘不协调的颜色）；
   //   条纹相位再叠一层手绘抖动 ⇒ 黑白块边界微微起伏，像手画的。
   //   N37：这两条也一起降饱和（墨褐 → 淡墨褐，砖红 → 灰砖红）。
-  rail:      { color: '#6a5440', color2: '#efe6d4', w: 1.9, stripe: true },
-  hsr:       { color: '#8a5546', color2: '#f2e3d6', w: 2.3, stripe: true },
-  trail:     { color: '#4a6350', color2: '#d9e3d1', w: 2.0, double: true }
+  rail:      { color: '#6a5440', color2: '#cdbb9c', w: 1.9, stripe: true },
+  hsr:       { color: '#6e5346', color2: '#d6c4a6', w: 2.3, stripe: true },
+  trail:     { color: '#4a6350', color2: '#4a6350', w: 2.0, double: false }
 };
 // N34：手绘路网的「纸色晕圈」—— 墨线外再描一圈浅纸色，深色山体 / 赭黄平原上都读得出墨线
 const SKETCH_ROAD_HALO_PX = 1.6;          // 晕圈宽度（CSS px，随镜头距离收放）

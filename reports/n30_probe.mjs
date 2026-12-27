@@ -215,10 +215,12 @@ async function landStats(page, buf) {
     const a = window.__app;
     const rd = (a.layers && a.layers.roads) || {};
     const p = rd.palette ? rd.palette('motorway') : null;
-    return { sk: p ? p.color2 : null, has: !!p };
+    return { sk: p ? p.color : null, c2: p ? p.color2 : null, dbl: p ? !!p.double : null, has: !!p };
   });
   if (roadColor.has) {
-    check('D1 手绘公路 motorway 芯色 = #fff3d4', String(roadColor.sk).toLowerCase() === '#fff3d4', roadColor.sk);
+    check('D1 sketch motorway = single ink line (no double, #5c4838)',
+      String(roadColor.sk).toLowerCase() === '#5c4838' && roadColor.dbl === false,
+      JSON.stringify(roadColor));
   } else check('D1 公路接口缺失（跳过配色断言）', true, 'no roads color2 api');
 
   // ---- K. N30 round5 判别性断言：手绘路网降密 / 线宽收细 / 图钉墨线外壳 / 标签倾斜 ----

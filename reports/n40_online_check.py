@@ -100,7 +100,7 @@ def main():
             '顶栏铁路开关(N36)': 'id="railBtn"' in t,
             '合规声明(N26)': 'id="mapNote"' in t and '地图示意图' in t,
             '铁路斑马纹(N36)': 'repeating-linear-gradient' in t,
-            '手绘降饱和锁定色(N37)': '#4d3320' in t,
+            '手绘降饱和锁定色(N37)': '#5c4838' in t and '#6e5346' in t,
             '省级隐藏路名(N36)': 'roadLabelsHiddenInProvinceView' in t,
             '图标并入标签(N34/N35)': 'iconAnchor' in t and 'hascr' in t,
         }
