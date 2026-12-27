@@ -1,4 +1,4 @@
-; Flux-3Dtripmap NSIS installer
+﻿; Flux-3Dtripmap NSIS installer
 ; Requires NSIS 3.x (makensis.exe)
 ; Build from app/ directory: makensis native\installer.nsi
 
@@ -32,7 +32,9 @@ Section "${APPNAME_CN}" SEC_MAIN
   SetOutPath "$INSTDIR"
   File "..\${EXE}"
   File "..\README.txt"
-  File /r "..\dist\cn"
+  ; N47 fix: File /r "..\dist\cn" extracted to $INSTDIR\cn; host needs $INSTDIR\dist\cn\index.html
+  SetOutPath "$INSTDIR\dist\cn"
+  File /r "..\dist\cn\*.*"
   ; Write uninstaller + registry
   WriteUninstaller "$INSTDIR\uninstall.exe"
   WriteRegStr HKCU "Software\Flux-3Dtripmap" "InstallDir" "$INSTDIR"
@@ -55,6 +57,8 @@ Section "Uninstall"
   Delete "$INSTDIR\uninstall.exe"
   RMDir /r "$INSTDIR\dist\cn"
   RMDir "$INSTDIR\dist"
+  ; cleanup legacy layout from old installer ($INSTDIR\cn)
+  RMDir /r "$INSTDIR\cn"
   RMDir /r "$INSTDIR\WebView2Data"
   RMDir "$INSTDIR"
   DeleteRegKey HKCU "Software\Flux-3Dtripmap"
