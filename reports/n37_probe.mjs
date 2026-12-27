@@ -94,6 +94,21 @@ const EMOJI_RE = /[\p{Extended_Pictographic}\u{23ED}\u{23F8}\u{25B6}\u{25C0}\u{2
   await page.waitForFunction('window.__READY === true', { timeout: 180000 });
   await waitIdle(page); await sleep(1200);
 
+  /* ===== N46 新增：首屏（未切换底图模式）路网材质必须已经是手绘配色 =====
+     旧门禁只看配色表（layers.roads.palette），看不出「材质创建时没刷上色」这类 bug ——
+     N45 的降饱和配色其实一次都没落到材质上，首屏高速仍是地图模式的鲜红 #ff4b3e。 */
+  await page.evaluate(() => { try { window.__app.layers.roads.set(true); } catch (_) {} }).catch(() => {});
+  await page.waitForFunction(
+    'window.__app && window.__app.layers.roads.matColors && window.__app.layers.roads.matColors().length > 0',
+    { timeout: 120000 }).catch(() => {});
+  const firstMat = await page.evaluate(() => (window.__app.layers.roads.matColors ? window.__app.layers.roads.matColors() : []));
+  const firstBad = firstMat.filter(m => SKETCH_NEW[m.cls] && String(m.color).toLowerCase() !== SKETCH_NEW[m.cls]);
+  const firstHasMotorway = firstMat.some(m => m.cls === 'motorway');
+  chk('A0 首屏（未切换底图模式）路网材质已经是手绘配色（N46 根因修复）', firstHasMotorway && firstBad.length === 0,
+    'mat=' + JSON.stringify(firstMat) + ' bad=' + JSON.stringify(firstBad.map(m => m.cls + ':' + m.color)));
+  const firstRed = firstMat.filter(m => String(m.color).toLowerCase() === MAP_KEEP.motorway);
+  chk('A0b 首屏材质里没有地图模式鲜红 #ff4b3e', firstRed.length === 0, 'red=' + JSON.stringify(firstRed));
+
   /* ================= A 段：手绘路网降饱和 ================= */
   await page.evaluate(() => window.__app.layers.base.setMode('sketch'));
   await waitIdle(page); await sleep(900);
@@ -126,6 +141,11 @@ const EMOJI_RE = /[\p{Extended_Pictographic}\u{23ED}\u{23F8}\u{25B6}\u{25C0}\u{2
     return { motorway: rd.palette('motorway'), rail: rd.palette('rail'), hsr: rd.palette('hsr') };
   });
   await sleep(700);
+  const mapMat = await page.evaluate(() => (window.__app.layers.roads.matColors ? window.__app.layers.roads.matColors() : []));
+  const mapMotorway = mapMat.filter(m => m.cls === 'motorway');
+  chk('A4b 切到 map 模式后材质颜色切回地图模式（高速 #ff4b3e，模式切换路径没坏）',
+    mapMotorway.length === 0 || mapMotorway.some(m => String(m.color).toLowerCase() === MAP_KEEP.motorway),
+    'motorway=' + JSON.stringify(mapMotorway));
   chk('A4 map 模式公路/铁路配色零改动（#ff4b3e / #2f5fd0 / #c0248f）',
     String(mapPal.motorway.color).toLowerCase() === MAP_KEEP.motorway &&
     String(mapPal.motorway.color2).toLowerCase() === MAP_KEEP.motorway2 &&

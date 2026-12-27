@@ -2125,7 +2125,13 @@ const roadUni = {
 };
 
 function roadMaterial(cls) {
-  const st = ROAD_STYLE[cls] || { color: '#ffffff', w: 1 };
+  // N46：材质创建时的配色必须跟当前底图模式一致。
+  //   旧写法固定取 ROAD_STYLE（地图模式：高速鲜红 #ff4b3e / 国道橙 / 省道黄 / 铁路蓝 / 高铁品红），
+  //   手绘配色只在 setBaseMode() 里经 applyRoadPalette() 刷一遍 —— 而公路网是懒加载的
+  //   （roads.js 独立分片），首屏那次 setBaseMode() 发生在材质创建之前（roadMatList 还是空的），
+  //   于是材质永远保持地图模式配色 ⇒ 手绘首屏高速一直是鲜红色（用户「改了没生效」）。
+  //   现在按当前模式取线型：手绘模式取 SKETCH_ROAD_STYLE，其余取 ROAD_STYLE。
+  const st = (state.mapMode === 'sketch' && SKETCH_ROAD_STYLE[cls]) || ROAD_STYLE[cls] || { color: '#ffffff', w: 1 };
   const mat = new THREE.ShaderMaterial({
     uniforms: {
       uVex: uni.uVex, uMask: uni.uMask, uMaskPrev: uni.uMaskPrev, uMaskMix: uni.uMaskMix, uMaskOn: uni.uMaskOn,
@@ -5659,7 +5665,9 @@ async function boot() {
         lodTable: () => JSON.parse(JSON.stringify(ROAD_LOD)),
         // N30：当前底图模式下的公路配色（手绘视图为奶油墨芯）
         palette: cls => (state.mapMode === 'sketch' && SKETCH_ROAD_STYLE[cls]) ? Object.assign({}, SKETCH_ROAD_STYLE[cls])
-          : (ROAD_STYLE[cls] ? Object.assign({}, ROAD_STYLE[cls]) : null)
+          : (ROAD_STYLE[cls] ? Object.assign({}, ROAD_STYLE[cls]) : null),
+        // N46：材质实际颜色（探针用）—— 只查配色表看不出「材质没刷上色」这类 bug
+        matColors: () => roadMatList.map(m => ({ cls: m.userData.cls, color: '#' + m.uniforms.uColor.value.getHexString() }))
       },
       rail: {
         get present() { return !!(RAIL && RAIL.data); },
