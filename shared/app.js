@@ -4994,7 +4994,8 @@ function geoLocate() {
       state.geo.ts = Date.now();
       state.geo.manual = false;
       syncGeoUI();
-      geoSetToast('已定位当前位置（仅本机显示）');
+      const accTxt = (state.geo.acc != null && isFinite(state.geo.acc)) ? (' · 精度约 ' + Math.max(1, Math.round(state.geo.acc)) + ' 米') : '';
+      geoSetToast('已定位当前位置（仅本机显示' + accTxt + '）');
       flyToGeo();
     };
     const err = e => {
@@ -6107,6 +6108,7 @@ async function boot() {
         const lbl = m.querySelector('.geo-lbl');
         const r = m.getBoundingClientRect();
         const rr = ring ? ring.getBoundingClientRect() : null;
+        const rs = ring ? getComputedStyle(ring) : null;
         const cs = dot ? getComputedStyle(dot) : null;
         const ch = halo ? getComputedStyle(halo) : null;
         return {
@@ -6116,6 +6118,8 @@ async function boot() {
           opacity: getComputedStyle(m).opacity,
           ringShown: m.classList.contains('has-ring') && !!rr && rr.width > 0,
           ringW: rr ? rr.width : 0,
+          ringStyle: rs ? rs.borderTopStyle : '',
+          ringColor: rs ? rs.borderTopColor : '',
           dotBg: cs ? cs.backgroundColor : '', dotBorder: cs ? cs.borderColor : '',
           haloBg: ch ? ch.backgroundColor : '',
           labelText: lbl ? (lbl.textContent || '').trim() : '',

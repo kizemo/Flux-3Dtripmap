@@ -423,7 +423,7 @@ body.sketch-mode .lbl.hascr .lv{color:#8a4a12;border-color:rgba(138,74,18,.45)}
 #geoMark .geo-dot,#geoMark .geo-ring,#geoMark .geo-halo,#geoMark .geo-lbl{position:absolute;left:0;top:0;pointer-events:none}
 #geoMark .geo-dot,#geoMark .geo-halo,#geoMark .geo-lbl{pointer-events:auto;cursor:pointer}
 #geoMark .geo-halo{width:34px;height:34px;border-radius:50%;background:rgba(244,162,97,.18);transform:translate(-50%,-50%)}
-#geoMark .geo-ring{width:0;height:0;border-radius:50%;border:1.5px solid rgba(244,162,97,.78);background:rgba(244,162,97,.08);transform:translate(-50%,-50%);display:none}
+#geoMark .geo-ring{width:0;height:0;border-radius:50%;border:1.5px dashed rgba(244,162,97,.78);background:rgba(244,162,97,.08);transform:translate(-50%,-50%);display:none}
 #geoMark .geo-dot{width:14px;height:14px;border-radius:50%;background:#f4a261;border:2px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.35),0 1px 4px rgba(0,0,0,.5);transform:translate(-50%,-50%)}
 #geoMark.has-ring .geo-ring{display:block}
 #geoMark .geo-lbl{white-space:nowrap;font-size:12px;line-height:1;padding:3px 6px;border-radius:4px;color:#fff;background:rgba(10,20,32,.78);transform:translate(-50%,calc(-100% - 14px))}

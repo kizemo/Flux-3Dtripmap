@@ -6,15 +6,15 @@
 //       A2 点击定位 → ok、坐标一致、getCurrentPosition 选项（HIGH_ACCURACY/timeout/maxAge）、仅调用 1 次、无 watchPosition
 //       A3 镜头飞到该点（cam/cur 收敛 < 1e-3 度）、不切省/市视图、pitch/bearing/topLock 不变、dist = geo.flyDist()
 //       A4 标记屏幕位置与 projectGeo 换算一致（< 2.5 px）、位于视口中心附近、opacity=1
-//       A5 acc ≤ 300 → 精度圈显示、半径合理（≈ acc 换算像素）
-//       A6 toast 文案含「已定位」
+//       A5 acc ≤ 300 → 精度圈显示（虚线 dashed）、半径合理（≈ acc 换算像素）
+//       A6 toast 文案含「已定位」+「精度约 85 米」
 //       A7 标记可点击再飞（移开镜头后点标记 → 回到定位点）
 //       A8 越界：镜头移到远处 → 标记压暗 opacity≈0.38 + 提示条 + 不自动改视图
 //     B 组 拒绝 + 手动选点 + 图层开关（stub code=1）：
 //       B1 denied 状态、无标记、按钮切「手动选点」、toast 含「拒绝」
 //       B2 点按钮进入选点模式：body.geo-picking + canvas cursor=crosshair + 提示条
 //       B3 Esc 取消选点：picking=false、无 geo-picking、toast 清空
-//       B4 再次进入选点并点击地图：status=ok、manual=true、acc=null、标记落在点击点（往返 < 2.5 px）、镜头不变
+//       B4 再次进入选点并点击地图：status=ok、manual=true、acc=null、标记落在点击点（往返 < 2.5 px）、镜头不变、toast 不含精度
 //       B5 图层开关关闭：标记隐藏；geoBtn 点击与 geo.locate() 均不再发起请求；重新勾上标记恢复
 //     C 组 超时 / 不可用（stub code=3 / code=2）：
 //       C1 timeout 文案 + 按钮「手动选点」+ 无标记
@@ -22,7 +22,7 @@
 //     D 组 浏览器不支持（navigator.geolocation = undefined）：
 //       D1 初始即 unavailable + 文案含「不支持」+ 按钮「手动选点」+ probe()=false；点击按钮可进入手动选点并落点
 //     E 组 精度 > 300 m / 配色 / reducedMotion / 隐私 / 文案：
-//       E1 acc=520 → 不画精度圈（has-ring=false）
+//       E1 acc=520 → 不画精度圈（has-ring=false）；toast 仍显示「精度约 520 米」
 //       E2 sketch 模式：墨点 rgb(58,36,18) + 纸晕 rgba(250,240,214,0.92)
 //       E3 map / sat 模式：强调色 rgb(244,162,97) + 白边；map 公路配色 #ff4b3e 不变
 //       E4 prefers-reduced-motion → 飞行瞬移（camTween 立即结束、镜头到位）
@@ -197,9 +197,9 @@ async function canvasPoint(page) {
       `shown=${mk.shown} out=${mk.out} opacity=${mk.opacity} mark=${mk.x?.toFixed(1)},${mk.y?.toFixed(1)} proj=${pg.x.toFixed(1)},${pg.y.toFixed(1)} d=${dx.toFixed(2)},${dy.toFixed(2)} centerD=${cx.toFixed(1)},${cy.toFixed(1)} label=${mk.labelText}`);
     const ppk = 950 / (2 * after.dist * Math.tan(22.5 * Math.PI / 180));
     const expW = Math.max(6, 0.085 * ppk) * 2;
-    chk('A5', mk.ringShown === true && Math.abs(mk.ringW - expW) / expW < 0.06,
-      `ringShown=${mk.ringShown} ringW=${mk.ringW?.toFixed(1)} expected≈${expW.toFixed(1)}`);
-    chk('A6', mk.toastShown === true && /已定位/.test(mk.toastText), `toastShown=${mk.toastShown} text=${mk.toastText}`);
+    chk('A5', mk.ringShown === true && Math.abs(mk.ringW - expW) / expW < 0.06 && mk.ringStyle === 'dashed',
+      `ringShown=${mk.ringShown} ringW=${mk.ringW?.toFixed(1)} expected≈${expW.toFixed(1)} ringStyle=${mk.ringStyle}`);
+    chk('A6', mk.toastShown === true && /已定位/.test(mk.toastText) && /精度约 85 米/.test(mk.toastText), `toastShown=${mk.toastShown} text=${mk.toastText}`);
   }
   /* A7 点标记再飞（镜头往西移：标记向右下移到视口空白区，避开左下图层栏 #legend 的遮挡） */
   await A.evaluate(() => { const a = window.__app.state; a.cam.lon -= 0.02; a.cam.lat -= 0.01; a.cur.lon = a.cam.lon; a.cur.lat = a.cam.lat; });
@@ -228,8 +228,8 @@ async function canvasPoint(page) {
   await waitStatus(A, 'ok');
   await frameWait(A, 6);
   const st520 = await G(A), mk520 = await MK(A);
-  chk('E1', st520.status === 'ok' && st520.acc === 520 && mk520.shown === true && mk520.out === false && mk520.ringShown === false,
-    `status=${st520.status} acc=${st520.acc} shown=${mk520.shown} out=${mk520.out} ringShown=${mk520.ringShown}`);
+  chk('E1', st520.status === 'ok' && st520.acc === 520 && mk520.shown === true && mk520.out === false && mk520.ringShown === false && /精度约 520 米/.test(mk520.toastText),
+    `status=${st520.status} acc=${st520.acc} shown=${mk520.shown} out=${mk520.out} ringShown=${mk520.ringShown} toast=${mk520.toastText}`);
   /* E2 sketch 配色 */
   await A.evaluate(() => window.__app.layers.base.setMode('sketch'));
   await frameWait(A, 6); await sleep(150);
@@ -329,7 +329,7 @@ async function canvasPoint(page) {
     chk('B4', st.status === 'ok' && st.manual === true && st.acc === null && mk.shown === true && mk.out === false && dx < 2.5 && dy < 2.5 &&
       Math.abs(camAfter.lon - camBefore.lon) < 1e-12 && Math.abs(camAfter.lat - camBefore.lat) < 1e-12 && Math.abs(camAfter.dist - camBefore.dist) < 1e-12,
       `status=${st.status} manual=${st.manual} acc=${st.acc} mark=${mk.x?.toFixed(1)},${mk.y?.toFixed(1)} click=${pt.x},${pt.y} d=${dx.toFixed(2)},${dy.toFixed(2)} camSame=${camAfter.lon === camBefore.lon && camAfter.dist === camBefore.dist}`);
-    chk('B4b', st.lon != null && st.lat != null && st.lon > 67.5 && st.lon < 135 && st.lat > 17 && st.lat < 54 && /已手动选点/.test(mk.toastText),
+    chk('B4b', st.lon != null && st.lat != null && st.lon > 67.5 && st.lon < 135 && st.lat > 17 && st.lat < 54 && /已手动选点/.test(mk.toastText) && !/精度/.test(mk.toastText),
       `lon=${st.lon?.toFixed(4)} lat=${st.lat?.toFixed(4)} toast=${mk.toastText}`);
   }
   {
