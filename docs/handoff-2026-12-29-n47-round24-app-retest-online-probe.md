@@ -178,9 +178,18 @@
 | `reports/_n47_r24/portable.log` | 8,742 | `37AE6FD8301A9B78` |
 | `reports/_n47_r24/online_probe.log` | 3,386 | `C94ADC91C147D8EA` |
 | `reports/_n47/report.json`（线上） | 5,094 | `D27B24063547DF45` |
-| `docs/plan-national-map-2026-12-20.md`（含第 51 条） | 201,215 | `CE3486F2CDA278CE` |
+| `docs/plan-national-map-2026-12-20.md`（含第 51 条 + 提交回执） | 202,009 | `F080C5C3AFE58E6B` |
 
-台账行数 **340**，CRLF **340**，LF-only **0**（CRLF 格式保持）。
+台账行数 **340**，CRLF **340**，LF-only **0**（CRLF 格式保持）；含第 51 条提交回执后最终 202,009 B、sha16 `F080C5C3AFE58E6B`。
+### 8.1 提交 / 推送回执（2026-12-29，当轮授权「提交并推送，越界目录先留着」）
+
+- 提交：`f48e57e8319d2b17c0c2cef1bb12435683bfec10`（4 files changed, 569 insertions）
+  白名单：`docs/plan-national-map-2026-12-20.md`、`docs/handoff-2026-12-29-n47-round24-app-retest-online-probe.md`、`reports/n47_apptest.mjs`、`reports/_n47_r24_app.ps1`
+- 推送：`777841c..f48e57e`（origin/main）；**首推失败**（`schannel: failed to receive handshake, SSL/TLS connection failed`），**重试即成功**
+- 台账回填二次提交：`docs(ledger): N47 台账第51条回填提交/推送回执（f48e57e）`
+- 未部署（线上已是 round23 末态，9/9 复查通过）；**越界目录按用户决定保留未删**
+- 一次性辅助脚本与全部运行证据**未入库**（`reports/_n47_r24_ledger51.py`、`reports/_n47_r24/ledger51_entry.txt`、`reports/_n47_r24/commit_msg.txt`、`reports/_n47_apptest/`、`reports/_n47_r24/`、`reports/_n47/report.json`），保持工作区未跟踪
+
 
 ---
 
@@ -188,7 +197,7 @@
 
 **未做**
 
-- 未改产品代码、未重建 APP 包、未部署、未 commit、未 push（无当轮授权）。
+- 未改产品代码、未重建 APP 包、**未部署**（线上已是 round23 末态）；**已按当轮授权提交并推送**（回执见 §8.1）。
 - 未删除越界目录（用户数据，需授权）。
 - 未彻底删除注册表空值占位（安全策略拦截删除类命令）。
 - 未跑全量门禁 `reports/_n47_gates.ps1`（本轮无产品代码变更，构建产物与 round23 一致，门禁无新变量）。
@@ -200,7 +209,7 @@
 
 **下一棒可选项**
 
-1. 用户当轮授权后，按白名单逐文件 `git add` → commit → push（建议只入库 `reports/n47_apptest.mjs`、`reports/_n47_r24_app.ps1`、`docs/plan-national-map-2026-12-20.md`、本交接文档；**排除** `reports/_n47_apptest/`（含 WebView2 用户数据目录 `ud_*`、解压产物）与 `reports/_n47_r24/` 下的运行日志）。
+1. **已按当轮授权提交并推送**：白名单逐文件 `git add` → 提交 `f48e57e` → 推送 `777841c..f48e57e`（origin/main），台账回填二次提交见 §8.1；本轮一次性辅助脚本与全部运行证据**未入库**，保持工作区未跟踪。
 2. 清理 `reports/_n47_apptest/ud_installed/`、`ud_portable*/`（WebView2 运行时用户数据目录，含 LevelDB/Cache 等，体积大且无价值）—— 属仓库内自生产物，可安全删除。
 3. 用户真机点一次「定位」，回填结论。
 
@@ -215,6 +224,7 @@
 5. 脚本**内部**（`.ps1` 内）的 `Remove-Item -Recurse -Force` 不受影响（driver 实测可跑）。
 6. 读文件字节数时注意 `[IO.File]::ReadAllText().Length` 是**字符数**不是字节数（台账含大量中文，字符数 125,513 vs 字节数 195,001）→ 落盘数字一律用 `Get-Item .Length` 或 `hashlib` 口径。
 7. 本仓库**没有 `AGENTS.md`**，别再找；跨项目交接卡（如 `maintenance\task-state\LATEST.md`）不属于本项目，不读。
+8. `git push` 偶发 `schannel: failed to receive handshake, SSL/TLS connection failed`（本机 git 走本地代理 `http://127.0.0.1:7897`；直连 TCP 443 可通、curl 200）→ **重试即成功**，别误判为凭据问题或网络不通而重配 remote。
 
 ---
 
