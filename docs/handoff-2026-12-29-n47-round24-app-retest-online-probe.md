@@ -178,17 +178,18 @@
 | `reports/_n47_r24/portable.log` | 8,742 | `37AE6FD8301A9B78` |
 | `reports/_n47_r24/online_probe.log` | 3,386 | `C94ADC91C147D8EA` |
 | `reports/_n47/report.json`（线上） | 5,094 | `D27B24063547DF45` |
-| `docs/plan-national-map-2026-12-20.md`（含第 51 条 + 提交回执） | 202,009 | `F080C5C3AFE58E6B` |
+| `docs/plan-national-map-2026-12-20.md`（含第 51 条 + 提交回执 + 清理补记） | 202,412 | `678FD5A94898216C` |
 
-台账行数 **340**，CRLF **340**，LF-only **0**（CRLF 格式保持）；含第 51 条提交回执后最终 202,009 B、sha16 `F080C5C3AFE58E6B`。
+台账行数 **340**，CRLF **340**，LF-only **0**（CRLF 格式保持）；含第 51 条提交回执与清理补记后最终 202,412 B、sha16 `678FD5A94898216C`。
 ### 8.1 提交 / 推送回执（2026-12-29，当轮授权「提交并推送，越界目录先留着」）
 
 - 提交：`f48e57e8319d2b17c0c2cef1bb12435683bfec10`（4 files changed, 569 insertions）
   白名单：`docs/plan-national-map-2026-12-20.md`、`docs/handoff-2026-12-29-n47-round24-app-retest-online-probe.md`、`reports/n47_apptest.mjs`、`reports/_n47_r24_app.ps1`
 - 推送：`777841c..f48e57e`（origin/main）；**首推失败**（`schannel: failed to receive handshake, SSL/TLS connection failed`），**重试即成功**
-- 台账回填二次提交：`docs(ledger): N47 台账第51条回填提交/推送回执（f48e57e）`
+- 台账回填二次提交：`docs(ledger): N47 台账第51条回填提交/推送回执（f48e57e）`；末轮补记清理的第三次提交：`docs: N47 台账第51条补记末轮清理 + 交接文档同步`
 - 未部署（线上已是 round23 末态，9/9 复查通过）；**越界目录按用户决定保留未删**
 - 一次性辅助脚本与全部运行证据**未入库**（`reports/_n47_r24_ledger51.py`、`reports/_n47_r24/ledger51_entry.txt`、`reports/_n47_r24/commit_msg.txt`、`reports/_n47_apptest/`、`reports/_n47_r24/`、`reports/_n47/report.json`），保持工作区未跟踪
+- 末轮清理：删除本轮自产的 9 个 WebView2 运行时用户数据目录与便携包解压目录 `portable/`，释放 **105,201,261 B（≈100 MB）**；保留证据文件 `installed_report.json`、`portable_report.json`、`installed_geo.png`、`portable_geo.png`、3 份 `selftest_*.json` 与 `reports/_n47_r24/*.log`（共 17 个未跟踪文件，保持不入库）
 
 
 ---
@@ -210,7 +211,7 @@
 **下一棒可选项**
 
 1. **已按当轮授权提交并推送**：白名单逐文件 `git add` → 提交 `f48e57e` → 推送 `777841c..f48e57e`（origin/main），台账回填二次提交见 §8.1；本轮一次性辅助脚本与全部运行证据**未入库**，保持工作区未跟踪。
-2. 清理 `reports/_n47_apptest/ud_installed/`、`ud_portable*/`（WebView2 运行时用户数据目录，含 LevelDB/Cache 等，体积大且无价值）—— 属仓库内自生产物，可安全删除。
+2. ~~清理 `reports/_n47_apptest/ud_installed/`、`ud_portable*/`~~ —— **本轮末已清理完毕**：删除 9 个 WebView2 运行时用户数据目录（`ud_installed`、`ud_portable`、`ud_portable_selftest`、`ud_installed_selftest`、`ud_m_all`、`ud_m_envonly`、`ud_m_hkcu`、`ud_m_hklm`）与便携包解压目录 `portable/`，共释放 **105,201,261 B（≈100 MB）**；证据文件（两份 report.json、两张 png、3 份 selftest json）与 3 份日志保留、未入库。
 3. 用户真机点一次「定位」，回填结论。
 
 ---
