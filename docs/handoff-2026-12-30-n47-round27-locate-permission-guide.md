@@ -164,3 +164,45 @@ round26 已实现「打开浏览器即申请一次定位权限 + 高精度失败
 **本机 localhost 路径实测**：`app\serve_local.cmd` 在 `dist` 起服务后，`http://127.0.0.1:8765/cn/index.html` 返回 **HTTP 200 / 1,090,085 B**，内容含 `GEO_TITLE_DENIED`（即修 bug 后的正确路径）。
 
 **体积核对**：`shared/app.js` 相对 HEAD（`de51919`，344,822 B）为 +21,426 B / +277 行 / −18 行（`git diff --numstat`），新增函数全部唯一（`openGeoPermGuide` / `geoLocate` / `syncGeoUI` / `geoFail` / `initGeoUI` / `startGeoPick` / `GEO_TITLE_DENIED` 各 ×1），无重复写入。
+
+## 11. 部署 / 线上验收 / 提交推送回执
+
+部署**分 4 步**执行（`--index` → `--region cn` → `--region sh` → `--region henan`；刻意分步是为避开 `dist/base_n34/` 历史残留目录被当成区域整包上传）；共上传 **171 个文件 / 123,317,441 字节**，远端校验一致 **171/171**（FAIL 0），步骤退出码 index=0、cn=0、sh=0、index=0、cn=0、sh=0、henan=0、henan-fix=0。其中 **6 个大文件（>4 MiB）按远端字节数校验**（远端 sha256 回读同样会被服务端掐断），字节级一致性由线上 HTTPS 逐字节比对（O1~O5）兜底。**追加修正（2026-12-30）**：三方比对（本地 / 服务器磁盘 / 线上 HTTPS）发现远端 `henan/index.html` 仍是 **round26 旧文件** —— 同名同尺寸 ⇒ 续传逻辑判定「已上传」直接跳过覆盖（假 OK）；根因是 `upload()` 只看远端字节数、不比内容。已修 `build/deploy_aiec.py`：尺寸相同也必须逐字节校验（≤4 MiB 全量 sha256；大文件比对头/中/尾各 64 KiB），续传前校验远端前缀，不一致即删除重传；重传 `henan` 实测用时 26.6 s（此前「跳过」只要 0.8 s）。复测三方比对：四个文件服务器磁盘与本地产物逐字节一致，线上仅多两种宿主注入（Jetpack EditURI 105 B + Cloudflare beacon 367 B = 472 B）；线上验收由 10/14 变为 **14/14 PASS**。**本轮部署脚本已加固**（`build/deploy_aiec.py`）：1 MiB 分块上传 + 断线自动重连并按远端已有字节数续传 + 单文件最多重试 5 次 + SSH keepalive —— 首次用「整体 put」传 28.5 MB 上海版时被服务端掐断（Socket exception 10054）而中止，加固后重跑通过。Cloudflare 边缘缓存清理 **True**（清理 URL 覆盖目录页 / regions.json / cn / sh / henan）。线上验收（`reports/_n47_r27_online_check.py`）**14 项 / 14 PASS / 0 FAIL**：O1~O5 线上 `index.html`、`regions.json`、`cn` / `sh` / `henan` 三个区域产物剥除宿主注入（Jetpack EditURI + Cloudflare beacon）后与 `dist/` 本地产物逐字节相等；O6~O14 断言本轮定位指引关键标记（`GEO_TITLE_DENIED` / `geoPermDlg` / 提示文案 / `geoPermSteps` / `geoPermSys` / `geoOriginKind` / `geoPermState` / `http://127.0.0.1:8765` / `serve_local`）已上线。提交推送：主提交 `62ddafd`（N47 round27: 定位权限指引弹窗（被拒后首次点击讲清原因与开启方法）+ serve_local.cmd + 门禁 12 步全绿）已推送，工作区与 `origin/main` 同步（## main...origin/main）。**仍待用户本机实测**：在 Edge 打开 `https://www.aiec.fun/tripmap/cn/index.html` 或 `http://127.0.0.1:8765/cn/index.html`，确认授权框是否弹出、允许后是否出现「当前位置」标记并飞镜头；若此前点过「阻止」，需经地址栏图标 → 网站设置 → 位置 → 允许 → 刷新。
+
+**分步部署明细（盘上回读 `reports/_n47_r27_deploy.log`）**
+
+| 步骤 | 参数 | 文件数 | 字节数 | 远端校验一致 | 其中仅校验字节数 | FAIL | 退出码 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| index | `--index` | 2 | 59,959 | 2/2 | 0 | 0 | 0 |
+| cn | `--region cn` | 82 | 35,067,671 | 82/82 | 0 | 0 | 0 |
+| sh | `--region sh` | 0 | 0 | 0/0 | 0 | 0 | 0 |
+| index | `--index` | 2 | 59,959 | 2/2 | 0 | 0 | 0 |
+| cn | `--region cn` | 82 | 35,067,671 | 82/82 | 3 | 0 | 0 |
+| sh | `--region sh` | 1 | 28,528,523 | 1/1 | 1 | 0 | 0 |
+| henan | `--region henan` | 1 | 12,266,829 | 1/1 | 1 | 0 | 0 |
+| henan-fix | `--region henan（内容校验后强制重传）` | 1 | 12,266,829 | 1/1 | 1 | 0 | 0 |
+
+**线上验收明细（盘上回读 `reports/_n47_r27_online_check.log`）**
+
+- PASS S1 自测：模拟宿主注入可被完整剥离 | 剥离到 [('jetpack-edituri', 117), ('cloudflare-beacon', 217)] | 还原后与原文一致=True
+- PASS O1 线上 index.html 与本地一致 | online 42241 B sha 8341dc7b06a247ec / local 41769 B sha cca41bea63d9b9c3 | 宿主注入 [('jetpack-edituri', 105), ('cloudflare-beacon', 367)]
+- PASS O2 线上 regions.json 与本地一致 | online 18190 B sha 77678ed4fdfb3f84 / local 18190 B sha 77678ed4fdfb3f84 | 宿主注入 无
+- PASS O3 线上 cn/index.html 与本地一致 | online 1090557 B sha dede3f8a413377b7 / local 1090085 B sha 240ad59afeae145f | 宿主注入 [('jetpack-edituri', 105), ('cloudflare-beacon', 367)]
+- PASS O4 线上 sh/index.html 与本地一致 | online 28528995 B sha ea950bc236b09e91 / local 28528523 B sha 4052dbd56c72300e | 宿主注入 [('jetpack-edituri', 105), ('cloudflare-beacon', 367)]
+- PASS O5 线上 henan/index.html 与本地一致 | online 12267301 B sha ffff3f7ce5e93205 / local 12266829 B sha ea3fe63d8b2b3832 | 宿主注入 [('jetpack-edituri', 105), ('cloudflare-beacon', 367)]
+- PASS O6 线上 cn 含 GEO_TITLE_DENIED | 出现=True
+- PASS O7 线上 cn 含 geoPermDlg | 出现=True
+- PASS O8 线上 cn 含 定位权限被拒绝 · 点此查看如何开启定位权限 | 出现=True
+- PASS O9 线上 cn 含 geoPermSteps | 出现=True
+- PASS O10 线上 cn 含 geoPermSys（系统定位设置出口） | 出现=True
+- PASS O11 线上 cn 含 geoOriginKind（来源分情形判定） | 出现=True
+- PASS O12 线上 cn 含 geoPermState（Permissions API 状态） | 出现=True
+- PASS O13 线上 cn 含 http://127.0.0.1:8765（本地服务地址） | 出现=True
+- PASS O14 线上 cn 含 serve_local（本地起服务说明） | 出现=True
+
+**提交推送（盘上回读 `git log`）**
+
+- HEAD = `62ddafd`（N47 round27: 定位权限指引弹窗（被拒后首次点击讲清原因与开启方法）+ serve_local.cmd + 门禁 12 步全绿）
+- `origin/main` = `62ddafd N47 round27: 定位权限指引弹窗（被拒后首次点击讲清原因与开启方法）+ serve_local.cmd + 门禁 12 步全绿`
+- `git status -sb` = `## main...origin/main`
+
