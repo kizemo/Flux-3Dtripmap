@@ -2,8 +2,8 @@
 //   计划：docs/plan-geolocation-2026-12-27.md（M1~M7）
 //   判据：
 //     A 组 成功定位（郑州 113.6254/34.7466 acc 85）：
-//       A1 初始 idle + 未发起请求 + 按钮/开关/提示文案
-//       A2 点击定位 → ok、坐标一致、getCurrentPosition 选项（HIGH_ACCURACY/timeout/maxAge）、仅调用 1 次、无 watchPosition
+//       A1 打开页面自动请求权限并定位成功（calls=1、高精度选项、src=gps）+ 按钮/开关/提示文案
+//       A2 点击定位重新定位 → ok、坐标一致、getCurrentPosition 选项（HIGH_ACCURACY/timeout/maxAge）、累计 2 次、无 watchPosition
 //       A3 镜头飞到该点（cam/cur 收敛 < 1e-3 度）、不切省/市视图、pitch/bearing/topLock 不变、dist = geo.flyDist()
 //       A4 标记屏幕位置与 projectGeo 换算一致（< 2.5 px）、位于视口中心附近、opacity=1
 //       A5 acc ≤ 300 → 精度圈显示（虚线 dashed）、半径合理（≈ acc 换算像素）
@@ -11,14 +11,15 @@
 //       A7 标记可点击再飞（移开镜头后点标记 → 回到定位点）
 //       A8 越界：镜头移到远处 → 标记压暗 opacity≈0.38 + 提示条 + 不自动改视图
 //     B 组 拒绝 + 手动选点 + 图层开关（stub code=1）：
-//       B1 denied 状态、无标记、按钮切「手动选点」、toast 含「拒绝」
+//       B1 打开页面自动请求即被拒绝（calls=1、不触发网络回退）、无标记、按钮切「手动选点」、toast 含「拒绝」
 //       B2 点按钮进入选点模式：body.geo-picking + canvas cursor=crosshair + 提示条
 //       B3 Esc 取消选点：picking=false、无 geo-picking、toast 清空
 //       B4 再次进入选点并点击地图：status=ok、manual=true、acc=null、标记落在点击点（往返 < 2.5 px）、镜头不变、toast 不含精度
 //       B5 图层开关关闭：标记隐藏；geoBtn 点击与 geo.locate() 均不再发起请求；重新勾上标记恢复
 //     C 组 超时 / 不可用（stub code=3 / code=2）：
-//       C1 timeout 文案 + 按钮「手动选点」+ 无标记
-//       C2 unavailable 文案 + 按钮「手动选点」
+//       C1 timeout 文案 + 按钮「手动选点」+ 无标记；高精度超时后自动回退网络定位（低精度选项），两次均超时
+//       C2 unavailable 文案 + 按钮「手动选点」（两阶段 × 两次 = 4 次调用）
+//     H 组 高精度超时 → 网络定位回退成功（enableHighAccuracy:false、src=net、toast 含「网络定位」）
 //     D 组 浏览器不支持（navigator.geolocation = undefined）：
 //       D1 初始即 unavailable + 文案含「不支持」+ 按钮「手动选点」+ probe()=false；点击按钮可进入手动选点并落点
 //     E 组 精度 > 300 m / 配色 / reducedMotion / 隐私 / 文案：
@@ -30,6 +31,11 @@
 //       E6 合规文案：#mapNote / #aboutGeo 关键词；按钮内联 SVG 无 emoji
 //     F 组 回滚开关（__CFG.geoEnabled=false）：
 //       F1 geo.enabled()=false、按钮与图层行隐藏、不发起请求
+//     I 组 定位权限指引弹窗（N47 round27）：
+//       I1 拒绝后提示条可点（act 类 + pointer-events:auto），指引弹窗不自动弹出
+//       I2 指引内容命中 file:// 现状 + 本地服务办法（serve_local.cmd / 127.0.0.1:8765）+ 权限状态行 + 无 emoji
+//       I3~I6 弹窗按钮：手动选点（关弹窗 + 进选点）/ Esc 取消 / 复制设置网址 / 关闭
+//       I7~I8 关闭自动申请后，用户点击「定位」被拒 ⇒ 指引弹窗自动弹出
 //     G 组 桌面版非安全上下文（http://tripmap.local/ 经 route 提供 dist/cn）：
 //       G1 contextOk=false、启动即 unavailable + 文案含「桌面版不提供设备定位」、按钮「手动选点」、零请求
 //       G2 手动选点走通（calls 仍 0）
@@ -73,7 +79,8 @@ function geoStubScript(init) {
       getCurrentPosition(ok, err, opts) {
         st.calls++;
         st.lastOpts = opts ? { enableHighAccuracy: !!opts.enableHighAccuracy, timeout: opts.timeout, maximumAge: opts.maximumAge } : null;
-        const m = st.mode;
+        (st.optsLog || (st.optsLog = [])).push(st.lastOpts);
+        const m = (Array.isArray(st.modes) && st.modes.length) ? st.modes[Math.min(st.calls - 1, st.modes.length - 1)] : st.mode;
         setTimeout(() => {
           if (m === 'ok') ok({ coords: { longitude: st.lon, latitude: st.lat, accuracy: st.acc }, timestamp: Date.now() });
           else if (m === 'denied') err({ code: 1, message: 'denied' });
@@ -93,6 +100,13 @@ const CFG_ROLLBACK = `(() => {
   Object.defineProperty(window, '__CFG', { configurable: true,
     get() { return v; },
     set(x) { v = Object.assign({}, x, { geoEnabled: false }); } });
+})();`;
+/* ---- 关闭自动申请（用于验证「用户点击后」才弹指引） ---- */
+const CFG_NOAUTO = `(() => {
+  let v;
+  Object.defineProperty(window, '__CFG', { configurable: true,
+    get() { return v; },
+    set(x) { v = Object.assign({}, x, { geoAuto: false }); } });
 })();`;
 /* ---- 不支持定位 ---- */
 const NO_GEO = `(() => { try { Object.defineProperty(navigator, 'geolocation', { configurable: true, get() { return undefined; } }); } catch (e) {} })();`;
@@ -152,10 +166,14 @@ async function canvasPoint(page) {
   /* ===================== A 组：成功定位 ===================== */
   const { page: A, rec: recA } = await newPage('A', [geoStubScript()]);
   {
+    await waitStatus(A, 'ok');
+    await frameWait(A, 6);
     const st0 = await G(A), mk0 = await MK(A), t0 = await T(A);
-    chk('A1a', st0.status === 'idle' && st0.enabled === true && st0.on === true && t0.calls === 0 && t0.watch === 0,
-      `initial status=${st0.status} enabled=${st0.enabled} on=${st0.on} calls=${t0.calls} watch=${t0.watch}`);
-    chk('A1b', mk0 && mk0.btnShown === true && mk0.btnText === '定位' && mk0.shown === false &&
+    chk('A1a', st0.status === 'ok' && st0.enabled === true && st0.on === true && t0.calls === 1 && t0.watch === 0 &&
+      Math.abs(st0.lon - LON) < 1e-4 && Math.abs(st0.lat - LAT) < 1e-4 && st0.acc === 85 && st0.manual === false && st0.src === 'gps' &&
+      t0.lastOpts && t0.lastOpts.enableHighAccuracy === true && t0.lastOpts.timeout === 10000 && t0.lastOpts.maximumAge === 30000,
+      `auto status=${st0.status} enabled=${st0.enabled} on=${st0.on} calls=${t0.calls} watch=${t0.watch} lon=${st0.lon} lat=${st0.lat} acc=${st0.acc} src=${st0.src} opts=${JSON.stringify(t0.lastOpts)}`);
+    chk('A1b', mk0 && mk0.btnShown === true && mk0.btnText === '定位' &&
       /仅在本机/.test(mk0.btnTitle) && !EMOJI_RE.test(mk0.btnText),
       `btnShown=${mk0 && mk0.btnShown} btnText=${mk0 && mk0.btnText} markShown=${mk0 && mk0.shown} title=${mk0 && mk0.btnTitle}`);
     const pre = await A.evaluate(() => {
@@ -171,11 +189,12 @@ async function canvasPoint(page) {
     lon: a.state.cam.lon, lat: a.state.cam.lat, dist: a.state.cam.dist, pitch: a.state.cam.pitch, bearing: a.state.cam.bearing,
     cv: a.currentView(), ov: a.isOverview(), locked: a.view.locked() }; });
   await A.click('#geoBtn');
+  await A.waitForFunction(() => window.__geoTest && window.__geoTest.calls >= 2, { timeout: 8000, polling: 100 }).catch(() => {});
   await waitStatus(A, 'ok');
   const st1 = await G(A);
   const t1 = await T(A);
   chk('A2', st1.status === 'ok' && Math.abs(st1.lon - LON) < 1e-4 && Math.abs(st1.lat - LAT) < 1e-4 && st1.acc === 85 && st1.manual === false &&
-    t1.calls === 1 && t1.watch === 0 && t1.lastOpts && t1.lastOpts.enableHighAccuracy === true && t1.lastOpts.timeout === 10000 && t1.lastOpts.maximumAge === 30000,
+    t1.calls === 2 && t1.watch === 0 && t1.lastOpts && t1.lastOpts.enableHighAccuracy === true && t1.lastOpts.timeout === 10000 && t1.lastOpts.maximumAge === 30000,
     `status=${st1.status} lon=${st1.lon} lat=${st1.lat} acc=${st1.acc} manual=${st1.manual} calls=${t1.calls} watch=${t1.watch} opts=${JSON.stringify(t1.lastOpts)}`);
   const tweeningRightAfter = await A.evaluate(() => window.__app.camTweening()).catch(() => null);
   await waitIdle(A);
@@ -292,20 +311,29 @@ async function canvasPoint(page) {
   /* ===================== B 组：拒绝 + 手动选点 + 图层开关 ===================== */
   const { page: B, rec: recB } = await newPage('B', [geoStubScript({ mode: 'denied' })]);
   {
-    await B.click('#geoBtn');
     await waitStatus(B, 'denied');
     await frameWait(B, 4);
+    await frameWait(B, 4);
     const st = await G(B), mk = await MK(B), t = await T(B);
-    chk('B1', st.status === 'denied' && mk.shown === false && mk.btnText === '手动选点' && mk.toastShown === true && /拒绝/.test(mk.toastText) && t.calls === 1 && /手动选点/.test(mk.btnTitle),
+    chk('B1', st.status === 'denied' && mk.shown === false && mk.btnText === '定位' && mk.toastShown === true && /拒绝/.test(mk.toastText) && t.calls === 1 && /定位权限被拒绝/.test(mk.btnTitle),
       `status=${st.status} markShown=${mk.shown} btnText=${mk.btnText} toast=${mk.toastText} calls=${t.calls}`);
   }
   await B.click('#geoBtn');
+  await B.waitForFunction(() => { const d = document.getElementById('geoPermDlg'); return !!d && d.style.display === 'flex'; }, { timeout: 10000, polling: 100 }).catch(() => {});
+  await frameWait(B, 3);
+  {
+    const p = await B.evaluate(() => ({ picking: window.__app.geo.state().picking, open: document.getElementById('geoPermDlg').style.display === 'flex',
+      btn: (document.getElementById('geoBtn') || {}).textContent || '', toast: (document.getElementById('geoToast') || {}).textContent || '' }));
+    chk('B2', p.picking === false && p.open === true && p.btn === '手动选点' && /拒绝/.test(p.toast),
+      `picking=${p.picking} open=${p.open} btn=${p.btn} toast=${p.toast}`);
+  }
+  await B.click('#geoPermPick');
   await frameWait(B, 4);
   {
     const p = await B.evaluate(() => ({ picking: window.__app.geo.state().picking, cls: document.body.classList.contains('geo-picking'),
       cur: getComputedStyle(document.getElementById('gl')).cursor, toast: (document.getElementById('geoToast') || {}).textContent || '',
       on: document.getElementById('geoToast').classList.contains('on') }));
-    chk('B2', p.picking === true && p.cls === true && p.cur === 'crosshair' && p.on === true && /点击地图选择当前位置/.test(p.toast) && /Esc/.test(p.toast),
+    chk('B2b', p.picking === true && p.cls === true && p.cur === 'crosshair' && p.on === true && /点击地图选择当前位置/.test(p.toast) && /Esc/.test(p.toast),
       `picking=${p.picking} bodyCls=${p.cls} cursor=${p.cur} toast=${p.toast}`);
   }
   await B.keyboard.press('Escape');
@@ -357,18 +385,34 @@ async function canvasPoint(page) {
   /* ===================== C 组：超时 / 不可用 ===================== */
   const { page: C, rec: recC } = await newPage('C', [geoStubScript({ mode: 'timeout' })]);
   {
-    await C.click('#geoBtn');
-    await waitStatus(C, 'timeout');
+    await waitStatus(C, 'timeout', 10000);
     const st = await G(C), mk = await MK(C), t = await T(C);
-    chk('C1', st.status === 'timeout' && mk.shown === false && mk.btnText === '手动选点' && /超时/.test(mk.toastText) && t.calls === 1,
-      `status=${st.status} markShown=${mk.shown} btn=${mk.btnText} toast=${mk.toastText} calls=${t.calls}`);
+    const oL = t.optsLog || [];
+    chk('C1', st.status === 'timeout' && mk.shown === false && mk.btnText === '手动选点' && /超时/.test(mk.toastText) && t.calls === 2 &&
+      oL.length === 2 && oL[0].enableHighAccuracy === true && oL[1].enableHighAccuracy === false && oL[1].timeout === 15000 && oL[1].maximumAge === 300000,
+      `status=${st.status} markShown=${mk.shown} btn=${mk.btnText} toast=${mk.toastText} calls=${t.calls} opts=${JSON.stringify(oL)}`);
     await C.evaluate(() => { window.__geoTest.mode = 'unavailable'; window.__app.geo.locate(); });
-    await waitStatus(C, 'unavailable');
+    await waitStatus(C, 'unavailable', 10000);
     const st2 = await G(C), mk2 = await MK(C), t2 = await T(C);
-    chk('C2', st2.status === 'unavailable' && mk2.shown === false && mk2.btnText === '手动选点' && /不可用/.test(mk2.toastText) && t2.calls === 2,
+    chk('C2', st2.status === 'unavailable' && mk2.shown === false && mk2.btnText === '手动选点' && /不可用/.test(mk2.toastText) && t2.calls === 4,
       `status=${st2.status} markShown=${mk2.shown} btn=${mk2.btnText} toast=${mk2.toastText} calls=${t2.calls}`);
   }
   await C.close().catch(() => {});
+
+  /* ===================== H 组：高精度超时 → 网络定位回退成功 ===================== */
+  {
+    const { page: H, rec: recH } = await newPage('H', [geoStubScript({ modes: ['timeout', 'ok'], lon: 121.4737, lat: 31.2304, acc: 1500 })]);
+    await waitStatus(H, 'ok', 10000);
+    await frameWait(H, 6);
+    const st = await G(H), mk = await MK(H), t = await T(H);
+    const oL = t.optsLog || [];
+    chk('H1', st.status === 'ok' && st.src === 'net' && st.manual === false && Math.abs(st.lon - 121.4737) < 1e-4 && Math.abs(st.lat - 31.2304) < 1e-4 && st.acc === 1500 &&
+      t.calls === 2 && oL.length === 2 && oL[0].enableHighAccuracy === true && oL[1].enableHighAccuracy === false && oL[1].timeout === 15000 && oL[1].maximumAge === 300000 &&
+      mk.shown === true && /网络定位/.test(mk.toastText) && /精度约 1500 米/.test(mk.toastText),
+      `status=${st.status} src=${st.src} lon=${st.lon} lat=${st.lat} acc=${st.acc} calls=${t.calls} opts=${JSON.stringify(oL)} toast=${mk.toastText}`);
+    allErrs.push(recH);
+    await H.close().catch(() => {});
+  }
 
   /* ===================== D 组：浏览器不支持 ===================== */
   const { page: D, rec: recD } = await newPage('D', [NO_GEO]);
@@ -391,6 +435,7 @@ async function canvasPoint(page) {
   /* ===================== F 组：回滚开关 ===================== */
   {
     const { page: F, rec: recF } = await newPage('F', [CFG_ROLLBACK, geoStubScript()]);
+    await sleep(700);
     const en = await F.evaluate(() => ({ enabled: window.__app.geo.enabled(), cfg: window.__app.cfg.geoEnabled, st: window.__app.geo.state() }));
     const vis = await F.evaluate(() => {
       const b = document.getElementById('geoBtn'), row = document.getElementById('lyGeoRow');
@@ -424,6 +469,7 @@ async function canvasPoint(page) {
     await Gp.goto('http://tripmap.local/', { waitUntil: 'load', timeout: 120000 });
     await Gp.waitForFunction('window.__READY === true', { timeout: 120000 }).catch(() => {});
     await frameWait(Gp, 5);
+    await sleep(700);
     const ctxOk = await Gp.evaluate(() => ({ ctx: window.__app.geo.contextOk(), secure: window.isSecureContext }));
     const st = await G(Gp), mk = await MK(Gp), t = await T(Gp);
     chk('G1', ctxOk.ctx === false && ctxOk.secure === false && st.status === 'unavailable' && mk.shown === false && mk.btnText === '手动选点' &&
@@ -440,6 +486,71 @@ async function canvasPoint(page) {
       `picking=${pickOn} status=${st2.status} manual=${st2.manual} markShown=${mk2.shown} calls=${t2.calls}`);
     allErrs.push(recG);
     await Gp.close();
+  }
+
+  /* ===================== I 组：定位权限指引弹窗（N47 round27） ===================== */
+  {
+    const { page: I1, rec: recI1 } = await newPage('I1', [geoStubScript({ mode: 'denied' })]);
+    await waitStatus(I1, 'denied');
+    await frameWait(I1, 4);
+    const s1 = await I1.evaluate(() => {
+      const t = document.getElementById('geoToast'), d = document.getElementById('geoPermDlg');
+      return { toast: t ? t.textContent : '', act: !!(t && t.classList.contains('act')),
+        pe: t ? getComputedStyle(t).pointerEvents : '', dlg: d ? d.style.display : 'none',
+        origin: window.__app.geo.origin(), status: window.__app.geo.state().status };
+    });
+    chk('I1', /拒绝/.test(s1.toast) && s1.act === true && s1.pe === 'auto' && s1.dlg !== 'flex' && s1.status === 'denied',
+      `toast=${s1.toast} act=${s1.act} pe=${s1.pe} dlg=${s1.dlg} origin=${s1.origin}`);
+
+    await I1.click('#geoToast');
+    await I1.waitForFunction(() => { const d = document.getElementById('geoPermDlg'); return !!d && d.style.display === 'flex'; }, { timeout: 10000, polling: 100 }).catch(() => {});
+    await frameWait(I1, 3);
+    const g1 = await I1.evaluate(() => {
+      const d = document.getElementById('geoPermDlg');
+      const why = document.getElementById('geoPermWhy'), stEl = document.getElementById('geoPermState');
+      const steps = document.getElementById('geoPermSteps'), extra = document.getElementById('geoPermExtra');
+      const all = (why ? why.textContent : '') + '|' + (stEl ? stEl.textContent : '') + '|' + (steps ? steps.textContent : '') + '|' + (extra ? extra.textContent : '');
+      return { open: !!d && d.style.display === 'flex', why: why ? why.textContent : '', state: stEl ? stEl.textContent : '',
+        steps: steps ? Array.from(steps.querySelectorAll('li')).map(x => x.textContent) : [],
+        shown: !!window.__app.geo.state().guideShown, emoji: /[\p{Extended_Pictographic}]/u.test(all) };
+    });
+    chk('I2', g1.open === true && /file:\/\//.test(g1.why) && /serve_local\.cmd/.test(g1.steps.join('|')) && /127\.0\.0\.1:8765/.test(g1.steps.join('|')) &&
+      /来源/.test(g1.state) && g1.shown === true && g1.emoji === false,
+      `open=${g1.open} why=${g1.why.slice(0, 46)} steps=${g1.steps.length} state=${g1.state.slice(0, 46)} emoji=${g1.emoji}`);
+
+    await I1.click('#geoPermPick');
+    await frameWait(I1, 3);
+    const pk = await I1.evaluate(() => ({ open: document.getElementById('geoPermDlg').style.display === 'flex', picking: window.__app.geo.state().picking }));
+    chk('I3', pk.open === false && pk.picking === true, `open=${pk.open} picking=${pk.picking}`);
+    await I1.keyboard.press('Escape');
+    await frameWait(I1, 3);
+    const pk2 = await I1.evaluate(() => ({ picking: window.__app.geo.state().picking, open: document.getElementById('geoPermDlg').style.display === 'flex' }));
+    chk('I4', pk2.picking === false && pk2.open === false, `picking=${pk2.picking} open=${pk2.open}`);
+
+    await I1.evaluate(() => window.__app.geo.guide());
+    await I1.waitForFunction(() => { const d = document.getElementById('geoPermDlg'); return !!d && d.style.display === 'flex'; }, { timeout: 10000, polling: 100 }).catch(() => {});
+    await I1.click('#geoPermCopy');
+    await frameWait(I1, 3);
+    const cp = await I1.evaluate(() => ({ toast: (document.getElementById('geoToast') || {}).textContent || '' }));
+    chk('I5', /settings\/content\/location/.test(cp.toast), `toast=${cp.toast}`);
+    await I1.click('#geoPermClose');
+    await frameWait(I1, 3);
+    const cl = await I1.evaluate(() => ({ open: document.getElementById('geoPermDlg').style.display === 'flex' }));
+    chk('I6', cl.open === false, `open=${cl.open}`);
+    allErrs.push(recI1);
+    await I1.close();
+
+    const { page: I2, rec: recI2 } = await newPage('I2', [CFG_NOAUTO, geoStubScript({ mode: 'denied' })]);
+    await frameWait(I2, 4);
+    const pre = await I2.evaluate(() => ({ status: window.__app.geo.state().status, auto: window.__app.cfg.geoAuto, calls: window.__geoTest.calls }));
+    chk('I7', pre.status === 'idle' && pre.auto === false && pre.calls === 0, `status=${pre.status} auto=${pre.auto} calls=${pre.calls}`);
+    await I2.click('#geoBtn');
+    await I2.waitForFunction(() => { const d = document.getElementById('geoPermDlg'); return !!d && d.style.display === 'flex'; }, { timeout: 10000, polling: 100 }).catch(() => {});
+    await frameWait(I2, 3);
+    const g2 = await I2.evaluate(() => ({ open: document.getElementById('geoPermDlg').style.display === 'flex', calls: window.__geoTest.calls, status: window.__app.geo.state().status }));
+    chk('I8', g2.open === true && g2.calls === 1 && g2.status === 'denied', `open=${g2.open} calls=${g2.calls} status=${g2.status}`);
+    allErrs.push(recI2);
+    await I2.close();
   }
 
   /* ===================== Z 组：零报错 ===================== */

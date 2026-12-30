@@ -436,8 +436,12 @@ body.sketch-mode #geoMark .geo-ring{border-color:rgba(58,36,18,.72);background:r
 body.sketch-mode #geoMark .geo-lbl{color:#3a2412;background:rgba(250,240,214,.92);border-radius:8px 5px 9px 4px / 5px 8px 4px 7px}
 #geoOut{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:none;padding:5px 12px;border-radius:14px;font-size:12px;line-height:1.2;color:#fff;background:rgba(10,20,32,.84);border:1px solid rgba(255,255,255,.14);pointer-events:none;white-space:nowrap}
 #geoOut.on{display:block}
-#geoToast{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);display:none;z-index:40;padding:7px 14px;border-radius:16px;font-size:12px;line-height:1.2;color:#fff;background:rgba(10,20,32,.9);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 18px rgba(0,0,0,.4);pointer-events:none;white-space:nowrap}
+#geoToast{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);display:none;z-index:40;padding:7px 14px;border-radius:16px;font-size:12px;line-height:1.2;color:#fff;background:rgba(10,20,32,.9);border:1px solid rgba(255,255,255,.16);pointer-events:none;white-space:nowrap}
 #geoToast.on{display:block}
+#geoToast.act{pointer-events:auto;cursor:pointer;white-space:normal;max-width:min(560px,88vw);text-align:center;line-height:1.5}
+#geoPermSteps li{margin-bottom:7px}
+#geoPermSteps li::marker{color:#9fb3c6}
+#geoPermCard h3{letter-spacing:.3px}
 #geoBtn.busy{opacity:.72}
 #geoBtn.manual{border-color:var(--a);color:#ffd7b0}
 body.geo-picking canvas#gl{cursor:crosshair!important}

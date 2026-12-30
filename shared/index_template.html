@@ -21,6 +21,28 @@
   </div>
   <div id="geoToast" role="status" aria-live="polite"></div>
 
+  <div id="geoPermDlg" role="dialog" aria-modal="true" aria-labelledby="geoPermTitle" style="position:absolute;inset:0;background:rgba(4,10,18,.82);backdrop-filter:blur(8px);z-index:72;display:none;align-items:center;justify-content:center;padding:28px">
+    <div id="geoPermCard" style="max-width:660px;width:100%;max-height:86vh;display:flex;flex-direction:column;background:#132030;border:1px solid rgba(255,255,255,.16);border-radius:16px;line-height:1.8;font-size:13px">
+      <div style="padding:20px 26px 0">
+        <h3 id="geoPermTitle" style="font-size:16px;margin:0 0 8px;color:#eaf2fa">如何开启定位权限</h3>
+        <div id="geoPermWhy" style="color:#c9d8e6;font-size:12.5px;line-height:1.8"></div>
+        <div id="geoPermState" style="margin-top:8px;font-size:11.5px;color:#9fb3c6;line-height:1.7"></div>
+      </div>
+      <div style="flex:1;overflow-y:auto;padding:12px 26px">
+        <ol id="geoPermSteps" style="margin:0;padding-left:20px;color:#dce8f2;font-size:12.5px"></ol>
+        <div id="geoPermExtra" style="margin-top:12px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.16);color:#9fb3c6;font-size:11.5px;line-height:1.8"></div>
+      </div>
+      <div style="padding:12px 26px 18px;border-top:1px solid rgba(255,255,255,.08);flex:none;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="tbtn" id="geoPermRetry" title="再次向浏览器申请定位权限（浏览器已记住拒绝时，需先在网站设置里改回允许）">重新申请定位</button>
+        <button class="tbtn" id="geoPermOnline" title="用线上地址打开本页（https 才会弹定位授权框）" style="display:none">打开线上版</button>
+        <button class="tbtn" id="geoPermSys" title="打开 Windows 系统定位设置">系统定位设置</button>
+        <button class="tbtn" id="geoPermCopy" title="复制浏览器定位权限设置页网址，粘贴到地址栏打开">复制设置网址</button>
+        <button class="tbtn" id="geoPermPick" title="不改权限，直接在地图上点选当前位置">手动选点</button>
+        <button class="tbtn" id="geoPermClose">关闭</button>
+      </div>
+    </div>
+  </div>
+
   <div id="topbar">
     <div class="brand"><b id="brandTitle">{{BRAND}}</b><select id="regionSel" class="region-sel" title="切换区域视图（相机定位 + 区域遮罩）" style="display:none"></select><span id="stat">加载中…</span></div>
     <button class="tbtn" id="cityBack" title="返回当前省份视图（退出地市视图）" style="display:none">← 返回全省</button>
@@ -137,7 +159,7 @@
           <b style="color:rgba(255,255,255,.9)">地图内容说明：</b>本页为个人非营利的旅行规划示意地图，基于公开地理数据在浏览器内实时三维渲染，不是测绘成果，也不作为行政、边界或导航依据。底图、行政区划、地名、路网、景区等级等来自 OpenStreetMap / OpenFreeMap、阿里云 DataV GeoAtlas、Esri World Imagery、AWS Terrain Tiles、文化和旅游部公开名录等公开来源，可能存在更新滞后或误差；如与官方发布或实地不符，以官方为准。地图边界为示意简化表示，不作为主权与边界主张的依据。本站未取得测绘资质，本图未报送地图审核、无审图号；如用于出版、新闻传播或经营性用途，请改用自然资源部标准地图服务（bzdt.ch.mnr.gov.cn）发布的经审核标准地图或其审图号版本，并遵守相关地图管理法律法规。手绘视图为风格化示意图（暖色纸感 + 墨线描边），其边界、地名与色带均为示意，不代表任何标准画法或高程数据。
         </div>
         <div id="aboutGeo" style="border-top:1px dashed rgba(255,255,255,.14);margin:14px 0 0;padding-top:12px;color:rgba(255,255,255,.72);font-size:12px;line-height:1.85">
-          <b style="color:rgba(255,255,255,.9)">设备定位（当前位置）：</b>点击顶栏「定位」后，浏览器会请求一次定位权限；坐标只在本机浏览器内计算与显示，不上传、不留存、不写入日志或本地存储。定位使用 WGS84 坐标系，与国内在线地图（GCJ-02 等）叠合时可能有数百米偏移；精度圈仅在精度优于 300 m 时绘制。浏览器拒绝授权、超时或不支持定位时，可点击「手动选点」在地图上选择当前位置；桌面版（非安全上下文）不提供设备定位，自动转为手动选点。
+          <b style="color:rgba(255,255,255,.9)">设备定位（当前位置）：</b>在浏览器中打开页面时会自动请求一次定位权限，也可随时点击顶栏「定位」重新获取；优先使用高精度（GPS / Wi-Fi）定位，超时或不可用时自动回退到网络定位（基于网络环境的粗定位）。坐标只在本机浏览器内计算与显示，不上传、不留存、不写入日志或本地存储。定位使用 WGS84 坐标系，与国内在线地图（GCJ-02 等）叠合时可能有数百米偏移；精度圈仅在精度优于 300 m 时绘制。浏览器拒绝授权、超时或不支持定位时，可点击「手动选点」在地图上选择当前位置；桌面版（非安全上下文）不提供设备定位，自动转为手动选点。
         </div>
       </div>
       <div style="padding:14px 28px 18px;border-top:1px solid rgba(255,255,255,.08);flex:none">

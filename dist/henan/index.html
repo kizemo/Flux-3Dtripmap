@@ -443,8 +443,12 @@ body.sketch-mode #geoMark .geo-ring{border-color:rgba(58,36,18,.72);background:r
 body.sketch-mode #geoMark .geo-lbl{color:#3a2412;background:rgba(250,240,214,.92);border-radius:8px 5px 9px 4px / 5px 8px 4px 7px}
 #geoOut{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:none;padding:5px 12px;border-radius:14px;font-size:12px;line-height:1.2;color:#fff;background:rgba(10,20,32,.84);border:1px solid rgba(255,255,255,.14);pointer-events:none;white-space:nowrap}
 #geoOut.on{display:block}
-#geoToast{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);display:none;z-index:40;padding:7px 14px;border-radius:16px;font-size:12px;line-height:1.2;color:#fff;background:rgba(10,20,32,.9);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 18px rgba(0,0,0,.4);pointer-events:none;white-space:nowrap}
+#geoToast{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);display:none;z-index:40;padding:7px 14px;border-radius:16px;font-size:12px;line-height:1.2;color:#fff;background:rgba(10,20,32,.9);border:1px solid rgba(255,255,255,.16);pointer-events:none;white-space:nowrap}
 #geoToast.on{display:block}
+#geoToast.act{pointer-events:auto;cursor:pointer;white-space:normal;max-width:min(560px,88vw);text-align:center;line-height:1.5}
+#geoPermSteps li{margin-bottom:7px}
+#geoPermSteps li::marker{color:#9fb3c6}
+#geoPermCard h3{letter-spacing:.3px}
 #geoBtn.busy{opacity:.72}
 #geoBtn.manual{border-color:var(--a);color:#ffd7b0}
 body.geo-picking canvas#gl{cursor:crosshair!important}
@@ -466,6 +470,28 @@ body.sketch-mode #geoToast{color:#3a2412;background:rgba(250,240,214,.96);border
     <div id="geoOut">当前位置不在当前视图范围内</div>
   </div>
   <div id="geoToast" role="status" aria-live="polite"></div>
+
+  <div id="geoPermDlg" role="dialog" aria-modal="true" aria-labelledby="geoPermTitle" style="position:absolute;inset:0;background:rgba(4,10,18,.82);backdrop-filter:blur(8px);z-index:72;display:none;align-items:center;justify-content:center;padding:28px">
+    <div id="geoPermCard" style="max-width:660px;width:100%;max-height:86vh;display:flex;flex-direction:column;background:#132030;border:1px solid rgba(255,255,255,.16);border-radius:16px;line-height:1.8;font-size:13px">
+      <div style="padding:20px 26px 0">
+        <h3 id="geoPermTitle" style="font-size:16px;margin:0 0 8px;color:#eaf2fa">如何开启定位权限</h3>
+        <div id="geoPermWhy" style="color:#c9d8e6;font-size:12.5px;line-height:1.8"></div>
+        <div id="geoPermState" style="margin-top:8px;font-size:11.5px;color:#9fb3c6;line-height:1.7"></div>
+      </div>
+      <div style="flex:1;overflow-y:auto;padding:12px 26px">
+        <ol id="geoPermSteps" style="margin:0;padding-left:20px;color:#dce8f2;font-size:12.5px"></ol>
+        <div id="geoPermExtra" style="margin-top:12px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.16);color:#9fb3c6;font-size:11.5px;line-height:1.8"></div>
+      </div>
+      <div style="padding:12px 26px 18px;border-top:1px solid rgba(255,255,255,.08);flex:none;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="tbtn" id="geoPermRetry" title="再次向浏览器申请定位权限（浏览器已记住拒绝时，需先在网站设置里改回允许）">重新申请定位</button>
+        <button class="tbtn" id="geoPermOnline" title="用线上地址打开本页（https 才会弹定位授权框）" style="display:none">打开线上版</button>
+        <button class="tbtn" id="geoPermSys" title="打开 Windows 系统定位设置">系统定位设置</button>
+        <button class="tbtn" id="geoPermCopy" title="复制浏览器定位权限设置页网址，粘贴到地址栏打开">复制设置网址</button>
+        <button class="tbtn" id="geoPermPick" title="不改权限，直接在地图上点选当前位置">手动选点</button>
+        <button class="tbtn" id="geoPermClose">关闭</button>
+      </div>
+    </div>
+  </div>
 
   <div id="topbar">
     <div class="brand"><b id="brandTitle">河南 · 3D 旅行地图</b><select id="regionSel" class="region-sel" title="切换区域视图（相机定位 + 区域遮罩）" style="display:none"></select><span id="stat">加载中…</span></div>
@@ -596,7 +622,7 @@ body.sketch-mode #geoToast{color:#3a2412;background:rgba(250,240,214,.96);border
           <b style="color:rgba(255,255,255,.9)">地图内容说明：</b>本页为个人非营利的旅行规划示意地图，基于公开地理数据在浏览器内实时三维渲染，不是测绘成果，也不作为行政、边界或导航依据。底图、行政区划、地名、路网、景区等级等来自 OpenStreetMap / OpenFreeMap、阿里云 DataV GeoAtlas、Esri World Imagery、AWS Terrain Tiles、文化和旅游部公开名录等公开来源，可能存在更新滞后或误差；如与官方发布或实地不符，以官方为准。地图边界为示意简化表示，不作为主权与边界主张的依据。本站未取得测绘资质，本图未报送地图审核、无审图号；如用于出版、新闻传播或经营性用途，请改用自然资源部标准地图服务（bzdt.ch.mnr.gov.cn）发布的经审核标准地图或其审图号版本，并遵守相关地图管理法律法规。手绘视图为风格化示意图（暖色纸感 + 墨线描边），其边界、地名与色带均为示意，不代表任何标准画法或高程数据。
         </div>
         <div id="aboutGeo" style="border-top:1px dashed rgba(255,255,255,.14);margin:14px 0 0;padding-top:12px;color:rgba(255,255,255,.72);font-size:12px;line-height:1.85">
-          <b style="color:rgba(255,255,255,.9)">设备定位（当前位置）：</b>点击顶栏「定位」后，浏览器会请求一次定位权限；坐标只在本机浏览器内计算与显示，不上传、不留存、不写入日志或本地存储。定位使用 WGS84 坐标系，与国内在线地图（GCJ-02 等）叠合时可能有数百米偏移；精度圈仅在精度优于 300 m 时绘制。浏览器拒绝授权、超时或不支持定位时，可点击「手动选点」在地图上选择当前位置；桌面版（非安全上下文）不提供设备定位，自动转为手动选点。
+          <b style="color:rgba(255,255,255,.9)">设备定位（当前位置）：</b>在浏览器中打开页面时会自动请求一次定位权限，也可随时点击顶栏「定位」重新获取；优先使用高精度（GPS / Wi-Fi）定位，超时或不可用时自动回退到网络定位（基于网络环境的粗定位）。坐标只在本机浏览器内计算与显示，不上传、不留存、不写入日志或本地存储。定位使用 WGS84 坐标系，与国内在线地图（GCJ-02 等）叠合时可能有数百米偏移；精度圈仅在精度优于 300 m 时绘制。浏览器拒绝授权、超时或不支持定位时，可点击「手动选点」在地图上选择当前位置；桌面版（非安全上下文）不提供设备定位，自动转为手动选点。
         </div>
       </div>
       <div style="padding:14px 28px 18px;border-top:1px solid rgba(255,255,255,.08);flex:none">
@@ -658,7 +684,9 @@ const CFG = Object.assign({
   waterGate: [1e9, 3600, 1500],
   statSuffix: '',
   // N47：设备定位（当前位置）—— 仅本机计算显示，不上传、不留存；geoEnabled:false 一键回滚
-  geoEnabled: true, geoAccLimit: 300, geoFlyDist: 2.5, geoTimeout: 10000, geoMaxAge: 30000
+  geoEnabled: true, geoAccLimit: 300, geoFlyDist: 2.5, geoTimeout: 10000, geoMaxAge: 30000,
+  // N47 round26：打开浏览器即自动请求定位权限；高精度（GPS/Wi-Fi）失败后回退网络定位（低精度、长缓存）
+  geoAuto: true, geoAutoDelay: 400, geoNetTimeout: 15000, geoNetMaxAge: 300000
 }, window.__CFG || {});
 /* 海拔分档设色（GLSL 片段：8 档色带由 CFG.elevBaseColor + CFG.elevBands 生成，阈值与色值按区域配置） */
 const HYPO_GLSL = (function () {
@@ -930,7 +958,7 @@ const state = {
   geoEnabled: CFG.geoEnabled !== false,
   geoOn: true,
   geoPicking: false,
-  geo: { status: 'idle', lon: null, lat: null, acc: null, ts: 0, manual: false }
+  geo: { status: 'idle', lon: null, lat: null, acc: null, ts: 0, manual: false, src: '', err: 0 }
 };
 state.cur = Object.assign({}, state.cam);
 state.cur.dist = state.cam.dist;
@@ -5534,12 +5562,14 @@ function bindUI() {
 const GEO_ICO_SVG = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.2"/><circle cx="12" cy="12" r="1.4"/><path d="M12 2.5v3.3M12 18.2v3.3M2.5 12h3.3M18.2 12h3.3"/></svg>';
 const GEO_TITLE_DEFAULT = '定位当前位置（仅在本机计算与显示，不上传）';
 const GEO_TITLE_MANUAL = '手动选点：点击地图选择当前位置（按 Esc 取消）';
+const GEO_TITLE_DENIED = '定位权限被拒绝 · 点击查看如何开启定位权限（看过指引后再点即手动选点）';
 const GEO_STATUS_TEXT = {
   idle: '点击「定位」获取当前位置（仅在本机计算与显示，不上传）',
   asking: '正在请求定位权限…',
   locating: '正在定位…',
+  locatingNet: '正在使用网络定位…',
   ok: '已定位当前位置（仅本机显示）',
-  denied: '定位权限被拒绝 · 点击「手动选点」在地图上选择当前位置',
+  denied: '定位权限被拒绝 · 点此查看如何开启定位权限',
   unavailable: '定位不可用 · 点击「手动选点」在地图上选择当前位置',
   timeout: '定位超时 · 点击「手动选点」在地图上选择当前位置'
 };
@@ -5561,10 +5591,219 @@ function geoContextOk() {
     return h === 'localhost' || h === '127.0.0.1' || h === '[::1]';
   } catch (_) { return false; }
 }
-function geoFail(status, msg) {
+
+/* ---------- N47 round27：定位权限指引（浏览器不弹授权框时给出可执行办法） ----------
+   浏览器对定位的三种「不弹窗就拒绝」：
+     ① 本地文件（file://）—— Chrome / Edge 一律拒绝且不弹窗（isSecureContext 为 true，但来源不授予定位）；
+     ② 非安全来源（http 且非 localhost）—— 浏览器不弹授权框，直接判定为拒绝；
+     ③ 用户此前点过「拒绝 / 阻止」—— 浏览器记住该站点选择，之后任何请求立刻返回拒绝，不再弹窗。
+   三者的解决办法不同，页面必须分别给出对应步骤，而不是笼统提示「权限被拒绝」。 */
+let geoGuideShown = false;
+const GEO_ONLINE_BASE = 'https://www.aiec.fun/tripmap/';
+
+function geoOriginKind() {
+  let p = '', h = '';
+  try { p = (location && location.protocol) || ''; h = (location && location.hostname) || ''; } catch (_) {}
+  const loop = h === 'localhost' || h === '127.0.0.1' || h === '::1' || h === '[::1]' || /\.localhost$/i.test(h);
+  if (p === 'https:') return 'https';
+  if (p === 'http:' && loop) return 'loopback';
+  if (p === 'http:') return 'insecure';
+  if (p === 'file:') return 'file';
+  return 'other';
+}
+function geoIsChromium() {
+  const ua = (navigator && navigator.userAgent) || '';
+  if (/Firefox\//.test(ua)) return false;
+  return /Chrome\//.test(ua) || /Chromium\//.test(ua) || /Edg\//.test(ua);
+}
+function geoDesktopShell() {
+  let h = '';
+  try { h = (location && location.hostname) || ''; } catch (_) {}
+  return /(^|\.)local$/i.test(h);
+}
+function geoRegionCode() {
+  try {
+    const p = (location && location.pathname) || '';
+    const m = p.match(/\/(cn|sh|henan)\/index\.html/i) || p.match(/\/(cn|sh|henan)\//i);
+    if (m) return m[1].toLowerCase();
+  } catch (_) {}
+  return 'cn';
+}
+function geoLocalUrl() {
+  let rel = '';
+  try {
+    const p = (location && location.pathname) || '';
+    const i = p.indexOf('/dist/');
+    if (i >= 0) rel = p.slice(i + 6);
+  } catch (_) {}
+  if (!rel) rel = geoRegionCode() + '/index.html';
+  return 'http://127.0.0.1:8765/' + rel;
+}
+function geoOnlineUrl() { return GEO_ONLINE_BASE + geoRegionCode() + '/index.html'; }
+function geoSettingsUrl() {
+  const ua = (navigator && navigator.userAgent) || '';
+  if (/Edg\//.test(ua)) return 'edge://settings/content/location';
+  if (/Firefox\//.test(ua)) return 'about:preferences#privacy';
+  if (/Chrome\//.test(ua) || /Chromium\//.test(ua)) return 'chrome://settings/content/location';
+  return 'edge://settings/content/location';
+}
+async function geoPermState() {
+  try {
+    if (navigator.permissions && navigator.permissions.query) {
+      const r = await navigator.permissions.query({ name: 'geolocation' });
+      return (r && r.state) ? r.state : 'unknown';
+    }
+  } catch (_) {}
+  return 'unknown';
+}
+function geoPermLabel(st) {
+  if (st === 'granted') return '已允许';
+  if (st === 'denied') return '已拒绝（浏览器已记住，不会再弹授权框）';
+  if (st === 'prompt') return '尚未询问（浏览器本应弹出授权框）';
+  return '未知';
+}
+function geoOriginLabel(kind) {
+  let p = '', h = '';
+  try { p = (location && location.protocol) || ''; h = (location && location.hostname) || ''; } catch (_) {}
+  if (kind === 'file') return '本地文件（' + p + '// 开头，Chrome / Edge 不给本地文件授予定位）';
+  if (kind === 'insecure') return '普通 http 地址（' + h + '，非安全来源）';
+  if (kind === 'loopback') return '本机地址（' + h + '，localhost 属安全来源）';
+  if (kind === 'https') return '加密地址（' + h + '）';
+  return '来源（' + p + '//' + h + '）';
+}
+function geoDeniedMessage() {
+  const k = geoOriginKind();
+  if (k === 'file' && geoIsChromium())
+    return '定位权限被拒绝（本地文件方式打开，浏览器不会弹授权框）· 点此查看如何开启定位权限';
+  if (k === 'insecure')
+    return '定位权限被拒绝（当前地址不是安全来源，浏览器不会弹授权框）· 点此查看如何开启定位权限';
+  return '定位权限被拒绝 · 点此查看如何重新允许定位权限';
+}
+function geoGuideContent(kind, perm) {
+  const online = geoOnlineUrl(), local = geoLocalUrl(), setUrl = geoSettingsUrl();
+  if (kind === 'file' && geoIsChromium()) return {
+    why: '你是在本地文件上打开本页的（地址以 file:// 开头）。Chrome / Edge 的安全策略禁止本地文件网页读取位置，所以浏览器不会弹出定位授权框，直接返回「权限被拒绝」——这不是系统权限没开，改系统设置也没用。',
+    steps: [
+      '改用线上地址打开（https 才会弹授权框）：' + online,
+      '或在本机起一个本地服务再打开（localhost 也算安全来源）：运行项目里的 app\\serve_local.cmd，然后访问 ' + local,
+      '不想改打开方式：点「手动选点」，在地图上直接点一下你的位置（坐标只在本机计算与显示，不上传、不留存）。'
+    ],
+    extra: '浏览器差异：Chrome / Edge 对 file:// 页面的定位请求一律拒绝且不弹授权框；Firefox 策略不同，可点「重新申请定位」试一次。'
+  };
+  if (kind === 'insecure') return {
+    why: geoDesktopShell()
+      ? '桌面版运行在 http://tripmap.local/ 上，不是浏览器认可的安全来源，所以不会弹定位授权框，直接判定为拒绝。'
+      : '当前页面通过普通 http 打开（不是 localhost，也不是 https）。浏览器只允许在安全来源下申请定位，所以不会弹授权框，直接判定为拒绝。',
+    steps: [
+      '换用线上地址：' + online,
+      '或用本机服务打开：运行 app\\serve_local.cmd 后访问 ' + local,
+      '或点「手动选点」在地图上直接指定当前位置。'
+    ],
+    extra: '系统层面：Windows 设置 → 隐私和安全性 → 位置 → 打开「定位服务」，并允许浏览器访问位置。'
+  };
+  if (perm === 'denied') return {
+    why: '浏览器记住了这个网站的位置权限是「拒绝」，之后不会再弹授权框，任何定位请求都会立刻返回拒绝。要恢复必须先在浏览器里把权限改回「允许」。',
+    steps: [
+      '点地址栏左侧的图标（锁形 / 调谐图标）→「网站设置」→「位置」→ 改成「允许」。',
+      '刷新页面（F5）后，再点顶栏「定位」，此时浏览器会重新弹出授权框，选「允许」。',
+      '也可以把下面的网址复制到地址栏打开，直接检查该站点的位置权限：' + setUrl,
+      '仍然不弹框时，检查系统定位服务：Windows 设置 → 隐私和安全性 → 位置 → 打开「定位服务」。',
+      '不想折腾权限：点「手动选点」在地图上直接指定当前位置。'
+    ],
+    extra: '提示：浏览器只记录「允许 / 拒绝」两种结果，拒绝后不会自动恢复；必须由你在网站设置里手动改回允许，页面代码无法代劳。'
+  };
+  return {
+    why: '浏览器这次没有弹出定位授权框。常见原因：地址栏左侧图标里位置被设为「阻止」、系统定位服务没开，或当前来源不被浏览器允许申请定位。',
+    steps: [
+      '点「重新申请定位」再试一次（若浏览器仍不弹框，看下面几条）。',
+      '点地址栏左侧图标 →「网站设置」→「位置」，确认不是「阻止」。',
+      'Windows 设置 → 隐私和安全性 → 位置 → 打开「定位服务」，并允许浏览器访问位置。',
+      '确认打开方式：线上 https 地址或本机 localhost 地址（' + local + '）；本地文件 file:// 不会被 Chrome / Edge 授予定位。',
+      '或者点「手动选点」在地图上直接指定当前位置。'
+    ],
+    extra: '当前定位权限状态：' + geoPermLabel(perm) + '。坐标只在本机浏览器内计算与显示，不上传、不留存。'
+  };
+}
+async function openGeoPermGuide() {
+  const dlg = document.getElementById('geoPermDlg');
+  if (!dlg) return;
+  geoGuideShown = true;
+  try { syncGeoUI(); } catch (_) {}   // N47 round27：看过指引后按钮切回「手动选点」
+  const kind = geoOriginKind();
+  const perm = await geoPermState();
+  const c = geoGuideContent(kind, perm);
+  const why = document.getElementById('geoPermWhy');
+  const stEl = document.getElementById('geoPermState');
+  const steps = document.getElementById('geoPermSteps');
+  const extra = document.getElementById('geoPermExtra');
+  const ua = (navigator && navigator.userAgent) || '';
+  const bn = (ua.match(/(Edg|Chrome|Chromium|Firefox|Safari)\/[\d.]+/) || ['未知浏览器'])[0];
+  if (why) why.textContent = c.why;
+  if (stEl) stEl.textContent = '来源：' + geoOriginLabel(kind) + '　·　浏览器：' + bn + '　·　定位权限：' + geoPermLabel(perm) + (state.geo.err ? '　·　错误码：' + state.geo.err : '');
+  if (steps) {
+    steps.textContent = '';
+    c.steps.forEach(t => { const li = document.createElement('li'); li.textContent = t; steps.appendChild(li); });
+  }
+  if (extra) extra.textContent = c.extra;
+  const on = document.getElementById('geoPermOnline');
+  if (on) on.style.display = (kind === 'file' || kind === 'insecure') ? '' : 'none';
+  dlg.style.display = 'flex';
+}
+function closeGeoPermGuide() {
+  const dlg = document.getElementById('geoPermDlg');
+  if (dlg) dlg.style.display = 'none';
+}
+function openSystemLocationSettings() {
+  try {
+    const a = document.createElement('a');
+    a.href = 'ms-settings:privacy-location';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { try { a.remove(); } catch (_) {} }, 2000);
+    geoSetToast('已尝试打开 Windows「位置」设置；若没反应请手动到 设置 → 隐私和安全性 → 位置');
+  } catch (_) {
+    geoSetToast('请手动打开：Windows 设置 → 隐私和安全性 → 位置');
+  }
+}
+async function copyGeoSettingsUrl() {
+  const url = geoSettingsUrl();
+  let ok = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(url); ok = true; }
+  } catch (_) {}
+  if (!ok) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      ok = document.execCommand('copy');
+      ta.remove();
+    } catch (_) {}
+  }
+  geoSetToast(ok ? ('已复制设置网址：' + url + '（粘贴到地址栏打开）') : ('请手动复制并在地址栏打开：' + url));
+}
+function initGeoPermDlg() {
+  const dlg = document.getElementById('geoPermDlg');
+  if (!dlg || dlg.__inited) return;
+  dlg.__inited = true;
+  const on = (id, fn) => { const b = document.getElementById(id); if (b) b.addEventListener('click', fn); };
+  on('geoPermClose', () => closeGeoPermGuide());
+  on('geoPermRetry', () => { closeGeoPermGuide(); geoLocate(true); });
+  on('geoPermSys', () => openSystemLocationSettings());
+  on('geoPermCopy', () => copyGeoSettingsUrl());
+  on('geoPermPick', () => { closeGeoPermGuide(); startGeoPick(); });
+  const online = document.getElementById('geoPermOnline');
+  if (online) online.addEventListener('click', () => { try { location.href = geoOnlineUrl(); } catch (_) {} });
+  dlg.addEventListener('click', e => { if (e.target === dlg) closeGeoPermGuide(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && dlg.style.display === 'flex') closeGeoPermGuide(); });
+}
+function geoFail(status, msg, errCode) {
   geoReqId++;
   state.geo.status = status;
-  state.geo.lon = null; state.geo.lat = null; state.geo.acc = null; state.geo.ts = 0; state.geo.manual = false;
+  state.geo.lon = null; state.geo.lat = null; state.geo.acc = null; state.geo.ts = 0; state.geo.manual = false; state.geo.src = '';
+  state.geo.err = errCode || 0;
+  if (status === 'denied') geoGuideShown = false;   // N47 round27：新的拒绝 ⇒ 下次点击先重新给出获取权限指引
   syncGeoUI();
   geoSetToast(msg || GEO_STATUS_TEXT[status] || '定位失败 · 可手动选点');
 }
@@ -5584,9 +5823,12 @@ function syncGeoUI() {
   b.classList.toggle('manual', manual);
   b.classList.toggle('on', s === 'ok' && state.geoOn !== false);
   b.setAttribute('aria-busy', busy ? 'true' : 'false');
-  b.innerHTML = GEO_ICO_SVG + (manual ? '手动选点' : (busy ? '定位中…' : '定位'));
+  const needGuide = (s === 'denied' && !geoGuideShown);   // N47 round27：被拒且还没看过指引 ⇒ 按钮仍是「定位」，首次点击弹指引
+  b.innerHTML = GEO_ICO_SVG + (needGuide ? '定位' : (manual ? '手动选点' : (busy ? '定位中…' : '定位')));
+  const tEl = document.getElementById('geoToast');
+  if (tEl) tEl.classList.toggle('act', s === 'denied');
   const title = state.geoPicking ? '当前为手动选点：点击地图选择当前位置（按 Esc 取消）'
-    : manual ? GEO_TITLE_MANUAL : (busy ? '正在定位当前位置…' : GEO_TITLE_DEFAULT);
+    : needGuide ? GEO_TITLE_DENIED : (manual ? GEO_TITLE_MANUAL : (busy ? '正在定位当前位置…' : GEO_TITLE_DEFAULT));
   b.title = title; b.setAttribute('aria-label', title);
 }
 function flyToGeo() {
@@ -5602,7 +5844,7 @@ function flyToGeo() {
   syncTopBtn();
   return true;
 }
-function geoLocate() {
+function geoLocate(fromUser) {
   if (!geoEnabled() || state.geoOn === false) return;
   if (state.geo.status === 'asking' || state.geo.status === 'locating') return;
   if (!geoProbe()) { geoFail('unavailable', '当前浏览器不支持设备定位 · 点击「手动选点」在地图上选择当前位置'); return; }
@@ -5610,6 +5852,7 @@ function geoLocate() {
   const id = ++geoReqId;
   state.geo.status = 'asking';
   state.geo.manual = false;
+  state.geo.src = '';
   syncGeoUI();
   geoSetToast(GEO_STATUS_TEXT.asking);
   setTimeout(() => {
@@ -5617,7 +5860,7 @@ function geoLocate() {
     state.geo.status = 'locating';
     syncGeoUI();
     geoSetToast(GEO_STATUS_TEXT.locating);
-    let done = false;
+    let done = false, netPhase = false;
     const ok = pos => {
       if (done || id !== geoReqId) return; done = true;
       const c = pos && pos.coords;
@@ -5629,18 +5872,36 @@ function geoLocate() {
       state.geo.acc = (c.accuracy != null && isFinite(c.accuracy)) ? +c.accuracy : null;
       state.geo.ts = Date.now();
       state.geo.manual = false;
+      state.geo.src = netPhase ? 'net' : 'gps';
+      state.geo.err = 0;
+      geoGuideShown = false;
       syncGeoUI();
       const accTxt = (state.geo.acc != null && isFinite(state.geo.acc)) ? (' · 精度约 ' + Math.max(1, Math.round(state.geo.acc)) + ' 米') : '';
-      geoSetToast('已定位当前位置（仅本机显示' + accTxt + '）');
+      geoSetToast('已定位当前位置（' + (netPhase ? '网络定位 · ' : '') + '仅本机显示' + accTxt + '）');
       flyToGeo();
     };
     const err = e => {
-      if (done || id !== geoReqId) return; done = true;
+      if (done || id !== geoReqId) return;
       const code = e && e.code;
+      // N47 round26：高精度（GPS / Wi-Fi）超时或不可用 ⇒ 自动回退到网络定位（低精度：IP / 基站 / Wi-Fi 粗定位）
+      if (!netPhase && code !== 1) {
+        netPhase = true;
+        geoSetToast(GEO_STATUS_TEXT.locatingNet);
+        try {
+          navigator.geolocation.getCurrentPosition(ok, err, {
+            enableHighAccuracy: false,
+            timeout: CFG.geoNetTimeout != null ? +CFG.geoNetTimeout : 15000,
+            maximumAge: CFG.geoNetMaxAge != null ? +CFG.geoNetMaxAge : 300000
+          });
+          return;
+        } catch (_) {}
+      }
+      done = true;
       const st = code === 1 ? 'denied' : (code === 3 ? 'timeout' : 'unavailable');
-      const msg = st === 'denied' ? GEO_STATUS_TEXT.denied
+      const msg = st === 'denied' ? geoDeniedMessage()
         : st === 'timeout' ? GEO_STATUS_TEXT.timeout : GEO_STATUS_TEXT.unavailable;
-      geoFail(st, msg);
+      geoFail(st, msg, code);
+      if (st === 'denied' && fromUser) setTimeout(() => openGeoPermGuide(), 260);
     };
     try {
       navigator.geolocation.getCurrentPosition(ok, err, {
@@ -5673,7 +5934,7 @@ function setGeoManual(lon, lat) {
   geoReqId++;
   state.geo.status = 'ok';
   state.geo.lon = +lon; state.geo.lat = +lat;
-  state.geo.acc = null; state.geo.ts = Date.now(); state.geo.manual = true;
+  state.geo.acc = null; state.geo.ts = Date.now(); state.geo.manual = true; state.geo.src = 'manual';
   syncGeoUI();
   geoSetToast('已手动选点（仅本机显示）');
   return true;
@@ -5757,14 +6018,19 @@ function initGeoUI() {
     btn.addEventListener('click', () => {
       if (!geoEnabled() || state.geoOn === false) return;
       const s = state.geo.status;
+      // N47 round27：被拒且还没看过获取权限指引 ⇒ 首次点击先弹指引（讲清为什么没弹授权框 + 怎么开启）；看过之后再点 = 手动选点
+      if (s === 'denied' && !geoGuideShown) { openGeoPermGuide(); return; }
       if (s === 'denied' || s === 'unavailable' || s === 'timeout') {
-        if (state.geoPicking) stopGeoPick(); else startGeoPick();
+        if (state.geoPicking) stopGeoPick(); else { closeGeoPermGuide(); startGeoPick(); }
       } else {
         if (state.geoPicking) { stopGeoPick(); return; }
-        geoLocate();
+        geoLocate(true);
       }
     });
   }
+  const toastEl = document.getElementById('geoToast');
+  if (toastEl) toastEl.addEventListener('click', () => { if (state.geo.status === 'denied') openGeoPermGuide(); });
+  initGeoPermDlg();
   const mark = document.getElementById('geoMark');
   if (mark) {
     mark.__skInit = true; mark.__skRot = '';
@@ -5781,6 +6047,19 @@ function initGeoUI() {
   } else {
     syncGeoUI();
   }
+}
+/* N47 round26：浏览器打开即请求一次定位权限并自动获取当前位置（GPS / 网络定位自动回退）；
+   桌面版（非安全上下文）与不支持定位的环境不自动请求，走手动选点降级 */
+function maybeGeoAuto() {
+  if (CFG.geoAuto === false) return;
+  if (!geoEnabled() || state.geoOn === false) return;
+  if (!geoProbe() || !geoContextOk()) return;
+  const delay = CFG.geoAutoDelay != null ? Math.max(0, +CFG.geoAutoDelay) : 400;
+  setTimeout(() => {
+    if (!geoEnabled() || state.geoOn === false) return;
+    if (state.geo.status !== 'idle' || state.geoPicking) return;
+    geoLocate(false);
+  }, delay);
 }
 
 /* ---------- 渲染循环 ---------- */
@@ -6718,12 +6997,17 @@ async function boot() {
     geo: {
       state: () => ({
         status: state.geo.status, lon: state.geo.lon, lat: state.geo.lat, acc: state.geo.acc,
-        ts: state.geo.ts, manual: !!state.geo.manual, enabled: geoEnabled(),
-        on: state.geoOn !== false, picking: !!state.geoPicking
+        ts: state.geo.ts, manual: !!state.geo.manual, src: state.geo.src || '', enabled: geoEnabled(),
+        on: state.geoOn !== false, picking: !!state.geoPicking,
+        guideShown: !!geoGuideShown, err: state.geo.err || 0
       }),
       enabled: () => geoEnabled(),
       probe: () => geoProbe(),
       contextOk: () => geoContextOk(),
+      origin: () => geoOriginKind(),
+      permState: () => geoPermState(),
+      guide: () => openGeoPermGuide(),
+      guideOpen: () => { const d = document.getElementById('geoPermDlg'); return !!(d && d.style.display === 'flex'); },
       accLimit: () => GEO_ACC_LIMIT(),
       flyDist: () => GEO_FLY_DIST(),
       locate: () => geoLocate(),
@@ -6833,6 +7117,7 @@ async function boot() {
   };
   // N31：5A 手绘图标图层挂到 __app（window.__app 在 boot() 内才创建，此处再挂）
   if (window.__app && window.__app.layers && !window.__app.layers.spotIcons) window.__app.layers.spotIcons = SPOT_ICON_LAYER;
+  maybeGeoAuto();                              // N47 round26：页面就绪后自动申请定位权限
   window.__READY = true;
 }
 
