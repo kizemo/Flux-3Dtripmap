@@ -4,8 +4,8 @@
 //     A 组 成功定位（郑州 113.6254/34.7466 acc 85）：
 //       A1 打开页面自动请求权限并定位成功（calls=1、高精度选项、src=gps）+ 按钮/开关/提示文案
 //       A2 点击定位重新定位 → ok、坐标一致、getCurrentPosition 选项（HIGH_ACCURACY/timeout/maxAge）、累计 2 次、无 watchPosition
-//       A3 镜头飞到该点（cam/cur 收敛 < 1e-3 度）、不切省/市视图、pitch/bearing/topLock 不变、dist = geo.flyDist()
-//       A4 标记屏幕位置与 projectGeo 换算一致（< 2.5 px）、位于视口中心附近、opacity=1
+//       A3 定位不改变视图：cam/cur 的 lon/lat/dist/pitch/bearing 全不动、无镜头补间；不切省/市视图、overview 不变
+//       A4 标记屏幕位置与 projectGeo 换算一致（< 2.5 px）、可见且未越界、opacity=1
 //       A5 acc ≤ 300 → 精度圈显示（虚线 dashed）、半径合理（≈ acc 换算像素）
 //       A6 toast 文案含「已定位」+「精度约 85 米」
 //       A7 标记可点击再飞（移开镜头后点标记 → 回到定位点）
@@ -202,9 +202,12 @@ async function canvasPoint(page) {
     clon: a.state.cur.lon, clat: a.state.cur.lat, tlon: a.state.cam.lon, tlat: a.state.cam.lat, dist: a.state.cam.dist, cdist: a.state.cur.dist,
     pitch: a.state.cam.pitch, cpit: a.state.cur.pitch, bearing: a.state.cam.bearing, cbear: a.state.cur.bearing,
     cv: a.currentView(), ov: a.isOverview(), locked: a.view.locked(), flyDist: a.geo.flyDist() }; });
-  chk('A3a', Math.abs(after.tlon - LON) < 1e-6 && Math.abs(after.tlat - LAT) < 1e-6 && Math.abs(after.clon - LON) < 1e-3 && Math.abs(after.clat - LAT) < 1e-3 &&
-    Math.abs(after.dist - after.flyDist) < 1e-6 && Math.abs(after.cdist - after.flyDist) < 1e-2,
-    `cam=${after.tlon},${after.tlat} cur=${after.clon?.toFixed(5)},${after.clat?.toFixed(5)} dist=${after.dist} cdist=${after.cdist?.toFixed(3)} flyDist=${after.flyDist} tweeningAfterClick=${tweeningRightAfter}`);
+  // N47 round29：定位成功不得改变视图 —— 相机 lon/lat/dist 完全不动，也不挂镜头补间
+  chk('A3a', Math.abs(after.tlon - before.lon) < 1e-9 && Math.abs(after.tlat - before.lat) < 1e-9 &&
+    Math.abs(after.clon - before.lon) < 1e-6 && Math.abs(after.clat - before.lat) < 1e-6 &&
+    Math.abs(after.dist - before.dist) < 1e-6 && Math.abs(after.cdist - before.dist) < 1e-3 &&
+    tweeningRightAfter === false,
+    `cam ${before.lon},${before.lat}@${before.dist} -> ${after.tlon},${after.tlat}@${after.dist} cur=${after.clon?.toFixed(5)},${after.clat?.toFixed(5)} cdist=${after.cdist?.toFixed(3)} tweeningAfterClick=${tweeningRightAfter} flyDist=${after.flyDist}`);
   chk('A3b', after.cv === before.cv && after.ov === before.ov && Math.abs(after.pitch - before.pitch) < 1e-9 && Math.abs(after.bearing - before.bearing) < 1e-9 && after.locked === before.locked,
     `view ${before.cv}->${after.cv} ov ${before.ov}->${after.ov} pitch ${before.pitch}->${after.pitch} bearing ${before.bearing}->${after.bearing} locked ${before.locked}->${after.locked}`);
   {
@@ -212,7 +215,7 @@ async function canvasPoint(page) {
     const pg = await A.evaluate(([lo, la]) => window.__app.projectGeo(lo, la), [LON, LAT]);
     const dx = Math.abs(mk.x - pg.x), dy = Math.abs(mk.y - pg.y);
     const cx = Math.abs(mk.x - 800), cy = Math.abs(mk.y - 475);
-    chk('A4', mk.shown === true && mk.out === false && mk.opacity === '1' && dx < 2.5 && dy < 2.5 && cx < 140 && cy < 140 && /当前位置/.test(mk.labelText),
+    chk('A4', mk.shown === true && mk.out === false && mk.opacity === '1' && dx < 2.5 && dy < 2.5 && /当前位置/.test(mk.labelText),
       `shown=${mk.shown} out=${mk.out} opacity=${mk.opacity} mark=${mk.x?.toFixed(1)},${mk.y?.toFixed(1)} proj=${pg.x.toFixed(1)},${pg.y.toFixed(1)} d=${dx.toFixed(2)},${dy.toFixed(2)} centerD=${cx.toFixed(1)},${cy.toFixed(1)} label=${mk.labelText}`);
     const ppk = 950 / (2 * after.dist * Math.tan(22.5 * Math.PI / 180));
     const expW = Math.max(6, 0.085 * ppk) * 2;
@@ -220,6 +223,12 @@ async function canvasPoint(page) {
       `ringShown=${mk.ringShown} ringW=${mk.ringW?.toFixed(1)} expected≈${expW.toFixed(1)} ringStyle=${mk.ringStyle}`);
     chk('A6', mk.toastShown === true && /已定位/.test(mk.toastText) && /精度约 85 米/.test(mk.toastText), `toastShown=${mk.toastShown} text=${mk.toastText}`);
   }
+  /* A7 前置：定位已不再飞镜头 ⇒ 先把相机瞬移到定位点附近，保证标记落在视口内且可点 */
+  const flyD = await A.evaluate(() => window.__app.geo.flyDist());
+  await A.evaluate(([lo, la, d]) => { const a = window.__app;
+    a.state.cam.lon = lo; a.state.cam.lat = la; a.state.cam.dist = d;
+    a.state.cur.lon = lo; a.state.cur.lat = la; a.state.cur.dist = d; }, [LON, LAT, flyD]);
+  await frameWait(A, 6);
   /* A7 点标记再飞（镜头往西移：标记向右下移到视口空白区，避开左下图层栏 #legend 的遮挡） */
   await A.evaluate(() => { const a = window.__app.state; a.cam.lon -= 0.02; a.cam.lat -= 0.01; a.cur.lon = a.cam.lon; a.cur.lat = a.cam.lat; });
   await frameWait(A, 6);
@@ -267,7 +276,7 @@ async function canvasPoint(page) {
     mkSat.dotBg === 'rgb(244, 162, 97)' && pal.m && pal.m.color === '#ff4b3e',
     `map dot=${mkMap.dotBg}/${mkMap.dotBorder} sat dot=${mkSat.dotBg} roadsMotorway=${pal.m && pal.m.color}`);
   await A.evaluate(() => window.__app.layers.base.setMode('sketch'));
-  /* E4 reducedMotion：飞行瞬移 */
+  /* E4 reducedMotion：定位不动视图；显式 fly（或点标记）才飞行，且 reducedMotion 下瞬移 */
   await A.evaluate(() => { const a = window.__app.state; a.cam.lon = 100; a.cam.lat = 30; a.cam.dist = 800; a.cur.lon = 100; a.cur.lat = 30; a.cur.dist = 800; });
   await frameWait(A, 6);
   await A.emulateMedia({ reducedMotion: 'reduce' });
@@ -275,14 +284,18 @@ async function canvasPoint(page) {
   const tA = Date.now();
   await A.evaluate(() => window.__app.geo.locate());
   await waitStatus(A, 'ok');
+  const keepRm = await A.evaluate(() => ({ lon: window.__app.state.cur.lon, lat: window.__app.state.cur.lat, dist: window.__app.state.cur.dist }));
+  chk('E4a', Math.abs(keepRm.lon - 100) < 1e-3 && Math.abs(keepRm.lat - 30) < 1e-3 && Math.abs(keepRm.dist - 800) < 1e-3,
+    `locate kept camera=${keepRm.lon?.toFixed(5)},${keepRm.lat?.toFixed(5)}@${keepRm.dist?.toFixed(1)}`);
+  await A.evaluate(() => window.__app.geo.fly());
   const tw0 = await A.evaluate(() => window.__app.camTweening());
   await A.waitForFunction('window.__app.camTweening() === false', { timeout: 8000, polling: 100 }).catch(() => {});
   const tw1 = await A.evaluate(() => window.__app.camTweening());
   const dtMs = Date.now() - tA;
   const endRm = await A.evaluate(() => ({ lon: window.__app.state.cur.lon, lat: window.__app.state.cur.lat, dist: window.__app.state.cur.dist }));
   const flyRm = await A.evaluate(() => window.__app.geo.flyDist());
-  chk('E4', tw1 === false && dtMs < 4000 && Math.abs(endRm.lon - 116.397128) < 1e-3 && Math.abs(endRm.lat - 39.908729) < 1e-3 && Math.abs(endRm.dist - flyRm) < 1e-2,
-    `tweenRightAfterOk=${tw0} tweenEnd=${tw1} elapsed=${dtMs}ms cur=${endRm.lon?.toFixed(5)},${endRm.lat?.toFixed(5)} dist=${endRm.dist} fly=${flyRm}`);
+  chk('E4b', tw1 === false && dtMs < 4000 && Math.abs(endRm.lon - 116.397128) < 1e-3 && Math.abs(endRm.lat - 39.908729) < 1e-3 && Math.abs(endRm.dist - flyRm) < 1e-2,
+    `tweenRightAfterFly=${tw0} tweenEnd=${tw1} elapsed=${dtMs}ms cur=${endRm.lon?.toFixed(5)},${endRm.lat?.toFixed(5)} dist=${endRm.dist} fly=${flyRm}`);
   await A.emulateMedia({ reducedMotion: 'no-preference' });
   /* E5 隐私 */
   {

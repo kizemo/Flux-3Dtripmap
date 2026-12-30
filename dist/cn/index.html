@@ -5570,6 +5570,7 @@ const GEO_ICO_SVG = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><ci
 const GEO_TITLE_DEFAULT = '定位当前位置（仅在本机计算与显示，不上传）';
 const GEO_TITLE_MANUAL = '手动选点：点击地图选择当前位置（按 Esc 取消）';
 const GEO_TITLE_DENIED = '定位权限被拒绝 · 点击查看如何开启定位权限（看过指引后再点即手动选点）';
+const GEO_TITLE_POLICY = '定位被网站服务器的策略禁用 · 点击查看如何处理（可手动选点）';
 const GEO_STATUS_TEXT = {
   idle: '点击「定位」获取当前位置（仅在本机计算与显示，不上传）',
   asking: '正在请求定位权限…',
@@ -5577,6 +5578,7 @@ const GEO_STATUS_TEXT = {
   locatingNet: '正在使用网络定位…',
   ok: '已定位当前位置（仅本机显示）',
   denied: '定位权限被拒绝 · 点此查看如何开启定位权限',
+  policy: '定位被网站服务器的策略禁用（不是你的浏览器设置问题）· 点此查看如何处理',
   unavailable: '定位不可用 · 点击「手动选点」在地图上选择当前位置',
   timeout: '定位超时 · 点击「手动选点」在地图上选择当前位置'
 };
@@ -5686,8 +5688,31 @@ function geoDeniedMessage() {
     return '定位权限被拒绝（当前地址不是安全来源，浏览器不会弹授权框）· 点此查看如何开启定位权限';
   return '定位权限被拒绝 · 点此查看如何重新允许定位权限';
 }
-function geoGuideContent(kind, perm) {
+/* N47 round28：服务器响应头 Permissions-Policy: geolocation=() 会在「文档层面」禁用定位接口，
+   浏览器同样回 code=1，但原因与「用户点拒绝」完全不同：浏览器权限已设为允许也无效、也不会弹授权框。
+   浏览器原始错误消息里会带 permissions policy，据此分流，避免给出无效的「改浏览器权限」指引。 */
+function geoPolicyBlocked(e) {
+  const m = ((e && e.message) || '').toLowerCase();
+  return m.indexOf('permissions policy') >= 0 || m.indexOf('permissions-policy') >= 0;
+}
+function geoPolicyBlockedNow() {
+  return /permissions[\s-]?policy/i.test((state.geo && state.geo.errMsg) || '');
+}
+function geoPolicyMessage() {
+  return '定位被网站服务器的策略禁用（不是你的浏览器设置问题）· 点此查看如何处理';
+}
+function geoGuideContent(kind, perm, policy) {
   const online = geoOnlineUrl(), local = geoLocalUrl(), setUrl = geoSettingsUrl();
+  if (policy) return {
+    why: '网站服务器在响应头里声明了 Permissions-Policy: geolocation=()，浏览器因此在「文档层面」直接禁用了定位接口：即使你已在浏览器里把本站位置权限设为「允许」，定位依然会被拒绝，也不会弹出授权框。这不是你的浏览器设置问题，改系统定位服务同样无效。',
+    steps: [
+      '能联系到网站维护者时，请其把服务器响应头改成 Permissions-Policy: geolocation=(self)（只允许本站同源使用定位）。',
+      '维护者放开后刷新页面（F5），再点「定位」，浏览器会正常弹出授权框。',
+      '现在就想用：点「手动选点」，在地图上直接点一下你的位置（坐标只在本机计算与显示，不上传、不留存）。',
+      '顺手确认浏览器权限：点地址栏左侧图标 →「网站设置」→「位置」→ 允许。'
+    ],
+    extra: '诊断：错误码 ' + ((state.geo && state.geo.err) || 0) + '；浏览器原始提示：' + ((state.geo && state.geo.errMsg) || '（无）')
+  };
   if (kind === 'file' && geoIsChromium()) return {
     why: '你是在本地文件上打开本页的（地址以 file:// 开头）。Chrome / Edge 的安全策略禁止本地文件网页读取位置，所以浏览器不会弹出定位授权框，直接返回「权限被拒绝」——这不是系统权限没开，改系统设置也没用。',
     steps: [
@@ -5738,7 +5763,7 @@ async function openGeoPermGuide() {
   try { syncGeoUI(); } catch (_) {}   // N47 round27：看过指引后按钮切回「手动选点」
   const kind = geoOriginKind();
   const perm = await geoPermState();
-  const c = geoGuideContent(kind, perm);
+  const c = geoGuideContent(kind, perm, geoPolicyBlockedNow());
   const why = document.getElementById('geoPermWhy');
   const stEl = document.getElementById('geoPermState');
   const steps = document.getElementById('geoPermSteps');
@@ -5746,7 +5771,7 @@ async function openGeoPermGuide() {
   const ua = (navigator && navigator.userAgent) || '';
   const bn = (ua.match(/(Edg|Chrome|Chromium|Firefox|Safari)\/[\d.]+/) || ['未知浏览器'])[0];
   if (why) why.textContent = c.why;
-  if (stEl) stEl.textContent = '来源：' + geoOriginLabel(kind) + '　·　浏览器：' + bn + '　·　定位权限：' + geoPermLabel(perm) + (state.geo.err ? '　·　错误码：' + state.geo.err : '');
+  if (stEl) stEl.textContent = '来源：' + geoOriginLabel(kind) + '　·　浏览器：' + bn + '　·　定位权限：' + geoPermLabel(perm) + (state.geo.err ? '　·　错误码：' + state.geo.err : '') + (state.geo.errMsg ? '　·　浏览器提示：' + state.geo.errMsg : '');
   if (steps) {
     steps.textContent = '';
     c.steps.forEach(t => { const li = document.createElement('li'); li.textContent = t; steps.appendChild(li); });
@@ -5805,12 +5830,13 @@ function initGeoPermDlg() {
   dlg.addEventListener('click', e => { if (e.target === dlg) closeGeoPermGuide(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && dlg.style.display === 'flex') closeGeoPermGuide(); });
 }
-function geoFail(status, msg, errCode) {
+function geoFail(status, msg, errCode, errMsg) {
   geoReqId++;
   state.geo.status = status;
   state.geo.lon = null; state.geo.lat = null; state.geo.acc = null; state.geo.ts = 0; state.geo.manual = false; state.geo.src = '';
   state.geo.err = errCode || 0;
-  if (status === 'denied') geoGuideShown = false;   // N47 round27：新的拒绝 ⇒ 下次点击先重新给出获取权限指引
+  state.geo.errMsg = errMsg || '';
+  if (status === 'denied' || status === 'policy') geoGuideShown = false;   // N47 round27/28：新的拒绝 ⇒ 下次点击先重新给出获取权限指引
   syncGeoUI();
   geoSetToast(msg || GEO_STATUS_TEXT[status] || '定位失败 · 可手动选点');
 }
@@ -5825,17 +5851,18 @@ function syncGeoUI() {
   if (!b) return;
   const s = state.geo.status;
   const busy = (s === 'asking' || s === 'locating');
-  const manual = (s === 'denied' || s === 'unavailable' || s === 'timeout');
+  const manual = (s === 'denied' || s === 'policy' || s === 'unavailable' || s === 'timeout');
   b.classList.toggle('busy', busy);
   b.classList.toggle('manual', manual);
   b.classList.toggle('on', s === 'ok' && state.geoOn !== false);
   b.setAttribute('aria-busy', busy ? 'true' : 'false');
-  const needGuide = (s === 'denied' && !geoGuideShown);   // N47 round27：被拒且还没看过指引 ⇒ 按钮仍是「定位」，首次点击弹指引
+  const needGuide = ((s === 'denied' || s === 'policy') && !geoGuideShown);   // N47 round27/28：被拒或被站点策略禁用且还没看过指引 ⇒ 按钮仍是「定位」，首次点击弹指引
   b.innerHTML = GEO_ICO_SVG + (needGuide ? '定位' : (manual ? '手动选点' : (busy ? '定位中…' : '定位')));
   const tEl = document.getElementById('geoToast');
-  if (tEl) tEl.classList.toggle('act', s === 'denied');
+  if (tEl) tEl.classList.toggle('act', s === 'denied' || s === 'policy');
   const title = state.geoPicking ? '当前为手动选点：点击地图选择当前位置（按 Esc 取消）'
-    : needGuide ? GEO_TITLE_DENIED : (manual ? GEO_TITLE_MANUAL : (busy ? '正在定位当前位置…' : GEO_TITLE_DEFAULT));
+    : (needGuide ? (s === 'policy' ? GEO_TITLE_POLICY : GEO_TITLE_DENIED)
+      : (manual ? GEO_TITLE_MANUAL : (busy ? '正在定位当前位置…' : GEO_TITLE_DEFAULT)));
   b.title = title; b.setAttribute('aria-label', title);
 }
 function flyToGeo() {
@@ -5881,11 +5908,13 @@ function geoLocate(fromUser) {
       state.geo.manual = false;
       state.geo.src = netPhase ? 'net' : 'gps';
       state.geo.err = 0;
+      state.geo.errMsg = '';
       geoGuideShown = false;
       syncGeoUI();
       const accTxt = (state.geo.acc != null && isFinite(state.geo.acc)) ? (' · 精度约 ' + Math.max(1, Math.round(state.geo.acc)) + ' 米') : '';
-      geoSetToast('已定位当前位置（' + (netPhase ? '网络定位 · ' : '') + '仅本机显示' + accTxt + '）');
-      flyToGeo();
+      // N47 round29：定位只标点、不动视图 —— 不飞镜头、不缩放、不切区域/省/市视图。
+      // 聚焦改由用户点击「当前位置」标记触发（flyToGeo），或用户自行拖动/缩放地图。
+      geoSetToast('已定位当前位置（' + (netPhase ? '网络定位 · ' : '') + '仅本机显示' + accTxt + '）· 视图未改变');
     };
     const err = e => {
       if (done || id !== geoReqId) return;
@@ -5904,11 +5933,15 @@ function geoLocate(fromUser) {
         } catch (_) {}
       }
       done = true;
-      const st = code === 1 ? 'denied' : (code === 3 ? 'timeout' : 'unavailable');
-      const msg = st === 'denied' ? geoDeniedMessage()
+      // N47 round28：被服务器响应头 Permissions-Policy 禁用时，浏览器同样回 code=1，
+      // 但原因与「用户拒绝」不同，必须分流，否则会给出无效的「去浏览器改允许」指引。
+      const policy = (code === 1) && geoPolicyBlocked(e);
+      const st = policy ? 'policy' : (code === 1 ? 'denied' : (code === 3 ? 'timeout' : 'unavailable'));
+      const msg = policy ? geoPolicyMessage()
+        : st === 'denied' ? geoDeniedMessage()
         : st === 'timeout' ? GEO_STATUS_TEXT.timeout : GEO_STATUS_TEXT.unavailable;
-      geoFail(st, msg, code);
-      if (st === 'denied' && fromUser) setTimeout(() => openGeoPermGuide(), 260);
+      geoFail(st, msg, code, (e && e.message) || '');
+      if ((st === 'denied' || st === 'policy') && fromUser) setTimeout(() => openGeoPermGuide(), 260);
     };
     try {
       navigator.geolocation.getCurrentPosition(ok, err, {
@@ -6026,8 +6059,8 @@ function initGeoUI() {
       if (!geoEnabled() || state.geoOn === false) return;
       const s = state.geo.status;
       // N47 round27：被拒且还没看过获取权限指引 ⇒ 首次点击先弹指引（讲清为什么没弹授权框 + 怎么开启）；看过之后再点 = 手动选点
-      if (s === 'denied' && !geoGuideShown) { openGeoPermGuide(); return; }
-      if (s === 'denied' || s === 'unavailable' || s === 'timeout') {
+      if ((s === 'denied' || s === 'policy') && !geoGuideShown) { openGeoPermGuide(); return; }
+      if (s === 'denied' || s === 'policy' || s === 'unavailable' || s === 'timeout') {
         if (state.geoPicking) stopGeoPick(); else { closeGeoPermGuide(); startGeoPick(); }
       } else {
         if (state.geoPicking) { stopGeoPick(); return; }
@@ -6036,7 +6069,7 @@ function initGeoUI() {
     });
   }
   const toastEl = document.getElementById('geoToast');
-  if (toastEl) toastEl.addEventListener('click', () => { if (state.geo.status === 'denied') openGeoPermGuide(); });
+  if (toastEl) toastEl.addEventListener('click', () => { if (state.geo.status === 'denied' || state.geo.status === 'policy') openGeoPermGuide(); });
   initGeoPermDlg();
   const mark = document.getElementById('geoMark');
   if (mark) {

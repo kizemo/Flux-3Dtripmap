@@ -23,3 +23,7 @@ build_cn/cache/
 build_cn/_sample_spot_icons/
 build_cn/_probe_*.py
 build_cn/_fetch_full.log
+
+# N47 round28：读取站点 root 私钥的本地脚本（引用服务器凭据路径，不入库）
+reports/_n47_r28_root.py
+reports/_n47_r28_root_change.py
