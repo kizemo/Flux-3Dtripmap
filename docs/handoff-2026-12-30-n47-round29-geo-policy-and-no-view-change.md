@@ -132,7 +132,7 @@ round27 已上线「定位权限指引弹窗」（页面内讲清「为什么没
 
 **Edge 线上真机复验（round29 行为）**：`https://www.aiec.fun/tripmap/cn/index.html` 上点「定位」——相机 lon/lat/dist（95.1925 / 37.21 / 7400）、pitch、bearing、`currentView()='all'`、`isOverview()=true` **定位前后完全一致**；`status=ok`、坐标 121.5455/31.2381、`src=gps`、`err=0`、权限 `granted`；标记可见且未越界；提示条 = 「已定位当前位置（仅本机显示 · 精度约 2000 米）· 视图未改变」。
 
-提交推送：HEAD = `a7c598c docs(ledger): 补记 round27 台账回填提交号 060b62c（§11 与第54条回执自洽）`，工作区与 `origin/main` 同步（`## main...origin/main`）。
+提交推送：主提交 `cdddc44`（N47 round28+29: 源站 nginx 放开 geolocation（定位恢复）+ 定位只标点不改视图 + 门禁 12 步全绿）已推送（`git push origin main` EXIT=0，工作区与 `origin/main` 同步）；台账/交接的回执提交号见后续补记。
 
 **证据路径**（均在 `reports/` 下）：`_n47_r28_recon*.py`（服务器只读侦察）、`_n47_r28_access.py`、`_n47_r28_cf_policy.py` / `_n47_r28_cf_probe.py`（Cloudflare 阶段与动作探测）、`_n47_r28_root_change.py` + `_n47_r28_root_change.log`（root 改 nginx 的逐步回执）、`_n47_r28_patch_appjs.py`（round28 前端补丁）、`_n47_r29_patch.py`（round29 补丁：app.js + 探针）、`_n47_r28_verify_policy.py`（响应头 + 新文案标记验收）、`_n47_gates.log`（门禁）、`_n47_r28_finalize.log`（部署与线上核对）。
 
