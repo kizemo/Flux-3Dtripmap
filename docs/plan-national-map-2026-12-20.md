@@ -412,4 +412,16 @@ regions/cn/
 
 **未做 / 遗留**：①**推送已完成**（提交 `d103aeb`，结果见本条末尾「回执（提交后补记）」与 handoff 第七节）；②旧包 `Flux-3Dtripmap-Setup-1.0.0.0.exe` 与 `Flux-3Dtripmap-Portable-1.0.0.0.zip` 保留在 `app/`（未删除用户可执行产物，留待用户确认）；③**未做真机 GPS 人工验证**（需用户拿手机实测）；④窄屏排版只做了 `dist/cn` 一份产物的多视口几何验收，上海 / 河南单文件版共用同一套 `shared/app.css`，逻辑同源但未单独拍图。
 
-**回执（提交后补记）**：本条对应提交 **d103aeb**（完整 `d103aeb8ce458b2cdf2b305bf963a262a986610e`），推送目标 `origin/main`；推送后独立回读远端 `refs/heads/main` = `d103aeb8ce458b2cdf2b305bf963a262a986610e`（与本地 HEAD 一致 ⇒ 推送已生效）。推送过程：已推送成功：commit d103aeb → origin/main（2026-12-31 21:24）。推送时本地代理 http://127.0.0.1:7897 的 GitHub TLS 通道失败（schannel: failed to receive handshake；换 openssl 后端报 unexpected eof while reading），而 TCP 443 仍通，判定为代理路由故障；改用 `git -c http.proxy= -c https.proxy= push origin main` 直连一次成功，远端 refs/heads/main 已回读核对为 d103aeb8ce458b2cdf2b305bf963a262a986610e。
+**回执（提交后补记）**：本轮提交序列（基线 `17ebd30` 之后，均已推送 `origin/main`）：
+
+   1. `4bd3825` build(dist): 重建 cn/sh/henan 三份产物，纳入窄屏排版改动
+   2. `05f1a0a` docs(ledger): 回填 N47 round30 提交与推送回执（d103aeb 已上线 origin/main）
+   3. `d103aeb` release(v1.1.0.0): 窄屏/手机端排版重排 + 版本升级 + README 重写
+
+推送后独立回读远端 `refs/heads/main` = `4bd3825e20dad6617ce761c9b82a6ea7d063d6a5`，与本地 HEAD `4bd3825` 一致 ⇒ 推送已生效（本条回执自洽补记提交推送后仍然成立）。推送过程：已推送成功：commit d103aeb → origin/main（2026-12-31 21:24）。推送时本地代理 http://127.0.0.1:7897 的 GitHub TLS 通道失败（schannel: failed to receive handshake；换 openssl 后端报 unexpected eof while reading），而 TCP 443 仍通，判定为代理路由故障；改用 `git -c http.proxy= -c https.proxy= push origin main` 直连一次成功，远端 refs/heads/main 已回读核对为 d103aeb8ce458b2cdf2b305bf963a262a986610e。
+
+   1. `4bd3825` build(dist): 重建 cn/sh/henan 三份产物，纳入窄屏排版改动
+   2. `05f1a0a` docs(ledger): 回填 N47 round30 提交与推送回执（d103aeb 已上线 origin/main）
+   3. `d103aeb` release(v1.1.0.0): 窄屏/手机端排版重排 + 版本升级 + README 重写
+
+推送后独立回读远端 `refs/heads/main` = `4bd3825e20dad6617ce761c9b82a6ea7d063d6a5`，与本地 HEAD `4bd3825` 一致 ⇒ 推送已生效（本条回执自洽补记提交推送后仍然成立）。推送过程：已推送成功：commit d103aeb → origin/main（2026-12-31 21:24）。推送时本地代理 http://127.0.0.1:7897 的 GitHub TLS 通道失败（schannel: failed to receive handshake；换 openssl 后端报 unexpected eof while reading），而 TCP 443 仍通，判定为代理路由故障；改用 `git -c http.proxy= -c https.proxy= push origin main` 直连一次成功，远端 refs/heads/main 已回读核对为 d103aeb8ce458b2cdf2b305bf963a262a986610e。
