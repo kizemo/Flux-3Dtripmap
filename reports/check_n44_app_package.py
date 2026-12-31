@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(r'F:\soft\00selfmade\Flux_3Dtripmap')
 SRC = ROOT / 'dist' / 'cn'
 DST = ROOT / 'app' / 'dist' / 'cn'
-ZIP = ROOT / 'app' / 'Flux-3Dtripmap-Portable-1.0.0.0.zip'
+ZIP = ROOT / 'app' / 'Flux-3Dtripmap-Portable-1.1.0.0.zip'
 ANCHOR_RE = re.compile(rb'<a\b[^>]*\bid="toCatalog"[^>]*>[^<]*</a>')
 
 results = []

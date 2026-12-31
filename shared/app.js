@@ -4892,6 +4892,39 @@ function bindUI() {
       setRoad(true);
     });
   }
+  /* N48：窄屏 / 手机端排版 —— 侧栏与图层栏在窄屏默认收起（不挡地图），切回宽屏自动恢复。
+     CSS 侧断点在 shared/app.css 的 N48 段（1180 / 980 / 900 / 640 / 420）。 */
+  const NARROW_MAX = 900;          // 侧栏：≤900 改抽屉并默认收起
+  const LEGEND_MAX = 1400;         // 图层栏：≤1400 时 280px 宽的图层栏会压住地图左中，默认收起
+  let narrowState = null, legendState = null;
+  function syncNarrowLayout(){
+    const narrow = window.innerWidth <= NARROW_MAX;
+    if(narrow !== narrowState){                    // 同一档位内不重复改状态（不覆盖用户的手动开合）
+      narrowState = narrow;
+      if(narrow){
+        if(!sidebar.classList.contains('collapsed')){ sidebar.classList.add('collapsed'); sideToggle.textContent = '›'; }
+      }else{
+        if(sidebar.classList.contains('collapsed')){ sidebar.classList.remove('collapsed'); sideToggle.textContent = '‹'; }
+      }
+      setTimeout(onResize, 60);                    // 抽屉状态变了 → 画布尺寸要重算
+    }
+    const lg = document.getElementById('legend');
+    const legendFolded = window.innerWidth <= LEGEND_MAX;
+    if(lg && legendFolded !== legendState){
+      legendState = legendFolded;
+      const fold = document.getElementById('lgFold');
+      if(legendFolded){
+        if(!lg.classList.contains('collapsed')) lg.classList.add('collapsed');
+        if(fold) fold.textContent = '▾';
+      }else{
+        if(lg.classList.contains('collapsed')) lg.classList.remove('collapsed');
+        if(fold) fold.textContent = '▴';
+      }
+      setTimeout(onResize, 60);
+    }
+  }
+  syncNarrowLayout();
+  window.addEventListener('resize', syncNarrowLayout);
   window.addEventListener('resize', onResize);
   initGeoUI();                          // N47：设备定位（当前位置）控件与初始探测
 }

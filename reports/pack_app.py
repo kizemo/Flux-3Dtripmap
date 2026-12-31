@@ -13,7 +13,7 @@ ROOT = Path(r'F:\soft\00selfmade\Flux_3Dtripmap')
 APP = ROOT / 'app'
 SRC = ROOT / 'dist' / 'cn'
 DST = APP / 'dist' / 'cn'
-ZIP = APP / 'Flux-3Dtripmap-Portable-1.0.0.0.zip'
+ZIP = APP / 'Flux-3Dtripmap-Portable-1.1.0.0.zip'
 
 
 def sha(p):

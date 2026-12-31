@@ -4,7 +4,7 @@
 
 !define APPNAME "China 3D Travel Map"
 !define APPNAME_CN "中国 3D 旅行地图"
-!define VERSION "1.0.0.0"
+!define VERSION "1.1.0.0"
 !define PUBLISHER "Flux-3Dtripmap"
 !define EXE "tripmap.exe"
 

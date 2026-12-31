@@ -29,7 +29,13 @@ canvas#gl,#labels,#labels .lbl,#labels .lbl *{user-select:none;-webkit-user-sele
 /* ---------- 顶部栏 ---------- */
 #topbar{position:absolute;top:0;left:0;right:0;height:56px;display:flex;align-items:center;gap:14px;
   padding:0 16px;background:linear-gradient(180deg,rgba(7,15,24,.92),rgba(7,15,24,.35) 70%,transparent);
-  z-index:30;pointer-events:none}
+  z-index:30;pointer-events:none;
+  /* N48 fix2：顶栏内容总宽（约 1317px）超出视口时按横向滚动处理 ——
+     原来 overflow:visible，1024/1280 宽时右侧「来源说明」等按钮直接掉出屏幕看不见。
+     宽屏留一条细滚动条作可发现性提示；≤900 段仍是触摸滚动 + 隐藏滚动条。 */
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;-ms-overflow-style:none}
+#topbar::-webkit-scrollbar{height:6px}
+#topbar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:3px}
 #topbar>*{pointer-events:auto}
 .brand{display:flex;flex-direction:column;line-height:1.15;margin-right:4px}
 .brand b{font-size:16px;letter-spacing:.5px}
@@ -448,3 +454,88 @@ body.geo-picking canvas#gl{cursor:crosshair!important}
 body.geo-picking #labels .lbl,body.geo-picking #geoMark,body.geo-picking #geoMark *{pointer-events:none!important}
 body.sketch-mode #geoOut{color:#3a2412;background:rgba(250,240,214,.95);border-color:rgba(58,36,18,.25)}
 body.sketch-mode #geoToast{color:#3a2412;background:rgba(250,240,214,.96);border-color:rgba(58,36,18,.25)}
+
+/* ================= N48：窄屏 / 手机端排版（控制栏与详情面板不再压住地图） =================
+   ① #topbar 原本是单行 flex（不换行、不滚动），1600 宽就排满，窄屏时按钮整串掉出屏幕；
+   ② #detail 固定 352px 钉在右上，窄屏直接压住地图；
+   ③ #legend 钉在左下，与底部导览条 / 详情面板互相打架；
+   ④ 全文件只有 @media (max-width:980px) 一个断点，980px 以下与手机端没有任何布局规则。
+   改法：分级断点 1180 / 980 / 900 / 640 / 420 —— 顶栏改单行横向滚动（按钮不丢），
+   侧栏改覆盖式抽屉，详情面板改底部抽屉，图层栏贴左上并默认只留标题条。 */
+/* 合规说明条：宽屏显示完整长句，窄屏换成短句（长句在 390px 屏上必然溢出） */
+.mn-short{display:none}
+@media (max-width:1180px){
+  #sidebar{width:300px}
+  #sideToggle{left:312px}
+  #detail{width:318px}
+  #legend{left:314px;max-width:236px}
+  #sidebar.collapsed ~ #legend{left:14px}
+}
+@media (max-width:980px){
+  #sidebar{width:280px}
+  #sideToggle{left:292px}
+  #detail{width:300px}
+  #legend{max-width:220px;left:294px}
+  #sidebar.collapsed ~ #legend{left:14px}
+}
+@media (max-width:900px){
+  /* 顶栏：单行横向滚动，按钮不再掉出屏幕（原来 flex 不换行） */
+  #topbar{height:52px;gap:8px;padding:0 10px;overflow-x:auto;overflow-y:hidden;
+    scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch}
+  #topbar::-webkit-scrollbar{display:none}
+  #topbar>*{flex:0 0 auto}
+  .brand{margin-right:0}
+  .brand b{font-size:14px}
+  .brand span{display:none}
+  .tbtn{padding:6px 10px;font-size:12px}
+  .sep{display:none}
+  /* 侧栏：覆盖式抽屉（不挤压地图）；窄屏默认收起，由 app.js syncNarrowLayout 负责 */
+  #sidebar{width:min(78vw,300px);background:var(--panel2);border-right:1px solid var(--line2)}
+  #sideToggle{left:8px;top:60px}
+  #sidebar.collapsed ~ #sideToggle{left:8px}
+  /* 详情面板：改成底部抽屉，上半屏留给地图 */
+  #detail{top:auto;left:0;right:0;bottom:0;width:auto;max-height:52vh;
+    border-radius:14px 14px 0 0;border-bottom:none}
+  #detail.hidden{transform:translateY(20px)}
+  /* 图层栏：贴左上角，展开时限高 38vh，不挡地图中央 */
+  #legend{left:44px;top:60px;bottom:auto;max-width:min(48vw,240px);max-height:38vh}
+  #sidebar.collapsed ~ #legend{left:44px}
+  /* 南海插图：缩到右上角 */
+  #southSeaInset{width:92px;height:117px;right:8px;top:60px;bottom:auto}
+  /* 导览条：收窄 */
+  #tourbar{bottom:10px;gap:6px;padding:6px 10px}
+  #prog{width:92px}
+  #tourNow{min-width:86px;font-size:11px}
+  /* 定位提示：挪到顶部，避开底部抽屉 */
+  #geoToast{bottom:auto;top:62px;max-width:calc(100vw - 24px);white-space:normal;text-align:center;line-height:1.45}
+  #geoToast.act{max-width:calc(100vw - 24px)}
+  #geoOut{top:56px;max-width:calc(100vw - 24px);white-space:normal;text-align:center}
+  /* 合规说明条：换短句并靠左，不再一条长 nowrap 顶出屏幕 */
+  #mapNote{left:8px;right:auto;bottom:4px;max-width:calc(100vw - 16px);white-space:normal}
+  .mn-long{display:none}
+  .mn-short{display:inline}
+  /* 弹窗：窄屏收边距 */
+  #geoPermDlg{padding:10px!important}
+  #geoPermCard{max-height:92vh!important}
+  #about{padding:10px!important}
+}
+@media (max-width:640px){
+  #topbar{height:48px}
+  .brand b{font-size:13px}
+  #detail{max-height:58vh}
+  #tourbar{bottom:8px;padding:5px 9px;gap:5px}
+  #tourNow{display:none}
+  #prog{width:62px}
+  #legend{max-width:min(56vw,220px);max-height:32vh}
+  #southSeaInset{width:74px;height:94px}
+  #mapNote{bottom:50px;font-size:9.5px}
+  #geoToast{top:56px}
+}
+@media (max-width:420px){
+  #detail{max-height:62vh}
+  #legend{max-width:60vw}
+  #southSeaInset{width:64px;height:82px}
+  #tourbar{gap:4px;padding:5px 7px}
+  .tbtn{padding:5px 8px;font-size:11.5px}
+  #prog{display:none}
+}
