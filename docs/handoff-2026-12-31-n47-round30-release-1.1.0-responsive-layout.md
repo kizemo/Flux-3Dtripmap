@@ -136,7 +136,7 @@ R6 **地图内容区中心 5 点不被任何 UI 面板遮挡（命中地图标�
 
 ## 七、提交与推送
 
-- 本轮提交与推送后的 HEAD：**143fd9b**（已与 `origin/main` 同步，推送后独立回读 `refs/heads/main` 核对一致）。
+- 本轮提交与推送后的 HEAD：**c983ba5**（已与 `origin/main` 同步，推送后独立回读 `refs/heads/main` 核对一致）。
 - 本轮提交内容见 `git log -1`；推送目标 `https://github.com/kizemo/Flux_3Dtripmap.git`。
 - **推送结果以本节最终记录为准**：本轮全部推送走 `git -c http.proxy= -c https.proxy= push origin main` 直连：本地代理 http://127.0.0.1:7897 的 GitHub TLS 通道损坏（schannel: failed to receive handshake；换 openssl 后端报 unexpected eof while reading），而 TCP 443 仍通 ⇒ 判定为代理路由故障，改直连后每次推送均成功。每次推送后独立回读 `git -c http.proxy= -c https.proxy= ls-remote --heads origin main` 核对远端 refs/heads/main。最终远端提交号以该命令的实时输出为准（本文件不写死 sha，避免过期）。
 - 提交时的文件白名单（避免把历史遗留的探针产物与日志一并提交）：

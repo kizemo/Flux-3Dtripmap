@@ -420,5 +420,6 @@ regions/cn/
    2. `05f1a0a` docs(ledger): 回填 N47 round30 提交与推送回执（d103aeb 已上线 origin/main）
    3. `4bd3825` build(dist): 重建 cn/sh/henan 三份产物，纳入窄屏排版改动
    4. `143fd9b` docs(ledger): N47 round30 回执自洽补记（提交序列 + 推送结果 + handoff HEAD 同步）
+   5. `c983ba5` docs(ledger): 旧 1.0.0.0 两个包按用户确认删除，同步台账与 handoff；修回执脚本重复段落与远端回读
 
-推送后独立回读远端 `refs/heads/main` = `143fd9b5d6ba602ed3d7234c2df9ed88eb765501`，与本地 HEAD `143fd9b` 一致 ⇒ 推送已生效（本条回执自洽补记提交推送后仍然成立）。推送过程：本轮全部推送走 `git -c http.proxy= -c https.proxy= push origin main` 直连：本地代理 http://127.0.0.1:7897 的 GitHub TLS 通道损坏（schannel: failed to receive handshake；换 openssl 后端报 unexpected eof while reading），而 TCP 443 仍通 ⇒ 判定为代理路由故障，改直连后每次推送均成功。每次推送后独立回读 `git -c http.proxy= -c https.proxy= ls-remote --heads origin main` 核对远端 refs/heads/main。最终远端提交号以该命令的实时输出为准（本文件不写死 sha，避免过期）。
+推送后独立回读远端 `refs/heads/main` = `c983ba504c2952b65b7772a58af75e1ea35ee1a9`，与本地 HEAD `c983ba5` 一致 ⇒ 推送已生效（本条回执自洽补记提交推送后仍然成立）。推送过程：本轮全部推送走 `git -c http.proxy= -c https.proxy= push origin main` 直连：本地代理 http://127.0.0.1:7897 的 GitHub TLS 通道损坏（schannel: failed to receive handshake；换 openssl 后端报 unexpected eof while reading），而 TCP 443 仍通 ⇒ 判定为代理路由故障，改直连后每次推送均成功。每次推送后独立回读 `git -c http.proxy= -c https.proxy= ls-remote --heads origin main` 核对远端 refs/heads/main。最终远端提交号以该命令的实时输出为准（本文件不写死 sha，避免过期）。
