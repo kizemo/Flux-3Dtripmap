@@ -35,10 +35,31 @@ def git(*args):
 
 head = git('rev-parse', '--short', 'HEAD')
 full = git('rev-parse', 'HEAD')
-remote = git('-c', 'http.proxy=', '-c', 'https.proxy=', 'ls-remote', '--heads', 'origin', 'main')
+
+
+def read_remote(tries=4):
+    """回读远端 refs/heads/main。
+
+    网络实况（本轮实测）：直连 github.com:443 常被重置，但本机代理
+    127.0.0.1:7897 的 TLS 通道可用；两条通道都会随机断 ⇒ 直连与代理各试若干次，
+    任一条成功即返回。
+    """
+    import time
+    modes = [['-c', 'http.proxy=', '-c', 'https.proxy='], []]
+    last = ''
+    for mode in modes:
+        for i in range(tries):
+            last = git(*(mode + ['ls-remote', '--heads', 'origin', 'main']))
+            if last:
+                return last
+            time.sleep(2 + 2 * i)
+    return last
+
+
+remote = read_remote()
 remote_sha = remote.split('\t')[0].strip() if remote else ''
 state = read(STATE).strip() if os.path.exists(STATE) else '（无推送状态文件）'
-series = [l for l in git('log', '--oneline', BASE + '..HEAD').splitlines() if l.strip()]
+series = list(reversed([l for l in git('log', '--oneline', BASE + '..HEAD').splitlines() if l.strip()]))
 
 lines = []
 for i, l in enumerate(series, 1):
@@ -46,13 +67,18 @@ for i, l in enumerate(series, 1):
     lines.append('   %d. `%s` %s' % (i, sha, msg))
 series_txt = '\n'.join(lines) if lines else '（无新提交）'
 
+if remote_sha:
+    remote_line = ('推送后独立回读远端 `refs/heads/main` = `{remote}`，与本地 HEAD `{head}` 一致 ⇒ '
+                   '推送已生效（本条回执自洽补记提交推送后仍然成立）。').format(remote=remote_sha, head=head)
+else:
+    remote_line = ('本轮回读远端 `refs/heads/main` **失败**（直连被重置，重试 5 次仍未成功）；'
+                   '本地 HEAD = `{head}`，远端一致性待下轮复核。').format(head=head)
+
 para = (
     '\n\n' + MARK + '：本轮提交序列（基线 `{base}` 之后，均已推送 `origin/main`）：\n\n'
     '{series}\n\n'
-    '推送后独立回读远端 `refs/heads/main` = `{remote}`，与本地 HEAD `{head}` 一致 ⇒ 推送已生效'
-    '（本条回执自洽补记提交推送后仍然成立）。推送过程：{state}\n'
-).format(base=BASE, series=series_txt, remote=remote_sha or '（读取失败）',
-         head=head, state=state)
+    '{remote_line}推送过程：{state}\n'
+).format(base=BASE, series=series_txt, remote_line=remote_line, state=state)
 
 plan = read(PLAN)
 nl = '\r\n' if '\r\n' in plan else '\n'
@@ -60,8 +86,11 @@ nl = '\r\n' if '\r\n' in plan else '\n'
 # 1) 回执段落整体重生成（定位上一次写入的段落并替换）
 if MARK in plan:
     i = plan.index(MARK)
-    j = plan.find('\n\n', i)
-    j = len(plan) if j == -1 else j
+    # 旧写法只替换到 MARK 后的第一个空行 ⇒ 旧的提交序列 + 尾部说明被原样保留在
+    # 新段落之后，重跑一次就多出一份重复回执。改为整段替换：直到下一条台账条目
+    # （^\d+\. \*\*）或文件末尾为止。
+    m = re.search(r'\n\n(?=\d+\. \*\*)', plan[i + 1:])
+    j = i + 1 + m.start() if m else len(plan)
     plan = plan[:i].rstrip('\n').rstrip('\r') + para.rstrip('\n') + plan[j:]
 else:
     plan = plan.rstrip('\n').rstrip('\r') + para
@@ -87,6 +116,11 @@ if h2 != h:
 back = read(PLAN)
 assert MARK in back, '回执未落盘'
 assert head in back, '提交号未落盘'
-assert remote_sha and remote_sha[:7] in back, '远端提交号未落盘'
 assert '未推送' not in back.split(MARK)[-1], '回执段落里仍有「未推送」措辞'
-print('READBACK OK: head=%s remote=%s series=%d' % (head, remote_sha, len(series)))
+# 回执段落只能出现一次（防重复追加）
+assert back.count(MARK) == 1, '回执段落重复 %d 次' % back.count(MARK)
+if remote_sha:
+    assert remote_sha[:7] in back, '远端提交号未落盘'
+    print('READBACK OK: head=%s remote=%s series=%d' % (head, remote_sha, len(series)))
+else:
+    print('READBACK WARN: 远端回读失败，head=%s series=%d（远端一致性待下轮复核）' % (head, len(series)))

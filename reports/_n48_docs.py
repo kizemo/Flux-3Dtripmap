@@ -98,17 +98,18 @@ nl = nl_of(plan)
 if not plan.endswith(('\n', '\r')):
     plan += nl
 artifact_lines = []
+app_now_txt = '、'.join('`%s`（%s B）' % (p, format(sz, ',')) for p, sz, _sh, _ts in exes)
 for p, sz, sh, ts in exes:
     artifact_lines.append('| `%s` | %s | %s | %s |' % (p, format(sz, ','), sh, ts))
 
 entry = """
-{n}. **N47 round30（{today}，版本号升级 1.1.0.0 + 窄屏/手机端排版 + README 重写 + 发布提交）**：承接第 56 条（N47 round29，用户已确认「定位」体感满意）。本轮用户指令四条——①删除越界残留目录 `F:\\soft\\00selfmade\\Flux_3Dtrimmap\\`；②**窄屏优化排版**：屏幕较窄时控制栏（顶栏 / 图层栏）与景点信息栏（详情面板）遮挡地图，并检查手机端同样问题一并修复；③升级版本号并打包安装文件（便携 zip + NSIS 安装器）；④commit、push 到 GitHub 并升级 README（体现设计优势与价值、去除文本 AI 味、更换新版截图）。**①越界目录已删**：删除前逐行比对确认其内唯一文件（`docs/handoff-2026-12-26-n37-round12-sketch-desaturate-5a-badge-dedupe-uiux.md`，10,662 B）是仓库同名文件（13,543 B）的**旧稿**，仓库版已覆盖；工作区外直接 `rm` 被运行时拒绝（`Windows trash execution rejected a target outside the workspace.`），改用「`Move-Item` 移入工作区 `.tmp_del` → 单行 `rm --` 走回收站」两步法完成，并复核 `F:\\soft\\00selfmade` 下同级 50 余个目录全部完好。**②窄屏排版（根因 + 改法）**：根因是 `#topbar` 单行 flex 不换行不滚动（按钮总宽远超窄屏）、`#detail` 固定 352px 钉右上、`#legend` 钉左下，且全文件只有 `@media (max-width:980px)` 一个断点、980px 以下与手机端零规则。改法：`shared/app.css` 追加 N48 段（断点 1180 / 980 / 900 / 640 / 420）——窄屏顶栏改单行横向滚动（按钮一个不删）、侧栏改覆盖式抽屉、详情面板改贴底抽屉（限高 52vh / 58vh / 62vh）、图层栏贴左上且默认只留标题条、南海插图缩到右上、导览条收窄、定位提示移到顶部、底部合规说明条在窄屏换短句（`#mapNote` 拆 `.mn-long` / `.mn-short` 两段，`shared/index_template.html` 同步改写，保留 `id="mapNote"` 与「地图示意图」字面量以守住 N26/N40/N44 判据）；`shared/app.js` 新增 `syncNarrowLayout()`（窄屏进入时侧栏与图层栏默认收起、切回宽屏自动恢复，同档位不覆盖用户手动开合）。**首轮门禁暴露的三类问题与第二轮修正**（`reports/_n48_fix2.py`，幂等）：①R2 —— 顶栏内容总宽实测 1333px，1024/1280 宽时右侧「来源说明」等按钮直接掉出屏幕（真实产品 bug），修法是 `#topbar` base 规则加 `overflow-x:auto`（宽屏留细滚动条作可发现性提示，≤900 仍走触摸滚动）；②R6 —— 判据点原取整屏 35%/65%，命中的是地图标签与左下图层栏，判据本身取错点，修法是图层栏在 ≤1400 自动收起（`LEGEND_MAX`，与侧栏 `NARROW_MAX = 900` 分档）+ 判据改为「地图内容区中心（扣侧栏与顶栏）中央 ±12% 五点，命中 `.lbl`/画布算通过，命中任何 UI 面板才算遮挡」；③R5 —— 抽屉量出 1px 高且停在 `opacity:0 / translateY(20px)`，根因是**无头 Edge 里 CSS transition 不推进**（对照实验：设了 transition 的对照元素 computed 值永不变化），不是产品布局错 —— 禁用 transition 后实测抽屉为 `opacity:1 / transform:none / 贴底 844 / 全宽 390 / 高 523.3`，产品布局正确；修法是探针测量前统一禁用 transition + 走真实选中路径量有内容的抽屉，不再摘空壳 `hidden`。**新增门禁 `reports/n48_responsive_probe.mjs`**（{resp_pass}/{resp_total} PASS、FAIL={resp_fail}）：在 1600 / 1280 / 1024 / 900 / 768 / 640 / 390 / 360 八种视口逐条量几何——页面无横向溢出、顶栏溢出时可滚、窄屏侧栏默认收起且完全移出视口、图层栏折叠后高度 < 60px、详情抽屉贴底且不压地图上半屏、**地图内容区中心 5 点不被任何 UI 面板遮挡（命中地图标签算通过）**、窄屏浮层两两不重叠、中心区非纯色空屏。**③版本号与打包**：`reports/_n48_release.py` 幂等升级 1.0.0.0 → 1.1.0.0（`app/native/installer.nsi` `!define VERSION`、`app/native/tripmap.rc` 版本资源、`app/README.txt`、便携包文件名）；`app/native/build.bat` 重建宿主，`app/tripmap.exe` = {exe_sz} B，`VersionInfo` 实测 {exe_ver}；`reports/pack_app.py` 重打便携包（`dist/cn/index.html` {dist_cn} B、81 分片 / {data_mb} MB，APP 副本剥离 `#toCatalog` 锚点后 {app_dist_cn} B）；`makensis -V2 installer.nsi` 产出安装器。**④门禁**：全量 {gate_total} 步（构建 ×3 → 探针 ×8 → 打包 ×2 → 窄屏探针 ×1）EXIT=0 × {gate_zero}。**⑤README 重写**（{readme_sz} B）：改为「具体事实 + 设计取舍」写法，新增「几个设计取舍」小节（为什么单文件+分片 / 为什么 WebView2 不打包 Chromium / 为什么手绘底图程序生成 / 为什么定位只标点不改视图 / 为什么标签渐进 / 为什么窄屏重排而不是缩字号）与「窄屏与手机端」断点表，并换新版截图（含两张 390×844 手机端）。**本轮改动的产品代码**：`shared/app.css`（{css_sz} B）、`shared/app.js`、`shared/index_template.html`；新增 `reports/_n48_release.py`、`reports/_n48_responsive.py`、`reports/n48_responsive_probe.mjs`、`reports/_n48_shots.mjs`、`reports/_n48_tojpg.py`、`reports/_n48_chain.ps1`。**产物清单**：
+{n}. **N47 round30（{today}，版本号升级 1.1.0.0 + 窄屏/手机端排版 + README 重写 + 发布提交）**：承接第 56 条（N47 round29，用户已确认「定位」体感满意）。本轮用户指令五条（第五条为收口后追加）——①删除越界残留目录 `F:\\soft\\00selfmade\\Flux_3Dtrimmap\\`；②**窄屏优化排版**：屏幕较窄时控制栏（顶栏 / 图层栏）与景点信息栏（详情面板）遮挡地图，并检查手机端同样问题一并修复；③升级版本号并打包安装文件（便携 zip + NSIS 安装器）；④commit、push 到 GitHub 并升级 README（体现设计优势与价值、去除文本 AI 味、更换新版截图）；⑤（收口后追加）删掉旧的两个包：`app/Flux-3Dtripmap-Setup-1.0.0.0.exe` 与 `app/Flux-3Dtripmap-Portable-1.0.0.0.zip`（已删，走回收站通道，可恢复）。**①越界目录已删**：删除前逐行比对确认其内唯一文件（`docs/handoff-2026-12-26-n37-round12-sketch-desaturate-5a-badge-dedupe-uiux.md`，10,662 B）是仓库同名文件（13,543 B）的**旧稿**，仓库版已覆盖；工作区外直接 `rm` 被运行时拒绝（`Windows trash execution rejected a target outside the workspace.`），改用「`Move-Item` 移入工作区 `.tmp_del` → 单行 `rm --` 走回收站」两步法完成，并复核 `F:\\soft\\00selfmade` 下同级 50 余个目录全部完好。**②窄屏排版（根因 + 改法）**：根因是 `#topbar` 单行 flex 不换行不滚动（按钮总宽远超窄屏）、`#detail` 固定 352px 钉右上、`#legend` 钉左下，且全文件只有 `@media (max-width:980px)` 一个断点、980px 以下与手机端零规则。改法：`shared/app.css` 追加 N48 段（断点 1180 / 980 / 900 / 640 / 420）——窄屏顶栏改单行横向滚动（按钮一个不删）、侧栏改覆盖式抽屉、详情面板改贴底抽屉（限高 52vh / 58vh / 62vh）、图层栏贴左上且默认只留标题条、南海插图缩到右上、导览条收窄、定位提示移到顶部、底部合规说明条在窄屏换短句（`#mapNote` 拆 `.mn-long` / `.mn-short` 两段，`shared/index_template.html` 同步改写，保留 `id="mapNote"` 与「地图示意图」字面量以守住 N26/N40/N44 判据）；`shared/app.js` 新增 `syncNarrowLayout()`（窄屏进入时侧栏与图层栏默认收起、切回宽屏自动恢复，同档位不覆盖用户手动开合）。**首轮门禁暴露的三类问题与第二轮修正**（`reports/_n48_fix2.py`，幂等）：①R2 —— 顶栏内容总宽实测 1333px，1024/1280 宽时右侧「来源说明」等按钮直接掉出屏幕（真实产品 bug），修法是 `#topbar` base 规则加 `overflow-x:auto`（宽屏留细滚动条作可发现性提示，≤900 仍走触摸滚动）；②R6 —— 判据点原取整屏 35%/65%，命中的是地图标签与左下图层栏，判据本身取错点，修法是图层栏在 ≤1400 自动收起（`LEGEND_MAX`，与侧栏 `NARROW_MAX = 900` 分档）+ 判据改为「地图内容区中心（扣侧栏与顶栏）中央 ±12% 五点，命中 `.lbl`/画布算通过，命中任何 UI 面板才算遮挡」；③R5 —— 抽屉量出 1px 高且停在 `opacity:0 / translateY(20px)`，根因是**无头 Edge 里 CSS transition 不推进**（对照实验：设了 transition 的对照元素 computed 值永不变化），不是产品布局错 —— 禁用 transition 后实测抽屉为 `opacity:1 / transform:none / 贴底 844 / 全宽 390 / 高 523.3`，产品布局正确；修法是探针测量前统一禁用 transition + 走真实选中路径量有内容的抽屉，不再摘空壳 `hidden`。**新增门禁 `reports/n48_responsive_probe.mjs`**（{resp_pass}/{resp_total} PASS、FAIL={resp_fail}）：在 1600 / 1280 / 1024 / 900 / 768 / 640 / 390 / 360 八种视口逐条量几何——页面无横向溢出、顶栏溢出时可滚、窄屏侧栏默认收起且完全移出视口、图层栏折叠后高度 < 60px、详情抽屉贴底且不压地图上半屏、**地图内容区中心 5 点不被任何 UI 面板遮挡（命中地图标签算通过）**、窄屏浮层两两不重叠、中心区非纯色空屏。**③版本号与打包**：`reports/_n48_release.py` 幂等升级 1.0.0.0 → 1.1.0.0（`app/native/installer.nsi` `!define VERSION`、`app/native/tripmap.rc` 版本资源、`app/README.txt`、便携包文件名）；`app/native/build.bat` 重建宿主，`app/tripmap.exe` = {exe_sz} B，`VersionInfo` 实测 {exe_ver}；`reports/pack_app.py` 重打便携包（`dist/cn/index.html` {dist_cn} B、81 分片 / {data_mb} MB，APP 副本剥离 `#toCatalog` 锚点后 {app_dist_cn} B）；`makensis -V2 installer.nsi` 产出安装器。**④门禁**：全量 {gate_total} 步（构建 ×3 → 探针 ×8 → 打包 ×2 → 窄屏探针 ×1）EXIT=0 × {gate_zero}。**⑤README 重写**（{readme_sz} B）：改为「具体事实 + 设计取舍」写法，新增「几个设计取舍」小节（为什么单文件+分片 / 为什么 WebView2 不打包 Chromium / 为什么手绘底图程序生成 / 为什么定位只标点不改视图 / 为什么标签渐进 / 为什么窄屏重排而不是缩字号）与「窄屏与手机端」断点表，并换新版截图（含两张 390×844 手机端）。**本轮改动的产品代码**：`shared/app.css`（{css_sz} B）、`shared/app.js`、`shared/index_template.html`；新增 `reports/_n48_release.py`、`reports/_n48_responsive.py`、`reports/n48_responsive_probe.mjs`、`reports/_n48_shots.mjs`、`reports/_n48_tojpg.py`、`reports/_n48_chain.ps1`。**产物清单**：
 
 | 产物 | 字节 | sha16 | 时间 |
 | --- | --- | --- | --- |
 {arts}
 
-**未做 / 遗留**：①**推送已完成**（提交 `d103aeb`，结果见本条末尾「回执（提交后补记）」与 handoff 第七节）；②旧包 `Flux-3Dtripmap-Setup-1.0.0.0.exe` 与 `Flux-3Dtripmap-Portable-1.0.0.0.zip` 保留在 `app/`（未删除用户可执行产物，留待用户确认）；③**未做真机 GPS 人工验证**（需用户拿手机实测）；④窄屏排版只做了 `dist/cn` 一份产物的多视口几何验收，上海 / 河南单文件版共用同一套 `shared/app.css`，逻辑同源但未单独拍图。
+**未做 / 遗留**：①**推送已完成**（提交 `d103aeb`，结果见本条末尾「回执（提交后补记）」与 handoff 第七节）；②旧包 `Flux-3Dtripmap-Setup-1.0.0.0.exe` 与 `Flux-3Dtripmap-Portable-1.0.0.0.zip` **已按用户确认删除**（单行 `rm --` 回收站通道，可恢复），`app/` 现只留 1.1.0.0 的 exe / zip / 安装器；③**未做真机 GPS 人工验证**（需用户拿手机实测）；④窄屏排版只做了 `dist/cn` 一份产物的多视口几何验收，上海 / 河南单文件版共用同一套 `shared/app.css`，逻辑同源但未单独拍图。
 """.format(n=nxt, today=TODAY, resp_pass=resp_pass, resp_total=resp_total, resp_fail=resp_fail,
            exe_sz=format(size(os.path.join('app', 'tripmap.exe')), ','), exe_ver=exe_ver,
            dist_cn=format(dist_cn, ','), data_mb=data_mb, app_dist_cn=format(app_dist_cn, ','),
@@ -137,7 +138,7 @@ handoff = """# N47 round30 交接（{today}）：版本 1.1.0.0 发布 + 窄屏/
 
 ## 一句话结论
 
-本轮把 N47 的最后一段收掉：删掉越界残留目录、把版本从 1.0.0.0 升到 1.1.0.0 并重出便携包与
+本轮把 N47 的最后一段收掉：删掉越界残留目录与旧的 1.0.0.0 两个包、把版本从 1.0.0.0 升到 1.1.0.0 并重出便携包与
 NSIS 安装器、**修掉窄屏与手机端「控制栏 / 详情面板遮挡地图」的老问题**（新增 8 视口几何门禁）、
 README 重写并换新版截图、提交并推送 GitHub。门禁 {gate_total} 步 EXIT=0 × {gate_zero}，
 新增窄屏探针 {resp_pass}/{resp_total} PASS。
@@ -148,7 +149,7 @@ README 重写并换新版截图、提交并推送 GitHub。门禁 {gate_total} �
 - 上一棒（N47 round29）留下：安装器未重建（沿用 1.0.0.0 旧包体）、越界目录待删、定位体感待用户确认。
 - 本轮用户已确认「定位」体感满意（定位只标点、不改视图），并追加了窄屏排版要求。
 
-## 用户本轮的四条指令与完成情况
+## 用户本轮的五条指令与完成情况
 
 | # | 指令 | 完成情况 |
 | --- | --- | --- |
@@ -156,6 +157,7 @@ README 重写并换新版截图、提交并推送 GitHub。门禁 {gate_total} �
 | 2 | 窄屏优化排版；并检查手机端同样问题一并修复 | ✅ CSS 五档断点 + JS 窄屏默认收起；新增 `reports/n48_responsive_probe.mjs` 八视口几何门禁，{resp_pass}/{resp_total} PASS |
 | 3 | 升级版本号 → 打包安装文件 | ✅ 1.0.0.0 → 1.1.0.0；宿主 exe {exe_sz} B（{exe_ver}）；便携 zip 与 NSIS 安装器均已重出 |
 | 4 | commit、push 到 GitHub；升级 README（体现优势与价值、去 AI 味、换新版截图） | ✅ README 重写 {readme_sz} B + 新版截图 6 张；提交与推送结果见第七节 |
+| 5 | （收口后追加）删掉旧的两个包 | ✅ `app/Flux-3Dtripmap-Setup-1.0.0.0.exe` 与 `app/Flux-3Dtripmap-Portable-1.0.0.0.zip` 已走回收站删除（可恢复）；`app/` 现只留 1.1.0.0 的 exe / zip / 安装器 |
 
 ## 二、窄屏 / 手机端排版（本轮核心技术改动）
 
@@ -210,6 +212,8 @@ R6 **地图内容区中心 5 点不被任何 UI 面板遮挡（命中地图标�
 - `app/native/build.bat` 重建宿主 → `app/tripmap.exe` = **{exe_sz} B**，`VersionInfo` 实测 **{exe_ver}**。
 - `reports/pack_app.py` 重打便携包：`dist/cn/index.html` **{dist_cn} B**，`dist/cn/data/` **{data_files} 个分片 / {data_mb} MB**，
   APP 副本（剥离 `#toCatalog` 锚点）**{app_dist_cn} B**。
+- `app/` 当前产物（盘上回读）：{app_now_txt}。
+
 - NSIS 安装器：`cd app/native; makensis -V2 installer.nsi` → `app/Flux-3Dtripmap-Setup-1.1.0.0.exe`
   （`makensis` 不在 PATH，用绝对路径 `C:\\Program Files (x86)\\NSIS\\makensis.exe`）。
 
@@ -254,7 +258,7 @@ R6 **地图内容区中心 5 点不被任何 UI 面板遮挡（命中地图标�
 **未验证 / 需人工**
 
 - 真机 GPS 定位（室内外、权限拒绝、后台切回）需用户拿手机实测。
-- 旧 1.0.0.0 安装器在干净 Windows 机器上的安装 / 卸载回归沿用 round24 结论，本轮未复跑。
+- 旧 1.0.0.0 安装器已按用户确认删除，其 round24 的干净机安装 / 卸载回归结论仅作历史参考；1.1.0.0 安装器本轮未在干净 Windows 机器复跑回归。
 
 ## 七、提交与推送
 
@@ -294,15 +298,15 @@ R6 **地图内容区中心 5 点不被任何 UI 面板遮挡（命中地图标�
 
 1. **复跑窄屏探针于 `dist/sh` 与 `dist/henan`**：把 `TARGET_URL` 指向单文件版即可，几何判据通用。
 2. **真机 GPS 验证**：用户在手机上打开线上页，验证权限授予 / 拒绝 / 超时三条路径。
-3. **旧 1.0.0.0 产物处置**：用户确认后删除 `app/Flux-3Dtripmap-Setup-1.0.0.0.exe` 与
-   `app/Flux-3Dtripmap-Portable-1.0.0.0.zip`（删除须走单行 `rm --` 回收站通道）。
+3. **旧 1.0.0.0 产物：已处置** —— 用户确认后已删（单行 `rm --` 回收站通道，可恢复）：`app/Flux-3Dtripmap-Setup-1.0.0.0.exe` 与 `app/Flux-3Dtripmap-Portable-1.0.0.0.zip`；`app/` 现只留 1.1.0.0 的 exe / zip / 安装器。
 4. **线上部署**：本轮只改了产品代码与文档，未重新部署线上产物；若要线上同步需跑 `build/deploy_aiec.py`
    （服务器凭据只存本机站点项目目录，不入库）。
 """.format(today=TODAY, n=n_item, gate_total=gate_total, gate_zero=gate_zero, resp_pass=resp_pass,
            resp_total=resp_total, resp_fail=resp_fail, exe_sz=format(size(os.path.join('app', 'tripmap.exe')), ','),
            exe_ver=exe_ver, dist_cn=format(dist_cn, ','), data_files=data_files, data_mb=data_mb,
            app_dist_cn=format(app_dist_cn, ','), readme_sz=format(readme_sz, ','),
-           shot_cnt=len(shots), shots=shot_lines, head=head, push_state=push_state)
+           shot_cnt=len(shots), shots=shot_lines, head=head, push_state=push_state,
+           app_now_txt=app_now_txt)
 
 write(HANDOFF, handoff)
 print('handoff 已写入 %s（%d B）' % (HANDOFF, size(HANDOFF)))

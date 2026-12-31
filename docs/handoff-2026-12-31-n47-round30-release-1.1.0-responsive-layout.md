@@ -7,7 +7,7 @@
 
 ## 一句话结论
 
-本轮把 N47 的最后一段收掉：删掉越界残留目录、把版本从 1.0.0.0 升到 1.1.0.0 并重出便携包与
+本轮把 N47 的最后一段收掉：删掉越界残留目录与旧的 1.0.0.0 两个包、把版本从 1.0.0.0 升到 1.1.0.0 并重出便携包与
 NSIS 安装器、**修掉窄屏与手机端「控制栏 / 详情面板遮挡地图」的老问题**（新增 8 视口几何门禁）、
 README 重写并换新版截图、提交并推送 GitHub。门禁 13 步 EXIT=0 × 13，
 新增窄屏探针 87/87 PASS。
@@ -18,7 +18,7 @@ README 重写并换新版截图、提交并推送 GitHub。门禁 13 步 EXIT=0 
 - 上一棒（N47 round29）留下：安装器未重建（沿用 1.0.0.0 旧包体）、越界目录待删、定位体感待用户确认。
 - 本轮用户已确认「定位」体感满意（定位只标点、不改视图），并追加了窄屏排版要求。
 
-## 用户本轮的四条指令与完成情况
+## 用户本轮的五条指令与完成情况
 
 | # | 指令 | 完成情况 |
 | --- | --- | --- |
@@ -26,6 +26,7 @@ README 重写并换新版截图、提交并推送 GitHub。门禁 13 步 EXIT=0 
 | 2 | 窄屏优化排版；并检查手机端同样问题一并修复 | ✅ CSS 五档断点 + JS 窄屏默认收起；新增 `reports/n48_responsive_probe.mjs` 八视口几何门禁，87/87 PASS |
 | 3 | 升级版本号 → 打包安装文件 | ✅ 1.0.0.0 → 1.1.0.0；宿主 exe 199,680 B（1.1.0.0 / 1.1.0.0）；便携 zip 与 NSIS 安装器均已重出 |
 | 4 | commit、push 到 GitHub；升级 README（体现优势与价值、去 AI 味、换新版截图） | ✅ README 重写 13,433 B + 新版截图 6 张；提交与推送结果见第七节 |
+| 5 | （收口后追加）删掉旧的两个包 | ✅ `app/Flux-3Dtripmap-Setup-1.0.0.0.exe` 与 `app/Flux-3Dtripmap-Portable-1.0.0.0.zip` 已走回收站删除（可恢复）；`app/` 现只留 1.1.0.0 的 exe / zip / 安装器 |
 
 ## 二、窄屏 / 手机端排版（本轮核心技术改动）
 
@@ -80,6 +81,8 @@ R6 **地图内容区中心 5 点不被任何 UI 面板遮挡（命中地图标�
 - `app/native/build.bat` 重建宿主 → `app/tripmap.exe` = **199,680 B**，`VersionInfo` 实测 **1.1.0.0 / 1.1.0.0**。
 - `reports/pack_app.py` 重打便携包：`dist/cn/index.html` **1,099,751 B**，`dist/cn/data/` **81 个分片 / 32.4 MB**，
   APP 副本（剥离 `#toCatalog` 锚点）**1,099,564 B**。
+- `app/` 当前产物（盘上回读）：`Flux-3Dtripmap-Portable-1.1.0.0.zip`（17,731,619 B）、`Flux-3Dtripmap-Setup-1.1.0.0.exe`（15,166,872 B）、`tripmap.exe`（199,680 B）。
+
 - NSIS 安装器：`cd app/native; makensis -V2 installer.nsi` → `app/Flux-3Dtripmap-Setup-1.1.0.0.exe`
   （`makensis` 不在 PATH，用绝对路径 `C:\Program Files (x86)\NSIS\makensis.exe`）。
 
@@ -129,13 +132,13 @@ R6 **地图内容区中心 5 点不被任何 UI 面板遮挡（命中地图标�
 **未验证 / 需人工**
 
 - 真机 GPS 定位（室内外、权限拒绝、后台切回）需用户拿手机实测。
-- 旧 1.0.0.0 安装器在干净 Windows 机器上的安装 / 卸载回归沿用 round24 结论，本轮未复跑。
+- 旧 1.0.0.0 安装器已按用户确认删除，其 round24 的干净机安装 / 卸载回归结论仅作历史参考；1.1.0.0 安装器本轮未在干净 Windows 机器复跑回归。
 
 ## 七、提交与推送
 
-- 本轮提交与推送后的 HEAD：**4bd3825**（已与 `origin/main` 同步，推送后独立回读 `refs/heads/main` 核对一致）。
+- 本轮提交与推送后的 HEAD：**143fd9b**（已与 `origin/main` 同步，推送后独立回读 `refs/heads/main` 核对一致）。
 - 本轮提交内容见 `git log -1`；推送目标 `https://github.com/kizemo/Flux_3Dtripmap.git`。
-- **推送结果以本节最终记录为准**：已推送成功：commit d103aeb → origin/main（2026-12-31 21:24）。推送时本地代理 http://127.0.0.1:7897 的 GitHub TLS 通道失败（schannel: failed to receive handshake；换 openssl 后端报 unexpected eof while reading），而 TCP 443 仍通，判定为代理路由故障；改用 `git -c http.proxy= -c https.proxy= push origin main` 直连一次成功，远端 refs/heads/main 已回读核对为 d103aeb8ce458b2cdf2b305bf963a262a986610e。
+- **推送结果以本节最终记录为准**：本轮全部推送走 `git -c http.proxy= -c https.proxy= push origin main` 直连：本地代理 http://127.0.0.1:7897 的 GitHub TLS 通道损坏（schannel: failed to receive handshake；换 openssl 后端报 unexpected eof while reading），而 TCP 443 仍通 ⇒ 判定为代理路由故障，改直连后每次推送均成功。每次推送后独立回读 `git -c http.proxy= -c https.proxy= ls-remote --heads origin main` 核对远端 refs/heads/main。最终远端提交号以该命令的实时输出为准（本文件不写死 sha，避免过期）。
 - 提交时的文件白名单（避免把历史遗留的探针产物与日志一并提交）：
   `shared/app.css`、`shared/app.js`、`shared/index_template.html`、`README.md`、
   `app/native/installer.nsi`、`app/native/tripmap.rc`、`app/README.txt`、`app/tripmap.exe`、
@@ -169,7 +172,6 @@ R6 **地图内容区中心 5 点不被任何 UI 面板遮挡（命中地图标�
 
 1. **复跑窄屏探针于 `dist/sh` 与 `dist/henan`**：把 `TARGET_URL` 指向单文件版即可，几何判据通用。
 2. **真机 GPS 验证**：用户在手机上打开线上页，验证权限授予 / 拒绝 / 超时三条路径。
-3. **旧 1.0.0.0 产物处置**：用户确认后删除 `app/Flux-3Dtripmap-Setup-1.0.0.0.exe` 与
-   `app/Flux-3Dtripmap-Portable-1.0.0.0.zip`（删除须走单行 `rm --` 回收站通道）。
+3. **旧 1.0.0.0 产物：已处置** —— 用户确认后已删（单行 `rm --` 回收站通道，可恢复）：`app/Flux-3Dtripmap-Setup-1.0.0.0.exe` 与 `app/Flux-3Dtripmap-Portable-1.0.0.0.zip`；`app/` 现只留 1.1.0.0 的 exe / zip / 安装器。
 4. **线上部署**：本轮只改了产品代码与文档，未重新部署线上产物；若要线上同步需跑 `build/deploy_aiec.py`
    （服务器凭据只存本机站点项目目录，不入库）。
