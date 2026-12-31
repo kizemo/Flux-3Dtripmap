@@ -1,0 +1,1 @@
+已推送成功：commit d103aeb → origin/main（2026-12-31 21:24）。推送时本地代理 http://127.0.0.1:7897 的 GitHub TLS 通道失败（schannel: failed to receive handshake；换 openssl 后端报 unexpected eof while reading），而 TCP 443 仍通，判定为代理路由故障；改用 `git -c http.proxy= -c https.proxy= push origin main` 直连一次成功，远端 refs/heads/main 已回读核对为 d103aeb8ce458b2cdf2b305bf963a262a986610e。

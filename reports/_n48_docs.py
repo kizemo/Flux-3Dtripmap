@@ -108,7 +108,7 @@ entry = """
 | --- | --- | --- | --- |
 {arts}
 
-**未做 / 遗留**：①**未推送**（{head} 为提交前 HEAD，推送结果见 handoff「提交与推送」一节）；②旧包 `Flux-3Dtripmap-Setup-1.0.0.0.exe` 与 `Flux-3Dtripmap-Portable-1.0.0.0.zip` 保留在 `app/`（未删除用户可执行产物，留待用户确认）；③**未做真机 GPS 人工验证**（需用户拿手机实测）；④窄屏排版只做了 `dist/cn` 一份产物的多视口几何验收，上海 / 河南单文件版共用同一套 `shared/app.css`，逻辑同源但未单独拍图。
+**未做 / 遗留**：①**推送已完成**（提交 `d103aeb`，结果见本条末尾「回执（提交后补记）」与 handoff 第七节）；②旧包 `Flux-3Dtripmap-Setup-1.0.0.0.exe` 与 `Flux-3Dtripmap-Portable-1.0.0.0.zip` 保留在 `app/`（未删除用户可执行产物，留待用户确认）；③**未做真机 GPS 人工验证**（需用户拿手机实测）；④窄屏排版只做了 `dist/cn` 一份产物的多视口几何验收，上海 / 河南单文件版共用同一套 `shared/app.css`，逻辑同源但未单独拍图。
 """.format(n=nxt, today=TODAY, resp_pass=resp_pass, resp_total=resp_total, resp_fail=resp_fail,
            exe_sz=format(size(os.path.join('app', 'tripmap.exe')), ','), exe_ver=exe_ver,
            dist_cn=format(dist_cn, ','), data_mb=data_mb, app_dist_cn=format(app_dist_cn, ','),
@@ -258,7 +258,7 @@ R6 **地图内容区中心 5 点不被任何 UI 面板遮挡（命中地图标�
 
 ## 七、提交与推送
 
-- 提交前 HEAD：{head}（与 `origin/main` 同步）。
+- 本轮提交与推送后的 HEAD：**{head}**（已与 `origin/main` 同步，推送后独立回读 `refs/heads/main` 核对一致）。
 - 本轮提交内容见 `git log -1`；推送目标 `https://github.com/kizemo/Flux_3Dtripmap.git`。
 - **推送结果以本节最终记录为准**：{push_state}
 - 提交时的文件白名单（避免把历史遗留的探针产物与日志一并提交）：
@@ -279,6 +279,16 @@ R6 **地图内容区中心 5 点不被任何 UI 面板遮挡（命中地图标�
    脚本直接 ParseError、一个分支都没执行。改为**独立 .py 文件 + `py -3 -X utf8 file.py`**。
 4. **makensis 不在 PATH**，用绝对路径 `C:\\Program Files (x86)\\NSIS\\makensis.exe`，且必须 `cd app/native` 再跑（`.nsi` 里是相对路径）。
 5. **`git add -A` 会把历史遗留的探针产物与日志一起带上**：`git status` 里大量 `??` 是历史遗留，必须按白名单逐个 add。
+6. **`.ps1` 必须存成 UTF-8 with BOM**：`powershell`（Windows PowerShell 5.1）把无 BOM 的 UTF-8 当 ANSI 解析，
+   中文注释直接变成乱码并触发 ParseError（整段脚本一个分支都不执行）。写入后用
+   `[IO.File]::WriteAllText($p, $s, [Text.UTF8Encoding]::new($true))` 补 BOM，或直接用 `pwsh` 跑。
+7. **门禁日志里 `EXIT=n` 与 `cmd => EXIT=n` 同时写**，解析时要只认其中一种，否则步数翻倍
+   （本轮一度把 13 步算成 26 步）；且解析不到 13 步必须判失败，不能默认通过。
+8. **本地代理 `http://127.0.0.1:7897` 的 GitHub TLS 通道会随机断**（`schannel: failed to receive handshake`、
+   openssl 后端 `unexpected eof while reading`），而 TCP 443 仍通。此时改直连即可：
+   `git -c http.proxy= -c https.proxy= push origin main`。
+9. **无头 Edge 里 CSS transition 不推进**：测量前统一 `page.addStyleTag('*{{transition:none!important;animation:none!important}}')`，
+   否则抽屉会量成 1px 高 / `opacity:0`，误判成产品布局 bug。
 
 ## 九、下一棒建议
 

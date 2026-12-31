@@ -133,9 +133,9 @@ R6 **地图内容区中心 5 点不被任何 UI 面板遮挡（命中地图标�
 
 ## 七、提交与推送
 
-- 提交前 HEAD：17ebd30（与 `origin/main` 同步）。
+- 本轮提交与推送后的 HEAD：**d103aeb**（已与 `origin/main` 同步，推送后独立回读 `refs/heads/main` 核对一致）。
 - 本轮提交内容见 `git log -1`；推送目标 `https://github.com/kizemo/Flux_3Dtripmap.git`。
-- **推送结果以本节最终记录为准**：（待回填：提交与推送完成后由本脚本重跑写入）
+- **推送结果以本节最终记录为准**：已推送成功：commit d103aeb → origin/main（2026-12-31 21:24）。推送时本地代理 http://127.0.0.1:7897 的 GitHub TLS 通道失败（schannel: failed to receive handshake；换 openssl 后端报 unexpected eof while reading），而 TCP 443 仍通，判定为代理路由故障；改用 `git -c http.proxy= -c https.proxy= push origin main` 直连一次成功，远端 refs/heads/main 已回读核对为 d103aeb8ce458b2cdf2b305bf963a262a986610e。
 - 提交时的文件白名单（避免把历史遗留的探针产物与日志一并提交）：
   `shared/app.css`、`shared/app.js`、`shared/index_template.html`、`README.md`、
   `app/native/installer.nsi`、`app/native/tripmap.rc`、`app/README.txt`、`app/tripmap.exe`、
@@ -154,6 +154,16 @@ R6 **地图内容区中心 5 点不被任何 UI 面板遮挡（命中地图标�
    脚本直接 ParseError、一个分支都没执行。改为**独立 .py 文件 + `py -3 -X utf8 file.py`**。
 4. **makensis 不在 PATH**，用绝对路径 `C:\Program Files (x86)\NSIS\makensis.exe`，且必须 `cd app/native` 再跑（`.nsi` 里是相对路径）。
 5. **`git add -A` 会把历史遗留的探针产物与日志一起带上**：`git status` 里大量 `??` 是历史遗留，必须按白名单逐个 add。
+6. **`.ps1` 必须存成 UTF-8 with BOM**：`powershell`（Windows PowerShell 5.1）把无 BOM 的 UTF-8 当 ANSI 解析，
+   中文注释直接变成乱码并触发 ParseError（整段脚本一个分支都不执行）。写入后用
+   `[IO.File]::WriteAllText($p, $s, [Text.UTF8Encoding]::new($true))` 补 BOM，或直接用 `pwsh` 跑。
+7. **门禁日志里 `EXIT=n` 与 `cmd => EXIT=n` 同时写**，解析时要只认其中一种，否则步数翻倍
+   （本轮一度把 13 步算成 26 步）；且解析不到 13 步必须判失败，不能默认通过。
+8. **本地代理 `http://127.0.0.1:7897` 的 GitHub TLS 通道会随机断**（`schannel: failed to receive handshake`、
+   openssl 后端 `unexpected eof while reading`），而 TCP 443 仍通。此时改直连即可：
+   `git -c http.proxy= -c https.proxy= push origin main`。
+9. **无头 Edge 里 CSS transition 不推进**：测量前统一 `page.addStyleTag('*{transition:none!important;animation:none!important}')`，
+   否则抽屉会量成 1px 高 / `opacity:0`，误判成产品布局 bug。
 
 ## 九、下一棒建议
 
